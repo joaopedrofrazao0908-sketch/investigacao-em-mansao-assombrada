@@ -1,0 +1,297 @@
+-- SIMULADOR: imita o mínimo do Roblox para executar o jogo fora do Studio.
+-- NÃO imita física, gráficos nem rede de verdade. Usado só por testes/rodar.py.
+local Sim = { tempo = 0, avisos = {}, criados = {} }
+local rawtype, rawtypeof = type, typeof
+
+---------------------------------------------------------------- vetores
+local V3 = {}
+local function v3(x, y, z) return setmetatable({ X = x or 0, Y = y or 0, Z = z or 0, __t = "Vector3" }, V3) end
+V3.__index = function(s, k)
+	if k == "Magnitude" then return math.sqrt(s.X * s.X + s.Y * s.Y + s.Z * s.Z) end
+	if k == "Unit" then local m = s.Magnitude return v3(s.X / m, s.Y / m, s.Z / m) end
+	if k == "Dot" then return function(a, b) return a.X * b.X + a.Y * b.Y + a.Z * b.Z end end
+	error("Vector3 não tem " .. tostring(k), 2)
+end
+V3.__add = function(a, b) return v3(a.X + b.X, a.Y + b.Y, a.Z + b.Z) end
+V3.__sub = function(a, b) return v3(a.X - b.X, a.Y - b.Y, a.Z - b.Z) end
+V3.__unm = function(a) return v3(-a.X, -a.Y, -a.Z) end
+V3.__eq = function(a, b) return a.X == b.X and a.Y == b.Y and a.Z == b.Z end
+V3.__mul = function(a, b)
+	if rawtype(a) == "number" then return v3(a * b.X, a * b.Y, a * b.Z) end
+	if rawtype(b) == "number" then return v3(a.X * b, a.Y * b, a.Z * b) end
+	return v3(a.X * b.X, a.Y * b.Y, a.Z * b.Z)
+end
+V3.__div = function(a, b) return v3(a.X / b, a.Y / b, a.Z / b) end
+local Vector3 = { new = v3, one = v3(1, 1, 1), zero = v3(), xAxis = v3(1, 0, 0), yAxis = v3(0, 1, 0), zAxis = v3(0, 0, 1) }
+local V2 = {}
+V2.__index = function(s, k) if k == "Magnitude" then return math.sqrt(s.X * s.X + s.Y * s.Y) end error("Vector2 " .. tostring(k), 2) end
+local function v2(x, y) return setmetatable({ X = x or 0, Y = y or 0, __t = "Vector2" }, V2) end
+V2.__mul = function(a, b) return v2(a.X * b, a.Y * b) end
+local Vector2 = { new = v2 }
+
+---------------------------------------------------------------- CFrame (matriz 3x3 + posição)
+local CF = {}
+local function cf(p, r) return setmetatable({ p = p, r = r or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }, __t = "CFrame" }, CF) end
+local function mm(a, b)
+	local o = {}
+	for i = 0, 2 do for j = 0, 2 do o[i * 3 + j + 1] = a[i * 3 + 1] * b[j + 1] + a[i * 3 + 2] * b[j + 4] + a[i * 3 + 3] * b[j + 7] end end
+	return o
+end
+local function mv(r, v) return v3(r[1] * v.X + r[2] * v.Y + r[3] * v.Z, r[4] * v.X + r[5] * v.Y + r[6] * v.Z, r[7] * v.X + r[8] * v.Y + r[9] * v.Z) end
+local function tr(r) return { r[1], r[4], r[7], r[2], r[5], r[8], r[3], r[6], r[9] } end
+CF.__index = function(s, k)
+	if k == "Position" then return s.p end
+	if k == "X" or k == "Y" or k == "Z" then return s.p[k] end
+	if k == "Rotation" then return cf(v3(), s.r) end
+	if k == "LookVector" then return v3(-s.r[3], -s.r[6], -s.r[9]) end
+	if k == "Inverse" then return function(a) local t = tr(a.r) return cf(-mv(t, a.p), t) end end
+	if k == "VectorToWorldSpace" then return function(a, v) return mv(a.r, v) end end
+	error("CFrame não tem " .. tostring(k), 2)
+end
+CF.__mul = function(a, b) if b.__t == "Vector3" then return mv(a.r, b) + a.p end return cf(mv(a.r, b.p) + a.p, mm(a.r, b.r)) end
+CF.__add = function(a, b) return cf(a.p + b, a.r) end
+CF.__sub = function(a, b) return cf(a.p - b, a.r) end
+local CFrame = {
+	new = function(x, y, z) if rawtype(x) == "table" then return cf(x) end return cf(v3(x, y, z)) end,
+	Angles = function(x, y, z)
+		local cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
+		return cf(v3(), mm(mm({ 1, 0, 0, 0, cx, -sx, 0, sx, cx }, { cy, 0, sy, 0, 1, 0, -sy, 0, cy }), { cz, -sz, 0, sz, cz, 0, 0, 0, 1 }))
+	end,
+	lookAt = function(a, b)
+		local f = (b - a).Unit
+		local m = math.sqrt(f.X * f.X + f.Z * f.Z)
+		local r = v3(-f.Z / m, 0, f.X / m)
+		local u = v3(r.Y * f.Z - r.Z * f.Y, r.Z * f.X - r.X * f.Z, r.X * f.Y - r.Y * f.X)
+		return cf(a, { r.X, u.X, -f.X, r.Y, u.Y, -f.Y, r.Z, u.Z, -f.Z })
+	end,
+}
+
+---------------------------------------------------------------- outros tipos
+local C3 = {}
+local function c3(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0, __t = "Color3" }, C3) end
+C3.__index = function(_, k)
+	if k == "Lerp" then return function(a, b, t) return c3(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t) end end
+	error("Color3 não tem " .. tostring(k), 2)
+end
+local Color3 = { new = c3, fromRGB = function(r, g, b) return c3(r / 255, g / 255, b / 255) end }
+local function simples(nome) return { new = function(...) return { __t = nome, ... } end } end
+local UDim2 = {
+	new = function(a, b, c, d) return { __t = "UDim2", a, b, c, d } end,
+	fromScale = function(a, b) return { __t = "UDim2", a, 0, b, 0 } end,
+	fromOffset = function(a, b) return { __t = "UDim2", 0, a, 0, b } end,
+}
+local itens = {}
+local Enum = setmetatable({}, { __index = function(_, tipo)
+	return setmetatable({}, { __index = function(_, nome)
+		local chave = tipo .. "." .. nome
+		itens[chave] = itens[chave] or { __t = "EnumItem", Name = nome, EnumType = tipo, Value = 200 }
+		return itens[chave]
+	end })
+end })
+local Random = { new = function(semente)
+	local s = semente
+	return { NextNumber = function(_, a, b) s = (s * 16807) % 2147483647 return (a or 0) + ((b or 1) - (a or 0)) * s / 2147483647 end }
+end }
+
+---------------------------------------------------------------- agendador (tempo virtual)
+local fila = {}
+local function rodar(co, ...)
+	local ok, e = coroutine.resume(co, ...)
+	if not ok then error("ERRO NO JOGO: " .. tostring(e) .. "\n" .. debug.traceback(co), 0) end
+end
+local function agendar(t, co, ...) table.insert(fila, { t = t, co = co, args = { ... } }) end
+local function comoCo(f) return if rawtype(f) == "thread" then f else coroutine.create(f) end
+local task = {
+	wait = function(t) local ini = Sim.tempo agendar(Sim.tempo + math.max(t or 0, 1 / 60), coroutine.running()) coroutine.yield() return Sim.tempo - ini end,
+	spawn = function(f, ...) local co = comoCo(f) rodar(co, ...) return co end,
+	delay = function(t, f, ...) agendar(Sim.tempo + t, comoCo(f), ...) end,
+	defer = function(f, ...) agendar(Sim.tempo, comoCo(f), ...) end,
+}
+local os = { clock = function() return Sim.tempo end, time = function() return 0 end }
+
+local function sinal()
+	local s = { lista = {} }
+	function s:Connect(f) table.insert(s.lista, f) return { Disconnect = function() local i = table.find(s.lista, f) if i then table.remove(s.lista, i) end end } end
+	function s:Fire(...) for _, f in table.clone(s.lista) do task.spawn(f, ...) end end
+	return s
+end
+
+---------------------------------------------------------------- instâncias
+local API = __API__ -- classe -> { pai, propriedades } gerado das definições oficiais
+local function eh(classe, alvo) while classe do if classe == alvo then return true end classe = API[classe] and API[classe].pai end return false end
+local function temProp(classe, k) while classe do local a = API[classe] if not a then return false end if a.p[k] then return true end classe = a.pai end return false end
+local dados = setmetatable({}, { __mode = "k" })
+local metodos, Inst = {}, {}
+local marcas, sinaisMarca = {}, {}
+local game
+local function noJogo(i) while i do if i == game then return true end i = dados[i].Parent end return false end
+local function cadaUm(i, f) f(i) for _, c in table.clone(dados[i].filhos) do cadaUm(c, f) end end
+local function marcar(i, entrou)
+	for tag in dados[i].tags do
+		marcas[tag] = marcas[tag] or {}
+		if (marcas[tag][i] == true) ~= entrou then
+			marcas[tag][i] = entrou or nil
+			local s = sinaisMarca[tag .. (entrou and "+" or "-")]
+			if s then s:Fire(i) end
+		end
+	end
+end
+local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true }
+local PADRAO = {
+	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16 },
+	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 },
+}
+local function criarInst(classe)
+	assert(API[classe], "classe inexistente: " .. tostring(classe))
+	local i = setmetatable({ __t = "Instance" }, Inst)
+	dados[i] = { classe = classe, Name = classe, filhos = {}, atr = {}, tags = {}, sinais = {}, props = {} }
+	for k, v in PADRAO[classe] or {} do dados[i].props[k] = v end
+	if eh(classe, "BasePart") then dados[i].props.CFrame = cf(v3()) dados[i].props.Size = v3(4, 1, 2) dados[i].props.AssemblyLinearVelocity = v3() end
+	if classe == "Camera" then dados[i].props.CFrame = cf(v3()) end
+	Sim.criados[classe] = (Sim.criados[classe] or 0) + 1
+	return i
+end
+Inst.__index = function(i, k)
+	local d = dados[i]
+	if k == "Parent" or k == "Name" then return d[k] end
+	if k == "ClassName" then return d.classe end
+	if SINAIS[k] then assert(temProp(d.classe, k), d.classe .. " não tem evento " .. k) d.sinais[k] = d.sinais[k] or sinal() return d.sinais[k] end
+	if metodos[k] then return metodos[k] end
+	if k == "Position" and eh(d.classe, "BasePart") then return d.props.CFrame.p end
+	if d.props[k] ~= nil then return d.props[k] end
+	if temProp(d.classe, k) then return nil end
+	for _, c in d.filhos do if dados[c].Name == k then return c end end
+	error(d.classe .. " '" .. d.Name .. "' não tem '" .. tostring(k) .. "'", 2)
+end
+local NUMERICAS = { Size = true, CFrame = true }
+Inst.__newindex = function(i, k, v)
+	local d = dados[i]
+	assert(not d.destruido or k ~= "Parent" or v == nil, "Parent de instância destruída: " .. d.Name)
+	if k == "Name" then d.Name = v return end
+	if k == "Parent" then
+		local estava = noJogo(i)
+		if d.Parent then local f = dados[d.Parent].filhos local p = table.find(f, i) if p then table.remove(f, p) end end
+		d.Parent = v
+		if v then table.insert(dados[v].filhos, i) end
+		local esta = noJogo(i)
+		if esta ~= estava then cadaUm(i, function(x) marcar(x, esta) end) end
+		return
+	end
+	if not temProp(d.classe, k) then error("propriedade inexistente: " .. d.classe .. "." .. tostring(k), 2) end
+	if v ~= v then error("NaN em " .. k, 2) end
+	if NUMERICAS[k] and v == nil then error(k .. " nil", 2) end
+	if k == "Position" and eh(d.classe, "BasePart") then d.props.CFrame = cf(v, d.props.CFrame.r) return end
+	d.props[k] = v
+	if k == "Health" then
+		assert(rawtype(v) == "number", "Health inválido")
+		if v <= 0 and not d.morto then d.morto = true i.Died:Fire() end
+	elseif k == "Character" and v then i.CharacterAdded:Fire(v) end
+end
+Inst.__tostring = function(i) return dados[i].Name end
+function metodos.IsA(i, c) return c == "Instance" or eh(dados[i].classe, c) end
+function metodos.FindFirstChild(i, n) for _, c in dados[i].filhos do if dados[c].Name == n then return c end end return nil end
+function metodos.FindFirstChildOfClass(i, n) for _, c in dados[i].filhos do if dados[c].classe == n then return c end end return nil end
+function metodos.WaitForChild(i, n) if rawget(i, n) then return rawget(i, n) end local c = metodos.FindFirstChild(i, n) assert(c, "WaitForChild infinito: " .. n) return c end
+function metodos.GetChildren(i) return table.clone(dados[i].filhos) end
+function metodos.GetDescendants(i) local r = {} cadaUm(i, function(x) if x ~= i then table.insert(r, x) end end) return r end
+function metodos.Destroy(i) i.Parent = nil cadaUm(i, function(x) dados[x].destruido = true end) end
+function metodos.SetAttribute(i, k, v) dados[i].atr[k] = v local s = dados[i].sinais["@" .. k] if s then s:Fire() end end
+function metodos.GetAttribute(i, k) return dados[i].atr[k] end
+function metodos.GetAttributeChangedSignal(i, k) local s = dados[i].sinais k = "@" .. k s[k] = s[k] or sinal() return s[k] end
+function metodos.GetPropertyChangedSignal() return sinal() end
+function metodos.SetNetworkOwner(i) assert(noJogo(i), "SetNetworkOwner fora do workspace") end
+function metodos.SetStateEnabled() end
+function metodos.Play() end
+function metodos.MoveTo(i, p) dados[i].destino = p end
+function metodos.PivotTo(m, alvo)
+	local raiz = m.PrimaryPart
+	local delta = alvo * raiz.CFrame:Inverse()
+	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CFrame = delta * p.CFrame end end
+end
+-- remotos: entrega direta, só com dados que o Roblox consegue transmitir
+local function transmissivel(v)
+	if rawtype(v) == "function" or rawtype(v) == "thread" then error("valor não transmissível") end
+	if rawtype(v) == "table" and not v.__t then
+		assert(getmetatable(v) == nil, "metatabela em remoto")
+		local texto, num = false, false
+		for k, x in v do if rawtype(k) == "string" then texto = true else num = true end transmissivel(x) end
+		assert(not (texto and num), "tabela mista em remoto")
+	end
+end
+function metodos.FireClient(i, j, ...)
+	assert(j and j:IsA("Player"), "FireClient sem jogador")
+	for _, a in { ... } do transmissivel(a) end
+	Sim.ultimo = Sim.ultimo or {}
+	if i.Name == "Aviso" then table.insert(Sim.avisos, (...)) end
+	if i.Name == "Estado" then Sim.ultimo[j] = (...) end
+	if j == Sim.local_ then i.OnClientEvent:Fire(...) end
+end
+function metodos.FireServer(i, ...) i.OnServerEvent:Fire(Sim.local_, ...) end
+
+---------------------------------------------------------------- serviços
+game = criarInst("DataModel")
+Sim.fechar = {}
+local servicos, salvos = {}, {}
+local function servico(n)
+	if not servicos[n] then servicos[n] = criarInst(n) servicos[n].Parent = game end
+	return servicos[n]
+end
+function metodos.GetService(_, n) return servico(n) end
+function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
+local workspace = servico("Workspace")
+local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCamera = camera
+function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
+function metodos.RegisterCollisionGroup() end
+function metodos.CollisionGroupSetCollidable() end
+function metodos.IsStudio() return false end
+function metodos.SetCoreGuiEnabled() end
+function metodos.AddTag(_, i, t) dados[i].tags[t] = true if noJogo(i) then marcar(i, true) end end
+function metodos.GetTagged(_, t) local r = {} for i in marcas[t] or {} do table.insert(r, i) end return r end
+function metodos.GetInstanceAddedSignal(_, t) t ..= "+" sinaisMarca[t] = sinaisMarca[t] or sinal() return sinaisMarca[t] end
+function metodos.GetInstanceRemovedSignal(_, t) t ..= "-" sinaisMarca[t] = sinaisMarca[t] or sinal() return sinaisMarca[t] end
+function metodos.AddItem(_, i, t) task.delay(t, function() i:Destroy() end) end
+function metodos.Create(_, i, _, metas) for k in metas do assert(temProp(dados[i].classe, k), "tween " .. k) end return { Play = function() for k, v in metas do i[k] = v end end } end
+function metodos.BindToRenderStep(_, _, _, f) servico("RunService").RenderStepped:Connect(f) end
+function metodos.GetDataStore()
+	return {
+		GetAsync = function(_, k) if Sim.falharDados then error("DataStore fora do ar") end return salvos[k] end,
+		UpdateAsync = function(_, k, f) transmissivel(f(salvos[k])) salvos[k] = f(salvos[k]) end,
+	}
+end
+Sim.salvos, Sim.game, Sim.workspace, Sim.servico, Sim.criarInst = salvos, game, workspace, servico, criarInst
+servico("UserInputService").TouchEnabled = false
+
+---------------------------------------------------------------- passo de simulação
+local dt = 1 / 30
+function Sim.passar(segundos, aCadaPasso)
+	local fim = Sim.tempo + segundos
+	while Sim.tempo < fim do
+		Sim.tempo += dt
+		local prontos, resto = {}, {}
+		for _, f in fila do table.insert(if f.t <= Sim.tempo then prontos else resto, f) end
+		fila = resto
+		table.sort(prontos, function(a, b) return a.t < b.t end)
+		for _, f in prontos do rodar(f.co, table.unpack(f.args)) end
+		for _, m in metodos.GetTagged(nil, "Criatura") do -- anda em linha reta até o destino
+			local h, r = m.Humanoid, m.HumanoidRootPart
+			local destino = dados[h].destino
+			if destino and h.WalkSpeed > 0 then
+				local d = v3(destino.X - r.Position.X, 0, destino.Z - r.Position.Z)
+				if d.Magnitude > 0.5 then
+					local passo = math.min(d.Magnitude, h.WalkSpeed * dt)
+					r.CFrame = CFrame.lookAt(r.Position + d.Unit * passo, r.Position + d.Unit * (passo + 1))
+				end
+			end
+		end
+		servico("RunService").RenderStepped:Fire(dt)
+		if aCadaPasso then aCadaPasso() end
+	end
+end
+
+Sim.ambiente = {
+	game = game, workspace = workspace, Vector3 = Vector3, Vector2 = Vector2, CFrame = CFrame, Color3 = Color3, UDim2 = UDim2, UDim = simples("UDim"),
+	Enum = Enum, Random = Random, task = task, os = os, Instance = { new = function(c, p) local i = criarInst(c) if p then i.Parent = p end return i end },
+	ColorSequence = simples("ColorSequence"), NumberSequence = simples("NumberSequence"), NumberSequenceKeypoint = simples("NumberSequenceKeypoint"),
+	NumberRange = simples("NumberRange"), TweenInfo = simples("TweenInfo"),
+	warn = function(...) local t = table.concat({ ... }, " ", 1, 1) .. " " .. tostring((select(2, ...))) if not Sim.falharDados then error("warn: " .. t, 0) end end,
+}

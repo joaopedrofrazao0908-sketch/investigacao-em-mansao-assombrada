@@ -1,0 +1,46 @@
+{
+  "name": "EvolucaoDoMonstro",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Compartilhado": {
+        "$path": "src/compartilhado"
+      }
+    },
+    "ServerScriptService": {
+      "Servidor": {
+        "$path": "src/servidor"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Cliente": {
+          "$path": "src/cliente"
+        }
+      }
+    },
+    "Players": {
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "StreamingEnabled": false,
+        "FallenPartsDestroyHeight": -300
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "ShadowMap",
+        "GlobalShadows": true,
+        "Brightness": 2.2
+      }
+    },
+    "TextChatService": {
+      "$properties": {
+        "ChatVersion": "TextChatService"
+      }
+    }
+  }
+}

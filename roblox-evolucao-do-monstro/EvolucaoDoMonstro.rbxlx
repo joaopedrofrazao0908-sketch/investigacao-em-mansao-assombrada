@@ -1,0 +1,3084 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2.2</float>
+      <bool name="GlobalShadows">true</bool>
+      <token name="Technology">3</token>
+    </Properties>
+  </Item>
+  <Item class="Players" referent="1">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="2">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="3">
+      <Properties>
+        <string name="Name">Compartilhado</string>
+      </Properties>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- CONFIG: todos os números e nomes do jogo ficam aqui. É o melhor lugar para personalizar!
+local Config = {}
+
+local function cor(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+Config.NIVEL_MAXIMO = 100
+Config.NIVEL_RENASCER = 80
+Config.BONUS_RENASCER = 0.25 -- +25% de vida, dano e XP por renascimento
+
+export type Visual = {
+	corpo: Color3, detalhe: Color3, brilho: Color3,
+	pernas: number, emPe: boolean?, chifres: number?, asas: boolean?,
+	cauda: number?, espinhos: number?, olhos: number?, coroa: boolean?, aura: boolean?,
+}
+export type Evolucao = {
+	id: string, nome: string, estagio: number, nivel: number, linhagem: string?,
+	escala: number, vida: number, dano: number, velocidade: number,
+	descricao: string, visual: Visual,
+}
+
+---------------------------------------------------------------- LINHAGENS
+Config.ordemLinhagens = { "fogo", "gelo", "sombra" }
+Config.linhagens = {
+	fogo = {
+		nome = "Fogo", cor = cor(255, 110, 30), vida = 1, dano = 1.1, velocidade = 1,
+		passiva = "Seus golpes queimam os inimigos.",
+		habilidades = { disparo = "Sopro de Fogo", cataclismo = "Chuva de Meteoros" },
+	},
+	gelo = {
+		nome = "Gelo", cor = cor(110, 210, 255), vida = 1.15, dano = 1, velocidade = 1,
+		passiva = "Mais vida. Seus golpes deixam os inimigos lentos.",
+		habilidades = { disparo = "Lança de Gelo", cataclismo = "Era Glacial" },
+	},
+	sombra = {
+		nome = "Sombra", cor = cor(170, 80, 255), vida = 1, dano = 1, velocidade = 1.1,
+		passiva = "Mais rápido. Seus golpes roubam vida.",
+		habilidades = { disparo = "Esfera Sombria", cataclismo = "Eclipse Total" },
+	},
+}
+
+---------------------------------------------------------------- EVOLUÇÕES
+-- Multiplicadores de cada estágio (1 = gosma ... 8 = titã)
+local estagios = {
+	{ nivel = 1, escala = 0.8, vida = 1, dano = 1, velocidade = 18 },
+	{ nivel = 5, escala = 1.15, vida = 1.15, dano = 1.15, velocidade = 20 },
+	{ nivel = 10, escala = 1.6, vida = 1.35, dano = 1.35, velocidade = 22 },
+	{ nivel = 18, escala = 2.2, vida = 1.6, dano = 1.6, velocidade = 24 },
+	{ nivel = 28, escala = 2.9, vida = 1.9, dano = 1.9, velocidade = 26 },
+	{ nivel = 40, escala = 3.7, vida = 2.25, dano = 2.25, velocidade = 28 },
+	{ nivel = 55, escala = 4.7, vida = 2.7, dano = 2.7, velocidade = 30 },
+	{ nivel = 75, escala = 6.2, vida = 3.5, dano = 3.5, velocidade = 34 },
+}
+Config.TOTAL_ESTAGIOS = #estagios
+
+Config.evolucoes = {} :: { [string]: Evolucao }
+Config.ordemEvolucoes = {} :: { string }
+
+local function evolucao(id: string, nome: string, estagio: number, linhagem: string?, descricao: string, visual: Visual)
+	local e = estagios[estagio]
+	local l = linhagem and Config.linhagens[linhagem] or { vida = 1, dano = 1, velocidade = 1 }
+	Config.evolucoes[id] = {
+		id = id, nome = nome, estagio = estagio, nivel = e.nivel, linhagem = linhagem,
+		escala = e.escala, vida = e.vida * l.vida, dano = e.dano * l.dano,
+		velocidade = e.velocidade * l.velocidade, descricao = descricao, visual = visual,
+	}
+	table.insert(Config.ordemEvolucoes, id)
+end
+
+evolucao("gosma", "Gosminha", 1, nil, "Minúscula, mole e com muita fome.",
+	{ corpo = cor(120, 220, 110), detalhe = cor(70, 160, 80), brilho = cor(200, 255, 170), pernas = 0, olhos = 2 })
+evolucao("larva", "Larva Mordedora", 2, nil, "Ganhou perninhas e dentes.",
+	{ corpo = cor(160, 210, 90), detalhe = cor(110, 80, 50), brilho = cor(255, 230, 120), pernas = 6, cauda = 2, chifres = 1, olhos = 2 })
+evolucao("lagarto", "Lagarto Selvagem", 3, nil, "Rápido, espinhoso e pronto para escolher um caminho.",
+	{ corpo = cor(70, 160, 110), detalhe = cor(230, 190, 90), brilho = cor(255, 220, 80), pernas = 4, cauda = 4, espinhos = 4, olhos = 2 })
+
+local nomes = {
+	fogo = { "Salamandra em Brasa", "Fera Vulcânica", "Dragão Infernal", "Senhor das Chamas" },
+	gelo = { "Lobo Congelado", "Fera Glacial", "Dragão Polar", "Senhor do Inverno" },
+	sombra = { "Espreitador", "Fera do Vazio", "Dragão Sombrio", "Senhor das Trevas" },
+}
+local corpos = {
+	fogo = { cor(190, 60, 35), cor(150, 40, 30), cor(120, 25, 25), cor(75, 20, 22) },
+	gelo = { cor(150, 200, 230), cor(100, 165, 215), cor(70, 125, 195), cor(45, 80, 150) },
+	sombra = { cor(90, 70, 120), cor(70, 45, 105), cor(50, 30, 85), cor(28, 18, 50) },
+}
+for _, linhagem in Config.ordemLinhagens do
+	local brilho = Config.linhagens[linhagem].cor
+	local detalhe = brilho:Lerp(Color3.new(1, 1, 1), 0.35)
+	evolucao(linhagem .. "1", nomes[linhagem][1], 4, linhagem, "O poder do seu elemento desperta.",
+		{ corpo = corpos[linhagem][1], detalhe = detalhe, brilho = brilho, pernas = 4, cauda = 4, espinhos = 5, chifres = 2 })
+	evolucao(linhagem .. "2", nomes[linhagem][2], 5, linhagem, "De pé, com garras e um rugido que paralisa.",
+		{ corpo = corpos[linhagem][2], detalhe = detalhe, brilho = brilho, pernas = 2, emPe = true, cauda = 4, espinhos = 4, chifres = 2 })
+	evolucao(linhagem .. "3", nomes[linhagem][3], 6, linhagem, "Abriu as asas. O chão treme quando pousa.",
+		{ corpo = corpos[linhagem][3], detalhe = detalhe, brilho = brilho, pernas = 4, cauda = 6, espinhos = 6, chifres = 2, asas = true })
+	evolucao(linhagem .. "4", nomes[linhagem][4], 7, linhagem, "Um monstro lendário, dono de um cataclismo.",
+		{ corpo = corpos[linhagem][4], detalhe = detalhe, brilho = brilho, pernas = 2, emPe = true, cauda = 6, espinhos = 6, chifres = 4, asas = true, aura = true })
+	evolucao(linhagem .. "5", "Titã Primordial " .. (linhagem == "sombra" and "da Sombra" or "do " .. Config.linhagens[linhagem].nome), 8, linhagem,
+		"A forma final. Os mundos tremem diante de você.",
+		{ corpo = cor(25, 22, 32), detalhe = cor(255, 205, 80), brilho = brilho, pernas = 2, emPe = true, cauda = 7, espinhos = 8, chifres = 4, asas = true, olhos = 4, coroa = true, aura = true })
+end
+
+---------------------------------------------------------------- HABILIDADES
+-- dano = multiplicador do seu dano base; alcance e raio crescem com o tamanho da criatura
+Config.ordemHabilidades = { "golpe", "investida", "pisao", "disparo", "rugido", "cataclismo" }
+Config.habilidades = {
+	golpe = { nome = "Mordida", tecla = "Clique", estagio = 1, recarga = 0.55, dano = 1, alcance = 5 },
+	investida = { nome = "Investida", tecla = "Q", estagio = 2, recarga = 5, dano = 1.8, alcance = 26 },
+	pisao = { nome = "Pisão", tecla = "E", estagio = 3, recarga = 8, dano = 2.2, alcance = 10 },
+	disparo = { nome = "Disparo", tecla = "R", estagio = 4, recarga = 4, dano = 2.4, alcance = 80 },
+	rugido = { nome = "Rugido", tecla = "F", estagio = 5, recarga = 16, dano = 0.5, alcance = 16 },
+	cataclismo = { nome = "Cataclismo", tecla = "X", estagio = 7, recarga = 35, dano = 2.2, alcance = 34 },
+}
+
+---------------------------------------------------------------- MUNDOS
+local function inimigo(nome: string, escala: number, visual: Visual)
+	return { nome = nome, escala = escala, visual = visual }
+end
+
+Config.TAMANHO_MUNDO = 420
+Config.INIMIGOS_POR_MUNDO = 14
+Config.mundos = {
+	{
+		nome = "Pântano dos Pequeninos", nivel = 1, niveis = { 1, 8 }, enfeite = "cogumelo",
+		chao = cor(86, 125, 70), material = Enum.Material.Grass, enfeiteCor = cor(214, 80, 90), ceu = cor(170, 215, 190), hora = 10, neblina = 0.28,
+		inimigos = {
+			inimigo("Mosquinha", 0.6, { corpo = cor(90, 90, 110), detalhe = cor(190, 220, 230), brilho = cor(255, 80, 80), pernas = 6, asas = true }),
+			inimigo("Sapo Bolha", 0.9, { corpo = cor(90, 150, 200), detalhe = cor(60, 100, 160), brilho = cor(255, 230, 90), pernas = 4 }),
+			inimigo("Besouro Casca", 1.1, { corpo = cor(120, 70, 50), detalhe = cor(70, 45, 40), brilho = cor(255, 160, 60), pernas = 6, chifres = 1, espinhos = 3 }),
+		},
+		chefe = { nome = "Rei Sapo Colossal", nivel = 10, escala = 4.5, visual = { corpo = cor(70, 140, 80), detalhe = cor(230, 200, 90), brilho = cor(255, 230, 80), pernas = 4, espinhos = 5, coroa = true } },
+	},
+	{
+		nome = "Floresta Sombria", nivel = 10, niveis = { 10, 18 }, enfeite = "arvore",
+		chao = cor(58, 82, 52), material = Enum.Material.LeafyGrass, enfeiteCor = cor(45, 100, 60), ceu = cor(105, 135, 130), hora = 17.6, neblina = 0.4,
+		inimigos = {
+			inimigo("Aranha Saltadora", 1.3, { corpo = cor(60, 50, 60), detalhe = cor(160, 50, 60), brilho = cor(255, 60, 60), pernas = 8, olhos = 4 }),
+			inimigo("Lobo Espinhoso", 1.6, { corpo = cor(95, 95, 105), detalhe = cor(60, 60, 70), brilho = cor(255, 200, 60), pernas = 4, cauda = 3, espinhos = 4 }),
+			inimigo("Ent Raivoso", 2, { corpo = cor(100, 70, 45), detalhe = cor(80, 140, 60), brilho = cor(170, 255, 90), pernas = 2, emPe = true, chifres = 4 }),
+		},
+		chefe = { nome = "Aranha-Rainha Tecelã", nivel = 20, escala = 5.5, visual = { corpo = cor(45, 30, 50), detalhe = cor(200, 50, 80), brilho = cor(255, 50, 90), pernas = 8, espinhos = 6, olhos = 4, coroa = true } },
+	},
+	{
+		nome = "Deserto Escaldante", nivel = 19, niveis = { 19, 30 }, enfeite = "cacto",
+		chao = cor(222, 184, 120), material = Enum.Material.Sand, enfeiteCor = cor(90, 150, 80), ceu = cor(250, 215, 160), hora = 13, neblina = 0.3,
+		inimigos = {
+			inimigo("Escorpião Dourado", 1.9, { corpo = cor(210, 150, 60), detalhe = cor(140, 80, 30), brilho = cor(255, 90, 50), pernas = 6, cauda = 6 }),
+			inimigo("Lagarto de Areia", 2.2, { corpo = cor(200, 160, 110), detalhe = cor(150, 90, 60), brilho = cor(80, 230, 255), pernas = 4, cauda = 5, espinhos = 6 }),
+			inimigo("Guardião de Pedra", 2.8, { corpo = cor(170, 135, 95), detalhe = cor(230, 190, 80), brilho = cor(80, 230, 255), pernas = 2, emPe = true, chifres = 2 }),
+		},
+		chefe = { nome = "Escorpião Faraó", nivel = 33, escala = 6.5, visual = { corpo = cor(150, 95, 35), detalhe = cor(255, 210, 80), brilho = cor(70, 230, 255), pernas = 8, cauda = 7, chifres = 2, coroa = true } },
+	},
+	{
+		nome = "Tundra Congelada", nivel = 31, niveis = { 31, 45 }, enfeite = "cristal",
+		chao = cor(225, 238, 248), material = Enum.Material.Snow, enfeiteCor = cor(130, 210, 255), ceu = cor(205, 230, 250), hora = 9, neblina = 0.42,
+		inimigos = {
+			inimigo("Raposa de Gelo", 2.3, { corpo = cor(215, 235, 250), detalhe = cor(120, 190, 235), brilho = cor(60, 170, 255), pernas = 4, cauda = 5 }),
+			inimigo("Mamute Jovem", 3, { corpo = cor(125, 95, 80), detalhe = cor(240, 235, 215), brilho = cor(130, 220, 255), pernas = 4, chifres = 2 }),
+			inimigo("Yeti", 3.5, { corpo = cor(235, 240, 245), detalhe = cor(95, 125, 165), brilho = cor(80, 190, 255), pernas = 2, emPe = true, chifres = 2 }),
+		},
+		chefe = { nome = "Yeti Ancestral", nivel = 48, escala = 7.5, visual = { corpo = cor(210, 225, 240), detalhe = cor(70, 120, 190), brilho = cor(80, 200, 255), pernas = 2, emPe = true, chifres = 4, espinhos = 6, coroa = true } },
+	},
+	{
+		nome = "Vulcão Furioso", nivel = 46, niveis = { 46, 62 }, enfeite = "lava",
+		chao = cor(62, 48, 48), material = Enum.Material.Basalt, enfeiteCor = cor(255, 100, 25), ceu = cor(150, 65, 45), hora = 18, neblina = 0.45,
+		inimigos = {
+			inimigo("Cão de Magma", 3, { corpo = cor(70, 40, 40), detalhe = cor(255, 130, 40), brilho = cor(255, 110, 20), pernas = 4, cauda = 3, espinhos = 5 }),
+			inimigo("Morcego de Cinzas", 3.2, { corpo = cor(80, 70, 75), detalhe = cor(200, 60, 30), brilho = cor(255, 150, 40), pernas = 2, asas = true, chifres = 2 }),
+			inimigo("Golem de Lava", 4, { corpo = cor(55, 40, 42), detalhe = cor(255, 90, 20), brilho = cor(255, 160, 40), pernas = 2, emPe = true, espinhos = 6 }),
+		},
+		chefe = { nome = "Dragão de Magma", nivel = 65, escala = 8.5, visual = { corpo = cor(95, 25, 22), detalhe = cor(255, 140, 40), brilho = cor(255, 120, 20), pernas = 4, cauda = 7, chifres = 4, espinhos = 8, asas = true, coroa = true } },
+	},
+	{
+		nome = "Abismo Cósmico", nivel = 63, niveis = { 63, 78 }, enfeite = "obelisco",
+		chao = cor(48, 38, 78), material = Enum.Material.Slate, enfeiteCor = cor(190, 90, 255), ceu = cor(50, 30, 95), hora = 0, neblina = 0.38,
+		inimigos = {
+			inimigo("Devorador Estelar", 3.8, { corpo = cor(45, 35, 85), detalhe = cor(110, 220, 255), brilho = cor(110, 230, 255), pernas = 6, olhos = 4, cauda = 4 }),
+			inimigo("Serafim Caído", 4.3, { corpo = cor(90, 70, 130), detalhe = cor(255, 215, 110), brilho = cor(255, 110, 220), pernas = 2, emPe = true, asas = true }),
+			inimigo("Colosso do Vazio", 5, { corpo = cor(25, 20, 45), detalhe = cor(150, 80, 255), brilho = cor(200, 90, 255), pernas = 2, emPe = true, chifres = 4, espinhos = 6 }),
+		},
+		chefe = { nome = "O Devorador de Mundos", nivel = 80, escala = 11, visual = { corpo = cor(18, 12, 32), detalhe = cor(255, 200, 80), brilho = cor(255, 60, 160), pernas = 2, emPe = true, cauda = 7, chifres = 4, espinhos = 8, olhos = 4, asas = true, coroa = true, aura = true } },
+	},
+}
+
+---------------------------------------------------------------- ARENA
+Config.arena = {
+	minimo = 2, maximo = 8, espera = 12, preparo = 3, duracao = 120, raio = 90,
+	nivelIgualado = 40, -- todos lutam com as estatísticas deste nível, para ser justo
+	vidaExtra = 3, trofeusVitoria = 3, trofeusParticipacao = 1,
+}
+
+---------------------------------------------------------------- POSIÇÕES
+function Config.centroMundo(indice: number): Vector3
+	return Vector3.new((indice - 1) * 1200, 0, 0)
+end
+Config.CENTRO_ARENA = Vector3.new(0, 0, 2000)
+function Config.nascimento(indice: number): Vector3
+	return Config.centroMundo(indice) + Vector3.new(0, 0, 165)
+end
+function Config.posicaoChefe(indice: number): Vector3
+	return Config.centroMundo(indice) + Vector3.new(0, 0, -130)
+end
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">Construtor</string>
+          <string name="Source"><![CDATA[-- CONSTRUTOR: monta o corpo 3D de qualquer criatura a partir de um "Visual" do Config.
+-- Não usa modelos externos: tudo é feito de peças, então nada pode faltar ou ser bloqueado.
+local CollectionService = game:GetService("CollectionService")
+local Construtor = {}
+
+local BRANCO = Color3.fromRGB(250, 248, 235)
+local PRETO = Color3.fromRGB(15, 12, 18)
+
+function Construtor.criar(visual: any, escala: number, nome: string): Model
+	local s = escala
+	local modelo = Instance.new("Model")
+	modelo.Name = nome
+
+	local function peca(nomePeca: string, tamanho: Vector3, corPeca: Color3, tipo: string?, material: Enum.Material?): BasePart
+		local p: BasePart
+		if tipo == "cunha" then
+			p = Instance.new("WedgePart")
+		else
+			p = Instance.new("Part")
+		end
+		p.Name = nomePeca
+		p.Size = tamanho * s
+		p.Color = corPeca
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		if tipo == nil then -- elipsoide
+			local malha = Instance.new("SpecialMesh")
+			malha.MeshType = Enum.MeshType.Sphere
+			malha.Parent = p
+		end
+		return p
+	end
+
+	-- c0 = ponto no pai; c1 = ponto na peça. Juntas "Motor6D" são animadas no cliente.
+	local function prender(pai: BasePart, p: BasePart, c0: CFrame, c1: CFrame?, animada: string?): BasePart
+		local a = CFrame.new(c0.Position * s) * c0.Rotation
+		local b = c1 and CFrame.new(c1.Position * s) * c1.Rotation or CFrame.new()
+		p.CFrame = pai.CFrame * a * b:Inverse()
+		local junta: any = Instance.new(animada and "Motor6D" or "Weld")
+		junta.Name = animada or "Solda"
+		junta.Part0 = pai
+		junta.Part1 = p
+		junta.C0 = a
+		junta.C1 = b
+		junta.Parent = p
+		p.Parent = modelo
+		return p
+	end
+
+	local emPe = visual.emPe == true
+	local pernas = visual.pernas or 0
+	local alturaPerna = if pernas == 0 then 0.1 elseif emPe then 1.3 elseif pernas >= 6 then 0.55 else 0.8
+	local corpoTam = if emPe then Vector3.new(2, 2.5, 1.6) elseif pernas == 0 then Vector3.new(2, 1.6, 2) else Vector3.new(1.7, 1.5, 2.6)
+
+	-- Raiz invisível: é ela que colide e que o Humanoid move
+	local raiz = peca("HumanoidRootPart", Vector3.new(1.6, corpoTam.Y, 1.6), visual.corpo, "bloco")
+	raiz.Transparency = 1
+	raiz.CanCollide = true
+	raiz.CanQuery = true
+	raiz.Massless = false
+	raiz.CFrame = CFrame.new()
+	raiz.Parent = modelo
+	modelo.PrimaryPart = raiz
+	local centro = Instance.new("Attachment")
+	centro.Name = "Centro"
+	centro.Parent = raiz
+
+	local corpo = prender(raiz, peca("Corpo", corpoTam, visual.corpo), CFrame.new(), nil, "Corpo")
+	-- barriga mais clara
+	prender(corpo, peca("Barriga", corpoTam * Vector3.new(0.8, 0.75, 0.8), visual.corpo:Lerp(BRANCO, 0.3)),
+		if emPe then CFrame.new(0, -0.15, -0.25) else CFrame.new(0, -0.24, -0.1))
+
+	-- CABEÇA
+	local cabecaTam = if pernas == 0 then Vector3.new(1.5, 1.1, 1.3) else Vector3.new(1.35, 1.15, 1.4)
+	local cabecaPos = if emPe then CFrame.new(0, 1.5, -0.35) elseif pernas == 0 then CFrame.new(0, 0.35, -0.55) else CFrame.new(0, 0.55, -1.35)
+	local cabeca = prender(raiz, peca("Head", cabecaTam, visual.corpo), cabecaPos, CFrame.new(0, 0, 0.3), "Cabeca")
+	local frente = -cabecaTam.Z / 2
+	if pernas > 0 then
+		prender(cabeca, peca("Focinho", Vector3.new(0.95, 0.6, 0.9), visual.corpo:Lerp(BRANCO, 0.12)), CFrame.new(0, -0.18, frente + 0.05))
+		prender(cabeca, peca("Mandibula", Vector3.new(0.85, 0.3, 0.85), visual.detalhe), CFrame.new(0, -0.46, frente + 0.3), CFrame.new(0, 0, 0.25), "Mandibula")
+		for _, x in { -0.3, -0.1, 0.1, 0.3 } do
+			prender(cabeca, peca("Dente", Vector3.new(0.12, 0.28, 0.12), BRANCO), CFrame.new(x, -0.42, frente - 0.22 + math.abs(x) * 0.5))
+		end
+	else
+		prender(cabeca, peca("Boca", Vector3.new(0.5, 0.2, 0.15), PRETO), CFrame.new(0, -0.18, frente + 0.03))
+	end
+	local olhos = visual.olhos or 2
+	for i = 1, olhos do
+		local lado = if i % 2 == 1 then -1 else 1
+		local fila = math.floor((i - 1) / 2)
+		local tam = if pernas == 0 then 0.42 else 0.34 - fila * 0.1
+		local olho = prender(cabeca, peca("Olho", Vector3.new(tam, tam, tam * 0.7), visual.brilho, nil, Enum.Material.Neon),
+			CFrame.new(lado * (0.36 + fila * 0.1), 0.2 + fila * 0.24, frente + 0.16 + fila * 0.12))
+		prender(olho, peca("Pupila", Vector3.new(tam * 0.35, tam * 0.7, tam * 0.3), PRETO), CFrame.new(0, 0, -tam * 0.28))
+	end
+	local chifres = visual.chifres or 0
+	for i = 1, chifres do
+		local lado = if chifres == 1 then 0 elseif i % 2 == 1 then -1 else 1
+		local fila = math.floor((i - 1) / 2)
+		local comp = 1.1 - fila * 0.3
+		local base = CFrame.new(lado * (0.4 + fila * 0.15), 0.4 - fila * 0.12, -0.05 + fila * 0.35) * CFrame.Angles(math.rad(if chifres == 1 then -30 else 28), 0, math.rad(-lado * 32))
+		local chifre = prender(cabeca, peca("Chifre", Vector3.new(0.28, comp, 0.28), visual.detalhe), base, CFrame.new(0, -comp * 0.42, 0))
+		prender(chifre, peca("Ponta", Vector3.new(0.17, comp * 0.7, 0.17), visual.detalhe:Lerp(BRANCO, 0.4)), CFrame.new(0, comp * 0.35, 0) * CFrame.Angles(math.rad(-18), 0, 0), CFrame.new(0, -comp * 0.2, 0))
+	end
+	if visual.coroa then
+		for i = 0, 5 do
+			local ang = i * math.pi / 3
+			prender(cabeca, peca("Coroa", Vector3.new(0.16, 0.6, 0.16), Color3.fromRGB(255, 205, 70), nil, Enum.Material.Neon),
+				CFrame.new(math.cos(ang) * 0.38, 0.68, math.sin(ang) * 0.38 + 0.05))
+		end
+	end
+
+	-- PERNAS
+	for i = 1, pernas do
+		local lado = if i % 2 == 1 then -1 else 1
+		local fileiras = pernas / 2
+		local f = math.floor((i - 1) / 2)
+		local z = if fileiras == 1 then (if emPe then 0 else 0.1) else -0.85 + 1.7 * f / (fileiras - 1)
+		local inset = if pernas >= 6 then 0.5 else 0.55
+		local grossura = if pernas >= 6 then 0.3 elseif emPe then 0.75 else 0.6
+		local subida = corpoTam.Y * 0.25
+		local comp = (alturaPerna + subida) * (if pernas >= 6 then 1.4 else 1) -- as de inseto são inclinadas
+		local perna = prender(raiz, peca("Perna", Vector3.new(grossura, comp * 1.1, grossura), visual.corpo:Lerp(PRETO, 0.18)),
+			CFrame.new(lado * inset, -corpoTam.Y / 2 + subida, z) * CFrame.Angles(0, 0, if pernas >= 6 then lado * 0.55 else 0),
+			CFrame.new(0, comp * 0.5, 0), "Perna" .. i)
+		if pernas < 6 then
+			prender(perna, peca("Pe", Vector3.new(grossura * 1.2, 0.32, grossura * 1.5), visual.corpo:Lerp(PRETO, 0.3)), CFrame.new(0, -comp * 0.5 + 0.13, -0.12))
+			for _, x in { -0.22, 0, 0.22 } do
+				prender(perna, peca("Garra", Vector3.new(0.13, 0.15, 0.3), visual.detalhe), CFrame.new(x, -comp * 0.5 + 0.08, -grossura * 0.85))
+			end
+		end
+	end
+
+	-- BRAÇOS
+	if emPe then
+		for i = 1, 2 do
+			local lado = if i == 1 then -1 else 1
+			local braco = prender(raiz, peca("Braco", Vector3.new(0.65, 1.6, 0.65), visual.corpo:Lerp(PRETO, 0.1)),
+				CFrame.new(lado * 0.98, 0.75, -0.1) * CFrame.Angles(math.rad(22), 0, math.rad(lado * 20)), CFrame.new(0, 0.6, 0), "Braco" .. i)
+			prender(raiz, peca("Ombro", Vector3.new(0.95, 0.75, 0.95), visual.detalhe:Lerp(visual.corpo, 0.5)), CFrame.new(lado * 0.95, 0.85, 0))
+			local mao = prender(braco, peca("Antebraco", Vector3.new(0.72, 1.35, 0.72), visual.corpo:Lerp(PRETO, 0.25)), CFrame.new(0, -0.7, 0) * CFrame.Angles(math.rad(35), 0, 0), CFrame.new(0, 0.5, 0))
+			for _, x in { -0.2, 0, 0.2 } do
+				prender(mao, peca("Garra", Vector3.new(0.14, 0.5, 0.16), visual.detalhe), CFrame.new(x, -0.75, -0.1))
+			end
+		end
+	end
+
+	-- CAUDA (corrente de segmentos)
+	local anterior: BasePart = raiz
+	local cauda = visual.cauda or 0
+	for i = 1, cauda do
+		local t = 1 - (i - 1) / (cauda + 1)
+		local c0 = if i == 1 then CFrame.new(0, if emPe then -0.8 else -0.05, if emPe then 0.55 else 1.05) else CFrame.new(0, 0, 0.3)
+		local seg = prender(anterior, peca("Cauda", Vector3.new(0.75 * t, 0.7 * t, 0.85), visual.corpo:Lerp(PRETO, i * 0.03)),
+			c0 * CFrame.Angles(math.rad(if i == 1 then (if emPe then 18 else 10) else -7), 0, 0), CFrame.new(0, 0, -0.3), "Cauda" .. i)
+		if i == cauda then
+			prender(seg, peca("PontaCauda", Vector3.new(0.35, 0.35, 0.7), visual.brilho, nil, Enum.Material.Neon), CFrame.new(0, 0, 0.45))
+		end
+		anterior = seg
+	end
+
+	-- ESPINHOS nas costas
+	local espinhos = visual.espinhos or 0
+	for i = 1, espinhos do
+		local t = if espinhos == 1 then 0.5 else (i - 1) / (espinhos - 1)
+		local alt = 0.55 + math.sin(t * math.pi) * 0.4
+		local c0: CFrame
+		if emPe then
+			c0 = CFrame.new(0, 1 - 1.8 * t, 0.5 + math.sin(t * math.pi) * 0.22) * CFrame.Angles(math.rad(65), 0, 0)
+		else
+			c0 = CFrame.new(0, corpoTam.Y * 0.32 + math.sin(t * math.pi) * corpoTam.Y * 0.14, -0.8 + 1.7 * t) * CFrame.Angles(math.rad(18), 0, 0)
+		end
+		prender(corpo, peca("Espinho", Vector3.new(0.2, alt, 0.36), visual.detalhe), c0, CFrame.new(0, -alt * 0.35, 0))
+	end
+
+	-- ASAS
+	if visual.asas then
+		for i = 1, 2 do
+			local lado = if i == 1 then -1 else 1
+			local ombro = CFrame.new(lado * 0.55, if emPe then 0.8 else 0.5, if emPe then 0.6 else 0) * CFrame.Angles(0, 0, math.rad(lado * 28))
+			local osso = prender(raiz, peca("Asa", Vector3.new(2.7, 0.24, 0.3), visual.detalhe), ombro, CFrame.new(-lado * 1.25, 0, 0), "Asa" .. i)
+			-- membrana em gomos: larga perto do corpo, estreita na ponta
+			for m = 0, 4 do
+				local larg = 0.52
+				local fundo = 1.9 - m * 0.3
+				prender(osso, peca("Membrana", Vector3.new(larg + 0.12, 0.09, fundo), visual.brilho:Lerp(visual.corpo, 0.45 + (m % 2) * 0.12)),
+					CFrame.new(lado * (-1.04 + m * larg), 0, fundo * 0.42) * CFrame.Angles(0, lado * m * 0.07, 0))
+			end
+			prender(osso, peca("GarraAsa", Vector3.new(0.18, 0.5, 0.18), visual.detalhe), CFrame.new(lado * 1.3, 0.2, 0))
+		end
+	end
+
+	if visual.aura then
+		local p = Instance.new("ParticleEmitter")
+		p.Color = ColorSequence.new(visual.brilho)
+		p.LightEmission = 0.8
+		p.Rate = 18
+		p.Lifetime = NumberRange.new(0.8, 1.4)
+		p.Speed = NumberRange.new(1 * s, 2 * s)
+		p.SpreadAngle = Vector2.new(180, 180)
+		p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28 * s), NumberSequenceKeypoint.new(1, 0) })
+		p.Transparency = NumberSequence.new(0.35)
+		p.Parent = corpo
+		local luz = Instance.new("PointLight")
+		luz.Color = visual.brilho
+		luz.Range = math.min(60, 7 * s)
+		luz.Brightness = 1.2
+		luz.Parent = corpo
+	end
+
+	modelo:SetAttribute("Escala", s)
+	modelo:SetAttribute("Altura", (alturaPerna + corpoTam.Y + (if emPe then 1.4 else 0.8)) * s)
+	modelo:SetAttribute("AlturaRaiz", (alturaPerna + corpoTam.Y / 2) * s)
+	modelo:SetAttribute("AlturaPerna", alturaPerna * s)
+	return modelo
+end
+
+-- Versão "viva": com Humanoid, pronta para andar no mundo.
+function Construtor.criarViva(visual: any, escala: number, nome: string, vida: number, velocidade: number): (Model, Humanoid, BasePart)
+	local modelo = Construtor.criar(visual, escala, nome)
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.AutomaticScalingEnabled = false
+	hum.RequiresNeck = false
+	hum.BreakJointsOnDeath = false
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.HipHeight = modelo:GetAttribute("AlturaPerna") :: number
+	hum.MaxHealth = vida
+	hum.Health = vida
+	hum.WalkSpeed = velocidade
+	hum.UseJumpPower = true
+	hum.JumpPower = 45 + escala * 5
+	hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+	hum.Parent = modelo
+	local raiz = modelo.PrimaryPart :: BasePart
+	for _, p in modelo:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.CollisionGroup = "Criaturas"
+		end
+	end
+	CollectionService:AddTag(modelo, "Criatura")
+	return modelo, hum, raiz
+end
+
+return Construtor
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">Formulas</string>
+          <string name="Source"><![CDATA[-- FÓRMULAS: contas puras de progresso e combate (testadas em testes/).
+local Config = require(script.Parent.Config)
+local Formulas = {}
+
+function Formulas.multiplicadorRenascer(renascimentos: number): number
+	return 1 + renascimentos * Config.BONUS_RENASCER
+end
+
+function Formulas.vidaJogador(nivel: number, evolucao: any, renascimentos: number): number
+	return math.floor((90 + 14 * nivel) * evolucao.vida * Formulas.multiplicadorRenascer(renascimentos))
+end
+
+function Formulas.danoJogador(nivel: number, evolucao: any, renascimentos: number): number
+	return (6 + 2 * nivel) * evolucao.dano * Formulas.multiplicadorRenascer(renascimentos)
+end
+
+-- Na arena o nível é igualado; evoluir ainda ajuda, mas pouco.
+function Formulas.vidaArena(evolucao: any): number
+	return math.floor((90 + 14 * Config.arena.nivelIgualado) * evolucao.vida ^ 0.25 * Config.arena.vidaExtra)
+end
+function Formulas.danoArena(evolucao: any): number
+	return (6 + 2 * Config.arena.nivelIgualado) * evolucao.dano ^ 0.25
+end
+
+function Formulas.vidaInimigo(nivel: number, chefe: boolean?): number
+	return math.floor((25 + 10 * nivel) * (1 + nivel / 45) * (chefe and 16 or 1))
+end
+function Formulas.danoInimigo(nivel: number, chefe: boolean?): number
+	return (4 + 1.1 * nivel) * (1 + nivel / 90) * (chefe and 1.5 or 1)
+end
+
+function Formulas.xpInimigo(nivel: number, chefe: boolean?): number
+	return (8 + 4 * nivel) * (chefe and 15 or 1)
+end
+function Formulas.xpProximo(nivel: number): number
+	return math.floor((8 + 4 * nivel) * (4 + 0.25 * nivel))
+end
+-- Inimigos muito mais fracos que você rendem pouca XP.
+function Formulas.xpRecebida(nivelJogador: number, nivelInimigo: number, chefe: boolean?, renascimentos: number): number
+	local xp = Formulas.xpInimigo(nivelInimigo, chefe) * Formulas.multiplicadorRenascer(renascimentos)
+	if nivelJogador > nivelInimigo + 12 then
+		xp *= 0.25
+	end
+	return math.max(1, math.floor(xp))
+end
+
+function Formulas.somarXp(nivel: number, xp: number, ganho: number): (number, number)
+	xp += ganho
+	while nivel < Config.NIVEL_MAXIMO and xp >= Formulas.xpProximo(nivel) do
+		xp -= Formulas.xpProximo(nivel)
+		nivel += 1
+	end
+	if nivel >= Config.NIVEL_MAXIMO then
+		xp = 0
+	end
+	return nivel, xp
+end
+
+-- Próximas formas possíveis (3 opções quando chega a hora de escolher a linhagem)
+function Formulas.proximasEvolucoes(id: string): { any }
+	local atual = Config.evolucoes[id]
+	local opcoes = {}
+	for _, outroId in Config.ordemEvolucoes do
+		local e = Config.evolucoes[outroId]
+		if e.estagio == atual.estagio + 1 and (atual.linhagem == nil or e.linhagem == atual.linhagem) then
+			table.insert(opcoes, e)
+		end
+	end
+	return opcoes
+end
+
+function Formulas.podeEvoluir(idAtual: string, idNovo: string, nivel: number): boolean
+	for _, e in Formulas.proximasEvolucoes(idAtual) do
+		if e.id == idNovo then
+			return nivel >= e.nivel
+		end
+	end
+	return false
+end
+
+function Formulas.mundoLiberado(indice: number, nivel: number, chefes: { [string]: boolean }): boolean
+	local mundo = Config.mundos[indice]
+	if not mundo then
+		return false
+	end
+	return indice == 1 or (nivel >= mundo.nivel and chefes[tostring(indice - 1)] == true)
+end
+
+function Formulas.podeRenascer(nivel: number, chefes: { [string]: boolean }): boolean
+	return nivel >= Config.NIVEL_RENASCER and chefes[tostring(#Config.mundos)] == true
+end
+
+function Formulas.nomeHabilidade(id: string, evolucao: any): string
+	local l = evolucao.linhagem and Config.linhagens[evolucao.linhagem]
+	return l and l.habilidades[id] or Config.habilidades[id].nome
+end
+
+return Formulas
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="7">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="8">
+      <Properties>
+        <string name="Name">Servidor</string>
+      </Properties>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">Arena</string>
+          <string name="Source"><![CDATA[-- ARENA: jogador contra jogador, com fila, contagem e último sobrevivente.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Formulas = require(ReplicatedStorage.Compartilhado.Formulas)
+local Combate = require(script.Parent.Combate)
+local Jogadores = require(script.Parent.Jogadores)
+local Remotos = require(script.Parent.Remotos)
+local Arena = {}
+
+local cfg = Config.arena
+local fila: { any } = {}
+local lutadores: { any } = {} -- sessões ainda vivas
+local participantes: { any } = {}
+Arena.fase = "espera"
+
+local function presente(sessao: any): boolean
+	return Jogadores.sessoes[sessao.jogador] == sessao
+end
+
+local function sairDaFila(sessao: any)
+	local i = table.find(fila, sessao)
+	if i then
+		table.remove(fila, i)
+	end
+	sessao.naFila = false
+end
+
+function Jogadores.acoes.arena(sessao: any)
+	if sessao.zona == "arena" then
+		return
+	end
+	if sessao.naFila then
+		sairDaFila(sessao)
+		Remotos.avisar(sessao.jogador, "Você saiu da fila da arena.", "info")
+	else
+		table.insert(fila, sessao)
+		sessao.naFila = true
+		Remotos.avisar(sessao.jogador, if #fila < cfg.minimo then "Na fila da arena. Esperando mais jogadores..." else "Na fila da arena. A luta já vai começar!", "arena")
+	end
+	Jogadores.enviarEstado(sessao)
+end
+
+Jogadores.aoMorrerNaArena = function(sessao: any, autor: any)
+	local i = table.find(lutadores, sessao)
+	if i then
+		table.remove(lutadores, i)
+	end
+	sessao.zona = sessao.dados.mundo -- vai renascer no seu mundo
+	Jogadores.enviarEstado(sessao)
+	if autor and autor.jogador then
+		for _, s in participantes do
+			if presente(s) then
+				Remotos.avisar(s.jogador, autor.jogador.DisplayName .. " eliminou " .. sessao.jogador.DisplayName, "arena")
+			end
+		end
+	end
+end
+
+function Arena.sair(jogador: Player)
+	for _, lista in { fila, lutadores } do
+		for i = #lista, 1, -1 do
+			if lista[i].jogador == jogador then
+				table.remove(lista, i)
+			end
+		end
+	end
+end
+
+local function avisarFila(texto: string)
+	for _, s in fila do
+		Remotos.avisar(s.jogador, texto, "arena")
+	end
+end
+
+local function lutar()
+	Arena.fase = "luta"
+	lutadores, participantes = {}, {}
+	while #fila > 0 and #lutadores < cfg.maximo do
+		local s = table.remove(fila, 1)
+		s.naFila = false
+		if presente(s) then
+			table.insert(lutadores, s)
+			table.insert(participantes, s)
+		end
+	end
+	Combate.pvpLigado = false
+	for i, s in table.clone(lutadores) do
+		local ang = i / #participantes * math.pi * 2
+		local p = Config.CENTRO_ARENA + Vector3.new(math.cos(ang), 0, math.sin(ang)) * cfg.raio * 0.65
+		Jogadores.mudarZona(s, "arena", CFrame.lookAt(p, Config.CENTRO_ARENA))
+	end
+	for n = cfg.preparo, 1, -1 do
+		for _, s in lutadores do
+			Remotos.avisar(s.jogador, tostring(n), "contagem")
+		end
+		task.wait(1)
+	end
+	Combate.pvpLigado = true
+	for _, s in lutadores do
+		Remotos.avisar(s.jogador, "LUTEM!", "contagem")
+	end
+	local fim = os.clock() + cfg.duracao
+	while #lutadores > 1 and os.clock() < fim do
+		task.wait(0.25)
+	end
+	Combate.pvpLigado = false
+
+	-- Vence o último de pé ou, se o tempo acabar, quem tiver mais vida
+	local vencedor, melhor = nil, -1
+	for _, s in lutadores do
+		local v = if s.alvo then s.alvo.hum.Health / s.alvo.hum.MaxHealth else 0
+		if v > melhor then
+			vencedor, melhor = s, v
+		end
+	end
+	for _, s in participantes do
+		if presente(s) then
+			local ganhou = s == vencedor
+			local trofeus = if ganhou then cfg.trofeusVitoria else cfg.trofeusParticipacao
+			s.dados.trofeus += trofeus
+			Remotos.avisar(s.jogador, if ganhou then "VITÓRIA! +" .. trofeus .. " troféus" else (if vencedor then vencedor.jogador.DisplayName .. " venceu! " else "Empate! ") .. "+" .. trofeus .. " troféu", "chefe")
+			Jogadores.darXp(s, Formulas.xpInimigo(s.dados.nivel) * (if ganhou then 10 else 3))
+		end
+	end
+	task.wait(3)
+	for _, s in table.clone(lutadores) do
+		if presente(s) and s.zona == "arena" then
+			Jogadores.mudarZona(s, s.dados.mundo)
+		end
+	end
+	lutadores, participantes = {}, {}
+	Arena.fase = "espera"
+end
+
+function Arena.iniciar()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			if #fila >= cfg.minimo then
+				Arena.fase = "contagem"
+				for n = cfg.espera, 1, -1 do
+					if #fila < cfg.minimo then
+						break
+					end
+					if n % 5 == 0 or n <= 3 then
+						avisarFila("A arena começa em " .. n .. "s")
+					end
+					task.wait(1)
+				end
+				if #fila >= cfg.minimo then
+					lutar()
+				else
+					avisarFila("Alguém saiu. Esperando mais jogadores...")
+					Arena.fase = "espera"
+				end
+			end
+		end
+	end)
+end
+
+return Arena
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Combate</string>
+          <string name="Source"><![CDATA[-- COMBATE: todo dano do jogo passa por aqui, sempre calculado no servidor.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Remotos = require(script.Parent.Remotos)
+local Combate = {}
+
+export type Alvo = {
+	modelo: Model, hum: Humanoid, raiz: BasePart, raio: number,
+	tipo: string, -- "jogador" ou "inimigo"
+	zona: any, -- número do mundo ou "arena"
+	jogador: Player?, evolucao: any?,
+	danoBase: number, velocidade: number,
+	invulneravelAte: number, lentoAte: number, atordoadoAte: number,
+	queimaAte: number, queimaDano: number, queimaPor: Alvo?, proximaQueima: number,
+	ultimoDano: number, morto: boolean,
+	aoMorrer: (Alvo?) -> (), aoSofrer: ((Alvo?, number) -> ())?,
+}
+
+Combate.alvos = {} :: { [Model]: Alvo }
+Combate.pvpLigado = false
+local contadorProjetil = 0
+
+function Combate.registrar(info: any): Alvo
+	info.invulneravelAte = info.invulneravelAte or 0
+	info.lentoAte, info.atordoadoAte, info.queimaAte = 0, 0, 0
+	info.queimaDano, info.proximaQueima, info.ultimoDano = 0, 0, 0
+	info.morto = false
+	Combate.alvos[info.modelo] = info
+	return info
+end
+
+function Combate.remover(alvo: Alvo)
+	alvo.morto = true
+	Combate.alvos[alvo.modelo] = nil
+end
+
+function Combate.podeAtacar(a: Alvo, b: Alvo): boolean
+	if a == b or a.morto or b.morto or a.zona ~= b.zona then
+		return false
+	end
+	if a.tipo ~= b.tipo then
+		return true
+	end
+	return a.tipo == "jogador" and a.zona == "arena" and Combate.pvpLigado
+end
+
+-- Envia o efeito só para quem está perto
+function Combate.efeito(tipo: string, posicao: Vector3, dados: any?)
+	for _, alvo in Combate.alvos do
+		if alvo.jogador and (alvo.raiz.Position - posicao).Magnitude < 350 then
+			Remotos.Efeito:FireClient(alvo.jogador, tipo, posicao, dados or {})
+		end
+	end
+end
+
+function Combate.dano(vitima: Alvo, quantidade: number, autor: Alvo?, semPassiva: boolean?): boolean
+	local agora = os.clock()
+	if vitima.morto or agora < vitima.invulneravelAte then
+		return false
+	end
+	quantidade = math.max(1, math.floor(quantidade * (0.9 + math.random() * 0.2)))
+	vitima.ultimoDano = agora
+	local efetivo = math.min(quantidade, vitima.hum.Health)
+	if vitima.aoSofrer then
+		vitima.aoSofrer(autor, efetivo)
+	end
+	Combate.efeito("numero", vitima.raiz.Position + Vector3.new(0, vitima.raio + 1, 0), { valor = quantidade, inimigo = vitima.tipo == "inimigo" })
+
+	-- Passivas da linhagem
+	if autor and not semPassiva and autor.evolucao then
+		local l = autor.evolucao.linhagem
+		if l == "fogo" then
+			vitima.queimaAte = agora + 3
+			vitima.queimaDano = autor.danoBase * 0.15
+			vitima.queimaPor = autor
+			vitima.proximaQueima = math.max(vitima.proximaQueima, agora + 1)
+		elseif l == "gelo" then
+			vitima.lentoAte = agora + 2
+		elseif l == "sombra" and not autor.morto then
+			autor.hum.Health = math.min(autor.hum.MaxHealth, autor.hum.Health + efetivo * 0.12)
+		end
+	end
+
+	if vitima.hum.Health - quantidade <= 0 then
+		Combate.remover(vitima)
+		vitima.aoMorrer(autor)
+		return true
+	end
+	vitima.hum.Health -= quantidade
+	return false
+end
+
+function Combate.alvosNaArea(autor: Alvo, centro: Vector3, raio: number): { Alvo }
+	local lista = {}
+	for _, alvo in Combate.alvos do
+		if Combate.podeAtacar(autor, alvo) then
+			local d = alvo.raiz.Position - centro
+			if Vector3.new(d.X, 0, d.Z).Magnitude <= raio + alvo.raio and math.abs(d.Y) < raio + alvo.raio + 12 then
+				table.insert(lista, alvo)
+			end
+		end
+	end
+	return lista
+end
+
+local function direcaoPlana(v: Vector3): Vector3
+	local p = Vector3.new(v.X, 0, v.Z)
+	return if p.Magnitude > 0.01 then p.Unit else Vector3.new(0, 0, -1)
+end
+
+local function animar(alvo: Alvo, qual: string)
+	alvo.modelo:SetAttribute("Golpe", qual)
+	alvo.modelo:SetAttribute("GolpeN", ((alvo.modelo:GetAttribute("GolpeN") or 0) :: number) + 1)
+end
+Combate.animar = animar
+
+function Combate.lancarProjetil(autor: Alvo, direcao: Vector3, alcance: number, raio: number, dano: number, cor: Color3)
+	contadorProjetil += 1
+	local id = contadorProjetil
+	local velocidade = 110
+	local origem = autor.raiz.Position
+	Combate.efeito("projetil", origem, { id = id, direcao = direcao, velocidade = velocidade, duracao = alcance / velocidade, raio = raio, cor = cor })
+	task.spawn(function()
+		local andou = 0
+		while andou < alcance do
+			andou += velocidade * task.wait(0.05)
+			local pos = origem + direcao * math.min(andou, alcance)
+			if #Combate.alvosNaArea(autor, pos, raio) > 0 then
+				Combate.efeito("explosao", pos, { id = id, raio = raio * 2.2, cor = cor })
+				for _, alvo in Combate.alvosNaArea(autor, pos, raio * 2.2) do
+					Combate.dano(alvo, dano, autor)
+				end
+				return
+			end
+		end
+	end)
+end
+
+-- HABILIDADES DOS JOGADORES --------------------------------------------------
+local executar: { [string]: (Alvo, any, number, Color3) -> () } = {}
+
+executar.golpe = function(autor, hab, escala, cor)
+	local frente = direcaoPlana(autor.raiz.CFrame.LookVector)
+	local alcance = hab.alcance + escala * 2.2
+	Combate.efeito("golpe", autor.raiz.Position + frente * alcance * 0.6, { raio = alcance * 0.5, cor = cor })
+	for _, alvo in Combate.alvosNaArea(autor, autor.raiz.Position, alcance) do
+		local d = direcaoPlana(alvo.raiz.Position - autor.raiz.Position)
+		if d:Dot(frente) > -0.1 then
+			Combate.dano(alvo, autor.danoBase * hab.dano, autor)
+		end
+	end
+end
+
+executar.investida = function(autor, hab, escala, cor)
+	local frente = direcaoPlana(autor.raiz.CFrame.LookVector)
+	local origem = autor.raiz.Position
+	local alcance = hab.alcance + escala * 3
+	if autor.jogador then
+		-- o cliente é dono da física do próprio corpo, então ele faz o impulso
+		Remotos.Efeito:FireClient(autor.jogador, "impulso", origem, { direcao = frente, velocidade = alcance / 0.25, duracao = 0.25 })
+	end
+	Combate.efeito("rastro", origem, { direcao = frente, alcance = alcance, raio = escala, cor = cor })
+	local atingidos = {}
+	for passo = 0, 4 do
+		for _, alvo in Combate.alvosNaArea(autor, origem + frente * alcance * passo / 4, 3 + escala * 1.5) do
+			atingidos[alvo] = true
+		end
+	end
+	for alvo in atingidos do
+		Combate.dano(alvo, autor.danoBase * hab.dano, autor)
+	end
+end
+
+executar.pisao = function(autor, hab, escala, cor)
+	local raio = hab.alcance + escala * 3
+	Combate.efeito("onda", autor.raiz.Position, { raio = raio, cor = cor })
+	for _, alvo in Combate.alvosNaArea(autor, autor.raiz.Position, raio) do
+		alvo.atordoadoAte = os.clock() + 0.6
+		Combate.dano(alvo, autor.danoBase * hab.dano, autor)
+	end
+end
+
+executar.disparo = function(autor, hab, escala, cor)
+	-- mira automática no alvo mais próximo à frente
+	local frente = direcaoPlana(autor.raiz.CFrame.LookVector)
+	local direcao, melhor = frente, math.huge
+	for _, alvo in Combate.alvosNaArea(autor, autor.raiz.Position, hab.alcance) do
+		local v = alvo.raiz.Position - autor.raiz.Position
+		if direcaoPlana(v):Dot(frente) > 0.5 and v.Magnitude < melhor and v.Magnitude > 0.1 then
+			melhor, direcao = v.Magnitude, v.Unit
+		end
+	end
+	Combate.lancarProjetil(autor, direcao, hab.alcance, 1.5 + escala * 0.7, autor.danoBase * hab.dano, cor)
+end
+
+executar.rugido = function(autor, hab, escala, cor)
+	local raio = hab.alcance + escala * 4
+	Combate.efeito("rugido", autor.raiz.Position, { raio = raio, cor = cor })
+	autor.hum.Health = math.min(autor.hum.MaxHealth, autor.hum.Health + autor.hum.MaxHealth * 0.2)
+	for _, alvo in Combate.alvosNaArea(autor, autor.raiz.Position, raio) do
+		alvo.atordoadoAte = os.clock() + (if alvo.tipo == "jogador" then 1 else 2)
+		Combate.dano(alvo, autor.danoBase * hab.dano, autor)
+	end
+end
+
+executar.cataclismo = function(autor, hab, escala, cor)
+	local raio = hab.alcance + escala * 3
+	local centro = autor.raiz.Position
+	Combate.efeito("cataclismo", centro, { raio = raio, cor = cor })
+	task.spawn(function()
+		for _ = 1, 4 do
+			task.wait(0.5)
+			if autor.morto then
+				return
+			end
+			for _, alvo in Combate.alvosNaArea(autor, centro, raio) do
+				Combate.dano(alvo, autor.danoBase * hab.dano, autor)
+			end
+		end
+	end)
+end
+
+function Combate.usarHabilidade(autor: Alvo, id: string, recargas: { [string]: number }): boolean
+	local hab = Config.habilidades[id]
+	local evo = autor.evolucao
+	local agora = os.clock()
+	if not hab or not evo or autor.morto or evo.estagio < hab.estagio then
+		return false
+	end
+	if agora < autor.atordoadoAte or agora < (recargas[id] or 0) then
+		return false
+	end
+	recargas[id] = agora + hab.recarga * 0.92 -- pequena folga para a internet do jogador
+	animar(autor, id)
+	local cor = if evo.linhagem then Config.linhagens[evo.linhagem].cor else evo.visual.brilho
+	executar[id](autor, hab, evo.escala, cor)
+	return true
+end
+
+-- Atualiza lentidão, atordoamento e queimadura
+function Combate.atualizar()
+	local agora = os.clock()
+	for _, alvo in table.clone(Combate.alvos :: any) do
+		if alvo.morto then
+			continue
+		end
+		local v = alvo.velocidade
+		if agora < alvo.atordoadoAte then
+			v = 0
+		elseif agora < alvo.lentoAte then
+			v *= 0.55
+		end
+		if alvo.hum.WalkSpeed ~= v then
+			alvo.hum.WalkSpeed = v
+		end
+		if agora < alvo.queimaAte and agora >= alvo.proximaQueima then
+			alvo.proximaQueima = agora + 1
+			Combate.dano(alvo, alvo.queimaDano, alvo.queimaPor, true)
+		end
+	end
+end
+
+return Combate
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">Dados</string>
+          <string name="Source"><![CDATA[-- DADOS: salva o progresso. Se o carregamento falhar, NÃO salva por cima (evita perder progresso).
+local DataStoreService = game:GetService("DataStoreService")
+local Config = require(game:GetService("ReplicatedStorage").Compartilhado.Config)
+local Dados = {}
+
+local okStore, store = pcall(function()
+	return DataStoreService:GetDataStore("EvolucaoMonstro_v1")
+end)
+
+local function novo()
+	return { nivel = 1, xp = 0, evolucao = "gosma", chefes = {}, trofeus = 0, renascimentos = 0, mundo = 1 }
+end
+
+local function validar(salvo: any)
+	local d = novo()
+	if type(salvo) ~= "table" then
+		return d
+	end
+	local function inteiro(v: any, min: number, max: number, padrao: number): number
+		return if type(v) == "number" and v == v then math.clamp(math.floor(v), min, max) else padrao
+	end
+	d.nivel = inteiro(salvo.nivel, 1, Config.NIVEL_MAXIMO, 1)
+	d.xp = inteiro(salvo.xp, 0, 1e9, 0)
+	d.trofeus = inteiro(salvo.trofeus, 0, 1e9, 0)
+	d.renascimentos = inteiro(salvo.renascimentos, 0, 1e6, 0)
+	d.mundo = inteiro(salvo.mundo, 1, #Config.mundos, 1)
+	if type(salvo.evolucao) == "string" and Config.evolucoes[salvo.evolucao] then
+		d.evolucao = salvo.evolucao
+	end
+	if type(salvo.chefes) == "table" then
+		for i = 1, #Config.mundos do
+			if salvo.chefes[tostring(i)] == true then
+				d.chefes[tostring(i)] = true
+			end
+		end
+	end
+	return d
+end
+
+-- Devolve os dados e se é seguro salvar depois
+function Dados.carregar(jogador: Player): (any, boolean)
+	if not okStore then
+		return novo(), false
+	end
+	for tentativa = 1, 3 do
+		local ok, resultado = pcall(function()
+			return (store :: any):GetAsync("jogador_" .. jogador.UserId)
+		end)
+		if ok then
+			return validar(resultado), true
+		end
+		if game:GetService("RunService"):IsStudio() then
+			break -- no Studio, sem acesso à API, joga sem salvar
+		end
+		warn("[Dados] falha ao carregar, tentativa " .. tentativa, resultado)
+		task.wait(tentativa)
+	end
+	return novo(), false
+end
+
+function Dados.salvar(jogador: Player, dados: any, seguro: boolean)
+	if not seguro then
+		return
+	end
+	local copia = table.clone(dados)
+	copia.chefes = table.clone(dados.chefes)
+	for tentativa = 1, 3 do
+		local ok, erro = pcall(function()
+			(store :: any):UpdateAsync("jogador_" .. jogador.UserId, function()
+				return copia
+			end)
+		end)
+		if ok then
+			return
+		end
+		warn("[Dados] falha ao salvar", erro)
+		task.wait(tentativa)
+	end
+end
+
+return Dados
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="12">
+        <Properties>
+          <string name="Name">Inimigos</string>
+          <string name="Source"><![CDATA[-- INIMIGOS E CHEFÕES: nascimento, inteligência e recompensas.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Formulas = require(ReplicatedStorage.Compartilhado.Formulas)
+local Construtor = require(ReplicatedStorage.Compartilhado.Construtor)
+local Combate = require(script.Parent.Combate)
+local Inimigos = {}
+
+Inimigos.aoDerrotar = nil :: any -- definido em Jogadores: (alvo, contribuicoes, info)
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Inimigos"
+pasta.Parent = workspace
+
+type Estado = { ativos: { [any]: boolean }, quantos: number, chefe: any, proximoChefe: number, proximoNascer: number, vazioDesde: number? }
+local mundos: { Estado } = {}
+for i = 1, #Config.mundos do
+	mundos[i] = { ativos = {}, quantos = 0, chefe = nil, proximoChefe = 0, proximoNascer = 0 }
+end
+
+local function criar(indice: number, info: any, nivel: number, posicao: Vector3, chefe: boolean)
+	local estado = mundos[indice]
+	local modelo, hum, raiz = Construtor.criarViva(info.visual, info.escala, info.nome, Formulas.vidaInimigo(nivel, chefe), if chefe then 15 + info.escala * 0.5 else 11 + info.escala * 1.5)
+	modelo:SetAttribute("Nivel", nivel)
+	modelo:SetAttribute("Inimigo", true)
+	modelo:SetAttribute("Chefe", chefe)
+	modelo:SetAttribute("Mundo", indice)
+	modelo:PivotTo(CFrame.new(posicao + Vector3.new(0, modelo:GetAttribute("AlturaRaiz") :: number + 0.2, 0)))
+	modelo.Parent = pasta
+	raiz:SetNetworkOwner(nil)
+
+	local ia: any = {
+		casa = posicao, chefe = chefe, nivel = nivel, nome = info.nome, indice = indice, contribuicoes = {},
+		proximoGolpe = 0, proximoPasseio = 0, proximoEspecial = os.clock() + 4,
+	}
+	ia.alvo = Combate.registrar({
+		modelo = modelo, hum = hum, raiz = raiz, raio = info.escala * 1.1, tipo = "inimigo", zona = indice,
+		danoBase = Formulas.danoInimigo(nivel, chefe), velocidade = hum.WalkSpeed,
+		aoSofrer = function(autor: any, quantidade: number)
+			if autor and autor.jogador then
+				ia.contribuicoes[autor.jogador] = (ia.contribuicoes[autor.jogador] or 0) + quantidade
+				ia.perseguindo = autor
+			end
+		end,
+		aoMorrer = function()
+			estado.ativos[ia] = nil
+			if chefe then
+				estado.chefe = nil
+				estado.proximoChefe = os.clock() + 45
+			else
+				estado.quantos -= 1
+			end
+			Combate.efeito("morte", raiz.Position, { raio = info.escala * 2, cor = info.visual.brilho })
+			modelo:Destroy()
+			if Inimigos.aoDerrotar then
+				Inimigos.aoDerrotar(ia, hum.MaxHealth)
+			end
+		end,
+	})
+	estado.ativos[ia] = true
+	if chefe then
+		estado.chefe = ia
+	else
+		estado.quantos += 1
+	end
+	return ia
+end
+
+local function nascerComum(indice: number)
+	local mundo = Config.mundos[indice]
+	-- quanto mais longe do ponto de partida, mais forte
+	local z = 115 - math.random() * 175
+	local x = (math.random() * 2 - 1) * 165
+	local t = math.clamp((115 - z) / 175, 0, 1)
+	local nivel = math.floor(mundo.niveis[1] + (mundo.niveis[2] - mundo.niveis[1]) * t + 0.5)
+	local especie = mundo.inimigos[math.clamp(math.floor(t * #mundo.inimigos) + 1, 1, #mundo.inimigos)]
+	criar(indice, especie, nivel, Config.centroMundo(indice) + Vector3.new(x, 0, z), false)
+end
+
+local function plano(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Golpe de área com aviso no chão: dá tempo de fugir
+local function areaAvisada(ia: any, centro: Vector3, raio: number, atraso: number, multiplicador: number)
+	local cor = Color3.fromRGB(255, 60, 50)
+	Combate.efeito("perigo", centro, { raio = raio, duracao = atraso })
+	task.delay(atraso, function()
+		if ia.alvo.morto then
+			return
+		end
+		Combate.efeito("onda", centro, { raio = raio, cor = cor })
+		for _, vitima in Combate.alvosNaArea(ia.alvo, centro, raio) do
+			Combate.dano(vitima, ia.alvo.danoBase * multiplicador, ia.alvo)
+		end
+	end)
+end
+
+local function especialChefe(ia: any, vitima: any)
+	local alvo = ia.alvo
+	local escala = alvo.modelo:GetAttribute("Escala")
+	local furioso = alvo.hum.Health < alvo.hum.MaxHealth * 0.5
+	ia.proximoEspecial = os.clock() + (if furioso then 3.2 else 5)
+	Combate.animar(alvo, "rugido")
+	local sorteio = math.random(1, 3)
+	local chao = Vector3.new(0, 0.2, 0)
+	if sorteio == 1 then
+		areaAvisada(ia, plano(alvo.raiz.Position) + chao, 14 + escala * 2.2, 1.1, 1.6)
+	elseif sorteio == 2 then
+		-- chuva de ataques em cada jogador próximo
+		for _, v in Combate.alvosNaArea(alvo, alvo.raiz.Position, 120) do
+			local p = plano(v.raiz.Position) + chao
+			areaAvisada(ia, p, 11, 1, 1.3)
+			for _ = 1, if furioso then 3 else 1 do
+				areaAvisada(ia, p + Vector3.new(math.random(-24, 24), 0, math.random(-24, 24)), 10, 1.3, 1.3)
+			end
+		end
+	else
+		local d = vitima.raiz.Position - alvo.raiz.Position
+		if d.Magnitude > 0.1 then
+			for i = if furioso then -1 else 0, if furioso then 1 else 0 do
+				local dir = CFrame.Angles(0, i * 0.35, 0):VectorToWorldSpace(d.Unit)
+				Combate.lancarProjetil(alvo, dir, 110, 3 + escala * 0.35, alvo.danoBase * 1.3, Color3.fromRGB(255, 80, 60))
+			end
+		end
+	end
+end
+
+local function pensar(ia: any)
+	local alvo = ia.alvo
+	local agora = os.clock()
+	if alvo.morto or agora < alvo.atordoadoAte then
+		return
+	end
+	local pos = alvo.raiz.Position
+	if pos.Y < -20 then
+		alvo.modelo:PivotTo(CFrame.new(ia.casa + Vector3.new(0, alvo.modelo:GetAttribute("AlturaRaiz") + 1, 0)))
+		return
+	end
+	local visao = if ia.chefe then 85 else 38
+	local limite = if ia.chefe then 130 else 80
+	local vitima, menor = nil, visao
+	if plano(pos - ia.casa).Magnitude < limite then
+		for _, outro in Combate.alvos do
+			if outro.tipo == "jogador" and Combate.podeAtacar(alvo, outro) and agora >= outro.invulneravelAte then
+				local d = plano(outro.raiz.Position - pos).Magnitude
+				-- quem atacou este inimigo é perseguido de mais longe
+				if outro == ia.perseguindo then
+					d *= 0.5
+				end
+				if d < menor then
+					vitima, menor = outro, d
+				end
+			end
+		end
+	end
+
+	if not vitima then
+		ia.perseguindo = nil
+		if agora >= ia.proximoPasseio then
+			ia.proximoPasseio = agora + 3 + math.random() * 4
+			local r = if ia.chefe then 8 else 18
+			alvo.hum:MoveTo(ia.casa + Vector3.new(math.random(-r, r), 0, math.random(-r, r)))
+		end
+		-- o chefe só recupera a vida depois de 30s: quem morreu tem tempo de voltar
+		if ia.chefe and agora - alvo.ultimoDano > 30 and alvo.hum.Health < alvo.hum.MaxHealth then
+			alvo.hum.Health = alvo.hum.MaxHealth
+			ia.contribuicoes = {}
+		end
+		return
+	end
+
+	local alcance = 3 + alvo.raio * 1.5 + vitima.raio
+	local distancia = plano(vitima.raiz.Position - pos).Magnitude
+	if ia.chefe and agora >= ia.proximoEspecial then
+		especialChefe(ia, vitima)
+	end
+	if distancia > alcance * 0.8 then
+		alvo.hum:MoveTo(vitima.raiz.Position)
+	else
+		alvo.hum:MoveTo(pos)
+	end
+	if distancia <= alcance and agora >= ia.proximoGolpe then
+		ia.proximoGolpe = agora + (if ia.chefe then 2 else 1.4)
+		Combate.animar(alvo, "golpe")
+		task.delay(0.3, function()
+			if not alvo.morto and not vitima.morto and Combate.podeAtacar(alvo, vitima)
+				and plano(vitima.raiz.Position - alvo.raiz.Position).Magnitude <= alcance * 1.25 then
+				Combate.dano(vitima, alvo.danoBase, alvo)
+			end
+		end)
+	end
+end
+
+local function limpar(indice: number)
+	local estado = mundos[indice]
+	for ia in estado.ativos do
+		Combate.remover(ia.alvo)
+		ia.alvo.modelo:Destroy()
+	end
+	estado.ativos, estado.quantos, estado.chefe = {}, 0, nil
+end
+
+function Inimigos.atualizar()
+	local ocupados = {}
+	for _, alvo in Combate.alvos do
+		if alvo.tipo == "jogador" then
+			ocupados[alvo.zona] = true
+		end
+	end
+	local agora = os.clock()
+	for i, estado in mundos do
+		if ocupados[i] then
+			estado.vazioDesde = nil
+			if estado.quantos < Config.INIMIGOS_POR_MUNDO and agora >= estado.proximoNascer then
+				-- enche rápido o mundo vazio, depois repõe com calma
+				estado.proximoNascer = agora + (if estado.quantos < Config.INIMIGOS_POR_MUNDO - 4 then 0.15 else 2.5)
+				nascerComum(i)
+			end
+			if not estado.chefe and agora >= estado.proximoChefe then
+				local c = Config.mundos[i].chefe
+				criar(i, c, c.nivel, Config.posicaoChefe(i), true)
+			end
+			for ia in table.clone(estado.ativos) do
+				pensar(ia)
+			end
+		elseif next(estado.ativos) then
+			-- mundos sem ninguém são desligados para o servidor ficar leve
+			estado.vazioDesde = estado.vazioDesde or agora
+			if agora - (estado.vazioDesde :: number) > 15 then
+				limpar(i)
+			end
+		end
+	end
+end
+
+return Inimigos
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Jogadores</string>
+          <string name="Source"><![CDATA[-- JOGADORES: progresso, evolução, viagem entre mundos e renascimento.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Formulas = require(ReplicatedStorage.Compartilhado.Formulas)
+local Construtor = require(ReplicatedStorage.Compartilhado.Construtor)
+local Combate = require(script.Parent.Combate)
+local Inimigos = require(script.Parent.Inimigos)
+local Remotos = require(script.Parent.Remotos)
+local Dados = require(script.Parent.Dados)
+local Jogadores = {}
+
+Jogadores.sessoes = {} :: { [Player]: any }
+Jogadores.aoMorrerNaArena = nil :: any
+
+function Jogadores.enviarEstado(sessao: any)
+	local d = sessao.dados
+	local j: Player = sessao.jogador
+	Remotos.Estado:FireClient(j, {
+		nivel = d.nivel, xp = d.xp, evolucao = d.evolucao, chefes = d.chefes,
+		trofeus = d.trofeus, renascimentos = d.renascimentos,
+		zona = sessao.zona, naFila = sessao.naFila == true, salvando = sessao.seguro,
+	})
+	local placar = j:FindFirstChild("leaderstats")
+	if placar then
+		(placar:FindFirstChild("Nível") :: IntValue).Value = d.nivel;
+		(placar:FindFirstChild("Troféus") :: IntValue).Value = d.trofeus
+	end
+end
+
+local function pontoNascimento(sessao: any): CFrame
+	return CFrame.new(Config.nascimento(sessao.dados.mundo) + Vector3.new(math.random(-10, 10), 0, math.random(-5, 5)))
+end
+
+-- Cria (ou troca) o corpo do jogador conforme a evolução atual
+function Jogadores.criarCorpo(sessao: any, onde: CFrame?, fracaoVida: number?)
+	local jogador: Player = sessao.jogador
+	local d = sessao.dados
+	local evo = Config.evolucoes[d.evolucao]
+	local naArena = sessao.zona == "arena"
+	local vida = if naArena then Formulas.vidaArena(evo) else Formulas.vidaJogador(d.nivel, evo, d.renascimentos)
+	local dano = if naArena then Formulas.danoArena(evo) else Formulas.danoJogador(d.nivel, evo, d.renascimentos)
+
+	local antigo = sessao.alvo
+	if antigo then
+		Combate.remover(antigo)
+	end
+	local modelo, hum, raiz = Construtor.criarViva(evo.visual, evo.escala, jogador.Name, vida, evo.velocidade)
+	hum.Health = math.max(1, vida * (fracaoVida or 1))
+	modelo:SetAttribute("Nivel", d.nivel)
+	modelo:SetAttribute("Apelido", jogador.DisplayName)
+	modelo:SetAttribute("Forma", evo.nome)
+	local base = onde or pontoNascimento(sessao)
+	modelo:PivotTo(base.Rotation + base.Position + Vector3.new(0, modelo:GetAttribute("AlturaRaiz") :: number + 0.3, 0))
+
+	local alvo: any
+	alvo = Combate.registrar({
+		modelo = modelo, hum = hum, raiz = raiz, raio = evo.escala * 1.1, tipo = "jogador", zona = sessao.zona,
+		jogador = jogador, evolucao = evo, danoBase = dano, velocidade = evo.velocidade,
+		invulneravelAte = os.clock() + 2.5,
+		aoMorrer = function(autor: any)
+			hum.Health = 0
+			sessao.alvo = nil
+			Combate.efeito("morte", raiz.Position, { raio = evo.escala * 2, cor = evo.visual.brilho })
+			Remotos.Efeito:FireClient(jogador, "morri", raiz.Position, {})
+			if sessao.zona == "arena" and Jogadores.aoMorrerNaArena then
+				Jogadores.aoMorrerNaArena(sessao, autor)
+			end
+			task.delay(3, function()
+				-- só renasce se ainda estiver no jogo e sem corpo novo
+				if Jogadores.sessoes[jogador] == sessao and not sessao.alvo then
+					Jogadores.criarCorpo(sessao)
+				end
+			end)
+		end,
+	})
+	sessao.alvo = alvo
+	-- botão "Reiniciar" do Roblox
+	hum.Died:Connect(function()
+		if not alvo.morto then
+			Combate.remover(alvo)
+			alvo.aoMorrer(nil)
+		end
+	end)
+
+	local corpoAntigo = jogador.Character
+	jogador.Character = modelo
+	modelo.Parent = workspace
+	pcall(function()
+		raiz:SetNetworkOwner(jogador)
+	end)
+	if corpoAntigo and corpoAntigo ~= modelo then
+		corpoAntigo:Destroy()
+	end
+end
+
+function Jogadores.mudarZona(sessao: any, zona: any, onde: CFrame?)
+	sessao.zona = zona
+	Jogadores.criarCorpo(sessao, onde)
+	Jogadores.enviarEstado(sessao)
+end
+
+function Jogadores.darXp(sessao: any, xp: number)
+	local d = sessao.dados
+	local antes = d.nivel
+	d.nivel, d.xp = Formulas.somarXp(d.nivel, d.xp, xp)
+	if d.nivel > antes then
+		local evo = Config.evolucoes[d.evolucao]
+		local alvo = sessao.alvo
+		if alvo then
+			alvo.modelo:SetAttribute("Nivel", d.nivel)
+			if sessao.zona ~= "arena" then
+				alvo.hum.MaxHealth = Formulas.vidaJogador(d.nivel, evo, d.renascimentos)
+				alvo.hum.Health = alvo.hum.MaxHealth
+				alvo.danoBase = Formulas.danoJogador(d.nivel, evo, d.renascimentos)
+			end
+			Combate.efeito("subiu", alvo.raiz.Position, { raio = evo.escala * 2.5, cor = Color3.fromRGB(255, 225, 90) })
+		end
+		Remotos.avisar(sessao.jogador, "Nível " .. d.nivel .. "!", "nivel")
+		for _, e in Formulas.proximasEvolucoes(d.evolucao) do
+			if antes < e.nivel and d.nivel >= e.nivel then
+				Remotos.avisar(sessao.jogador, "Você já pode EVOLUIR!", "evolucao")
+				break
+			end
+		end
+	end
+	Jogadores.enviarEstado(sessao)
+end
+
+Inimigos.aoDerrotar = function(ia: any, vidaMaxima: number)
+	for jogador, dano in ia.contribuicoes do
+		local sessao = Jogadores.sessoes[jogador]
+		-- todos que ajudaram de verdade ganham a recompensa inteira
+		if sessao and dano >= vidaMaxima * 0.05 then
+			local d = sessao.dados
+			local xp = Formulas.xpRecebida(d.nivel, ia.nivel, ia.chefe, d.renascimentos)
+			if ia.chefe then
+				local chave = tostring(ia.indice)
+				local primeira = not d.chefes[chave]
+				d.chefes[chave] = true
+				Remotos.avisar(jogador, ia.nome .. " foi derrotado! +" .. xp .. " XP", "chefe")
+				local proximo = Config.mundos[ia.indice + 1]
+				if primeira and proximo then
+					Remotos.avisar(jogador, if d.nivel >= proximo.nivel then "Novo mundo liberado: " .. proximo.nome .. "!"
+						else "Alcance o nível " .. proximo.nivel .. " para entrar em " .. proximo.nome, "mundo")
+				elseif primeira then
+					Remotos.avisar(jogador, "Você venceu todos os mundos! No nível " .. Config.NIVEL_RENASCER .. " já pode RENASCER.", "mundo")
+				end
+			else
+				Remotos.Efeito:FireClient(jogador, "xp", ia.alvo.raiz.Position, { valor = xp })
+			end
+			Jogadores.darXp(sessao, xp)
+		end
+	end
+end
+
+-- PEDIDOS DO JOGADOR (tudo é conferido aqui no servidor) ----------------------
+local acoes: { [string]: (any, any) -> () } = {}
+
+function acoes.habilidade(sessao, id)
+	if sessao.alvo and type(id) == "string" then
+		Combate.usarHabilidade(sessao.alvo, id, sessao.recargas)
+	end
+end
+
+function acoes.evoluir(sessao, id)
+	local d = sessao.dados
+	if type(id) ~= "string" or sessao.zona == "arena" then
+		return
+	end
+	if not sessao.alvo then
+		Remotos.avisar(sessao.jogador, "Espere renascer para evoluir.", "erro")
+		return
+	end
+	if not Formulas.podeEvoluir(d.evolucao, id, d.nivel) then
+		return
+	end
+	d.evolucao = id
+	local alvo = sessao.alvo
+	local p = alvo.raiz.CFrame
+	local altura = alvo.modelo:GetAttribute("AlturaRaiz") :: number
+	Jogadores.criarCorpo(sessao, p.Rotation + Vector3.new(p.X, math.max(0, p.Y - altura), p.Z))
+	local evo = Config.evolucoes[id]
+	Combate.efeito("evolucao", sessao.alvo.raiz.Position, { raio = evo.escala * 4, cor = evo.visual.brilho })
+	Remotos.avisar(sessao.jogador, "Você evoluiu para " .. evo.nome .. "!", "evolucao")
+	Jogadores.enviarEstado(sessao)
+end
+
+function acoes.viajar(sessao, indice)
+	local d = sessao.dados
+	if type(indice) ~= "number" or not Config.mundos[indice] or sessao.zona == "arena" or not sessao.alvo then
+		return
+	end
+	local mundo = Config.mundos[indice]
+	if not Formulas.mundoLiberado(indice, d.nivel, d.chefes) then
+		Remotos.avisar(sessao.jogador, "Bloqueado: chegue ao nível " .. mundo.nivel .. " e derrote " .. Config.mundos[indice - 1].chefe.nome, "erro")
+		return
+	end
+	d.mundo = indice
+	Jogadores.mudarZona(sessao, indice)
+	Remotos.avisar(sessao.jogador, mundo.nome, "mundo")
+end
+Jogadores.viajar = acoes.viajar
+
+function acoes.renascer(sessao)
+	local d = sessao.dados
+	if sessao.zona == "arena" or not Formulas.podeRenascer(d.nivel, d.chefes) then
+		return
+	end
+	d.renascimentos += 1
+	d.nivel, d.xp, d.evolucao, d.chefes, d.mundo = 1, 0, "gosma", {}, 1
+	Jogadores.mudarZona(sessao, 1)
+	Remotos.avisar(sessao.jogador, "Você renasceu! Bônus permanente: +" .. d.renascimentos * Config.BONUS_RENASCER * 100 .. "%", "evolucao")
+end
+
+Jogadores.acoes = acoes
+
+function Jogadores.entrar(jogador: Player)
+	local placar = Instance.new("Folder")
+	placar.Name = "leaderstats"
+	for _, nome in { "Nível", "Troféus" } do
+		local v = Instance.new("IntValue")
+		v.Name = nome
+		v.Parent = placar
+	end
+	placar.Parent = jogador
+	local dados, seguro = Dados.carregar(jogador)
+	if jogador.Parent ~= Players then
+		return -- saiu enquanto carregava
+	end
+	-- nunca deixa alguém preso num mundo que não liberou
+	if not Formulas.mundoLiberado(dados.mundo, dados.nivel, dados.chefes) then
+		dados.mundo = 1
+	end
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, zona = dados.mundo, recargas = {}, pedidos = 0 }
+	Jogadores.sessoes[jogador] = sessao
+	Jogadores.criarCorpo(sessao)
+	Jogadores.enviarEstado(sessao)
+	if not seguro then
+		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")
+	end
+end
+
+function Jogadores.sair(jogador: Player)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao then
+		return
+	end
+	Jogadores.sessoes[jogador] = nil
+	if sessao.alvo then
+		Combate.remover(sessao.alvo)
+		sessao.alvo.modelo:Destroy()
+		sessao.alvo = nil
+	end
+	Dados.salvar(jogador, sessao.dados, sessao.seguro)
+end
+
+-- Regeneração, limites do mapa e portais (4x por segundo)
+function Jogadores.atualizar(dt: number)
+	local agora = os.clock()
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		local alvo = sessao.alvo
+		if not alvo or alvo.morto then
+			continue
+		end
+		if sessao.zona ~= "arena" and alvo.hum.Health < alvo.hum.MaxHealth then
+			local taxa = if agora - alvo.ultimoDano > 5 then 0.08 else 0.01
+			alvo.hum.Health = math.min(alvo.hum.MaxHealth, alvo.hum.Health + alvo.hum.MaxHealth * taxa * dt)
+		end
+		local centro = if sessao.zona == "arena" then Config.CENTRO_ARENA else Config.centroMundo(sessao.zona)
+		local limite = if sessao.zona == "arena" then Config.arena.raio + 15 else Config.TAMANHO_MUNDO / 2 + 15
+		local p = alvo.raiz.Position - centro
+		if p.Y < -15 or p.Y > 250 or math.abs(p.X) > limite or math.abs(p.Z) > limite then
+			local volta = if sessao.zona == "arena" then centro else Config.nascimento(sessao.zona)
+			alvo.modelo:PivotTo(CFrame.new(volta + Vector3.new(0, alvo.modelo:GetAttribute("AlturaRaiz") + 1, 0)))
+		elseif sessao.zona ~= "arena" then
+			-- portais ao lado do ponto de partida: esquerda volta, direita avança
+			local passo = 0
+			if math.abs(p.Z - 185) < 9 then
+				if math.abs(p.X - 45) < 8 then passo = 1 elseif math.abs(p.X + 45) < 8 then passo = -1 end
+			end
+			if passo ~= 0 and agora > (sessao.proximoPortal or 0) and Config.mundos[sessao.zona + passo] then
+				sessao.proximoPortal = agora + 3
+				acoes.viajar(sessao, sessao.zona + passo)
+			end
+		end
+	end
+end
+
+return Jogadores
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
+        <Properties>
+          <string name="Name">Mundos</string>
+          <string name="Source"><![CDATA[-- MUNDOS: constrói os cenários por código quando o servidor liga.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Mundos = {}
+
+local pasta: Folder
+
+local function parte(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = nome
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Size = tamanho
+	p.CFrame = cf
+	p.Color = cor
+	p.Material = material
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if forma then
+		p.Shape = forma
+	end
+	p.Parent = pai
+	return p
+end
+
+local DEITADO = CFrame.Angles(0, 0, math.pi / 2) -- cilindros do Roblox apontam para o eixo X
+local M = Enum.Material
+
+local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
+	cogumelo = function(pai, cf, s, cor)
+		parte(pai, "Caule", Vector3.new(7 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(0, 3.5 * s, 0) * DEITADO, Color3.fromRGB(235, 225, 200), M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(pai, "Chapeu", Vector3.new(2 * s, 8 * s, 8 * s), cf * CFrame.new(0, 7.5 * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(pai, "Topo", Vector3.new(1.4 * s, 5.4 * s, 5.4 * s), cf * CFrame.new(0, 9 * s, 0) * DEITADO, cor:Lerp(Color3.new(1, 1, 1), 0.2), M.SmoothPlastic, Enum.PartType.Cylinder)
+	end,
+	arvore = function(pai, cf, s, cor)
+		parte(pai, "Tronco", Vector3.new(16 * s, 2.4 * s, 2.4 * s), cf * CFrame.new(0, 8 * s, 0) * DEITADO, Color3.fromRGB(80, 58, 42), M.Wood, Enum.PartType.Cylinder)
+		for k = 0, 2 do
+			local d = (13 - k * 3.2) * s
+			parte(pai, "Folhas", Vector3.new(d, d, d), cf * CFrame.new(0, (13 + k * 5) * s, 0), cor:Lerp(Color3.new(0, 0, 0), 0.2 - k * 0.1), M.Grass, Enum.PartType.Ball)
+		end
+	end,
+	cacto = function(pai, cf, s, cor)
+		parte(pai, "Cacto", Vector3.new(11 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 5.5 * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+		for _, l in { -1, 1 } do
+			parte(pai, "Braco", Vector3.new(3.6 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 2 * s, (5 + l) * s, 0), cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+			parte(pai, "Braco", Vector3.new(4 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 3.6 * s, (6.4 + l) * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+		end
+	end,
+	cristal = function(pai, cf, s, cor)
+		for k = 0, 3 do
+			local a = k * 1.7
+			local h = (12 - k * 2) * s
+			local c = parte(pai, "Cristal", Vector3.new(2 * s, h, 2 * s), cf * CFrame.new(math.cos(a) * k * s, h * 0.4, math.sin(a) * k * s) * CFrame.Angles(math.sin(a) * 0.12 * k, a, -math.cos(a) * 0.12 * k), cor, M.Glass)
+			c.Transparency = 0.25
+		end
+	end,
+	lava = function(pai, cf, s, cor)
+		parte(pai, "Poca", Vector3.new(0.3, 16 * s, 16 * s), cf * CFrame.new(0, 0.12, 0) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
+		for k = 0, 2 do
+			local a = k * 2.2
+			parte(pai, "Rocha", Vector3.new(4 * s, (7 + k * 3) * s, 4 * s), cf * CFrame.new(math.cos(a) * 8 * s, 2.5 * s, math.sin(a) * 8 * s) * CFrame.Angles(0.15, a, 0.12), Color3.fromRGB(45, 36, 38), M.Basalt)
+		end
+	end,
+	obelisco = function(pai, cf, s, cor)
+		parte(pai, "Obelisco", Vector3.new(3 * s, 16 * s, 3 * s), cf * CFrame.new(0, 7 * s, 0) * CFrame.Angles(0.06, 0, 0.08), Color3.fromRGB(35, 26, 60), M.Slate)
+		parte(pai, "Runa", Vector3.new(3.2 * s, 1 * s, 3.2 * s), cf * CFrame.new(0, 10 * s, 0) * CFrame.Angles(0.06, 0, 0.08), cor, M.Neon)
+		parte(pai, "Orbe", Vector3.new(2.6 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 18.5 * s, 0), cor, M.Neon, Enum.PartType.Ball)
+	end,
+}
+
+local function placa(pai: Instance, texto: string, cf: CFrame, cor: Color3)
+	local p = parte(pai, "Placa", Vector3.new(1, 1, 1), cf, cor, M.SmoothPlastic)
+	p.Transparency = 1
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromScale(26, 5)
+	g.MaxDistance = 260
+	g.LightInfluence = 0
+	g.Parent = p
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = texto
+	t.TextColor3 = cor
+	t.TextStrokeTransparency = 0.2
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Parent = g
+end
+
+local function portal(pai: Instance, pos: Vector3, texto: string, cor: Color3)
+	parte(pai, "Portal", Vector3.new(1, 17, 17), CFrame.new(pos + Vector3.new(0, 8.5, 0)) * CFrame.Angles(0, math.pi / 2, 0), cor, M.Neon, Enum.PartType.Cylinder).Transparency = 0.35
+	for k = 0, 11 do
+		local a = k / 12 * math.pi * 2
+		parte(pai, "Aro", Vector3.new(4.8, 2.6, 2.6), CFrame.new(pos + Vector3.new(math.cos(a) * 9, 8.5 + math.sin(a) * 9, 0)) * CFrame.Angles(0, 0, a + math.pi / 2), Color3.fromRGB(70, 66, 80), M.Slate)
+	end
+	placa(pai, texto, CFrame.new(pos + Vector3.new(0, 22, 0)), Color3.new(1, 1, 1))
+end
+
+local function parede(pai: Instance, tamanho: Vector3, pos: Vector3)
+	local p = parte(pai, "Limite", tamanho, CFrame.new(pos), Color3.new(), M.SmoothPlastic)
+	p.Transparency = 1
+	p.CanCollide = true
+end
+
+local function construirMundo(i: number)
+	local info = Config.mundos[i]
+	local centro = Config.centroMundo(i)
+	local tam = Config.TAMANHO_MUNDO
+	local meio = tam / 2
+	local sorte = Random.new(1000 + i)
+	local m = Instance.new("Model")
+	m.Name = "Mundo" .. i
+
+	local chao = parte(m, "Chao", Vector3.new(tam + 160, 20, tam + 160), CFrame.new(centro - Vector3.new(0, 10, 0)), info.chao, info.material)
+	chao.CanCollide = true
+	chao.CanQuery = true
+
+	-- limites invisíveis + morros em volta
+	for _, l in { -1, 1 } do
+		parede(m, Vector3.new(4, 240, tam), centro + Vector3.new(l * (meio + 2), 110, 0))
+		parede(m, Vector3.new(tam, 240, 4), centro + Vector3.new(0, 110, l * (meio + 2)))
+	end
+	for k = 0, 43 do
+		local a = k / 44 * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local escala = (meio + 42) / math.max(math.abs(dir.X), math.abs(dir.Z))
+		local h = sorte:NextNumber(38, 85)
+		parte(m, "Morro", Vector3.new(sorte:NextNumber(40, 58), h, sorte:NextNumber(40, 58)),
+			CFrame.new(centro + dir * escala + Vector3.new(0, h * 0.3, 0)) * CFrame.Angles(sorte:NextNumber(-0.2, 0.2), sorte:NextNumber(0, 3), sorte:NextNumber(-0.2, 0.2)),
+			info.chao:Lerp(Color3.new(0, 0, 0), sorte:NextNumber(0.15, 0.4)), info.material)
+	end
+
+	-- trilha do ponto de partida até o chefe
+	for k = 0, 17 do
+		local d = sorte:NextNumber(12, 18)
+		parte(m, "Trilha", Vector3.new(0.2, d, d), CFrame.new(centro + Vector3.new(math.sin(k * 0.7) * 14, 0.05 + k * 0.002, 140 - k * 12.5)) * DEITADO, info.chao:Lerp(Color3.new(1, 1, 1), 0.13), info.material, Enum.PartType.Cylinder)
+	end
+
+	-- enfeites do tema
+	local criados = 0
+	for _ = 1, 400 do
+		if criados >= 60 then
+			break
+		end
+		local x, z = sorte:NextNumber(-meio + 12, meio - 12), sorte:NextNumber(-meio + 12, meio - 12)
+		local longeTrilha = math.abs(x) > 28
+		local longeChefe = Vector2.new(x, z + 130).Magnitude > 58
+		local longePortal = z < 135 or math.abs(x) > 75
+		if longeTrilha and longeChefe and longePortal then
+			criados += 1
+			enfeites[info.enfeite](m, CFrame.new(centro + Vector3.new(x, 0, z)) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.5), info.enfeiteCor)
+		end
+	end
+
+	-- ninho do chefe
+	local ninho = Config.posicaoChefe(i)
+	parte(m, "Ninho", Vector3.new(0.4, 104, 104), CFrame.new(ninho + Vector3.new(0, 0.12, 0)) * DEITADO, info.chao:Lerp(Color3.new(0, 0, 0), 0.45), M.Slate, Enum.PartType.Cylinder)
+	for k = 0, 13 do
+		local a = k / 14 * math.pi * 2
+		if math.abs(a - math.pi / 2) > 0.35 then -- deixa a entrada aberta
+			local h = sorte:NextNumber(10, 22)
+			parte(m, "Pilar", Vector3.new(5, h, 5), CFrame.new(ninho + Vector3.new(math.cos(a) * 53, h * 0.4, math.sin(a) * 53)) * CFrame.Angles(math.sin(a) * 0.18, -a, 0), Color3.fromRGB(70, 65, 75), M.Slate)
+			parte(m, "Chama", Vector3.new(2.6, 2.6, 2.6), CFrame.new(ninho + Vector3.new(math.cos(a) * 52, h * 0.9 + 3, math.sin(a) * 52)), info.chefe.visual.brilho, M.Neon, Enum.PartType.Ball)
+		end
+	end
+	placa(m, "CHEFÃO: " .. info.chefe.nome, CFrame.new(ninho + Vector3.new(0, 34, 50)), Color3.fromRGB(255, 90, 80))
+
+	-- ponto de partida e portais
+	parte(m, "Partida", Vector3.new(0.4, 34, 34), CFrame.new(Config.nascimento(i) + Vector3.new(0, 0.1, 0)) * DEITADO, info.enfeiteCor, M.SmoothPlastic, Enum.PartType.Cylinder)
+	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 20, 192)), Color3.new(1, 1, 1))
+	local seguinte, anterior = Config.mundos[i + 1], Config.mundos[i - 1]
+	if seguinte then
+		portal(m, centro + Vector3.new(45, 0, 185), seguinte.nome .. " (nível " .. seguinte.nivel .. ")", seguinte.enfeiteCor)
+	end
+	if anterior then
+		portal(m, centro + Vector3.new(-45, 0, 185), "Voltar: " .. anterior.nome, anterior.enfeiteCor)
+	end
+	m.Parent = pasta
+end
+
+local function construirArena()
+	local c, r = Config.CENTRO_ARENA, Config.arena.raio
+	local m = Instance.new("Model")
+	m.Name = "Arena"
+	local base = parte(m, "Base", Vector3.new(r * 2 + 120, 20, r * 2 + 120), CFrame.new(c - Vector3.new(0, 10, 0)), Color3.fromRGB(70, 60, 85), M.Slate)
+	base.CanCollide = true
+	base.CanQuery = true
+	parte(m, "Piso", Vector3.new(0.3, r * 2, r * 2), CFrame.new(c + Vector3.new(0, 0.1, 0)) * DEITADO, Color3.fromRGB(205, 175, 125), M.Sand, Enum.PartType.Cylinder)
+	parte(m, "Marca", Vector3.new(0.3, 40, 40), CFrame.new(c + Vector3.new(0, 0.16, 0)) * DEITADO, Color3.fromRGB(180, 60, 60), M.Slate, Enum.PartType.Cylinder)
+	local lados = 28
+	for k = 0, lados - 1 do
+		local a = k / lados * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local larg = 2 * math.pi * r / lados + 3
+		-- barreira que segura os lutadores
+		local b = parte(m, "Barreira", Vector3.new(larg, 220, 4), CFrame.lookAt(c + dir * (r + 2) + Vector3.new(0, 110, 0), c + Vector3.new(0, 110, 0)), Color3.new(), M.SmoothPlastic)
+		b.Transparency = 1
+		b.CanCollide = true
+		for andar = 0, 2 do
+			parte(m, "Arquibancada", Vector3.new(larg + andar * 3, 10 + andar * 9, 11), CFrame.lookAt(c + dir * (r + 9 + andar * 11) + Vector3.new(0, 5 + andar * 4.5, 0), c + Vector3.new(0, 5 + andar * 4.5, 0)),
+				Color3.fromRGB(120, 105, 135):Lerp(Color3.fromRGB(60, 50, 80), andar / 3), M.Brick)
+		end
+		if k % 4 == 0 then
+			parte(m, "Torre", Vector3.new(6, 48, 6), CFrame.new(c + dir * (r + 42) + Vector3.new(0, 24, 0)), Color3.fromRGB(75, 62, 95), M.Slate)
+			parte(m, "Tocha", Vector3.new(6, 6, 6), CFrame.new(c + dir * (r + 42) + Vector3.new(0, 52, 0)), Color3.fromRGB(255, 150, 50), M.Neon, Enum.PartType.Ball)
+		end
+	end
+	m.Parent = pasta
+end
+
+function Mundos.construir()
+	pasta = Instance.new("Folder")
+	pasta.Name = "Mundos"
+	for i = 1, #Config.mundos do
+		construirMundo(i)
+	end
+	construirArena()
+	pasta.Parent = workspace
+	local chaoPadrao = workspace:FindFirstChild("Baseplate")
+	if chaoPadrao then
+		chaoPadrao:Destroy()
+	end
+end
+
+return Mundos
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="15">
+        <Properties>
+          <string name="Name">Principal</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- PRINCIPAL: liga tudo na ordem certa.
+local Players = game:GetService("Players")
+local PhysicsService = game:GetService("PhysicsService")
+
+Players.CharacterAutoLoads = false
+PhysicsService:RegisterCollisionGroup("Criaturas")
+PhysicsService:CollisionGroupSetCollidable("Criaturas", "Criaturas", false)
+
+local Remotos = require(script.Parent.Remotos)
+local Mundos = require(script.Parent.Mundos)
+local Combate = require(script.Parent.Combate)
+local Inimigos = require(script.Parent.Inimigos)
+local Jogadores = require(script.Parent.Jogadores)
+local Arena = require(script.Parent.Arena)
+local Dados = require(script.Parent.Dados)
+
+Mundos.construir()
+
+Players.PlayerAdded:Connect(Jogadores.entrar)
+for _, jogador in Players:GetPlayers() do
+	task.spawn(Jogadores.entrar, jogador)
+end
+Players.PlayerRemoving:Connect(function(jogador)
+	Arena.sair(jogador)
+	Jogadores.sair(jogador)
+end)
+
+Remotos.Acao.OnServerEvent:Connect(function(jogador, nome, valor)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao or type(nome) ~= "string" then
+		return
+	end
+	-- limite de pedidos por segundo contra trapaças
+	sessao.pedidos += 1
+	if sessao.pedidos > 40 then
+		return
+	end
+	if nome == "pronto" then
+		Jogadores.enviarEstado(sessao)
+		return
+	end
+	local acao = Jogadores.acoes[nome]
+	if acao then
+		acao(sessao, valor)
+	end
+end)
+
+Arena.iniciar()
+
+-- um erro em um ciclo nunca deve parar o jogo inteiro
+local function repetir(intervalo: number, funcao: (number) -> ())
+	task.spawn(function()
+		while true do
+			local dt = task.wait(intervalo)
+			local ok, erro = pcall(funcao, dt)
+			if not ok then
+				warn("[Jogo]", erro)
+			end
+		end
+	end)
+end
+repetir(0.15, Inimigos.atualizar)
+repetir(0.1, Combate.atualizar)
+repetir(0.25, Jogadores.atualizar)
+repetir(1, function()
+	for _, sessao in Jogadores.sessoes do
+		sessao.pedidos = 0
+	end
+end)
+repetir(90, function()
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		task.spawn(Dados.salvar, jogador, sessao.dados, sessao.seguro)
+	end
+end)
+
+game:BindToClose(function()
+	local faltam = 0
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		faltam += 1
+		task.spawn(function()
+			Dados.salvar(jogador, sessao.dados, sessao.seguro)
+			faltam -= 1
+		end)
+	end
+	local limite = os.clock() + 25
+	while faltam > 0 and os.clock() < limite do
+		task.wait(0.1)
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="16">
+        <Properties>
+          <string name="Name">Remotos</string>
+          <string name="Source"><![CDATA[-- Canais de comunicação servidor <-> cliente
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Remotos"
+local function evento(nome: string): RemoteEvent
+	local r = Instance.new("RemoteEvent")
+	r.Name = nome
+	r.Parent = pasta
+	return r
+end
+
+local Remotos = {
+	Estado = evento("Estado"), -- servidor -> cliente: progresso do jogador
+	Aviso = evento("Aviso"), -- servidor -> cliente: mensagem na tela
+	Efeito = evento("Efeito"), -- servidor -> cliente: efeitos visuais
+	Acao = evento("Acao"), -- cliente -> servidor: pedidos do jogador
+}
+pasta.Parent = ReplicatedStorage
+
+function Remotos.avisar(jogador: Player, texto: string, tipo: string?)
+	Remotos.Aviso:FireClient(jogador, texto, tipo or "info")
+end
+return Remotos
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="17">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="18">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="19">
+        <Properties>
+          <string name="Name">Cliente</string>
+        </Properties>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">Ambiente</string>
+            <string name="Source"><![CDATA[-- AMBIENTE: céu, luz e neblina de cada mundo.
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Ambiente = {}
+
+local atmosfera: Atmosphere
+
+function Ambiente.iniciar()
+	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosfera.Parent = Lighting
+	local brilho = Instance.new("BloomEffect")
+	brilho.Intensity = 0.5
+	brilho.Size = 20
+	brilho.Threshold = 1.4
+	brilho.Parent = Lighting
+end
+
+function Ambiente.mudar(zona: any)
+	local cor, hora, neblina = Color3.fromRGB(190, 150, 200), 18, 0.25
+	local mundo = Config.mundos[zona]
+	if mundo then
+		cor, hora, neblina = mundo.ceu, mundo.hora, mundo.neblina
+	end
+	Lighting.ClockTime = hora
+	local ambiente = Color3.fromRGB(95, 95, 105):Lerp(cor, 0.35)
+	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = cor, Decay = cor:Lerp(Color3.new(0, 0, 0), 0.4), Density = neblina, Haze = 1.5 }):Play()
+end
+
+return Ambiente
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="21">
+          <Properties>
+            <string name="Name">Animacao</string>
+            <string name="Source"><![CDATA[-- ANIMAÇÃO: mexe pernas, asas, cauda e braços de todas as criaturas por código.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Animacao = {}
+
+local criaturas: { [Model]: any } = {}
+
+local function texto(pai: Instance, y: number, altura: number, cor: Color3): TextLabel
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Position = UDim2.fromScale(0, y)
+	t.Size = UDim2.fromScale(1, altura)
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.TextColor3 = cor
+	t.TextStrokeTransparency = 0.3
+	t.Parent = pai
+	return t
+end
+
+-- Nome, nível e barra de vida em cima da criatura
+local function criarPlaca(modelo: Model, raiz: BasePart): any
+	local escala = modelo:GetAttribute("Escala") :: number
+	local g = Instance.new("BillboardGui")
+	g.Name = "Placa"
+	g.Adornee = raiz
+	g.Size = UDim2.new(3 + escala * 1.2, 40, 1 + escala * 0.35, 14)
+	g.StudsOffsetWorldSpace = Vector3.new(0, (modelo:GetAttribute("Altura") :: number) * 0.75 + 1, 0)
+	g.MaxDistance = if modelo:GetAttribute("Chefe") then 220 else 95
+	g.LightInfluence = 0
+	local inimigo = modelo:GetAttribute("Inimigo") == true
+	local nome = texto(g, 0, 0.62, if inimigo then Color3.fromRGB(255, 215, 205) else Color3.fromRGB(160, 225, 255))
+	local fundo = Instance.new("Frame")
+	fundo.Size = UDim2.fromScale(0.9, 0.24)
+	fundo.Position = UDim2.fromScale(0.05, 0.68)
+	fundo.BackgroundColor3 = Color3.fromRGB(25, 20, 30)
+	fundo.BorderSizePixel = 0
+	fundo.Parent = g
+	local barra = Instance.new("Frame")
+	barra.Size = UDim2.fromScale(1, 1)
+	barra.BorderSizePixel = 0
+	barra.BackgroundColor3 = if inimigo then Color3.fromRGB(235, 75, 70) else Color3.fromRGB(90, 200, 255)
+	barra.Parent = fundo
+	g.Parent = modelo
+	return { nome = nome, barra = barra }
+end
+
+local function adicionar(modelo: Instance)
+	if not modelo:IsA("Model") or criaturas[modelo] then
+		return
+	end
+	local raiz = modelo:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	local hum = modelo:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not raiz or not hum or not modelo.Parent then
+		return
+	end
+	local minha = not modelo:GetAttribute("Inimigo") and modelo.Name == Players.LocalPlayer.Name
+	criaturas[modelo] = {
+		raiz = raiz, hum = hum, juntas = {}, fase = math.random() * 6, golpe = 0, tipoGolpe = "golpe",
+		escala = modelo:GetAttribute("Escala") or 1, placa = if minha then nil else criarPlaca(modelo, raiz),
+	}
+	local c = criaturas[modelo]
+	local function guardar(d: Instance)
+		if d:IsA("Motor6D") then
+			c.juntas[d] = { base = d.C0, tipo = d.Name:match("^%a+"), n = tonumber(d.Name:match("%d+$")) or 0 }
+		end
+	end
+	for _, d in modelo:GetDescendants() do
+		guardar(d)
+	end
+	modelo.DescendantAdded:Connect(guardar)
+	modelo:GetAttributeChangedSignal("GolpeN"):Connect(function()
+		c.golpe = 1
+		c.tipoGolpe = modelo:GetAttribute("Golpe") or "golpe"
+	end)
+end
+
+function Animacao.iniciar()
+	CollectionService:GetInstanceAddedSignal("Criatura"):Connect(adicionar)
+	CollectionService:GetInstanceRemovedSignal("Criatura"):Connect(function(m)
+		criaturas[m :: Model] = nil
+	end)
+	for _, m in CollectionService:GetTagged("Criatura") do
+		task.spawn(adicionar, m)
+	end
+
+	RunService.RenderStepped:Connect(function(dt)
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return
+		end
+		local foco = camera.CFrame.Position
+		for modelo, c in criaturas do
+			if (c.raiz.Position - foco).Magnitude > 230 then
+				continue
+			end
+			local v = c.raiz.AssemblyLinearVelocity
+			local rapidez = Vector3.new(v.X, 0, v.Z).Magnitude
+			local andando = math.clamp(rapidez / 6, 0, 1)
+			c.fase += dt * (2 + math.min(16, rapidez / c.escala * 1.1))
+			c.golpe = math.max(0, c.golpe - dt * 3.2)
+			local f = c.fase
+			local g = math.sin(c.golpe * math.pi) -- sobe e desce uma vez por golpe
+			local rugindo = c.tipoGolpe == "rugido" or c.tipoGolpe == "cataclismo"
+			for junta, j in c.juntas do
+				local n = j.n
+				local lado = if n % 2 == 1 then -1 else 1
+				local giro: CFrame
+				if j.tipo == "Perna" then
+					local fila = math.ceil(n / 2)
+					giro = CFrame.Angles(math.sin(f + (n % 2) * math.pi + fila * math.pi) * 0.65 * andando, 0, 0)
+				elseif j.tipo == "Asa" then
+					giro = CFrame.Angles(0, 0, lado * (math.sin(f * 0.8) * 0.3 + g * 0.6))
+				elseif j.tipo == "Cauda" then
+					giro = CFrame.Angles(0, math.sin(f * 0.6 - n * 0.6) * 0.16, 0)
+				elseif j.tipo == "Braco" then
+					giro = CFrame.Angles(math.sin(f + (n % 2) * math.pi) * -0.45 * andando + g * (if rugindo then 2.4 else 1.7), 0, 0)
+				elseif j.tipo == "Cabeca" then
+					giro = CFrame.new(0, math.sin(f * 0.5) * 0.04 * c.escala, -g * 0.5 * c.escala) * CFrame.Angles(if rugindo then g * 0.6 else -g * 0.35, 0, 0)
+				elseif j.tipo == "Mandibula" then
+					giro = CFrame.Angles(-g * 0.7 - 0.05, 0, 0)
+				else -- corpo: balança e respira
+					giro = CFrame.new(0, math.abs(math.sin(f)) * 0.08 * c.escala * andando, 0) * CFrame.Angles(0, 0, math.sin(f) * 0.05 * andando)
+				end
+				junta.C0 = j.base * giro
+			end
+			if c.placa then
+				c.placa.nome.Text = (modelo:GetAttribute("Apelido") or modelo.Name) .. "  Nv " .. tostring(modelo:GetAttribute("Nivel") or 1)
+				c.placa.barra.Size = UDim2.fromScale(math.clamp(c.hum.Health / math.max(1, c.hum.MaxHealth), 0, 1), 1)
+			end
+		end
+	end)
+end
+
+return Animacao
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="22">
+          <Properties>
+            <string name="Name">Efeitos</string>
+            <string name="Source"><![CDATA[-- EFEITOS: ondas, projéteis, números de dano, tremor de câmera e sons.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local Efeitos = {}
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Efeitos"
+pasta.Parent = workspace
+
+local DEITADO = CFrame.Angles(0, 0, math.pi / 2)
+local projeteis: { [number]: any } = {}
+local tremor = 0
+
+-- sons que já vêm com o Roblox (não dependem de permissão)
+local SONS = {
+	golpe = { "rbxasset://sounds/swordslash.wav", 0.35 },
+	onda = { "rbxasset://sounds/collide.wav", 0.8 },
+	projetil = { "rbxasset://sounds/Rocket shot.wav", 0.35 },
+	explosao = { "rbxasset://sounds/collide.wav", 0.6 },
+	rugido = { "rbxasset://sounds/bass.wav", 0.8 },
+	rastro = { "rbxasset://sounds/swordlunge.wav", 0.5 },
+	xp = { "rbxasset://sounds/electronicpingshort.wav", 0.25 },
+	subiu = { "rbxasset://sounds/victory.wav", 0.5 },
+	evolucao = { "rbxasset://sounds/victory.wav", 0.8 },
+}
+local function som(nome: string)
+	local s = SONS[nome]
+	if s then
+		local som_ = Instance.new("Sound")
+		som_.SoundId = s[1]
+		som_.Volume = s[2]
+		som_.PlaybackSpeed = 0.9 + math.random() * 0.2
+		som_.Parent = pasta
+		som_:Play()
+		Debris:AddItem(som_, 4)
+	end
+end
+
+local function parte(tamanho: Vector3, cf: CFrame, cor: Color3, forma: Enum.PartType, transparencia: number): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.CastShadow = false
+	p.Material = Enum.Material.Neon
+	p.Size = tamanho
+	p.CFrame = cf
+	p.Color = cor
+	p.Shape = forma
+	p.Transparency = transparencia
+	p.Parent = pasta
+	return p
+end
+
+local function sumir(p: Instance, tempo: number, metas: any)
+	TweenService:Create(p, TweenInfo.new(tempo, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), metas):Play()
+	Debris:AddItem(p, tempo + 0.05)
+end
+
+local function disco(pos: Vector3, raio: number, cor: Color3, tempo: number)
+	local p = parte(Vector3.new(0.4, 1, 1), CFrame.new(pos.X, 0.4, pos.Z) * DEITADO, cor, Enum.PartType.Cylinder, 0.35)
+	sumir(p, tempo, { Size = Vector3.new(0.4, raio * 2, raio * 2), Transparency = 1 })
+end
+
+local function esfera(pos: Vector3, raio: number, cor: Color3, tempo: number)
+	local p = parte(Vector3.one, CFrame.new(pos), cor, Enum.PartType.Ball, 0.3)
+	sumir(p, tempo, { Size = Vector3.one * raio * 2, Transparency = 1 })
+end
+
+local function faiscas(pos: Vector3, raio: number, cor: Color3, quantas: number)
+	for _ = 1, quantas do
+		local t = raio * (0.12 + math.random() * 0.15)
+		local p = parte(Vector3.one * t, CFrame.new(pos), cor, Enum.PartType.Ball, 0)
+		local dir = Vector3.new(math.random() - 0.5, math.random() * 0.8, math.random() - 0.5) * raio * 3
+		sumir(p, 0.5 + math.random() * 0.4, { Position = pos + dir, Size = Vector3.one * 0.05, Transparency = 0.6 })
+	end
+end
+
+local function numero(pos: Vector3, texto: string, cor: Color3, tamanho: number)
+	local p = parte(Vector3.one * 0.2, CFrame.new(pos + Vector3.new(math.random() - 0.5, 0, math.random() - 0.5) * 3), cor, Enum.PartType.Ball, 1)
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromOffset(160, tamanho)
+	g.AlwaysOnTop = true
+	g.LightInfluence = 0
+	g.Parent = p
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = texto
+	t.TextColor3 = cor
+	t.TextStrokeTransparency = 0.1
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Parent = g
+	TweenService:Create(t, TweenInfo.new(0.8), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+	sumir(p, 0.8, { Position = p.Position + Vector3.new(0, 5, 0) })
+end
+
+local function tremer(pos: Vector3, forca: number)
+	local camera = workspace.CurrentCamera
+	if camera then
+		local d = (camera.CFrame.Position - pos).Magnitude
+		tremor = math.min(1.2, tremor + forca * math.clamp(1 - d / 160, 0, 1))
+	end
+end
+
+local mostrar: { [string]: (Vector3, any) -> () } = {
+	golpe = function(pos, d)
+		esfera(pos, d.raio, d.cor, 0.18)
+	end,
+	numero = function(pos, d)
+		numero(pos, tostring(d.valor), if d.inimigo then Color3.fromRGB(255, 240, 130) else Color3.fromRGB(255, 90, 80), 34)
+	end,
+	xp = function(pos, d)
+		numero(pos + Vector3.new(0, 3, 0), "+" .. d.valor .. " XP", Color3.fromRGB(130, 255, 170), 38)
+	end,
+	onda = function(pos, d)
+		disco(pos, d.raio, d.cor, 0.45)
+		faiscas(Vector3.new(pos.X, 1, pos.Z), d.raio * 0.4, d.cor, 8)
+		tremer(pos, 0.5)
+	end,
+	perigo = function(pos, d)
+		local vermelho = Color3.fromRGB(255, 50, 40)
+		local borda = parte(Vector3.new(0.3, d.raio * 2, d.raio * 2), CFrame.new(pos.X, 0.3, pos.Z) * DEITADO, vermelho, Enum.PartType.Cylinder, 0.75)
+		Debris:AddItem(borda, d.duracao)
+		local dentro = parte(Vector3.new(0.4, 1, 1), CFrame.new(pos.X, 0.36, pos.Z) * DEITADO, vermelho, Enum.PartType.Cylinder, 0.5)
+		TweenService:Create(dentro, TweenInfo.new(d.duracao, Enum.EasingStyle.Linear), { Size = Vector3.new(0.4, d.raio * 2, d.raio * 2) }):Play()
+		Debris:AddItem(dentro, d.duracao)
+	end,
+	projetil = function(pos, d)
+		local p = parte(Vector3.one * d.raio * 1.6, CFrame.new(pos), d.cor, Enum.PartType.Ball, 0.05)
+		projeteis[d.id] = { peca = p, origem = pos, d = d, tempo = 0, rastro = 0 }
+	end,
+	explosao = function(pos, d)
+		local p = projeteis[d.id]
+		if p then
+			p.peca:Destroy()
+			projeteis[d.id] = nil
+		end
+		esfera(pos, d.raio, d.cor, 0.35)
+		faiscas(pos, d.raio * 0.6, d.cor, 8)
+		tremer(pos, 0.25)
+	end,
+	rastro = function(pos, d)
+		for i = 0, 5 do
+			esfera(pos + d.direcao * d.alcance * i / 5, d.raio * 1.2, d.cor, 0.3 + i * 0.05)
+		end
+	end,
+	rugido = function(pos, d)
+		for i = 1, 3 do
+			task.delay((i - 1) * 0.12, disco, pos, d.raio * i / 3, d.cor, 0.5)
+		end
+		tremer(pos, 0.7)
+	end,
+	cataclismo = function(pos, d)
+		disco(pos, d.raio, d.cor, 2.2)
+		for i = 1, 26 do
+			task.delay(i * 0.075, function()
+				local a, r = math.random() * math.pi * 2, math.sqrt(math.random()) * d.raio
+				local alvo = Vector3.new(pos.X + math.cos(a) * r, 0.5, pos.Z + math.sin(a) * r)
+				local m = parte(Vector3.one * 5, CFrame.new(alvo + Vector3.new(20, 70, 10)), d.cor, Enum.PartType.Ball, 0)
+				TweenService:Create(m, TweenInfo.new(0.35, Enum.EasingStyle.Linear), { Position = alvo }):Play()
+				task.delay(0.35, function()
+					m:Destroy()
+					esfera(alvo, 9, d.cor, 0.35)
+					tremer(alvo, 0.25)
+				end)
+			end)
+		end
+	end,
+	morte = function(pos, d)
+		esfera(pos, d.raio * 1.3, d.cor, 0.35)
+		faiscas(pos, d.raio, d.cor, 14)
+	end,
+	subiu = function(pos, d)
+		disco(pos, d.raio * 2, d.cor, 0.8)
+		faiscas(pos, d.raio, d.cor, 16)
+	end,
+	evolucao = function(pos, d)
+		local pilar = parte(Vector3.new(220, d.raio, d.raio), CFrame.new(pos + Vector3.new(0, 100, 0)) * DEITADO, d.cor, Enum.PartType.Cylinder, 0.2)
+		sumir(pilar, 1.3, { Size = Vector3.new(220, 0.1, 0.1), Transparency = 1 })
+		for i = 1, 3 do
+			task.delay((i - 1) * 0.2, disco, pos, d.raio * (1 + i * 0.4), d.cor, 0.9)
+		end
+		faiscas(pos, d.raio, d.cor, 26)
+		tremer(pos, 1)
+	end,
+	impulso = function(_, d)
+		local corpo = Players.LocalPlayer.Character
+		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart")
+		local centro = raiz and raiz:FindFirstChild("Centro")
+		if raiz and centro then
+			local forca = Instance.new("LinearVelocity")
+			forca.Attachment0 = centro :: Attachment
+			forca.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+			forca.PrimaryTangentAxis = Vector3.xAxis
+			forca.SecondaryTangentAxis = Vector3.zAxis
+			forca.PlaneVelocity = Vector2.new(d.direcao.X, d.direcao.Z) * d.velocidade
+			forca.MaxForce = math.huge
+			forca.Parent = raiz
+			Debris:AddItem(forca, d.duracao)
+		end
+	end,
+}
+
+function Efeitos.mostrar(tipo: string, pos: Vector3, dados: any)
+	local f = mostrar[tipo]
+	if f then
+		f(pos, dados)
+		som(tipo)
+	end
+end
+
+function Efeitos.iniciar()
+	RunService.RenderStepped:Connect(function(dt)
+		for id, p in projeteis do
+			p.tempo += dt
+			if p.tempo > p.d.duracao then
+				p.peca:Destroy()
+				projeteis[id] = nil
+			else
+				p.peca.CFrame = CFrame.new(p.origem + p.d.direcao * p.d.velocidade * p.tempo)
+				p.rastro += dt
+				if p.rastro > 0.04 then
+					p.rastro = 0
+					local r = parte(p.peca.Size * 0.7, p.peca.CFrame, p.d.cor, Enum.PartType.Ball, 0.5)
+					sumir(r, 0.3, { Size = Vector3.one * 0.1, Transparency = 1 })
+				end
+			end
+		end
+	end)
+	-- depois da câmera padrão, para o tremor aparecer
+	RunService:BindToRenderStep("Tremor", Enum.RenderPriority.Camera.Value + 1, function(dt)
+		if tremor > 0.01 then
+			tremor *= math.exp(-6 * dt)
+			local camera = workspace.CurrentCamera
+			camera.CFrame *= CFrame.new((math.random() - 0.5) * tremor * 1.5, (math.random() - 0.5) * tremor * 1.5, 0)
+		end
+	end)
+end
+
+return Efeitos
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="23">
+          <Properties>
+            <string name="Name">Interface</string>
+            <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
+local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
+local Config = require(Compartilhado:WaitForChild("Config"))
+local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Construtor = require(Compartilhado:WaitForChild("Construtor"))
+local Interface = {}
+
+local FUNDO = Color3.fromRGB(28, 24, 40)
+local FUNDO2 = Color3.fromRGB(46, 40, 64)
+local CLARO = Color3.fromRGB(245, 240, 255)
+local FRACO = Color3.fromRGB(175, 165, 200)
+local VERDE = Color3.fromRGB(80, 190, 110)
+local ROXO = Color3.fromRGB(125, 85, 230)
+local OURO = Color3.fromRGB(255, 205, 80)
+local VERMELHO = Color3.fromRGB(225, 70, 75)
+
+local tela: ScreenGui
+local estado: any
+local enviar: (string, any?) -> ()
+local ui: any = {}
+local recargas: { [string]: number } = {}
+local cartoes: { [string]: any } = {}
+local linhasMundos: { any } = {}
+local painelAberto: Frame?
+
+local function novo(classe: string, pai: Instance?, props: any): any
+	local i: any = Instance.new(classe :: any)
+	for k, v in props do
+		i[k] = v
+	end
+	if i:IsA("GuiObject") and props.BorderSizePixel == nil then
+		i.BorderSizePixel = 0
+	end
+	i.Parent = pai
+	return i
+end
+
+local function quadro(pai: Instance, pos: UDim2, tam: UDim2, cor: Color3, raio: number?): Frame
+	local f = novo("Frame", pai, { Position = pos, Size = tam, BackgroundColor3 = cor })
+	novo("UICorner", f, { CornerRadius = UDim.new(0, raio or 10) })
+	return f
+end
+
+local function rotulo(pai: Instance, texto: string, pos: UDim2, tam: UDim2, tamanho: number, cor: Color3?, alinhar: Enum.TextXAlignment?): TextLabel
+	return novo("TextLabel", pai, {
+		Text = texto, Position = pos, Size = tam, TextSize = tamanho, TextColor3 = cor or CLARO, BackgroundTransparency = 1,
+		Font = Enum.Font.FredokaOne, TextXAlignment = alinhar or Enum.TextXAlignment.Center, TextWrapped = true,
+	})
+end
+
+local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: Color3, tamanho: number, aoClicar: () -> ()): TextButton
+	local b = novo("TextButton", pai, {
+		Text = texto, Position = pos, Size = tam, BackgroundColor3 = cor, TextSize = tamanho, TextColor3 = Color3.new(1, 1, 1),
+		Font = Enum.Font.FredokaOne, AutoButtonColor = true, TextWrapped = true,
+	})
+	novo("UICorner", b, { CornerRadius = UDim.new(0, 10) })
+	b.Activated:Connect(aoClicar)
+	return b
+end
+
+local function barra(pai: Instance, y: number, altura: number, cor: Color3): (Frame, TextLabel)
+	local f = quadro(pai, UDim2.new(0, 12, 0, y), UDim2.new(1, -24, 0, altura), Color3.fromRGB(15, 12, 22), 8)
+	local cheio = quadro(f, UDim2.new(), UDim2.fromScale(1, 1), cor, 8)
+	local t = rotulo(f, "", UDim2.new(), UDim2.fromScale(1, 1), altura - 5)
+	t.TextStrokeTransparency = 0.5
+	return cheio, t
+end
+
+local function abrir(painel: Frame?)
+	if painelAberto then
+		painelAberto.Visible = false
+	end
+	painelAberto = if painel ~= painelAberto then painel else nil
+	if painelAberto then
+		painelAberto.Visible = true
+	end
+end
+
+local function criarPainel(titulo: string, largura: number, altura: number): (Frame, ScrollingFrame)
+	local p = quadro(ui.escala, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(largura, altura), FUNDO, 16)
+	p.AnchorPoint = Vector2.new(0.5, 0.5)
+	p.Visible = false
+	p.Active = true
+	p.ZIndex = 5
+	novo("UIStroke", p, { Color = ROXO, Thickness = 3 })
+	rotulo(p, titulo, UDim2.fromOffset(20, 10), UDim2.new(1, -90, 0, 36), 28, nil, Enum.TextXAlignment.Left)
+	botao(p, "X", UDim2.new(1, -52, 0, 10), UDim2.fromOffset(40, 36), VERMELHO, 22, function()
+		abrir(nil)
+	end)
+	local rolagem = novo("ScrollingFrame", p, {
+		Position = UDim2.fromOffset(14, 56), Size = UDim2.new(1, -28, 1, -68), BackgroundTransparency = 1,
+		ScrollBarThickness = 8, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	})
+	return p, rolagem
+end
+
+---------------------------------------------------------------- EVOLUÇÕES
+local function miniatura(pai: Instance, evo: any): ViewportFrame
+	local v = novo("ViewportFrame", pai, {
+		Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 0, 88), BackgroundTransparency = 1,
+		Ambient = Color3.fromRGB(150, 145, 160), LightColor = Color3.new(1, 1, 1), LightDirection = Vector3.new(-0.4, -1, 0.7),
+	})
+	local modelo = Construtor.criar(evo.visual, 1, evo.id)
+	modelo.Parent = v
+	local camera = novo("Camera", v, { FieldOfView = 40 })
+	local altura = modelo:GetAttribute("Altura") :: number
+	local meio = Vector3.new(0, altura * 0.08, 0.2)
+	camera.CFrame = CFrame.lookAt(meio + Vector3.new(0.55, 0.3, -0.85).Unit * (5.5 + altura * 1.1), meio)
+	v.CurrentCamera = camera
+	return v
+end
+
+local function montarEvolucoes()
+	if next(cartoes) then
+		return
+	end
+	local y = 0
+	local function linha(titulo: string, cor: Color3, ids: { string })
+		rotulo(ui.listaEvo, titulo, UDim2.fromOffset(4, y), UDim2.new(1, -20, 0, 26), 18, cor, Enum.TextXAlignment.Left)
+		y += 30
+		for i, id in ids do
+			local evo = Config.evolucoes[id]
+			local c = quadro(ui.listaEvo, UDim2.fromOffset((i - 1) * 148, y), UDim2.fromOffset(140, 176), FUNDO2, 12)
+			local borda = novo("UIStroke", c, { Color = cor, Thickness = 2, Transparency = 0.6 })
+			local mini = miniatura(c, evo)
+			rotulo(c, evo.nome, UDim2.fromOffset(4, 92), UDim2.new(1, -8, 0, 36), 15)
+			local b = botao(c, "", UDim2.new(0, 8, 1, -40), UDim2.new(1, -16, 0, 32), VERDE, 15, function()
+				if estado and Formulas.podeEvoluir(estado.evolucao, id, estado.nivel) then
+					enviar("evoluir", id)
+					abrir(nil)
+				end
+			end)
+			cartoes[id] = { botao = b, borda = borda, mini = mini, evo = evo }
+		end
+		y += 186
+	end
+	linha("Começo da jornada", CLARO, { "gosma", "larva", "lagarto" })
+	for _, l in Config.ordemLinhagens do
+		local info = Config.linhagens[l]
+		linha("Linhagem " .. info.nome .. ": " .. info.passiva, info.cor, { l .. 1, l .. 2, l .. 3, l .. 4, l .. 5 })
+	end
+end
+
+local function atualizarEvolucoes()
+	if not estado then
+		return
+	end
+	local atual = Config.evolucoes[estado.evolucao]
+	for id, c in cartoes do
+		local evo = c.evo
+		local texto, cor, apagado = "Nível " .. evo.nivel, Color3.fromRGB(80, 74, 100), false
+		if id == estado.evolucao then
+			texto, cor = "VOCÊ", ROXO
+		elseif Formulas.podeEvoluir(estado.evolucao, id, estado.nivel) then
+			texto, cor = "EVOLUIR!", VERDE
+		elseif evo.estagio < atual.estagio and (not evo.linhagem or evo.linhagem == atual.linhagem) then
+			texto = "Superada"
+		elseif atual.linhagem and evo.linhagem and evo.linhagem ~= atual.linhagem then
+			texto, apagado = "Outro caminho", true
+		end
+		c.botao.Text = texto
+		c.botao.BackgroundColor3 = cor
+		c.borda.Transparency = if id == estado.evolucao or cor == VERDE then 0 else 0.7
+		c.mini.ImageTransparency = if apagado then 0.65 else 0
+	end
+end
+
+---------------------------------------------------------------- MUNDOS
+local function montarMundos()
+	for i, m in Config.mundos do
+		local f = quadro(ui.listaMundos, UDim2.fromOffset(0, (i - 1) * 74), UDim2.new(1, -14, 0, 66), FUNDO2, 12)
+		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), m.chao:Lerp(m.enfeiteCor, 0.35), 25)
+		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
+		rotulo(f, m.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, Enum.TextXAlignment.Left)
+		local detalhe = rotulo(f, "", UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, Enum.TextXAlignment.Left)
+		local b = botao(f, "", UDim2.new(1, -150, 0, 14), UDim2.fromOffset(138, 38), VERDE, 17, function()
+			enviar("viajar", i)
+			if estado and Formulas.mundoLiberado(i, estado.nivel, estado.chefes) then
+				abrir(nil)
+			end
+		end)
+		linhasMundos[i] = { botao = b, detalhe = detalhe }
+	end
+end
+
+local function atualizarMundos()
+	for i, l in linhasMundos do
+		local m = Config.mundos[i]
+		local livre = Formulas.mundoLiberado(i, estado.nivel, estado.chefes)
+		local venceu = estado.chefes[tostring(i)]
+		l.detalhe.Text = "Nível " .. m.niveis[1] .. " a " .. m.niveis[2] .. "  |  " .. (if venceu then "Chefão derrotado" else "Chefão: " .. m.chefe.nome)
+		if estado.zona == i then
+			l.botao.Text, l.botao.BackgroundColor3 = "Você está aqui", ROXO
+		elseif livre then
+			l.botao.Text, l.botao.BackgroundColor3 = "Viajar", VERDE
+		else
+			l.botao.Text = if estado.nivel < m.nivel then "Nível " .. m.nivel else "Vença o chefão"
+			l.botao.BackgroundColor3 = Color3.fromRGB(80, 74, 100)
+		end
+	end
+end
+
+---------------------------------------------------------------- HABILIDADES
+function Interface.usar(id: string)
+	if not estado then
+		return
+	end
+	local hab = Config.habilidades[id]
+	local agora = os.clock()
+	if Config.evolucoes[estado.evolucao].estagio < hab.estagio or agora < (recargas[id] or 0) then
+		return
+	end
+	local corpo = Players.LocalPlayer.Character
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 then
+		return
+	end
+	recargas[id] = agora + hab.recarga
+	enviar("habilidade", id)
+end
+
+local function montarHabilidades()
+	local toque = UserInputService.TouchEnabled
+	local n = #Config.ordemHabilidades
+	local faixa = novo("Frame", ui.escala, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -14), Size = UDim2.fromOffset(n * 86 - 8, 78), BackgroundTransparency = 1,
+	})
+	ui.habilidades = {}
+	for i, id in Config.ordemHabilidades do
+		local hab = Config.habilidades[id]
+		local b = botao(faixa, "", UDim2.fromOffset((i - 1) * 86, 0), UDim2.fromOffset(78, 78), FUNDO2, 14, function()
+			Interface.usar(id)
+		end)
+		b.ClipsDescendants = true
+		local borda = novo("UIStroke", b, { Color = ROXO, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		local sombra = novo("Frame", b, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.45 })
+		local nome = rotulo(b, "", UDim2.fromOffset(3, 24), UDim2.new(1, -6, 0, 34), 13)
+		rotulo(b, if toque then "" else hab.tecla, UDim2.fromOffset(6, 3), UDim2.new(1, -12, 0, 18), 13, OURO, Enum.TextXAlignment.Left)
+		local tempo = rotulo(b, "", UDim2.fromOffset(0, 58), UDim2.new(1, 0, 0, 18), 14, FRACO)
+		ui.habilidades[id] = { nome = nome, tempo = tempo, sombra = sombra, borda = borda, botao = b }
+	end
+end
+
+local function atualizarHabilidades()
+	local evo = Config.evolucoes[estado.evolucao]
+	for id, h in ui.habilidades do
+		local hab = Config.habilidades[id]
+		h.livre = evo.estagio >= hab.estagio
+		h.nome.Text = if h.livre then Formulas.nomeHabilidade(id, evo) else "Bloqueada"
+		h.nome.TextColor3 = if h.livre then CLARO else FRACO
+		h.borda.Color = if h.livre then (if evo.linhagem then Config.linhagens[evo.linhagem].cor else VERDE) else Color3.fromRGB(70, 65, 85)
+		h.tempo.Text = if h.livre then "" else "Forma " .. hab.estagio
+	end
+end
+
+---------------------------------------------------------------- AVISOS
+local CORES_AVISO = { nivel = OURO, evolucao = Color3.fromRGB(150, 255, 170), chefe = OURO, mundo = Color3.fromRGB(140, 215, 255), erro = Color3.fromRGB(255, 125, 115), arena = Color3.fromRGB(255, 165, 95) }
+local avisos: { TextLabel } = {}
+
+function Interface.avisar(texto: string, tipo: string)
+	if tipo == "contagem" then
+		ui.contagem.Text = texto
+		ui.contagem.TextTransparency = 0
+		ui.contagem.TextStrokeTransparency = 0
+		TweenService:Create(ui.contagem, TweenInfo.new(0.9), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		return
+	end
+	local t = rotulo(ui.avisos, texto, UDim2.new(), UDim2.new(1, 0, 0, 32), 25, CORES_AVISO[tipo] or CLARO)
+	t.TextStrokeTransparency = 0.2
+	t.LayoutOrder = math.floor(os.clock() * 100)
+	table.insert(avisos, t)
+	if #avisos > 4 then
+		table.remove(avisos, 1):Destroy()
+	end
+	task.delay(3.5, function()
+		if t.Parent then
+			TweenService:Create(t, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			task.wait(0.5)
+			local i = table.find(avisos, t)
+			if i then
+				table.remove(avisos, i)
+			end
+			t:Destroy()
+		end
+	end)
+end
+
+function Interface.morri()
+	Interface.avisar("Você foi derrotado! Renascendo em 3 segundos...", "erro")
+end
+
+---------------------------------------------------------------- ESTADO
+local function objetivo(): string
+	if estado.zona == "arena" then
+		return "Seja o último de pé!"
+	end
+	local opcoes = Formulas.proximasEvolucoes(estado.evolucao)
+	if opcoes[1] and estado.nivel >= opcoes[1].nivel then
+		return "Evolua para sua próxima forma!"
+	end
+	if Formulas.podeRenascer(estado.nivel, estado.chefes) then
+		return "Renasça para ficar ainda mais forte"
+	end
+	local i = estado.zona
+	local m = Config.mundos[i]
+	if not estado.chefes[tostring(i)] then
+		if estado.nivel >= m.niveis[2] then
+			return "Derrote o chefão " .. m.chefe.nome
+		end
+	else
+		local seguinte = Config.mundos[i + 1]
+		if seguinte and estado.nivel >= seguinte.nivel then
+			return "Viaje para " .. seguinte.nome
+		end
+	end
+	if opcoes[1] then
+		return "Derrote criaturas: nova forma no nível " .. opcoes[1].nivel
+	end
+	return "Derrote criaturas e ganhe XP"
+end
+
+function Interface.atualizar(novoEstado: any)
+	estado = novoEstado
+	local evo = Config.evolucoes[estado.evolucao]
+	ui.nome.Text = evo.nome
+	ui.nivel.Text = "Nível " .. estado.nivel
+	local meta = Formulas.xpProximo(estado.nivel)
+	local maximo = estado.nivel >= Config.NIVEL_MAXIMO
+	ui.xp.Size = UDim2.fromScale(if maximo then 1 else math.clamp(estado.xp / meta, 0, 1), 1)
+	ui.xpTexto.Text = if maximo then "NÍVEL MÁXIMO" else estado.xp .. " / " .. meta .. " XP"
+	ui.objetivo.Text = objetivo()
+	ui.extras.Text = "Troféus: " .. estado.trofeus .. (if estado.renascimentos > 0 then "   Renascimentos: " .. estado.renascimentos else "")
+	ui.arena.Text = if estado.naFila then "Sair da fila" else "Arena"
+	ui.arena.Visible = estado.zona ~= "arena"
+	ui.renascer.Visible = estado.zona ~= "arena" and Formulas.podeRenascer(estado.nivel, estado.chefes)
+
+	local opcoes = Formulas.proximasEvolucoes(estado.evolucao)
+	local pode = opcoes[1] ~= nil and estado.nivel >= opcoes[1].nivel and estado.zona ~= "arena"
+	ui.evoluir.Visible = pode
+	if pode then
+		ui.evoluir.Text = if #opcoes > 1 then "ESCOLHA SUA EVOLUÇÃO!" else "EVOLUIR: " .. opcoes[1].nome
+	end
+	atualizarHabilidades()
+	atualizarEvolucoes()
+	atualizarMundos()
+end
+
+-- Chamado a cada quadro: vida, recargas e barra do chefão
+function Interface.quadro()
+	local corpo = Players.LocalPlayer.Character
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if hum then
+		ui.vida.Size = UDim2.fromScale(math.clamp(hum.Health / math.max(1, hum.MaxHealth), 0, 1), 1)
+		ui.vidaTexto.Text = math.ceil(hum.Health) .. " / " .. math.floor(hum.MaxHealth)
+	end
+	local agora = os.clock()
+	for id, h in ui.habilidades do
+		if h.livre then
+			local falta = (recargas[id] or 0) - agora
+			h.sombra.Size = UDim2.fromScale(1, math.clamp(falta / Config.habilidades[id].recarga, 0, 1))
+			h.tempo.Text = if falta > 1 then tostring(math.ceil(falta)) else ""
+		else
+			h.sombra.Size = UDim2.fromScale(1, 1)
+		end
+	end
+	local mostrar = false
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if raiz and ui.chefeModelo and ui.chefeModelo.Parent then
+		local h = ui.chefeModelo:FindFirstChildOfClass("Humanoid")
+		local r = ui.chefeModelo:FindFirstChild("HumanoidRootPart")
+		if h and r and (r.Position - raiz.Position).Magnitude < 130 then
+			mostrar = true
+			ui.chefeNome.Text = ui.chefeModelo.Name .. "  Nv " .. tostring(ui.chefeModelo:GetAttribute("Nivel"))
+			ui.chefeVida.Size = UDim2.fromScale(math.clamp(h.Health / math.max(1, h.MaxHealth), 0, 1), 1)
+			ui.chefeTexto.Text = math.ceil(h.Health) .. " / " .. math.floor(h.MaxHealth)
+		end
+	end
+	ui.chefe.Visible = mostrar
+end
+
+function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
+	enviar = funcaoEnviar
+	tela = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "JogoTela", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+	-- "escala" encolhe tudo em telas pequenas (celular)
+	ui.escala = novo("Frame", tela, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
+	local uiScale = novo("UIScale", ui.escala, {})
+	local function ajustar()
+		local t = tela.AbsoluteSize
+		local s = math.clamp(math.min(t.Y / 680, t.X / 1000), 0.4, 1.4)
+		uiScale.Scale = s
+		ui.escala.Size = UDim2.fromScale(1 / s, 1 / s)
+	end
+	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+	ajustar()
+
+	-- cartão do jogador
+	local c = quadro(ui.escala, UDim2.fromOffset(14, 10), UDim2.fromOffset(300, 122), FUNDO, 14)
+	c.BackgroundTransparency = 0.15
+	ui.nome = rotulo(c, "", UDim2.fromOffset(12, 6), UDim2.new(1, -110, 0, 26), 19, nil, Enum.TextXAlignment.Left)
+	ui.nome.TextTruncate = Enum.TextTruncate.AtEnd
+	ui.nome.TextWrapped = false
+	ui.nivel = rotulo(c, "", UDim2.new(1, -102, 0, 6), UDim2.fromOffset(90, 26), 19, OURO, Enum.TextXAlignment.Right)
+	ui.vida, ui.vidaTexto = barra(c, 36, 24, VERMELHO)
+	ui.xp, ui.xpTexto = barra(c, 66, 20, ROXO)
+	ui.extras = rotulo(c, "", UDim2.fromOffset(12, 92), UDim2.new(1, -24, 0, 22), 14, FRACO, Enum.TextXAlignment.Left)
+	local o = quadro(ui.escala, UDim2.fromOffset(14, 138), UDim2.fromOffset(300, 40), FUNDO, 10)
+	o.BackgroundTransparency = 0.35
+	ui.objetivo = rotulo(o, "", UDim2.fromOffset(10, 0), UDim2.new(1, -20, 1, 0), 15, CLARO, Enum.TextXAlignment.Left)
+
+	-- botões de menu
+	botao(ui.escala, "Evoluções", UDim2.fromOffset(14, 188), UDim2.fromOffset(120, 42), ROXO, 17, function()
+		montarEvolucoes()
+		atualizarEvolucoes()
+		abrir(ui.painelEvo)
+	end)
+	botao(ui.escala, "Mundos", UDim2.fromOffset(14, 236), UDim2.fromOffset(120, 42), Color3.fromRGB(50, 130, 200), 17, function()
+		abrir(ui.painelMundos)
+	end)
+	ui.arena = botao(ui.escala, "Arena", UDim2.fromOffset(14, 284), UDim2.fromOffset(120, 42), Color3.fromRGB(205, 95, 50), 17, function()
+		enviar("arena")
+	end)
+	ui.renascer = botao(ui.escala, "Renascer", UDim2.fromOffset(14, 332), UDim2.fromOffset(120, 42), Color3.fromRGB(190, 140, 30), 17, function()
+		abrir(ui.painelRenascer)
+	end)
+	ui.renascer.Visible = false
+
+	-- botão grande de evoluir
+	ui.evoluir = botao(ui.escala, "", UDim2.new(0.5, 0, 1, -112), UDim2.fromOffset(330, 52), VERDE, 21, function()
+		local opcoes = Formulas.proximasEvolucoes(estado.evolucao)
+		if #opcoes == 1 then
+			enviar("evoluir", opcoes[1].id)
+		else
+			montarEvolucoes()
+			atualizarEvolucoes()
+			abrir(ui.painelEvo)
+		end
+	end)
+	ui.evoluir.AnchorPoint = Vector2.new(0.5, 1)
+	ui.evoluir.Visible = false
+	novo("UIStroke", ui.evoluir, { Color = OURO, Thickness = 3, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+
+	-- barra do chefão
+	ui.chefe = quadro(ui.escala, UDim2.new(0.5, 0, 0, 10), UDim2.fromOffset(340, 66), FUNDO, 12)
+	ui.chefe.AnchorPoint = Vector2.new(0.5, 0)
+	ui.chefe.BackgroundTransparency = 0.15
+	ui.chefe.Visible = false
+	ui.chefeNome = rotulo(ui.chefe, "", UDim2.fromOffset(8, 4), UDim2.new(1, -16, 0, 26), 18, Color3.fromRGB(255, 140, 125))
+	ui.chefeVida, ui.chefeTexto = barra(ui.chefe, 34, 22, VERMELHO)
+	-- o próprio mundo tem um chefe só; os outros não ficam por perto
+	local function anotarChefe(m: Instance)
+		if m:GetAttribute("Chefe") and estado and m:GetAttribute("Mundo") == estado.zona then
+			ui.chefeModelo = m
+		end
+	end
+	CollectionService:GetInstanceAddedSignal("Criatura"):Connect(anotarChefe)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			for _, m in CollectionService:GetTagged("Criatura") do
+				anotarChefe(m)
+			end
+		end
+	end)
+
+	-- avisos e contagem
+	ui.avisos = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 84), Size = UDim2.fromOffset(360, 180), BackgroundTransparency = 1 })
+	novo("UIListLayout", ui.avisos, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
+	ui.contagem = rotulo(ui.escala, "", UDim2.fromScale(0, 0.35), UDim2.fromScale(1, 0.2), 90, OURO)
+	ui.contagem.TextTransparency = 1
+
+	montarHabilidades()
+	ui.painelEvo, ui.listaEvo = criarPainel("Evoluções", 790, 540)
+	ui.painelMundos, ui.listaMundos = criarPainel("Mundos", 620, 530)
+	montarMundos()
+	local lista
+	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260)
+	rotulo(lista, "Você volta a ser uma Gosminha no nível 1 e refaz a jornada, mas com +25% de vida, dano e XP para sempre. Dá até para escolher outra linhagem!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
+	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), Color3.fromRGB(190, 140, 30), 20, function()
+		enviar("renascer")
+		abrir(nil)
+	end)
+end
+
+return Interface
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="24">
+          <Properties>
+            <string name="Name">Principal</string>
+            <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+
+local jogador = Players.LocalPlayer
+local Interface = require(script.Parent:WaitForChild("Interface"))
+local Efeitos = require(script.Parent:WaitForChild("Efeitos"))
+local Animacao = require(script.Parent:WaitForChild("Animacao"))
+local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local remotos = ReplicatedStorage:WaitForChild("Remotos")
+local Acao = remotos:WaitForChild("Acao") :: RemoteEvent
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+Interface.iniciar(function(nome, valor)
+	Acao:FireServer(nome, valor)
+end)
+Efeitos.iniciar()
+Ambiente.iniciar()
+Animacao.iniciar()
+
+local zonaAtual: any
+;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(estado)
+	Interface.atualizar(estado)
+	if estado.zona ~= zonaAtual then
+		zonaAtual = estado.zona
+		Ambiente.mudar(zonaAtual)
+	end
+end)
+;(remotos:WaitForChild("Aviso") :: RemoteEvent).OnClientEvent:Connect(Interface.avisar)
+;(remotos:WaitForChild("Efeito") :: RemoteEvent).OnClientEvent:Connect(function(tipo, pos, dados)
+	if tipo == "morri" then
+		Interface.morri()
+	else
+		Efeitos.mostrar(tipo, pos, dados)
+	end
+end)
+
+-- a câmera acompanha o tamanho da criatura
+local function prepararCorpo(corpo: Model)
+	local hum = corpo:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not hum then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Custom
+	camera.CameraSubject = hum
+	local escala = (corpo:GetAttribute("Escala") or 1) :: number
+	jogador.CameraMinZoomDistance = 0.5
+	jogador.CameraMaxZoomDistance = 22 + escala * 13
+	jogador.CameraMinZoomDistance = 8 + escala * 5
+end
+jogador.CharacterAdded:Connect(prepararCorpo)
+if jogador.Character then
+	task.spawn(prepararCorpo, jogador.Character)
+end
+
+-- controles
+local segurando = false
+local TECLAS = {
+	[Enum.KeyCode.Q] = "investida", [Enum.KeyCode.E] = "pisao", [Enum.KeyCode.R] = "disparo",
+	[Enum.KeyCode.F] = "rugido", [Enum.KeyCode.X] = "cataclismo",
+	[Enum.KeyCode.ButtonR2] = "golpe", [Enum.KeyCode.ButtonX] = "investida", [Enum.KeyCode.ButtonB] = "pisao",
+	[Enum.KeyCode.ButtonY] = "disparo", [Enum.KeyCode.ButtonL1] = "rugido", [Enum.KeyCode.ButtonR1] = "cataclismo",
+}
+UserInputService.InputBegan:Connect(function(entrada, usado)
+	if usado then
+		return
+	end
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 then
+		segurando = true
+	elseif TECLAS[entrada.KeyCode] then
+		Interface.usar(TECLAS[entrada.KeyCode])
+	end
+end)
+UserInputService.InputEnded:Connect(function(entrada)
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 then
+		segurando = false
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if segurando then
+		Interface.usar("golpe")
+	end
+	Interface.quadro()
+end)
+
+Acao:FireServer("pronto")
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="TextChatService" referent="25">
+    <Properties>
+      <string name="Name">TextChatService</string>
+      <token name="ChatVersion">1</token>
+    </Properties>
+  </Item>
+  <Item class="Workspace" referent="26">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="FallenPartsDestroyHeight">-300</float>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+</roblox>

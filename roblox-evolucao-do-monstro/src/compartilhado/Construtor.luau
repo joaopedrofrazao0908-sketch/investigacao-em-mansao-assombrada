@@ -1,0 +1,251 @@
+-- CONSTRUTOR: monta o corpo 3D de qualquer criatura a partir de um "Visual" do Config.
+-- Não usa modelos externos: tudo é feito de peças, então nada pode faltar ou ser bloqueado.
+local CollectionService = game:GetService("CollectionService")
+local Construtor = {}
+
+local BRANCO = Color3.fromRGB(250, 248, 235)
+local PRETO = Color3.fromRGB(15, 12, 18)
+
+function Construtor.criar(visual: any, escala: number, nome: string): Model
+	local s = escala
+	local modelo = Instance.new("Model")
+	modelo.Name = nome
+
+	local function peca(nomePeca: string, tamanho: Vector3, corPeca: Color3, tipo: string?, material: Enum.Material?): BasePart
+		local p: BasePart
+		if tipo == "cunha" then
+			p = Instance.new("WedgePart")
+		else
+			p = Instance.new("Part")
+		end
+		p.Name = nomePeca
+		p.Size = tamanho * s
+		p.Color = corPeca
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		if tipo == nil then -- elipsoide
+			local malha = Instance.new("SpecialMesh")
+			malha.MeshType = Enum.MeshType.Sphere
+			malha.Parent = p
+		end
+		return p
+	end
+
+	-- c0 = ponto no pai; c1 = ponto na peça. Juntas "Motor6D" são animadas no cliente.
+	local function prender(pai: BasePart, p: BasePart, c0: CFrame, c1: CFrame?, animada: string?): BasePart
+		local a = CFrame.new(c0.Position * s) * c0.Rotation
+		local b = c1 and CFrame.new(c1.Position * s) * c1.Rotation or CFrame.new()
+		p.CFrame = pai.CFrame * a * b:Inverse()
+		local junta: any = Instance.new(animada and "Motor6D" or "Weld")
+		junta.Name = animada or "Solda"
+		junta.Part0 = pai
+		junta.Part1 = p
+		junta.C0 = a
+		junta.C1 = b
+		junta.Parent = p
+		p.Parent = modelo
+		return p
+	end
+
+	local emPe = visual.emPe == true
+	local pernas = visual.pernas or 0
+	local alturaPerna = if pernas == 0 then 0.1 elseif emPe then 1.3 elseif pernas >= 6 then 0.55 else 0.8
+	local corpoTam = if emPe then Vector3.new(2, 2.5, 1.6) elseif pernas == 0 then Vector3.new(2, 1.6, 2) else Vector3.new(1.7, 1.5, 2.6)
+
+	-- Raiz invisível: é ela que colide e que o Humanoid move
+	local raiz = peca("HumanoidRootPart", Vector3.new(1.6, corpoTam.Y, 1.6), visual.corpo, "bloco")
+	raiz.Transparency = 1
+	raiz.CanCollide = true
+	raiz.CanQuery = true
+	raiz.Massless = false
+	raiz.CFrame = CFrame.new()
+	raiz.Parent = modelo
+	modelo.PrimaryPart = raiz
+	local centro = Instance.new("Attachment")
+	centro.Name = "Centro"
+	centro.Parent = raiz
+
+	local corpo = prender(raiz, peca("Corpo", corpoTam, visual.corpo), CFrame.new(), nil, "Corpo")
+	-- barriga mais clara
+	prender(corpo, peca("Barriga", corpoTam * Vector3.new(0.8, 0.75, 0.8), visual.corpo:Lerp(BRANCO, 0.3)),
+		if emPe then CFrame.new(0, -0.15, -0.25) else CFrame.new(0, -0.24, -0.1))
+
+	-- CABEÇA
+	local cabecaTam = if pernas == 0 then Vector3.new(1.5, 1.1, 1.3) else Vector3.new(1.35, 1.15, 1.4)
+	local cabecaPos = if emPe then CFrame.new(0, 1.5, -0.35) elseif pernas == 0 then CFrame.new(0, 0.35, -0.55) else CFrame.new(0, 0.55, -1.35)
+	local cabeca = prender(raiz, peca("Head", cabecaTam, visual.corpo), cabecaPos, CFrame.new(0, 0, 0.3), "Cabeca")
+	local frente = -cabecaTam.Z / 2
+	if pernas > 0 then
+		prender(cabeca, peca("Focinho", Vector3.new(0.95, 0.6, 0.9), visual.corpo:Lerp(BRANCO, 0.12)), CFrame.new(0, -0.18, frente + 0.05))
+		prender(cabeca, peca("Mandibula", Vector3.new(0.85, 0.3, 0.85), visual.detalhe), CFrame.new(0, -0.46, frente + 0.3), CFrame.new(0, 0, 0.25), "Mandibula")
+		for _, x in { -0.3, -0.1, 0.1, 0.3 } do
+			prender(cabeca, peca("Dente", Vector3.new(0.12, 0.28, 0.12), BRANCO), CFrame.new(x, -0.42, frente - 0.22 + math.abs(x) * 0.5))
+		end
+	else
+		prender(cabeca, peca("Boca", Vector3.new(0.5, 0.2, 0.15), PRETO), CFrame.new(0, -0.18, frente + 0.03))
+	end
+	local olhos = visual.olhos or 2
+	for i = 1, olhos do
+		local lado = if i % 2 == 1 then -1 else 1
+		local fila = math.floor((i - 1) / 2)
+		local tam = if pernas == 0 then 0.42 else 0.34 - fila * 0.1
+		local olho = prender(cabeca, peca("Olho", Vector3.new(tam, tam, tam * 0.7), visual.brilho, nil, Enum.Material.Neon),
+			CFrame.new(lado * (0.36 + fila * 0.1), 0.2 + fila * 0.24, frente + 0.16 + fila * 0.12))
+		prender(olho, peca("Pupila", Vector3.new(tam * 0.35, tam * 0.7, tam * 0.3), PRETO), CFrame.new(0, 0, -tam * 0.28))
+	end
+	local chifres = visual.chifres or 0
+	for i = 1, chifres do
+		local lado = if chifres == 1 then 0 elseif i % 2 == 1 then -1 else 1
+		local fila = math.floor((i - 1) / 2)
+		local comp = 1.1 - fila * 0.3
+		local base = CFrame.new(lado * (0.4 + fila * 0.15), 0.4 - fila * 0.12, -0.05 + fila * 0.35) * CFrame.Angles(math.rad(if chifres == 1 then -30 else 28), 0, math.rad(-lado * 32))
+		local chifre = prender(cabeca, peca("Chifre", Vector3.new(0.28, comp, 0.28), visual.detalhe), base, CFrame.new(0, -comp * 0.42, 0))
+		prender(chifre, peca("Ponta", Vector3.new(0.17, comp * 0.7, 0.17), visual.detalhe:Lerp(BRANCO, 0.4)), CFrame.new(0, comp * 0.35, 0) * CFrame.Angles(math.rad(-18), 0, 0), CFrame.new(0, -comp * 0.2, 0))
+	end
+	if visual.coroa then
+		for i = 0, 5 do
+			local ang = i * math.pi / 3
+			prender(cabeca, peca("Coroa", Vector3.new(0.16, 0.6, 0.16), Color3.fromRGB(255, 205, 70), nil, Enum.Material.Neon),
+				CFrame.new(math.cos(ang) * 0.38, 0.68, math.sin(ang) * 0.38 + 0.05))
+		end
+	end
+
+	-- PERNAS
+	for i = 1, pernas do
+		local lado = if i % 2 == 1 then -1 else 1
+		local fileiras = pernas / 2
+		local f = math.floor((i - 1) / 2)
+		local z = if fileiras == 1 then (if emPe then 0 else 0.1) else -0.85 + 1.7 * f / (fileiras - 1)
+		local inset = if pernas >= 6 then 0.5 else 0.55
+		local grossura = if pernas >= 6 then 0.3 elseif emPe then 0.75 else 0.6
+		local subida = corpoTam.Y * 0.25
+		local comp = (alturaPerna + subida) * (if pernas >= 6 then 1.4 else 1) -- as de inseto são inclinadas
+		local perna = prender(raiz, peca("Perna", Vector3.new(grossura, comp * 1.1, grossura), visual.corpo:Lerp(PRETO, 0.18)),
+			CFrame.new(lado * inset, -corpoTam.Y / 2 + subida, z) * CFrame.Angles(0, 0, if pernas >= 6 then lado * 0.55 else 0),
+			CFrame.new(0, comp * 0.5, 0), "Perna" .. i)
+		if pernas < 6 then
+			prender(perna, peca("Pe", Vector3.new(grossura * 1.2, 0.32, grossura * 1.5), visual.corpo:Lerp(PRETO, 0.3)), CFrame.new(0, -comp * 0.5 + 0.13, -0.12))
+			for _, x in { -0.22, 0, 0.22 } do
+				prender(perna, peca("Garra", Vector3.new(0.13, 0.15, 0.3), visual.detalhe), CFrame.new(x, -comp * 0.5 + 0.08, -grossura * 0.85))
+			end
+		end
+	end
+
+	-- BRAÇOS
+	if emPe then
+		for i = 1, 2 do
+			local lado = if i == 1 then -1 else 1
+			local braco = prender(raiz, peca("Braco", Vector3.new(0.65, 1.6, 0.65), visual.corpo:Lerp(PRETO, 0.1)),
+				CFrame.new(lado * 0.98, 0.75, -0.1) * CFrame.Angles(math.rad(22), 0, math.rad(lado * 20)), CFrame.new(0, 0.6, 0), "Braco" .. i)
+			prender(raiz, peca("Ombro", Vector3.new(0.95, 0.75, 0.95), visual.detalhe:Lerp(visual.corpo, 0.5)), CFrame.new(lado * 0.95, 0.85, 0))
+			local mao = prender(braco, peca("Antebraco", Vector3.new(0.72, 1.35, 0.72), visual.corpo:Lerp(PRETO, 0.25)), CFrame.new(0, -0.7, 0) * CFrame.Angles(math.rad(35), 0, 0), CFrame.new(0, 0.5, 0))
+			for _, x in { -0.2, 0, 0.2 } do
+				prender(mao, peca("Garra", Vector3.new(0.14, 0.5, 0.16), visual.detalhe), CFrame.new(x, -0.75, -0.1))
+			end
+		end
+	end
+
+	-- CAUDA (corrente de segmentos)
+	local anterior: BasePart = raiz
+	local cauda = visual.cauda or 0
+	for i = 1, cauda do
+		local t = 1 - (i - 1) / (cauda + 1)
+		local c0 = if i == 1 then CFrame.new(0, if emPe then -0.8 else -0.05, if emPe then 0.55 else 1.05) else CFrame.new(0, 0, 0.3)
+		local seg = prender(anterior, peca("Cauda", Vector3.new(0.75 * t, 0.7 * t, 0.85), visual.corpo:Lerp(PRETO, i * 0.03)),
+			c0 * CFrame.Angles(math.rad(if i == 1 then (if emPe then 18 else 10) else -7), 0, 0), CFrame.new(0, 0, -0.3), "Cauda" .. i)
+		if i == cauda then
+			prender(seg, peca("PontaCauda", Vector3.new(0.35, 0.35, 0.7), visual.brilho, nil, Enum.Material.Neon), CFrame.new(0, 0, 0.45))
+		end
+		anterior = seg
+	end
+
+	-- ESPINHOS nas costas
+	local espinhos = visual.espinhos or 0
+	for i = 1, espinhos do
+		local t = if espinhos == 1 then 0.5 else (i - 1) / (espinhos - 1)
+		local alt = 0.55 + math.sin(t * math.pi) * 0.4
+		local c0: CFrame
+		if emPe then
+			c0 = CFrame.new(0, 1 - 1.8 * t, 0.5 + math.sin(t * math.pi) * 0.22) * CFrame.Angles(math.rad(65), 0, 0)
+		else
+			c0 = CFrame.new(0, corpoTam.Y * 0.32 + math.sin(t * math.pi) * corpoTam.Y * 0.14, -0.8 + 1.7 * t) * CFrame.Angles(math.rad(18), 0, 0)
+		end
+		prender(corpo, peca("Espinho", Vector3.new(0.2, alt, 0.36), visual.detalhe), c0, CFrame.new(0, -alt * 0.35, 0))
+	end
+
+	-- ASAS
+	if visual.asas then
+		for i = 1, 2 do
+			local lado = if i == 1 then -1 else 1
+			local ombro = CFrame.new(lado * 0.55, if emPe then 0.8 else 0.5, if emPe then 0.6 else 0) * CFrame.Angles(0, 0, math.rad(lado * 28))
+			local osso = prender(raiz, peca("Asa", Vector3.new(2.7, 0.24, 0.3), visual.detalhe), ombro, CFrame.new(-lado * 1.25, 0, 0), "Asa" .. i)
+			-- membrana em gomos: larga perto do corpo, estreita na ponta
+			for m = 0, 4 do
+				local larg = 0.52
+				local fundo = 1.9 - m * 0.3
+				prender(osso, peca("Membrana", Vector3.new(larg + 0.12, 0.09, fundo), visual.brilho:Lerp(visual.corpo, 0.45 + (m % 2) * 0.12)),
+					CFrame.new(lado * (-1.04 + m * larg), 0, fundo * 0.42) * CFrame.Angles(0, lado * m * 0.07, 0))
+			end
+			prender(osso, peca("GarraAsa", Vector3.new(0.18, 0.5, 0.18), visual.detalhe), CFrame.new(lado * 1.3, 0.2, 0))
+		end
+	end
+
+	if visual.aura then
+		local p = Instance.new("ParticleEmitter")
+		p.Color = ColorSequence.new(visual.brilho)
+		p.LightEmission = 0.8
+		p.Rate = 18
+		p.Lifetime = NumberRange.new(0.8, 1.4)
+		p.Speed = NumberRange.new(1 * s, 2 * s)
+		p.SpreadAngle = Vector2.new(180, 180)
+		p.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28 * s), NumberSequenceKeypoint.new(1, 0) })
+		p.Transparency = NumberSequence.new(0.35)
+		p.Parent = corpo
+		local luz = Instance.new("PointLight")
+		luz.Color = visual.brilho
+		luz.Range = math.min(60, 7 * s)
+		luz.Brightness = 1.2
+		luz.Parent = corpo
+	end
+
+	modelo:SetAttribute("Escala", s)
+	modelo:SetAttribute("Altura", (alturaPerna + corpoTam.Y + (if emPe then 1.4 else 0.8)) * s)
+	modelo:SetAttribute("AlturaRaiz", (alturaPerna + corpoTam.Y / 2) * s)
+	modelo:SetAttribute("AlturaPerna", alturaPerna * s)
+	return modelo
+end
+
+-- Versão "viva": com Humanoid, pronta para andar no mundo.
+function Construtor.criarViva(visual: any, escala: number, nome: string, vida: number, velocidade: number): (Model, Humanoid, BasePart)
+	local modelo = Construtor.criar(visual, escala, nome)
+	local hum = Instance.new("Humanoid")
+	hum.RigType = Enum.HumanoidRigType.R15
+	hum.AutomaticScalingEnabled = false
+	hum.RequiresNeck = false
+	hum.BreakJointsOnDeath = false
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.HipHeight = modelo:GetAttribute("AlturaPerna") :: number
+	hum.MaxHealth = vida
+	hum.Health = vida
+	hum.WalkSpeed = velocidade
+	hum.UseJumpPower = true
+	hum.JumpPower = 45 + escala * 5
+	hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+	hum.Parent = modelo
+	local raiz = modelo.PrimaryPart :: BasePart
+	for _, p in modelo:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.CollisionGroup = "Criaturas"
+		end
+	end
+	CollectionService:AddTag(modelo, "Criatura")
+	return modelo, hum, raiz
+end
+
+return Construtor
