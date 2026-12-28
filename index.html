@@ -5,7 +5,7 @@
 <title>A Mansão Valbruma</title>
 <meta name="claude:search" content="Jogo de terror leve e exploração em 2D, em português. Um fotógrafo loiro investiga uma mansão assombrada e usa a câmera para ver fantasmas, revelar números escondidos e afastar o Barão. Visual ilustrado de casarão antigo, com álbum de fotos, enigma de cofre, chefe e três finais. Lembra Luigi's Mansion e Fatal Frame.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--mint:#bff5e1;--gold:#f4c84a;--ink:#f3ead8;--leather:#2a1a17;--red:#b3262e}
 *{box-sizing:border-box;min-width:0}
@@ -87,6 +87,10 @@ button:disabled{opacity:.4;cursor:default}
   <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 </div>
 <script>
+/* Se algo falhar, mostra o motivo na tela em vez de ficar tudo preto. */
+addEventListener('error',e=>{if(!e.message)return;const t=document.getElementById('toast');t.firstElementChild.textContent='O jogo travou: '+e.message+' (linha '+e.lineno+')';t.classList.add('on')});
+/* iOS 15 e anteriores não têm roundRect. */
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 {
 const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -352,8 +356,9 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;const go=$('mod
 $('cont').hidden=!store(KEY);
 window.jogo={get S(){return S},enter,setAim,setA,shoot,gpos,get camX(){return camX},get boss(){return boss},get baron(){return baron},set nextB(v){nextB=v}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({mode,S}));
-const boot=d=>{resize();if(d?.mode==='play'&&d.S){S=Object.assign(fresh(),d.S);begin(false)}requestAnimationFrame(frame)};
-if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+const restore=d=>{if(mode==='title'&&d?.mode==='play'&&d.S){S=Object.assign(fresh(),d.S);begin(false)}};
+resize();requestAnimationFrame(frame);
+if(hot?.ready)hot.ready(restore);else restore(hot?.data);
 }
 </script>
 </body>
