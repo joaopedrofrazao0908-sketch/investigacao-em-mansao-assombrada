@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A Mansão Valbruma</title>
+<meta name="claude:search" content="Jogo de terror leve e exploração em 2D, em português. Um fotógrafo loiro investiga uma mansão assombrada e usa a câmera para ver fantasmas, revelar números escondidos e afastar o Barão. Visual ilustrado de casarão antigo, com álbum de fotos, enigma de cofre, chefe e três finais. Lembra Luigi's Mansion e Fatal Frame.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--mint:#bff5e1;--gold:#f4c84a;--ink:#f3ead8;--leather:#2a1a17;--red:#b3262e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#120d0d;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
+button{font:700 17px/1.1 "Alegreya Sans",system-ui,sans-serif;color:var(--ink);background:#4a2b26;border:0;border-radius:10px;min-height:44px;padding:10px 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button.main{background:var(--gold);color:#23140a}
+button:disabled{opacity:.4;cursor:default}
+#hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+#hud button{pointer-events:auto;background:#120d0dcc;padding:8px 13px;font-size:16px}
+#place{font:600 25px/1 "Grenze Gotisch",Georgia,serif;text-shadow:0 2px 5px #000}
+#lives{display:flex;gap:5px;margin-top:6px}
+#lives i{width:11px;height:20px;border-radius:3px 3px 1px 1px;background:#eadfc6;position:relative;margin-top:10px}
+#lives i::before{content:"";position:absolute;left:2px;top:-11px;width:7px;height:10px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:var(--gold)}
+#lives i.off{opacity:.35}#lives i.off::before{display:none}
+#toast{position:absolute;left:16px;right:16px;bottom:12px;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}#toast span{display:inline-block;background:#120d0de6;border-radius:8px;padding:8px 14px;max-width:560px}
+#panel{background:var(--leather);background-image:radial-gradient(#3a2520 1.2px,transparent 1.6px),radial-gradient(#1d110f 1.2px,transparent 1.6px);background-size:9px 9px;background-position:0 0,4px 5px;border-top:9px solid #b9b2a2;box-shadow:inset 0 3px 0 #6f695d;padding:14px max(16px,calc(50% - 380px)) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.walk{display:flex;gap:8px}
+.walk button{flex:1;max-width:84px;height:76px;padding:0;display:grid;place-items:center}
+.walk svg{width:28px;height:28px;fill:var(--ink)}
+.walk button:active,#act:active{background:#6d3f37}
+#shoot{width:104px;height:104px;border-radius:50%;padding:0;background:radial-gradient(circle at 38% 32%,#6b7c80,#1b2426 38%,#0b1011 62%);border:8px solid #c9c2b2;box-shadow:0 5px 0 #6f695d;color:var(--ink);font-size:16px}
+#shoot:active{transform:translateY(3px);box-shadow:0 2px 0 #6f695d}
+#shoot.armed{border-color:var(--red)}
+.side{display:grid;gap:8px;justify-items:stretch}
+#cam.on{background:var(--mint);color:#10231d}
+#meter{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:15px}
+#bar{flex:1;height:14px;border-radius:7px;background:#0b0808;overflow:hidden;box-shadow:inset 0 2px 3px #000}
+#bar i{display:block;height:100%;width:0;background:var(--mint);transition:width .15s}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:max(24px,5vh) 22px 24px;pointer-events:none}
+#title>*{pointer-events:auto}
+#title h1{font-size:clamp(46px,12vw,84px);max-width:7em;text-shadow:0 3px 14px #0b1a1c}
+#title p{max-width:25em;margin:10px 0 0;font-size:18px;text-shadow:0 1px 6px #0b1a1c}
+#title .go{display:flex;flex-wrap:wrap;gap:10px}#title .go button{padding:14px 24px;font-size:19px}
+#modal{position:absolute;inset:0;background:#0a0707c9;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}
+#box{background:#eadfc6;color:#2a1a17;border-radius:6px;padding:24px 22px;width:min(560px,100%);box-shadow:0 12px 40px #000;user-select:text;-webkit-user-select:text}
+#box h2{font-size:34px;margin-bottom:10px}#box p{margin:0 0 12px}
+#box .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#box button{color:var(--ink)}#box button.main{background:var(--red);color:#fff}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.album figure{margin:0;background:#fffaf0;padding:9px 9px 11px;box-shadow:0 2px 5px #0004}
+.album img,.album .no{width:100%;aspect-ratio:4/3;display:block;background:#2a2322}
+.album .no{display:grid;place-items:center;color:#a89a86;font:600 50px "Grenze Gotisch",serif}
+.album figcaption{font-size:16px;line-height:1.35;margin-top:8px}.album b{display:block;font-size:17px}
+.dial{display:flex;justify-content:center;gap:12px}.dial div{display:grid;gap:6px;text-align:center}
+.dial output{font:600 58px/1.1 "Grenze Gotisch",serif;background:#2a1a17;color:var(--gold);border-radius:6px;width:76px}
+.dial svg{width:22px;height:22px;fill:var(--ink)}
+@media(max-height:520px){#panel{position:absolute;left:0;right:0;bottom:0;background:none;border:0;box-shadow:none;padding:0 14px 12px;pointer-events:none;grid-template-columns:1fr auto auto}#panel button{pointer-events:auto}#meter{display:none}.walk button{width:76px;flex:none;height:64px;opacity:.85}#shoot{width:82px;height:82px}#shoot{order:3}.side{width:130px}#title h1{font-size:48px;max-width:none}#toast{bottom:100px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Cena do jogo"></canvas>
+    <div id="hud" hidden>
+      <div><div id="place"></div><div id="lives" role="img" aria-label="Coragem"></div></div>
+      <div style="display:flex;gap:8px"><button id="snd">Som: sim</button><button id="alb">Álbum</button></div>
+    </div>
+    <div id="toast" role="status"><span></span></div>
+    <div id="title">
+      <div><h1>A Mansão Valbruma</h1><p>Cinco pessoas sumiram durante um retrato de família. Só a câmera de Théo ainda mostra onde elas estão.</p></div>
+      <div class="go"><button class="main" id="play">Entrar na mansão</button><button id="cont" hidden>Continuar</button></div>
+    </div>
+  </div>
+  <div id="panel" hidden>
+    <div id="meter"><span>Presença</span><div id="bar"><i></i></div></div>
+    <div class="walk"><button id="L" aria-label="Andar para a esquerda"><svg viewBox="0 0 20 20"><path d="M14 2 4 10l10 8z"/></svg></button><button id="R" aria-label="Andar para a direita"><svg viewBox="0 0 20 20"><path d="M6 2l10 8-10 8z"/></svg></button></div>
+    <button id="shoot">Foto</button>
+    <div class="side"><button id="cam">Mirar</button><button id="act" disabled>Usar</button></div>
+  </div>
+  <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const FEET=318, KEY='mansao-v1', ENDKEY='mansao-fins';
+
+/* ---------- Conteúdo ---------- */
+const GHOSTS={
+ avo:{name:'Augusto, o avô',room:'bib',hint:'Um velho leitor que nunca larga a poltrona.',mem:'“O Barão comprou uma câmera de um homem sem sombra. Disse que ela nos faria durar para sempre.”'},
+ cozi:{name:'Benedita, a cozinheira',room:'jantar',hint:'Ainda serve a mesa, de um lado para o outro.',mem:'“Pus seis pratos naquela noite. Quando o flash apagou, não havia mais ninguém para comer.”'},
+ noiva:{name:'Helena, a noiva',room:'corr',hint:'Passeia lá em cima, mas some se ouvir passos. Fique parado.',mem:'“Eu ia embora de manhã. Meu pai não aceitava perder ninguém. Por isso quis o retrato.”'},
+ clara:{name:'Clara, a caçula',room:'quarto',hint:'Brinca de esconde-esconde no quarto. Troca de lugar sem parar.',mem:'“A luz não o machuca, mas ele tem medo dela. Todo mundo aqui tem medo de alguma coisa.”'},
+ pintor:{name:'Inácio, o pintor',room:'atel',hint:'Só aparece se alguém olhar o seu último quadro.',mem:'“A chapa do retrato está no porão. Enquanto ela existir, ficamos dentro dela.”'}};
+const DIG={quarto:{i:0,x:610,y:112,n:'brinquedo'},atel:{i:1,x:250,y:104,n:'pincel'},bib:{i:2,x:640,y:92,n:'livro'}};
+const door=(x,to,tx,label)=>({x,label,door:1,go:()=>enter(to,tx)});
+const ROOMS={
+ hall:{name:'Saguão',w:900,wall:'#5a2329',wall2:'#672b31',floor:'#3a211b',lamps:[[450,70,190],[160,150,90],[760,150,90]],
+  things:[door(60,'bib',830,'Biblioteca'),door(840,'jantar',70,'Sala de jantar'),door(570,'corr',450,'Subir'),
+   {x:330,label:'Porta',go:()=>toast('Trancada por fora. Só me resta investigar.')},
+   {x:210,label:'Ler carta',go:()=>note('Carta sobre a mesa','<p>“Théo, o lugar é esse. Ninguém entra na mansão desde o retrato de 1926.</p><p>A câmera que te mandei era do Barão. <b>O que o olho não vê, a lente vê.</b> E, se algo vier na sua direção, aponte e dispare: a luz o afasta.”</p><p>Fotografe os cinco desaparecidos e descubra o que há no porão.</p>')}]},
+ bib:{name:'Biblioteca',w:900,wall:'#1f4236',wall2:'#254c3f',floor:'#33231a',lamps:[[330,185,150],[780,130,110]],things:[door(845,'hall',95,'Saguão')]},
+ jantar:{name:'Sala de jantar',w:940,wall:'#5b431b',wall2:'#685022',floor:'#38241a',lamps:[[470,150,190],[160,150,90]],
+  things:[door(55,'hall',805,'Saguão'),{x:850,label:'Porão',door:1,go:()=>S.open?enter('porao',90):dial()}]},
+ corr:{name:'Corredor de cima',w:900,wall:'#4b3038',wall2:'#573943',floor:'#39231f',lamps:[[250,140,110],[660,140,110]],
+  things:[door(60,'quarto',820,'Quarto'),door(840,'atel',80,'Ateliê'),door(450,'hall',570,'Descer'),
+   {x:320,label:'Ler diário',go:()=>{S.note=1;note('Diário do mordomo','<p>“O senhor Barão trocou o segredo da porta do porão. Três números, escritos com tinta que ninguém enxerga.</p><p><b>Primeiro o brinquedo, depois o pincel, por último o livro.</b></p><p>Ele acha que eu não reparei.”</p>');save()}}]},
+ quarto:{name:'Quarto de Clara',w:900,wall:'#2b4b59',wall2:'#325665',floor:'#3b2a22',lamps:[[200,170,130],[700,170,100]],things:[door(850,'corr',95,'Corredor')]},
+ atel:{name:'Ateliê',w:900,wall:'#4a463e',wall2:'#524e45',floor:'#30261f',lamps:[[480,150,170]],
+  things:[door(45,'corr',805,'Corredor'),{x:560,label:'Tirar o pano',if:()=>!S.easel,go:()=>{S.easel=1;bg=null;snd.scare();toast('O retrato está inacabado: falta o rosto do pintor.');save()}}]},
+ porao:{name:'Porão',w:860,wall:'#2b3533',wall2:'#323e3b',floor:'#1c2120',lamps:[[430,130,130]],
+  things:[{x:60,label:'Subir',door:1,go:()=>S.boss>0&&boss?toast('A porta não abre! Ele está aqui.'):enter('jantar',810)},
+   {x:620,label:'Pegar a chapa',if:()=>S.boss<=0,go:()=>choose()}]}
+};
+
+/* ---------- Estado ---------- */
+const fresh=()=>({room:'hall',x:330,photos:{},digits:{},code:[0,0,0].map(()=>1+Math.floor(Math.random()*9)),note:0,easel:0,open:0,boss:3,life:3});
+let S=fresh(), mode='title', hero={dir:1,ph:0,mv:0,inv:0}, aimOn=false, aim={x:0,y:-60}, charge=1, flash=0, baron=null, boss=null, nextB=30, bg=null, bgKey='', t=0, camX=0, V={w:600,h:360,s:1,top:0}, snap=false, near=null, fade=0, bolt=0, nextBolt=6, end=null, keys={}, hold=0, fins={}, shake=0;
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const save=()=>{if(mode==='play')store(KEY,S)};
+fins=store(ENDKEY)||{};
+const count=()=>Object.keys(S.photos).length;
+
+/* ---------- Som ---------- */
+let ac=null, mute=false, master;
+const snd={
+ start(){if(ac){ac.resume();return}try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=mute?0:.6;master.connect(ac.destination);
+  for(const [f,v] of [[55,.10],[55.6,.10],[82.6,.035]]){const o=ac.createOscillator(),q=ac.createGain();o.type='triangle';o.frequency.value=f;q.gain.value=v;o.connect(q).connect(master);o.start()}
+  const n=this.buf(3),s=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();s.buffer=n;s.loop=true;f.type='bandpass';f.frequency.value=420;f.Q.value=2;q.gain.value=.05;l.frequency.value=.13;lg.gain.value=220;l.connect(lg).connect(f.frequency);l.start();s.connect(f).connect(q).connect(master);s.start()}catch(e){ac=null}},
+ buf(d){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return b},
+ tone(f,d,v=.15,ty='sine',to=f){if(!ac)return;const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);q.gain.setValueAtTime(v,n);q.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(q).connect(master);o.start();o.stop(n+d)},
+ noise(d,v,fr){if(!ac)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain(),n=ac.currentTime;s.buffer=this.buf(d);f.type='lowpass';f.frequency.value=fr;q.gain.setValueAtTime(v,n);q.gain.exponentialRampToValueAtTime(.0001,n+d);s.connect(f).connect(q).connect(master);s.start()},
+ step(){this.noise(.07,.22,380)},shut(){this.noise(.05,.5,6000);setTimeout(()=>this.noise(.05,.35,3500),70);this.tone(1800,.9,.03,'sine',3400)},
+ beat(){this.tone(62,.16,.5,'sine',40);setTimeout(()=>this.tone(55,.16,.35,'sine',38),190)},
+ scare(){this.tone(740,.9,.08,'sawtooth',310);this.tone(783,.9,.08,'sawtooth',300)},
+ got(){[523,622,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,.9,.11),i*110))},
+ door(){this.tone(150,.5,.07,'sawtooth',95);setTimeout(()=>this.noise(.15,.5,250),380)},thunder(){this.noise(2.6,.4,130)}};
+
+/* ---------- Interface ---------- */
+let tt;const toast=(m,d=3200)=>{const e=$('toast');e.firstElementChild.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),d)};
+let after=null;
+const open=(html,cb)=>{after=cb||null;$('box').innerHTML=html;$('modal').hidden=false;$('modal').scrollTop=0;keys={};hold=0;const b=$('box').querySelector('button');b&&b.focus({preventScroll:true})};
+const close=()=>{$('modal').hidden=true;const a=after;after=null;a&&a()};
+const note=(h,b,cb,l='Continuar')=>{open(`<h2>${h}</h2>${b}<div class="row"><button class="main" data-x>${l}</button></div>`,cb)};
+$('modal').addEventListener('click',e=>{if(e.target.closest('[data-x]'))close()});
+const pics=()=>'<div class="album">'+Object.entries(GHOSTS).map(([k,v])=>{const p=S.photos[k];return p?`<figure><img alt="Foto de ${v.name}" src="${p.img}"><figcaption><b>${v.name}</b>${['','Tremida, mas dá para ver','Boa foto','Foto perfeita'][p.q]}<br>${v.mem}</figcaption></figure>`:`<figure><div class="no">?</div><figcaption><b>${ROOMS[v.room].name}</b>${v.hint}</figcaption></figure>`}).join('')+'</div>';
+const album=()=>{const c=['quarto','atel','bib'].map(k=>S.digits[k]?S.code[DIG[k].i]:'?');open(`<h2>Álbum de Théo</h2><p>${count()} de 5 desaparecidos fotografados.</p>${pics()}<p style="margin-top:16px"><b>Porta do porão:</b> ${S.open?'aberta.':S.note?`brinquedo ${c[0]}, pincel ${c[1]}, livro ${c[2]}.`:'pede três números. '+(Object.keys(S.digits).length?'Já achei '+Object.keys(S.digits).map(k=>S.code[DIG[k].i]+' ('+DIG[k].n+')').join(', ')+', mas falta a ordem.':'Devem estar escondidos pela casa.')}</p><div class="row"><button class="main" data-x>Fechar</button><button id="restart">Recomeçar do zero</button></div>`);
+ const r=$('restart');r.onclick=()=>{if(r.dataset.s){after=null;close();begin(true)}else{r.dataset.s=1;r.textContent='Apagar tudo? Toque de novo'}}};
+const dial=()=>{const v=[0,0,0],ar=u=>`<svg viewBox="0 0 20 20"><path d="${u?'M2 14 10 5l8 9z':'M2 6l8 9 8-9z'}"/></svg>`;
+ open(`<h2>Porta do porão</h2><p>Uma fechadura de três números. ${S.note?'Brinquedo, pincel, livro.':'A ordem deve estar anotada em algum lugar.'}</p><div class="dial">${v.map((_,i)=>`<div><button data-i="${i}" data-d="1" aria-label="Aumentar número ${i+1}">${ar(1)}</button><output id="o${i}">0</output><button data-i="${i}" data-d="9" aria-label="Diminuir número ${i+1}">${ar(0)}</button></div>`).join('')}</div><p id="dm" role="status" style="margin-top:14px;min-height:1.5em"></p><div class="row"><button class="main" id="try">Girar a maçaneta</button><button data-x>Voltar</button></div>`);
+ $('box').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;v[i]=(v[i]+ +b.dataset.d)%10;$('o'+i).textContent=v[i];snd.tone(900,.04,.08,'square')});
+ $('try').onclick=()=>{if(v.join()===S.code.join()){S.open=1;close();snd.door();save();enter('porao',90)}else{$('dm').textContent='Nada. A porta nem se mexe.';snd.noise(.1,.4,300)}}};
+const hud=()=>{$('place').textContent=ROOMS[S.room].name;$('lives').innerHTML=[1,2,3].map(i=>`<i class="${i>S.life?'off':''}"></i>`).join('');$('lives').setAttribute('aria-label','Coragem: '+S.life+' de 3')};
+
+function begin(isNew){if(isNew)S=fresh();mode='play';end=null;baron=boss=null;nextB=30;aimOn=false;$('title').hidden=true;$('panel').hidden=$('hud').hidden=false;setAim(false);resize();bg=null;hud();
+ if(S.room==='porao'){S.room='jantar';S.x=810;hud()}
+ if(isNew)note('A porta bateu atrás de Théo','<p>Ande com as setas e use as portas com o botão da direita.</p><p>Toque em <b>Mirar</b> e arraste na cena para mover o visor: ele mostra o que está escondido. <b>Foto</b> dispara. A barra <b>Presença</b> sobe perto de algo invisível.</p><p>No teclado: setas, C para mirar, espaço para a foto, E para usar.</p>',()=>toast('Tem uma carta naquela mesa.'),'Acender a lanterna');save()}
+function enter(r,x){if(fade)return;snd.door();fade=1;setTimeout(()=>{S.room=r;S.x=x;hero.dir=x>ROOMS[r].w/2?-1:1;baron=null;bg=null;camX=1e9;nextB=Math.max(nextB,9);hud();save();fade=-1;
+ if(r==='porao'&&S.boss>0){S.boss=3;boss={x:700,cool:2.5};note('O estúdio do Barão','<p>A câmera do retrato ainda está armada, com a chapa dentro. A porta se fecha.</p><p>“Fique parado. Você vai sair <b>lindo</b> na foto.”</p><p>Fora da lente, só dá para ver os olhos dele. Acerte três fotos no Barão.</p>',null,'Erguer a câmera')}else boss=null},260)}
+function setAim(on){aimOn=on;$('cam').classList.toggle('on',on);$('cam').textContent=on?'Baixar':'Mirar';$('shoot').classList.toggle('armed',on);if(on)aim={x:clamp(S.x+hero.dir*75,camX+65,camX+V.w-65)-camX,y:215}}
+function hurt(){if(hero.inv>0)return;S.life--;hero.inv=2;shake=.4;snd.scare();hud();if(S.life<=0){S.life=3;baron=boss=null;S.boss=S.boss>0?3:S.boss;setAim(false);note('Tudo ficou escuro','<p>Théo acorda no tapete do saguão. A câmera está no peito, e as fotos continuam lá.</p>',()=>{fade=0;enter('hall',450)},'Levantar')}else toast('Um frio atravessa Théo. Use o flash!');save()}
+function use(){if(near&&!fade&&$('modal').hidden)near.go()}
+function shoot(){if(mode!=='play'||!$('modal').hidden||fade)return;if(!aimOn){setAim(true);return}if(charge<1){snd.tone(200,.06,.1,'square');return}charge=0;snap=true;snd.shut()}
+const inF=(x,y,m=0)=>{const dx=Math.abs(x-camX-aim.x),dy=Math.abs(y-aim.y);return dx<62+m&&dy<47+m?Math.hypot(dx,dy):-1};
+function resolve(img){let hit=false;flash=1;
+ if(baron&&inF(baron.x,225,25)>=0){baron=null;nextB=rnd(26,42);toast('O flash o fez recuar. Por enquanto.');hit=true}
+ if(boss&&boss.cool<=0&&inF(boss.x,225,22)>=0){hit=true;S.boss--;snd.scare();if(S.boss<=0){boss=null;snd.got();note('O Barão se desfaz','<p>A sombra vira pó de prata e cai no chão. Sobrou só a câmera antiga, com a chapa de vidro do retrato.</p>',()=>toast('Pegue a chapa na câmera antiga.'))}else{boss.x=S.x+(S.x>430?-290:290);boss.cool=1.6;toast(S.boss===2?'Acertei! Faltam duas.':'Mais uma!')}save()}
+ for(const [k,v] of Object.entries(GHOSTS)){if(v.room!==S.room)continue;const p=gpos(k);if(!p.vis)continue;const d=inF(p.x,p.y);if(d<0)continue;hit=true;const q=d<16?3:d<36?2:1,old=S.photos[k];if(old&&old.q>=q){toast('Essa foto eu já tenho.');continue}
+  S.photos[k]={q,img};if(!old){S.life=Math.min(3,S.life+1);hud();snd.got();note(v.name,`<div class="album" style="max-width:340px;margin:0 auto 14px"><figure><img alt="Foto revelada" src="${img}"><figcaption>${['','Tremida, mas dá para ver. Tente centralizar para melhorar.','Boa foto.','Foto perfeita!'][q]}</figcaption></figure></div><p>${v.mem}</p>`,()=>toast(count()===5?'Os cinco foram encontrados. Falta o porão.':count()+' de 5 encontrados.'),'Guardar no álbum')}else toast('Foto melhor guardada no álbum.');save()}
+ const D=DIG[S.room];if(D&&inF(D.x,D.y)>=0){hit=true;if(!S.digits[S.room]){S.digits[S.room]=1;snd.got();save()}toast(`O número ${S.code[D.i]}, com o desenho de um ${D.n}. Anotado.`,4500)}
+ if(!hit)toast('Só a parede.',1200)}
+function choose(){open(`<h2>A chapa do retrato</h2><p>No vidro, a família inteira olha para a lente. Atrás deles há um espaço vazio, do tamanho de uma pessoa.</p><p>Essa imagem faria de Théo o fotógrafo mais famoso do mundo.${count()<5?` Mas o álbum ainda tem ${5-count()} ${5-count()===1?'lugar vazio':'lugares vazios'}.`:''}</p><div class="row"><button class="main" id="burn">Quebrar a chapa</button><button id="keep">Levar a chapa</button>${count()<5?'<button data-x>Ainda não</button>':''}</div>`);
+ $('burn').onclick=()=>finish(count()===5?'livre':'meio');$('keep').onclick=()=>finish('fama')}
+function finish(k){after=null;$('modal').hidden=true;mode='end';end=k;setAim(false);fins[k]=1;store(ENDKEY,fins);try{localStorage.removeItem(KEY)}catch(e){}$('panel').hidden=$('hud').hidden=true;resize();snd.got();
+ const T={livre:['Retrato em família','A chapa se parte e a casa respira. Com o rosto de cada um guardado no álbum, ninguém é esquecido. Cinco luzes sobem pelo telhado, e Clara acena por último.'],meio:['Um lugar vazio','A chapa se parte e a porta se abre. Algumas luzes sobem com a manhã. Mas, numa janela do andar de cima, alguém que Théo nunca fotografou continua esperando.'],fama:['A foto do século','O retrato sai em todos os jornais. Só um mês depois alguém repara: atrás da família há um rapaz loiro com uma câmera. E Théo não aparece mais nos espelhos.']}[k];
+ setTimeout(()=>{note(T[0],`<p>${T[1]}</p><p><b>${Object.keys(fins).length} de 3 finais descobertos.</b> ${k==='livre'?'Você encontrou o final verdadeiro.':'Existe um destino melhor para eles.'}</p>${count()?pics():''}`,()=>{mode='title';end=null;$('title').hidden=false;$('cont').hidden=true;resize()},'Voltar ao portão')},calm?300:3200)}
+
+/* ---------- Entrada ---------- */
+const press=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{keys[k]=1;try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keys[k]=0)};
+press('L','l');press('R','r');
+$('shoot').onclick=shoot;$('cam').onclick=()=>setAim(!aimOn);$('act').onclick=use;$('alb').onclick=album;
+$('snd').onclick=()=>{mute=!mute;if(master)master.gain.value=mute?0:.6;$('snd').textContent='Som: '+(mute?'não':'sim')};
+$('play').onclick=()=>{snd.start();begin(true)};$('cont').onclick=()=>{snd.start();S=Object.assign(fresh(),store(KEY)||{});begin(false)};
+addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>{keys={};hold=0});
+const KM={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden&&$('box').querySelector('[data-x]')&&mode==='play'){close();return}if(mode!=='play'||!$('modal').hidden)return;if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault()}else if(e.repeat)return;else if(e.key===' '){e.preventDefault();document.activeElement.blur();shoot()}else if(/^c$/i.test(e.key))setAim(!aimOn);else if(/^(e|ArrowUp)$/i.test(e.key)){e.preventDefault();use()}});
+addEventListener('keyup',e=>{if(KM[e.key])keys[KM[e.key]]=0;if(e.key===' '&&mode==='play'&&$('modal').hidden)e.preventDefault()});
+let pd=null;const wp=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/V.s,(e.clientY-r.top)/V.s+V.top]};
+const setA=(x,y)=>{aim.x=clamp(x,66,V.w-66);aim.y=clamp(y,V.top+45,315)};
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const[x,y]=wp(e);pd={x,y,ax:aim.x,ay:aim.y,m:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(!aimOn)hold=x+camX>S.x?1:-1;else if(e.pointerType==='mouse'){setA(x,y);shoot()}});
+cv.addEventListener('pointermove',e=>{if(mode!=='play')return;const[x,y]=wp(e);if(aimOn&&e.pointerType==='mouse')setA(x,y);else if(pd&&aimOn){pd.m=Math.max(pd.m,Math.hypot(x-pd.x,y-pd.y));setA(pd.ax+(x-pd.x)*1.3,pd.ay+(y-pd.y)*1.3)}else if(pd)hold=x+camX>S.x?1:-1});
+for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(pd&&aimOn&&!hold&&pd.m<5&&e.pointerType!=='mouse')setA(pd.x,pd.y);pd=null;hold=0});
+
+/* ---------- Desenho: utilidades ---------- */
+const R=(c,x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();r?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
+const E=(c,x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fill()};
+const P=(c,d,f)=>{c.fillStyle=f;c.fill(new Path2D(d))};
+const Ln=(c,d,s,w)=>{c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(new Path2D(d))};
+const at=(c,x,y,f,sx=1,sy=1)=>{c.save();c.translate(x,y);c.scale(sx,sy);f();c.restore()};
+
+function drawHero(c,x,y,dir,ph,mv,cam){at(c,x,y,()=>{
+ E(c,0,1,24,5,'#0007');const s=mv?Math.sin(ph):0,b=mv?Math.abs(Math.cos(ph))*2:Math.sin(t*2)*.6;
+ const leg=(k,col)=>{Ln(c,`M0-48Q${k*7-(-3)}-26 ${k*13}-6`,col,12);P(c,`M${k*13-6}-9h12q8 3 8 9h-20z`,'#3b241a')};leg(-s||-.35,'#26323d');leg(s||.3,'#33424f');
+ c.translate(0,-b);
+ if(!cam)Ln(c,`M-3-82Q${-10-s*6}-66 ${-4-s*12}-52`,'#1f5064',9);
+ P(c,'M-14-88Q-17-60-14-43H14Q17-66 12-88Q0-96-14-88Z','#2f7690');P(c,'M4-91Q8-66 6-43H14Q17-66 12-88Z','#49a0b8');P(c,'M2-92 9-90 8-74Z','#f1e7d0');
+ Ln(c,'M-10-89Q0-74 9-66','#5a3220',2.5);
+ R(c,-3,-98,8,10,'#d99d78');E(c,2,-108,12.5,13.5,'#f2bd94');P(c,'M12-110q7 4 2 7l-3 1z','#f2bd94');E(c,-3,-106,3,4,'#dfa27c');
+ E(c,8,-109,1.6,2.3,'#22313a');Ln(c,'M5-114.500q3-2 6-.5','#b9862a',1.8);Ln(c,mv?'M7-101q3 1 5-.5':'M7-101h4','#9d5c45',1.4);
+ P(c,'M-13-100Q-20-112-14-121Q-6-133 6-128Q18-128 16-115Q10-117 6-120Q2-114-4-114Q-6-108-6-104Q-9-98-13-100Z','#f4c84a');P(c,'M-12-116Q-4-128 8-125Q0-122-3-117Q-8-114-11-108Z','#ffe58c');for(const[a,b,d]of[[-13,-104,5],[-15,-112,5.5],[-12,-121,5.5],[-3,-127,5.5],[7,-127,5],[14,-121,4.5]])E(c,a,b,d,d,'#f4c84a');for(const[a,b]of[[-13,-122],[-3,-128],[7,-128]])E(c,a-1,b-1,2.6,2,'#ffe58c');
+ const K=()=>{R(c,-9,-7,19,14,'#20191a',3);R(c,-5,-10,9,5,'#3a2c2b',1);R(c,-9,-3,19,4,'#6d4030');E(c,9,0,5,6.5,'#b9b2a2');E(c,10.5,0,3.3,4.6,'#264a50');E(c,11,-1.500,1.2,1.4,'#dffaf0')};
+ if(cam){Ln(c,'M-2-84Q6-76 16-98','#3b8aa3',9);at(c,18,-107,K);E(c,15,-100,4,4,'#f2bd94')}else{at(c,9,-66,K,.9,.9);Ln(c,`M0-84Q${8+s*3}-72 ${6+s*4}-58`,'#3b8aa3',8.5);E(c,7+s*4,-57,4,4,'#f2bd94')}
+},dir)}
+
+function drawGhost(c,k,x,y,a=1){at(c,x,y,()=>{c.globalAlpha=a;const h=k==='clara'?.72:1;c.scale(h,h);
+ const gl=c.createRadialGradient(0,0,8,0,0,80);gl.addColorStop(0,'#bff5e177');gl.addColorStop(1,'#bff5e100');c.fillStyle=gl;c.fillRect(-80,-80,160,160);
+ const q=c.createLinearGradient(0,-50,0,68);q.addColorStop(0,'#eafff6');q.addColorStop(.55,'#a5e2cdcc');q.addColorStop(1,'#7cc4b000');c.fillStyle=q;
+ const w=Math.sin(t*3)*5,wd=k==='noiva'?36:k==='cozi'?30:24;c.beginPath();c.moveTo(-15,-14);c.quadraticCurveTo(-wd,20,-wd-w,66);for(let i=1;i<=6;i++)c.lineTo(-wd+i*wd/3-w*(i%2?-1:1),66-(i%2)*12);c.quadraticCurveTo(wd,20,15,-14);c.fill();
+ if(k==='noiva')P(c,'M0-54Q-30-46-30 6Q-34 34-42 48Q-16 34-13-20Q0-34 13-20Q16 34 42 48Q32 22 30 0Q28-48 0-54Z','#ffffff88');
+ E(c,0,-29,14,16,'#f0fff8');E(c,-5,-30,3.2,4.5,'#17342e');E(c,5,-30,3.2,4.5,'#17342e');E(c,0,-20,2.5,3+Math.sin(t*2),'#17342e');
+ const D='#4e9482';
+ if(k==='avo'){P(c,'M-12-25Q0-18 12-25Q12-2 0 4Q-12-2-12-25Z','#fff');E(c,0,-20,2.5,2,'#17342e');Ln(c,'M-10-30a5 5 0 1 0 10 0a5 5 0 1 0-10 0M0-30a5 5 0 1 0 10 0a5 5 0 1 0-10 0',D,1.5);P(c,'M-20 12Q-10 6 0 12Q10 6 20 12V28Q10 22 0 28Q-10 22-20 28Z','#d8fff0');Ln(c,'M0 12V28',D,1.5)}
+ if(k==='cozi'){P(c,'M-13-40Q-24-56-9-58Q0-68 9-58Q24-56 13-40Z','#fff');R(c,-13,-44,26,6,D);P(c,'M-12-6H12L17 40H-17Z','#ffffff99');Ln(c,'M20 0 34 18',D,3);E(c,36,21,6,5,D)}
+ if(k==='noiva'){for(const i of [-10,-4,3,9])E(c,i,-45+Math.abs(i)/4,4,4,'#fff');E(c,0,14,9,7,'#fff');E(c,-5,11,4,4,D);E(c,5,12,4,4,D)}
+ if(k==='clara'){P(c,'M-14-30Q-14-48 0-48Q14-48 14-30Q0-42-14-30Z',D);E(c,-18,-30,6,9,D);E(c,18,-30,6,9,D);P(c,'M-14-38l-8-6v9zM14-38l8-6v9z','#fff');E(c,16,14,6,6,'#fff');R(c,11,19,10,13,D,3)}
+ if(k==='pintor'){P(c,'M-17-40Q-18-54 2-54Q22-52 17-42Q0-38-17-40Z',D);Ln(c,'M-7-23Q-3-26 0-23Q3-26 7-23',D,2.5);E(c,-22,16,13,9,'#e5fff5');E(c,-27,14,2.5,2.5,D);E(c,-20,12,2.5,2.5,'#2c6a5a');E(c,-16,18,2.5,2.5,D);Ln(c,'M18 10 34-8',D,2.5);E(c,35,-9,3,4,'#fff')}
+ c.globalAlpha=1})}
+
+function drawBaron(c,x,dir,lens,only){at(c,x,FEET,()=>{const s=Math.sin(t*4)*4;
+ if(!only){const col=lens?'#1d1416':'#050304';E(c,0,0,38,7,'#0008');P(c,`M-14-130Q-44-90-42 ${s}L-26-9-12 ${-s}L4-8 20 ${s}L38-4Q40-90 14-130Z`,col);P(c,'M8-128Q30-100 32-20L16-70Z',lens?'#6e1a22':'#12090b');
+ E(c,2,-142,15,19,lens?'#cfd8c8':col);R(c,-24,-160,52,6,col,3);P(c,'M-14-158-16-198H20L17-158Z',col);R(c,-14,-168,32,6,'#7c1c25');
+ if(lens){P(c,'M-6-136Q6-142 16-136Q14-124 4-126Z','#17100f');Ln(c,'M-2-132 14-132','#e8e4d0',1.5);P(c,'M-6-138q7 4 9 0q3 4 11-1','#1d1416')}
+ Ln(c,`M12-100Q34-96 ${46+s}-84`,col,9);for(const i of [-7,0,7])Ln(c,`M${46+s}-84l12 ${i}`,lens?'#cfd8c8':col,2.5)}
+ E(c,0,-147,3.6,4.2,'#ff3a32');E(c,11,-147,3.6,4.2,'#ff3a32');E(c,1,-148,1.3,1.5,'#fff2b0');E(c,12,-148,1.3,1.5,'#fff2b0')},dir)}
+
+/* ---------- Desenho: móveis ---------- */
+const O={
+ win(c,x){R(c,x-44,40,88,158,'#24140f',4);const q=c.createLinearGradient(0,46,0,192);q.addColorStop(0,'#1b4550');q.addColorStop(1,'#5d9490');R(c,x-37,47,74,144,q);E(c,x+14,82,14,14,'#eef3d8');P(c,`M${x-37} 191V150l14-18 8 14 16-30 12 34 10-12 14 22v31z`,'#0f2529');R(c,x-2,47,4,144,'#24140f');R(c,x-37,112,74,4,'#24140f');P(c,`M${x-58} 30H${x-14}Q${x-24} 130 ${x-50} 212H${x-62}Z`,'#7c2630');P(c,`M${x+58} 30H${x+14}Q${x+24} 130 ${x+50} 212H${x+62}Z`,'#8f2f39');R(c,x-66,26,132,8,'#a67c35',4)},
+ door(c,x,lit){R(c,x-37,96,74,172,'#1c0f0c',3);R(c,x-31,102,62,166,lit||'#5c3524');for(const [a,b,h] of [[-24,112,58],[4,112,58],[-24,182,74],[4,182,74]]){R(c,x+a,b,20,h,'#42241a',2);R(c,x+a+3,b+3,17,h-3,'#6b402c',2)}E(c,x+23,190,4,4,'#d9a441');P(c,`M${x-42} 98H${x+42}L${x+36} 86H${x-36}Z`,'#2b1712')},
+ art(c,x,y,w,h,k=0){R(c,x-w/2-6,y-6,w+12,h+12,'#a67c35',3);R(c,x-w/2-2,y-2,w+4,h+4,'#6d4d1d');R(c,x-w/2,y,w,h,['#2e2a24','#26393a','#3a2422'][k%3]);at(c,x,y+h*.42,()=>{if(k===1){P(c,`M${-w/2} ${h*.5}Q-10-6 6 12Q20 0 ${w/2} ${h*.3}V${h*.58}H${-w/2}Z`,'#4d6b5c');E(c,w*.2,-h*.2,5,5,'#e6dcb0')}else{P(c,`M${-w*.36} ${h*.58}Q${-w*.3} ${h*.16} 0 ${h*.16}Q${w*.3} ${h*.16} ${w*.36} ${h*.58}Z`,k?'#1a1a22':'#5e2229');E(c,0,0,w*.17,h*.17,'#c79a78');P(c,`M${-w*.19} 0Q${-w*.2} ${-h*.24} 0 ${-h*.22}Q${w*.2} ${-h*.24} ${w*.19} 0Q0 ${-h*.14} ${-w*.19} 0Z`,'#2a1a14')}})},
+ candle(c,x,y){R(c,x-2.5,y-14,5,14,'#eadfc6');E(c,x,y-19,3,6,'#ffd76a');E(c,x,y-17,1.5,3,'#fff')},
+ sconce(c,x){Ln(c,`M${x} 176Q${x} 166 ${x-12} 164M${x} 176Q${x} 166 ${x+12} 164`,'#a67c35',3);E(c,x,177,5,8,'#a67c35');O.candle(c,x-12,164);O.candle(c,x+12,164)},
+ lamp(c,x,y){Ln(c,`M${x}-240V${y-26}`,'#1c120e',2.5);Ln(c,`M${x-50} ${y}Q${x} ${y+30} ${x+50} ${y}M${x-26} ${y+4}Q${x} ${y-40} ${x+26} ${y+4}`,'#b58a3c',4);E(c,x,y+16,7,9,'#8d6829');for(const i of [-50,-25,0,25,50])O.candle(c,x+i,y+(i?i%50?10:0:16)-2)},
+ shelf(c,x,w){R(c,x,56,w,220,'#24150f',3);for(let r=0;r<4;r++){const y=64+r*52;R(c,x+7,y,w-14,44,'#120a08');let a=x+9,i=r*3;while(a<x+w-16){const k=6+(i*7%6),h=28+(i*11%14);if(i%9===7)a+=9;R(c,a,y+44-h,k,h,['#7c2630','#a67c35','#2f6a5c','#c9b98f','#35505c','#5e3a55'][i%6],1);R(c,a,y+50-h,k,2,'#0004');a+=k+1;i++}R(c,x+4,y+44,w-8,6,'#45291c')}},
+ chair(c,x){E(c,x,302,46,6,'#0006');P(c,`M${x-36} 300V206Q${x-32} 170 ${x} 170Q${x+32} 170 ${x+36} 206V300Z`,'#7c2630');P(c,`M${x-22} 262V206Q${x} 178 ${x+22} 206V262Z`,'#9d3640');R(c,x-44,232,18,64,'#642029',8);R(c,x+26,232,18,64,'#8a2c36',8);R(c,x-28,252,56,20,'#b34550',7);for(const i of [-10,10])E(c,x+i,212,2.5,2.5,'#5a1a22')},
+ table(c,x,w,cloth){E(c,x,304,w/2,7,'#0006');for(const i of [-1,1])R(c,x+i*(w/2-14)-5,246,10,58,'#24150f');if(cloth)P(c,`M${x-w/2} 234H${x+w/2}L${x+w/2+4} 268L${x+w/3} 262 ${x} 270 ${x-w/3} 262 ${x-w/2-4} 268Z`,'#d9cdb4');R(c,x-w/2-4,230,w+8,9,cloth?'#f1e7d0':'#5c3524',3)},
+ fire(c,x){R(c,x-70,150,140,124,'#6b645a',4);R(c,x-80,140,160,14,'#8a8276',3);P(c,`M${x-46} 274V206Q${x} 172 ${x+46} 206V274Z`,'#140b09');P(c,`M${x-26} 272Q${x-30} 240 ${x-10} 222Q${x-8} 238 ${x+2} 208Q${x+16} 230 ${x+16} 242Q${x+28} 236 ${x+24} 272Z`,'#d9612a');P(c,`M${x-14} 272Q${x-12} 248 ${x+2} 236Q${x+14} 252 ${x+12} 272Z`,'#ffd76a');R(c,x-30,266,60,8,'#3b241a',4)},
+ clock(c,x){R(c,x-23,84,46,192,'#3b2118',4);P(c,`M${x-28} 88Q${x} 52 ${x+28} 88Z`,'#5c3524');E(c,x,116,17,17,'#eadfc6');Ln(c,`M${x} 116V105M${x} 116l7 4`,'#2a1a17',2);R(c,x-13,146,26,84,'#170d0a',3);Ln(c,`M${x} 148 ${x+5} 204`,'#d9a441',2);E(c,x+5,208,7,7,'#d9a441')},
+ stairs(c,x,up){if(up){for(let i=0;i<9;i++){const w=120-i*7;R(c,x-w/2,268-i*15,w,16,i%2?'#4d2c1f':'#573324');R(c,x-w*.29,268-i*15,w*.58,16,i%2?'#7c2630':'#90303b')}for(const s of [-1,1]){Ln(c,`M${x+s*66} 226 ${x+s*36} 98`,'#2b1712',7);for(let i=0;i<7;i++)Ln(c,`M${x+s*(64-i*4.500)} ${230-i*19}v${46-i}`,'#2b1712',3);E(c,x+s*66,222,8,8,'#a67c35')}R(c,x-32,64,64,76,'#120a08',2)}else{R(c,x-62,214,124,62,'#120a08');for(let i=0;i<4;i++)R(c,x-50+i*4,232+i*11,100-i*8,5,'#4d2c1f');for(let i=-60;i<=60;i+=15)Ln(c,`M${x+i} 208V276`,'#2b1712',4);R(c,x-70,202,140,9,'#5c3524',4);E(c,x-66,198,8,8,'#a67c35');E(c,x+66,198,8,8,'#a67c35')}},
+ bed(c,x){E(c,x,304,108,7,'#0006');R(c,x-104,164,12,138,'#5c3524',5);R(c,x+90,204,12,98,'#5c3524',5);R(c,x-94,238,186,44,'#d9cdb4',6);P(c,`M${x-44} 236Q${x+20} 224 ${x+92} 238V288H${x-44}Z`,'#c0606a');for(let i=0;i<4;i++)E(c,x-22+i*32,260,6,6,'#eadfc6');E(c,x-68,232,24,12,'#fffaf0')},
+ toy(c,x){at(c,x,300,()=>{E(c,0,0,40,5,'#0006');Ln(c,'M-40-6Q0 8 40-6','#a67c35',6);Ln(c,'M-18-26-24-4M16-26 22-4','#c9b98f',7);P(c,'M-28-46Q0-34 20-44L30-74 46-66 42-56 32-54Q30-24 14-24H-20Q-30-30-28-46Z','#eadfc6');P(c,'M22-48 30-76 24-76Q12-66 12-46Z','#7c2630');E(c,34,-66,2,2,'#2a1a17');P(c,'M-8-46Q2-36 12-46V-32H-8Z','#7c2630')})},
+ house(c,x){R(c,x-44,206,88,70,'#c9b98f');P(c,`M${x-52} 208 ${x} 160 ${x+52} 208Z`,'#7c2630');for(const i of [-32,-8,16])for(const j of [214,244])R(c,x+i,j,16,20,(i+j)%3?'#ffd76a':'#2a1a17');Ln(c,`M${x-44} 240H${x+44}`,'#8a7a55',3)},
+ easel(c,x){Ln(c,`M${x-34} 300 ${x} 96 ${x+34} 300M${x} 110V288`,'#7a5230',6);if(S.easel){R(c,x-42,122,84,110,'#e7dcc3');R(c,x-37,127,74,100,'#33524c');P(c,`M${x-28} 227Q${x-26} 184 ${x} 184Q${x+26} 184 ${x+28} 227Z`,'#5e2229');E(c,x,166,15,18,'#d8c6a4');P(c,`M${x-19} 156Q${x} 134 ${x+21} 154Z`,'#1d1416');Ln(c,`M${x-7} 162l14 10m0-10l-14 10`,'#a08d68',2)}else P(c,`M${x-46} 118Q${x} 106 ${x+46} 118L${x+52} 244Q${x+30} 232 ${x+14} 248Q${x-10} 232 ${x-24} 246Q${x-40} 236 ${x-54} 250Z`,'#cfc5b0');R(c,x-46,232,92,7,'#5c3b20')},
+ crate(c,x,y,s){R(c,x,y-s,s,s,'#5c4126',2);Ln(c,`M${x+4} ${y-s+4}L${x+s-4} ${y-4}`,'#3a2816',5);c.strokeStyle='#7a5a36';c.lineWidth=5;c.strokeRect(x+3,y-s+3,s-6,s-6)},
+ tripod(c,x){E(c,x,306,48,6,'#0008');Ln(c,`M${x} 200 ${x-38} 304M${x} 200 ${x+38} 304M${x} 200V304`,'#7a5230',6);R(c,x-14,154,52,46,'#4a2b1c',3);P(c,`M${x-14} 158 ${x-34} 164V192L${x-14} 196Z`,'#1d1413');for(const i of [18,23,28])Ln(c,`M${x-i} 162V194`,'#4d3a36',1.5);R(c,x-48,162,14,32,'#5c3524',2);E(c,x-49,178,5,11,'#d9a441');P(c,`M${x+38} 152Q${x+66} 170 ${x+58} 226L${x+30} 206Z`,'#14100f')}
+};
+const DECO={
+ hall:c=>{O.win(c,170);R(c,285,82,90,190,'#1c0f0c',4);R(c,292,90,37,180,'#5c3524');R(c,331,90,37,180,'#6b402c');for(const x of [299,338])for(const y of [100,184])R(c,x,y,23,y>100?74:70,'#42241a',2);E(c,325,186,4,4,'#d9a441');E(c,336,186,4,4,'#d9a441');P(c,'M285 84Q330 34 375 84Z','#3d7078');Ln(c,'M330 84V48M330 84 302 62M330 84 358 62','#1c0f0c',3);O.art(c,450,60,56,76,0);O.stairs(c,570,1);O.clock(c,680);O.art(c,765,64,46,58,2);O.sconce(c,760);O.door(c,60);O.door(c,840);O.table(c,210,74);P(c,'M194 229l22-7 14 5-20 6z','#fffaf0');O.lamp(c,450,24);P(c,'M250 336Q450 310 650 336L690 356H210Z','#7c2630');P(c,'M270 338Q450 316 630 338L652 351H248Z','#a67c35');P(c,'M280 339Q450 319 620 339L638 349H262Z','#8f2f39')},
+ bib:c=>{O.shelf(c,24,170);O.fire(c,330);O.art(c,330,58,62,66,0);O.shelf(c,420,150);O.art(c,640,140,64,50,1);O.shelf(c,705,90);O.chair(c,470);O.door(c,845);O.table(c,590,60);O.candle(c,590,229);for(const [x,h,k] of [[604,8,'#7c2630'],[606,15,'#2f6a5c']])R(c,x-2,230-h,20,7,k,1);O.sconce(c,238)},
+ jantar:c=>{O.door(c,55);O.sconce(c,160);O.art(c,250,60,60,76,2);O.win(c,470);O.art(c,660,62,60,74,0);O.lamp(c,470,64);for(const x of [330,410,530,610]){R(c,x-18,184,36,64,'#3b2118',6);R(c,x-12,190,24,46,'#7c2630',4)}O.table(c,470,380,1);for(let i=0;i<6;i++){const x=315+i*62;E(c,x,228,17,3.5,'#fffaf0');E(c,x,227.500,10,2,'#c8bda3')}for(const x of [440,500])O.candle(c,x,229);P(c,'M455 228Q458 206 470 206Q482 206 485 228Z','#b9b2a2');E(c,470,204,3,3,'#e4ddcc');O.door(c,850,'#39302b');R(c,836,170,28,30,'#a67c35',3);for(const i of [0,1,2])R(c,839+i*8,178,6,13,'#1c120e');O.clock(c,755)},
+ corr:c=>{for(const [x,k] of [[165,0],[330,2],[560,1],[750,0]])O.art(c,x,72,52,68,k);O.sconce(c,250);O.sconce(c,660);O.door(c,60);O.door(c,840);O.stairs(c,450,0);O.table(c,320,62);R(c,306,221,30,8,'#7c2630',1);R(c,308,220,27,3,'#fffaf0');O.table(c,590,54);P(c,'M578 230Q568 206 582 200H598Q612 206 602 230Z','#3d7078');Ln(c,'M590 200Q586 176 572 168M590 200Q594 172 608 164M590 200V170','#5a4a30',2.5);for(const [x,y] of [[571,166],[609,162],[590,166]])E(c,x,y,6,6,'#9d5a52');P(c,'M0 330H900V346H0Z','#7c2630');R(c,0,333,900,2,'#a67c35')},
+ quarto:c=>{O.win(c,400);O.bed(c,190);O.sconce(c,60);O.art(c,200,64,52,60,1);O.house(c,560);O.table(c,560,110);O.toy(c,690);O.art(c,740,70,46,56,0);O.door(c,850);for(const [x,k,l] of [[472,'#c0606a','A'],[492,'#a67c35','C'],[482,'#3d7078','L']]){const y=l==='L'?262:282;R(c,x,y,19,19,k,2);c.fillStyle='#fffaf0';c.font='700 13px sans-serif';c.fillText(l,x+5,y+14)}O.sconce(c,790)},
+ atel:c=>{O.door(c,45);O.win(c,410);O.art(c,150,70,46,60,2);for(const [x,w,h,k] of [[230,60,80,'#8f7f63'],[268,50,60,'#5e6f66']]){R(c,x,284-h,w,h,k);R(c,x+5,289-h,w-10,h-10,'#d9cdb4')}O.lamp(c,480,34);O.easel(c,560);O.table(c,690,100);for(const [x,k] of [[660,'#b3262e'],[678,'#d9a441'],[696,'#3d7078'],[714,'#eadfc6']]){R(c,x,216,12,14,'#4a463e',2);E(c,x+6,215,6,2.5,k)}O.art(c,700,64,72,54,1);O.crate(c,790,300,52);O.crate(c,800,248,40);for(const [x,y,k] of [[520,330,'#b3262e'],[600,342,'#d9a441'],[640,326,'#3d7078'],[480,344,'#eadfc6']])E(c,x,y,9,3,k)},
+ porao:c=>{for(let r=0;r<9;r++)for(let i=0;i<16;i++)R(c,i*58-(r%2)*28,r*30+2,54,26,(i*7+r*5)%4?'#33403d':'#3b4945',4);O.stairs(c,60,1);for(const [x,y,s] of [[180,300,56],[236,300,44],[196,244,38]])O.crate(c,x,y,s);P(c,'M330 40H560V282H330Z','#6d5a4a');for(let i=0;i<6;i++)P(c,`M${340+i*38} 40h12l6 242h-14z`,'#7f6a57');Ln(c,'M322 38H568','#a67c35',5);for(const x of [385,440,495]){R(c,x-16,214,32,40,'#3b2118',4);R(c,x-18,250,36,8,'#7c2630',3);Ln(c,`M${x-14} 258v40M${x+14} 258v40`,'#3b2118',5)}O.tripod(c,620);O.shelf(c,730,110);O.lamp(c,430,28)}
+};
+function buildBg(){const r=ROOMS[S.room],s=V.s*Math.min(devicePixelRatio||1,2),b=document.createElement('canvas');b.width=Math.ceil(r.w*s);b.height=Math.ceil(V.h*s);const c=b.getContext('2d');c.setTransform(s,0,0,s,0,-V.top*s);
+ R(c,0,V.top,r.w,360-V.top,r.wall);for(let x=0;x<r.w;x+=36)R(c,x,V.top,18,262-V.top,r.wall2);
+ if(S.room!=='porao')for(let y=18-Math.ceil((18-V.top)/44)*44,j=0;y<190;y+=44,j++)for(let x=(j%2)*18+9;x<r.w;x+=36)P(c,`M${x} ${y-8}Q${x+8} ${y} ${x} ${y+9}Q${x-8} ${y} ${x} ${y-8}Z`,'#ffffff0d');
+ if(S.room!=='porao'){R(c,0,204,r.w,58,'#2e1a14');R(c,0,200,r.w,6,'#5c3524');for(let x=8;x<r.w;x+=52){R(c,x,213,42,42,'#24130f',2);R(c,x+3,216,39,39,'#3a221a',2)}}
+ R(c,0,262,r.w,98,r.floor);R(c,0,258,r.w,9,'#1c0f0c');for(let y=276,i=0;y<360;y+=12+i*4,i++){R(c,0,y,r.w,1.6,'#0004');for(let x=(i%2)*70+20;x<r.w;x+=140)R(c,x,y,1.6,12+i*4,'#0004')}
+ DECO[S.room](c);bg=b}
+
+/* ---------- Fantasmas e escuridão ---------- */
+function gpos(k){switch(k){
+ case'avo':return{x:470+Math.sin(t*.8)*5,y:212+Math.sin(t*1.3)*4,vis:true};
+ case'cozi':return{x:470+Math.sin(t*.55)*210,y:178+Math.sin(t*2)*8,vis:true};
+ case'noiva':return{x:660+Math.sin(t*.4)*110,y:190+Math.sin(t*1.4)*8,vis:hero.still>.8};
+ case'clara':{const p=[[190,205],[430,236],[640,232],[320,238]][Math.floor(t/2.8)%4];return{x:p[0],y:p[1]+Math.sin(t*3)*5,vis:true}}
+ case'pintor':return{x:640+Math.sin(t*.7)*34,y:180+Math.sin(t*1.7)*7,vis:!!S.easel}}}
+const dk=document.createElement('canvas'),dc=dk.getContext('2d');
+function dark(){const s=.35*V.s;const w=Math.ceil(V.w*s),h=Math.ceil(V.h*s);if(dk.width!==w||dk.height!==h){dk.width=w;dk.height=h}
+ dc.setTransform(s,0,0,s,-camX*s,-V.top*s);dc.globalCompositeOperation='copy';dc.fillStyle=`rgba(9,10,16,${bolt>0?.3:.66})`;dc.fillRect(camX,V.top,V.w,V.h);dc.globalCompositeOperation='destination-out';
+ const scared=(baron||boss)&&!calm?.65+.35*Math.sin(t*17)*Math.sin(t*7):1;
+ const L=(x,y,r,a)=>{const q=dc.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(0,0,0,${a})`);q.addColorStop(.45,`rgba(0,0,0,${a*.6})`);q.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=q;dc.fillRect(x-r,y-r,2*r,2*r)};
+ for(const[x,y,r]of ROOMS[S.room].lamps)L(x,y,r*1.15+(calm?0:Math.sin(t*9+x)*3),.85*scared);
+ L(S.x+hero.dir*18,240,135,.95);
+ g.drawImage(dk,camX,V.top,V.w,V.h)}
+
+/* ---------- Cena externa ---------- */
+function outside(){const dawn=mode==='end'&&end!=='fama',w=V.w,cx=w>470?w*.66:w/2,up=w>470?0:64;g.setTransform(K,0,0,K,0,(-V.top-up)*K);
+ const q=g.createLinearGradient(0,V.top,0,300);if(dawn){q.addColorStop(0,'#3d7f8f');q.addColorStop(.6,'#f0b878');q.addColorStop(1,'#f7dba0')}else{q.addColorStop(0,'#0c2429');q.addColorStop(.6,'#1f5557');q.addColorStop(1,'#76a08a')}R(g,0,V.top,w,V.h+up,q);if(up)R(g,0,350,w,80,dawn?'#35543f':'#0c1f20');
+ E(g,cx+30,96,64,64,dawn?'#fff1c4':'#e9edcd');if(!dawn){E(g,cx+10,82,10,8,'#d3dab8');E(g,cx+50,112,14,11,'#d3dab8');E(g,cx+46,70,6,5,'#d3dab8')}
+ for(let i=0;i<4;i++){const x=((i*190+t*(calm?0:5))%(w+240))-120;E(g,x,50+i*34,80,9,dawn?'#ffe9c766':'#14393d88')}
+ P(g,`M0 262Q${w*.25} 210 ${w*.5} 250T${w} 236V360H0Z`,dawn?'#5d7f70':'#173f41');
+ at(g,cx,290,()=>{const a=dawn?'#4b2f33':'#0d1a1e',b=dawn?'#5e3b3d':'#13262a',lit=(x,y,ww=13,h=22)=>{const on=dawn?0:Math.sin(t*.7+x*3+y)>-.55;P(g,`M${x} ${y+h}V${y+6}Q${x+ww/2} ${y-4} ${x+ww} ${y+6}V${y+h}Z`,on?'#f4c84a':dawn?'#f3c9a0':'#254a4c');R(g,x+ww/2-.8,y,1.6,h,a);R(g,x,y+h/2,ww,1.6,a)};
+  R(g,-112,-104,224,110,a);R(g,-34,-150,68,156,b);P(g,'M-44-148 0-206 44-148Z',a);Ln(g,'M0-206V-226',a,3);
+  P(g,'M-122-102-100-140H-34V-102ZM122-102 100-140H34V-102Z',b);R(g,-124,-150,40,156,b);P(g,'M-132-148-104-216-76-148Z',a);R(g,86,-134,38,140,b);P(g,'M78-132 105-190 132-132Z',a);R(g,56,-166,14,34,a);R(g,-62,-160,12,30,a);
+  for(const x of [-110,99])lit(x,-124);lit(-7,-136,14,28);for(const x of [-72,-54,42,64]){lit(x,-90);lit(x,-46)}for(const x of [-110,99])lit(x,-70);lit(-24,-90);lit(11,-90);R(g,-15,-40,30,46,a);P(g,'M-12 6V-28Q0-42 12-28V6Z',dawn?'#f3c9a0':'#7c2630');if(end==='meio')drawGhost(g,'clara',70,-76,.8)});
+ if(end==='livre')Object.keys(GHOSTS).forEach((k,i)=>{const n=((t-endT)*22+i*34);at(g,cx-110+i*55,170-n%330,()=>drawGhost(g,k,0,0,.9),.6,.6)});
+ P(g,`M0 292Q${w*.5} 272 ${w} 290V360H0Z`,dawn?'#35543f':'#0c1f20');P(g,`M${cx-12} 292H${cx+12}L${w*.5+80} 360V430H${w*.5-60}V360Z`,dawn?'#b99a6c':'#31504a');
+ const tree=(x,s)=>at(g,x,340,()=>{Ln(g,'M0 20Q6-60-4-120M0-60Q30-90 34-130M0-84Q-30-104-40-150M34-108Q50-118 56-140M-28-116Q-46-118-58-112',dawn?'#2a2320':'#071214',9);Ln(g,'M-4-120Q0-150 14-176M-4-120-18-160M-40-150-34-178M34-130 28-160',dawn?'#2a2320':'#071214',4)},s,1.2);tree(w>470?w*.95:w-12,1);if(w>600)tree(w*.42,-.8);
+ for(let x=-4;x<w;x+=19)if(Math.abs(x-w*.5)>62){Ln(g,`M${x} 356V300`,'#050b0c',3.5);P(g,`M${x-4} 302 ${x} 290 ${x+4} 302Z`,'#050b0c')}Ln(g,`M0 312H${w*.5-62}M${w*.5+62} 312H${w}M0 344H${w*.5-62}M${w*.5+62} 344H${w}`,'#050b0c',3);
+ for(const s of [-1,1]){R(g,w*.5+s*62-9,284,18,76,dawn?'#5d5148':'#1a2b2c');E(g,w*.5+s*62,280,9,9,dawn?'#75675b':'#294040')}
+ if(end!=='fama')drawHero(g,w*.5-4,346,1,0,0,mode==='title');}
+
+/* ---------- Ciclo ---------- */
+let K=1,endT=0;
+function resize(){const r=$('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const a=r.width/r.height,h=Math.max(360,272/a);V={h,w:h*a,s:r.height/h,top:360-h};K=V.s*d;bg=null;if(mode==='play')setA(aim.x,aim.y)}
+const ro=new ResizeObserver(resize);ro.observe($('stage'));
+let stepT=0,beatT=0;
+function update(dt){const r=ROOMS[S.room],v=fade?0:((keys.r?1:0)-(keys.l?1:0)||hold);
+ hero.mv=v;hero.still=v?0:(hero.still||0)+dt;if(v){hero.dir=v;S.x=clamp(S.x+v*(aimOn?58:112)*dt,24,r.w-24);hero.ph+=dt*(aimOn?6:10);stepT-=dt;if(stepT<0){snd.step();stepT=aimOn?.5:.32}}
+ hero.inv=Math.max(0,hero.inv-dt);charge=Math.min(1,charge+dt/1.3);
+ near=null;let bd=44;for(const o of r.things){const d=Math.abs(o.x-S.x);if(d<bd&&(!o.if||o.if())){bd=d;near=o}}
+ const b=$('act'),l=near?near.label:'Usar';if(b.textContent!==l)b.textContent=l;b.disabled=!near;
+ if(count()>0&&!baron&&!boss&&S.room!=='porao'&&(nextB-=dt)<0){baron={x:S.x>r.w/2?Math.max(-30,S.x-420):Math.min(r.w+30,S.x+420)};toast('Alguém entrou na sala…');snd.scare()}
+ if(baron){const d=S.x-baron.x;baron.dir=Math.sign(d)||1;baron.x+=baron.dir*46*dt;if(Math.abs(d)<24){baron=null;nextB=rnd(20,32);hurt()}}
+ if(boss){if(boss.cool>0)boss.cool-=dt;else{const d=S.x-boss.x;boss.dir=Math.sign(d)||1;boss.x+=boss.dir*(58+(3-S.boss)*16)*dt;if(Math.abs(d)<24){boss.x=S.x+(S.x>430?-290:290);boss.cool=2;hurt()}}}
+ const th=baron||boss;if(th){beatT-=dt;if(beatT<0){snd.beat();beatT=clamp(Math.abs(th.x-S.x)/360,.42,1.1)}}
+ let sig=0;for(const[k,o]of Object.entries(GHOSTS))if(o.room===S.room&&!S.photos[k])sig=Math.max(sig,(1-Math.abs(gpos(k).x-S.x)/420)*(gpos(k).vis?1:.45));const D=DIG[S.room];if(D&&!S.digits[S.room])sig=Math.max(sig,1-Math.abs(D.x-S.x)/300);if(th)sig=1;
+ $('bar').firstElementChild.style.width=clamp(sig*100+(sig>.05?Math.sin(t*8)*3:0),0,100)+'%';$('bar').firstElementChild.style.background=th?'#e0453c':'';
+ if(!calm&&(nextBolt-=dt)<0){bolt=.16;nextBolt=rnd(14,26);setTimeout(()=>snd.thunder(),700)}bolt=Math.max(0,bolt-dt);shake=Math.max(0,shake-dt)}
+function scene(lens){const r=ROOMS[S.room];g.drawImage(bg,0,V.top,r.w,V.h);
+ if(!lens)for(const[k,o]of Object.entries(GHOSTS))if(o.room===S.room&&!S.photos[k]){const p=gpos(k);if(p.vis)for(let i=0;i<4;i++){const a=(t*.4+i/4)%1;g.globalAlpha=(1-a)*.75;E(g,p.x+Math.sin(i*9+t)*20,p.y+36-a*66,1.8,1.8,'#bff5e1')}g.globalAlpha=1}
+ if(baron)drawBaron(g,baron.x,baron.dir||1,lens);if(boss&&(boss.cool<=0||lens)){g.globalAlpha=boss.cool>0?.35:1;drawBaron(g,boss.x,boss.dir||-1,lens,!lens);g.globalAlpha=1}
+ if(!(lens&&snap)&&!(hero.inv>0&&Math.floor(t*10)%2))drawHero(g,S.x,FEET,hero.dir,hero.ph,hero.mv,aimOn)}
+function draw(){const r=ROOMS[S.room];if(!bg)buildBg();
+ const want=V.w>=r.w?(r.w-V.w)/2:clamp(S.x+hero.dir*(aimOn?40:24)-V.w/2,0,r.w-V.w);camX=Math.abs(want-camX)>500?want:camX+(want-camX)*.09;
+ const sk=shake&&!calm?Math.sin(t*70)*shake*9:0;g.setTransform(1,0,0,1,0,0);g.fillStyle='#090607';g.fillRect(0,0,cv.width,cv.height);g.setTransform(K,0,0,K,(-camX+sk)*K,-V.top*K);
+ scene(false);dark();if(boss&&boss.cool<=0)drawBaron(g,boss.x,boss.dir||-1,false,true);
+ for(const o of r.things)if(o===near&&!aimOn){const y=(o.door?74:172)+Math.sin(t*4)*3;P(g,`M${o.x-8} ${y}h16l-8 11z`,'#f4c84a')}
+ if(aimOn){const x=camX+aim.x,y=aim.y;g.save();g.beginPath();g.roundRect(x-64,y-48,128,96,4);g.clip();scene(true);g.fillStyle='#0f3a3a66';g.fillRect(x-64,y-48,128,96);
+  const D=DIG[S.room];if(D){g.textAlign='center';g.fillStyle='#d8fff0';g.font='600 66px "Grenze Gotisch",Georgia,serif';g.fillText(S.code[D.i],D.x,D.y+14);const ic={0:'M-16 6Q0 14 16 6M-8-1-10 7M8-1 10 7M-12-4H8L14-14 19-10',1:'M-14 8 6-8M6-8q8-8 11-6q0 6-7 10z',2:'M0 6Q-10-2-18 3V-10Q-8-13 0-7Q8-13 18-10V3Q10-2 0 6V-7'}[D.i];at(g,D.x,D.y+32,()=>Ln(g,ic,'#d8fff0',2.5));g.textAlign='start'}
+  for(const[k,o]of Object.entries(GHOSTS))if(o.room===S.room){const p=gpos(k);if(p.vis)drawGhost(g,k,p.x,p.y,S.photos[k]?.6:1)}
+  g.restore();
+  if(snap){snap=false;const o=document.createElement('canvas');o.width=320;o.height=240;o.getContext('2d').drawImage(cv,(aim.x-64+sk)*K,(y-48-V.top)*K,128*K,96*K,0,0,320,240);resolve(o.toDataURL('image/jpeg',.72))}
+  const cc=charge>=1?'#fffaf0':'#e0453c';Ln(g,`M${x-64} ${y-30}v-18h18M${x+46} ${y-48}h18v18M${x+64} ${y+30}v18h-18M${x-46} ${y+48}h-18v-18`,cc,3);Ln(g,`M${x-6} ${y}h12M${x} ${y-6}v12`,cc,1.3);if(charge<1)R(g,x-40,y+53,80*charge,3,'#fffaf0')}
+ if(flash>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,252,238,${flash*(calm?.25:.7)})`;g.fillRect(0,0,cv.width,cv.height)}}
+let last=0,fo=0;
+function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;const go=$('modal').hidden;if(go||mode!=='play')t+=dt;
+ if(mode==='play'){if(go)update(dt);if(go)flash=Math.max(0,flash-dt*3.2);draw();endT=t}else outside();
+ if(fade===1)fo=Math.min(1,fo+dt*5);else{fo=Math.max(0,fo-dt*4);if(fade===-1&&fo<.5)fade=0}
+ if(fo>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${fo})`;g.fillRect(0,0,cv.width,cv.height)}
+ requestAnimationFrame(frame)}
+$('cont').hidden=!store(KEY);
+window.jogo={get S(){return S},enter,setAim,setA,shoot,gpos,get camX(){return camX},get boss(){return boss},get baron(){return baron},set nextB(v){nextB=v}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({mode,S}));
+const boot=d=>{resize();if(d?.mode==='play'&&d.S){S=Object.assign(fresh(),d.S);begin(false)}requestAnimationFrame(frame)};
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
