@@ -30,22 +30,22 @@ local M = Enum.Material
 
 local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
 	cogumelo = function(pai, cf, s, cor)
-		parte(pai, "Caule", Vector3.new(7 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(0, 3.5 * s, 0) * DEITADO, Color3.fromRGB(235, 225, 200), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(pai, "Chapeu", Vector3.new(2 * s, 8 * s, 8 * s), cf * CFrame.new(0, 7.5 * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(pai, "Topo", Vector3.new(1.4 * s, 5.4 * s, 5.4 * s), cf * CFrame.new(0, 9 * s, 0) * DEITADO, cor:Lerp(Color3.new(1, 1, 1), 0.2), M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(pai, "Caule", Vector3.new(7 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(0, 3.5 * s, 0) * DEITADO, Color3.fromRGB(235, 225, 200), M.Plastic)
+		parte(pai, "Chapeu", Vector3.new(2 * s, 8 * s, 8 * s), cf * CFrame.new(0, 7.5 * s, 0) * DEITADO, cor, M.Plastic)
+		parte(pai, "Topo", Vector3.new(1.4 * s, 5.4 * s, 5.4 * s), cf * CFrame.new(0, 9 * s, 0) * DEITADO, cor:Lerp(Color3.new(1, 1, 1), 0.2), M.Plastic)
 	end,
 	arvore = function(pai, cf, s, cor)
-		parte(pai, "Tronco", Vector3.new(16 * s, 2.4 * s, 2.4 * s), cf * CFrame.new(0, 8 * s, 0) * DEITADO, Color3.fromRGB(80, 58, 42), M.Wood, Enum.PartType.Cylinder)
+		parte(pai, "Tronco", Vector3.new(16 * s, 2.4 * s, 2.4 * s), cf * CFrame.new(0, 8 * s, 0) * DEITADO, Color3.fromRGB(80, 58, 42), M.Wood)
 		for k = 0, 2 do
 			local d = (13 - k * 3.2) * s
-			parte(pai, "Folhas", Vector3.new(d, d, d), cf * CFrame.new(0, (13 + k * 5) * s, 0), cor:Lerp(Color3.new(0, 0, 0), 0.2 - k * 0.1), M.Grass, Enum.PartType.Ball)
+			parte(pai, "Folhas", Vector3.new(d, d, d), cf * CFrame.new(0, (13 + k * 5) * s, 0), cor:Lerp(Color3.new(0, 0, 0), 0.2 - k * 0.1), M.Grass)
 		end
 	end,
 	cacto = function(pai, cf, s, cor)
-		parte(pai, "Cacto", Vector3.new(11 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 5.5 * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(pai, "Cacto", Vector3.new(11 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 5.5 * s, 0) * DEITADO, cor, M.Plastic)
 		for _, l in { -1, 1 } do
-			parte(pai, "Braco", Vector3.new(3.6 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 2 * s, (5 + l) * s, 0), cor, M.SmoothPlastic, Enum.PartType.Cylinder)
-			parte(pai, "Braco", Vector3.new(4 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 3.6 * s, (6.4 + l) * s, 0) * DEITADO, cor, M.SmoothPlastic, Enum.PartType.Cylinder)
+			parte(pai, "Braco", Vector3.new(3.6 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 2 * s, (5 + l) * s, 0), cor, M.Plastic)
+			parte(pai, "Braco", Vector3.new(4 * s, 1.6 * s, 1.6 * s), cf * CFrame.new(l * 3.6 * s, (6.4 + l) * s, 0) * DEITADO, cor, M.Plastic)
 		end
 	end,
 	cristal = function(pai, cf, s, cor)

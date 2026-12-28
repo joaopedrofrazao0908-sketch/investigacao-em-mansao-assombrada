@@ -1,5 +1,5 @@
 -- CONSTRUTOR: monta o corpo 3D de qualquer criatura a partir de um "Visual" do Config.
--- Não usa modelos externos: tudo é feito de peças, então nada pode faltar ou ser bloqueado.
+-- Estilo Roblox clássico: só blocos e cunhas. Não usa modelos externos, então nada pode faltar ou ser bloqueado.
 local CollectionService = game:GetService("CollectionService")
 local Construtor = {}
 
@@ -21,18 +21,13 @@ function Construtor.criar(visual: any, escala: number, nome: string): Model
 		p.Name = nomePeca
 		p.Size = tamanho * s
 		p.Color = corPeca
-		p.Material = material or Enum.Material.SmoothPlastic
+		p.Material = material or Enum.Material.Plastic
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
 		p.CanCollide = false
 		p.CanTouch = false
 		p.CanQuery = false
 		p.Massless = true
-		if tipo == nil then -- elipsoide
-			local malha = Instance.new("SpecialMesh")
-			malha.MeshType = Enum.MeshType.Sphere
-			malha.Parent = p
-		end
 		return p
 	end
 
@@ -82,21 +77,27 @@ function Construtor.criar(visual: any, escala: number, nome: string): Model
 	local frente = -cabecaTam.Z / 2
 	if pernas > 0 then
 		prender(cabeca, peca("Focinho", Vector3.new(0.95, 0.6, 0.9), visual.corpo:Lerp(BRANCO, 0.12)), CFrame.new(0, -0.18, frente + 0.05))
-		prender(cabeca, peca("Mandibula", Vector3.new(0.85, 0.3, 0.85), visual.detalhe), CFrame.new(0, -0.46, frente + 0.3), CFrame.new(0, 0, 0.25), "Mandibula")
+		prender(cabeca, peca("Mandibula", Vector3.new(0.85, 0.3, 0.85), visual.detalhe), CFrame.new(0, -0.46, frente + 0.24), CFrame.new(0, 0, 0.25), "Mandibula")
 		for _, x in { -0.3, -0.1, 0.1, 0.3 } do
-			prender(cabeca, peca("Dente", Vector3.new(0.12, 0.28, 0.12), BRANCO), CFrame.new(x, -0.42, frente - 0.22 + math.abs(x) * 0.5))
+			prender(cabeca, peca("Dente", Vector3.new(0.14, 0.2, 0.1), BRANCO), CFrame.new(x, -0.5, frente - 0.43))
 		end
 	else
-		prender(cabeca, peca("Boca", Vector3.new(0.5, 0.2, 0.15), PRETO), CFrame.new(0, -0.18, frente + 0.03))
+		prender(cabeca, peca("Boca", Vector3.new(0.6, 0.16, 0.1), PRETO), CFrame.new(0, -0.3, frente - 0.02))
 	end
-	local olhos = visual.olhos or 2
-	for i = 1, olhos do
+	-- olhos quadrados: branco, cor e pupila; o par extra fica na testa
+	for i = 1, visual.olhos or 2 do
 		local lado = if i % 2 == 1 then -1 else 1
-		local fila = math.floor((i - 1) / 2)
-		local tam = if pernas == 0 then 0.42 else 0.34 - fila * 0.1
-		local olho = prender(cabeca, peca("Olho", Vector3.new(tam, tam, tam * 0.7), visual.brilho, nil, Enum.Material.Neon),
-			CFrame.new(lado * (0.36 + fila * 0.1), 0.2 + fila * 0.24, frente + 0.16 + fila * 0.12))
-		prender(olho, peca("Pupila", Vector3.new(tam * 0.35, tam * 0.7, tam * 0.3), PRETO), CFrame.new(0, 0, -tam * 0.28))
+		local extra = i > 2
+		local tam = if extra then 0.17 elseif pernas == 0 then 0.44 else 0.4
+		local pos = if extra then CFrame.new(lado * 0.16, 0.42, frente - 0.03) else CFrame.new(lado * 0.4, if pernas == 0 then 0.12 else 0.26, frente - 0.02)
+		local olho = prender(cabeca, peca("Olho", Vector3.new(tam, tam, 0.14), if extra then visual.brilho else BRANCO, nil, if extra then Enum.Material.Neon else nil), pos)
+		if not extra then
+			prender(olho, peca("Iris", Vector3.new(tam * 0.62, tam * 0.75, 0.1), visual.brilho, nil, Enum.Material.Neon), CFrame.new(-lado * 0.05, -0.02, -0.05))
+			if pernas > 0 then -- sobrancelha de bravo
+				prender(cabeca, peca("Sobrancelha", Vector3.new(0.52, 0.14, 0.22), visual.corpo:Lerp(PRETO, 0.5)), CFrame.new(lado * 0.38, 0.47, frente - 0.08) * CFrame.Angles(0, 0, lado * 0.32))
+			end
+		end
+		prender(olho, peca("Pupila", Vector3.new(tam * 0.34, tam * 0.55, 0.08), PRETO), CFrame.new(-lado * 0.05, -0.02, -0.09))
 	end
 	local chifres = visual.chifres or 0
 	for i = 1, chifres do
@@ -108,10 +109,12 @@ function Construtor.criar(visual: any, escala: number, nome: string): Model
 		prender(chifre, peca("Ponta", Vector3.new(0.17, comp * 0.7, 0.17), visual.detalhe:Lerp(BRANCO, 0.4)), CFrame.new(0, comp * 0.35, 0) * CFrame.Angles(math.rad(-18), 0, 0), CFrame.new(0, -comp * 0.2, 0))
 	end
 	if visual.coroa then
-		for i = 0, 5 do
-			local ang = i * math.pi / 3
-			prender(cabeca, peca("Coroa", Vector3.new(0.16, 0.6, 0.16), Color3.fromRGB(255, 205, 70), nil, Enum.Material.Neon),
-				CFrame.new(math.cos(ang) * 0.38, 0.68, math.sin(ang) * 0.38 + 0.05))
+		local OURO = Color3.fromRGB(255, 200, 40)
+		prender(cabeca, peca("Coroa", Vector3.new(1.1, 0.22, 1.1), OURO), CFrame.new(0, 0.66, 0.08))
+		for _, x in { -0.45, 0, 0.45 } do
+			for _, z in { -0.45, 0.45 } do
+				prender(cabeca, peca("Coroa", Vector3.new(0.2, 0.42, 0.2), OURO), CFrame.new(x, 0.92, 0.08 + z))
+			end
 		end
 	end
 
@@ -175,7 +178,7 @@ function Construtor.criar(visual: any, escala: number, nome: string): Model
 		else
 			c0 = CFrame.new(0, corpoTam.Y * 0.32 + math.sin(t * math.pi) * corpoTam.Y * 0.14, -0.8 + 1.7 * t) * CFrame.Angles(math.rad(18), 0, 0)
 		end
-		prender(corpo, peca("Espinho", Vector3.new(0.2, alt, 0.36), visual.detalhe), c0, CFrame.new(0, -alt * 0.35, 0))
+		prender(corpo, peca("Espinho", Vector3.new(0.26, alt, 0.46), visual.detalhe, "cunha"), c0, CFrame.new(0, -alt * 0.35, 0))
 	end
 
 	-- ASAS

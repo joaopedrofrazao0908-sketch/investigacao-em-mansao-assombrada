@@ -69,11 +69,11 @@ local function evolucao(id: string, nome: string, estagio: number, linhagem: str
 end
 
 evolucao("gosma", "Gosminha", 1, nil, "Minúscula, mole e com muita fome.",
-	{ corpo = cor(120, 220, 110), detalhe = cor(70, 160, 80), brilho = cor(200, 255, 170), pernas = 0, olhos = 2 })
+	{ corpo = cor(105, 230, 80), detalhe = cor(70, 160, 80), brilho = cor(200, 255, 170), pernas = 0, olhos = 2 })
 evolucao("larva", "Larva Mordedora", 2, nil, "Ganhou perninhas e dentes.",
-	{ corpo = cor(160, 210, 90), detalhe = cor(110, 80, 50), brilho = cor(255, 230, 120), pernas = 6, cauda = 2, chifres = 1, olhos = 2 })
+	{ corpo = cor(190, 230, 60), detalhe = cor(110, 80, 50), brilho = cor(255, 230, 120), pernas = 6, cauda = 2, chifres = 1, olhos = 2 })
 evolucao("lagarto", "Lagarto Selvagem", 3, nil, "Rápido, espinhoso e pronto para escolher um caminho.",
-	{ corpo = cor(70, 160, 110), detalhe = cor(230, 190, 90), brilho = cor(255, 220, 80), pernas = 4, cauda = 4, espinhos = 4, olhos = 2 })
+	{ corpo = cor(40, 185, 110), detalhe = cor(230, 190, 90), brilho = cor(255, 220, 80), pernas = 4, cauda = 4, espinhos = 4, olhos = 2 })
 
 local nomes = {
 	fogo = { "Salamandra em Brasa", "Fera Vulcânica", "Dragão Infernal", "Senhor das Chamas" },
@@ -81,9 +81,9 @@ local nomes = {
 	sombra = { "Espreitador", "Fera do Vazio", "Dragão Sombrio", "Senhor das Trevas" },
 }
 local corpos = {
-	fogo = { cor(190, 60, 35), cor(150, 40, 30), cor(120, 25, 25), cor(75, 20, 22) },
-	gelo = { cor(150, 200, 230), cor(100, 165, 215), cor(70, 125, 195), cor(45, 80, 150) },
-	sombra = { cor(90, 70, 120), cor(70, 45, 105), cor(50, 30, 85), cor(28, 18, 50) },
+	fogo = { cor(245, 95, 45), cor(230, 65, 40), cor(215, 40, 40), cor(170, 25, 35) },
+	gelo = { cor(130, 215, 255), cor(75, 180, 255), cor(40, 135, 245), cor(35, 90, 215) },
+	sombra = { cor(150, 95, 225), cor(125, 65, 210), cor(100, 45, 190), cor(75, 30, 155) },
 }
 for _, linhagem in Config.ordemLinhagens do
 	local brilho = Config.linhagens[linhagem].cor
@@ -98,7 +98,7 @@ for _, linhagem in Config.ordemLinhagens do
 		{ corpo = corpos[linhagem][4], detalhe = detalhe, brilho = brilho, pernas = 2, emPe = true, cauda = 6, espinhos = 6, chifres = 4, asas = true, aura = true })
 	evolucao(linhagem .. "5", "Titã Primordial " .. (linhagem == "sombra" and "da Sombra" or "do " .. Config.linhagens[linhagem].nome), 8, linhagem,
 		"A forma final. Os mundos tremem diante de você.",
-		{ corpo = cor(25, 22, 32), detalhe = cor(255, 205, 80), brilho = brilho, pernas = 2, emPe = true, cauda = 7, espinhos = 8, chifres = 4, asas = true, olhos = 4, coroa = true, aura = true })
+		{ corpo = corpos[linhagem][4]:Lerp(Color3.new(0, 0, 0), 0.3), detalhe = cor(255, 205, 60), brilho = brilho, pernas = 2, emPe = true, cauda = 7, espinhos = 8, chifres = 4, asas = true, olhos = 4, coroa = true, aura = true })
 end
 
 ---------------------------------------------------------------- HABILIDADES
@@ -123,7 +123,7 @@ Config.INIMIGOS_POR_MUNDO = 14
 Config.mundos = {
 	{
 		nome = "Pântano dos Pequeninos", nivel = 1, niveis = { 1, 8 }, enfeite = "cogumelo",
-		chao = cor(86, 125, 70), material = Enum.Material.Grass, enfeiteCor = cor(214, 80, 90), ceu = cor(170, 215, 190), hora = 10, neblina = 0.28,
+		chao = cor(95, 190, 75), material = Enum.Material.Grass, enfeiteCor = cor(240, 65, 75), ceu = cor(160, 215, 255), hora = 10, neblina = 0.28,
 		inimigos = {
 			inimigo("Mosquinha", 0.6, { corpo = cor(90, 90, 110), detalhe = cor(190, 220, 230), brilho = cor(255, 80, 80), pernas = 6, asas = true }),
 			inimigo("Sapo Bolha", 0.9, { corpo = cor(90, 150, 200), detalhe = cor(60, 100, 160), brilho = cor(255, 230, 90), pernas = 4 }),
@@ -133,7 +133,7 @@ Config.mundos = {
 	},
 	{
 		nome = "Floresta Sombria", nivel = 10, niveis = { 10, 18 }, enfeite = "arvore",
-		chao = cor(58, 82, 52), material = Enum.Material.LeafyGrass, enfeiteCor = cor(45, 100, 60), ceu = cor(105, 135, 130), hora = 17.6, neblina = 0.4,
+		chao = cor(65, 135, 65), material = Enum.Material.LeafyGrass, enfeiteCor = cor(55, 165, 75), ceu = cor(105, 135, 130), hora = 17.6, neblina = 0.4,
 		inimigos = {
 			inimigo("Aranha Saltadora", 1.3, { corpo = cor(60, 50, 60), detalhe = cor(160, 50, 60), brilho = cor(255, 60, 60), pernas = 8, olhos = 4 }),
 			inimigo("Lobo Espinhoso", 1.6, { corpo = cor(95, 95, 105), detalhe = cor(60, 60, 70), brilho = cor(255, 200, 60), pernas = 4, cauda = 3, espinhos = 4 }),
@@ -143,7 +143,7 @@ Config.mundos = {
 	},
 	{
 		nome = "Deserto Escaldante", nivel = 19, niveis = { 19, 30 }, enfeite = "cacto",
-		chao = cor(222, 184, 120), material = Enum.Material.Sand, enfeiteCor = cor(90, 150, 80), ceu = cor(250, 215, 160), hora = 13, neblina = 0.3,
+		chao = cor(245, 205, 120), material = Enum.Material.Sand, enfeiteCor = cor(80, 180, 80), ceu = cor(250, 215, 160), hora = 13, neblina = 0.3,
 		inimigos = {
 			inimigo("Escorpião Dourado", 1.9, { corpo = cor(210, 150, 60), detalhe = cor(140, 80, 30), brilho = cor(255, 90, 50), pernas = 6, cauda = 6 }),
 			inimigo("Lagarto de Areia", 2.2, { corpo = cor(200, 160, 110), detalhe = cor(150, 90, 60), brilho = cor(80, 230, 255), pernas = 4, cauda = 5, espinhos = 6 }),
@@ -163,7 +163,7 @@ Config.mundos = {
 	},
 	{
 		nome = "Vulcão Furioso", nivel = 46, niveis = { 46, 62 }, enfeite = "lava",
-		chao = cor(62, 48, 48), material = Enum.Material.Basalt, enfeiteCor = cor(255, 100, 25), ceu = cor(150, 65, 45), hora = 18, neblina = 0.45,
+		chao = cor(92, 62, 62), material = Enum.Material.Basalt, enfeiteCor = cor(255, 100, 25), ceu = cor(150, 65, 45), hora = 18, neblina = 0.45,
 		inimigos = {
 			inimigo("Cão de Magma", 3, { corpo = cor(70, 40, 40), detalhe = cor(255, 130, 40), brilho = cor(255, 110, 20), pernas = 4, cauda = 3, espinhos = 5 }),
 			inimigo("Morcego de Cinzas", 3.2, { corpo = cor(80, 70, 75), detalhe = cor(200, 60, 30), brilho = cor(255, 150, 40), pernas = 2, asas = true, chifres = 2 }),
@@ -173,7 +173,7 @@ Config.mundos = {
 	},
 	{
 		nome = "Abismo Cósmico", nivel = 63, niveis = { 63, 78 }, enfeite = "obelisco",
-		chao = cor(48, 38, 78), material = Enum.Material.Slate, enfeiteCor = cor(190, 90, 255), ceu = cor(50, 30, 95), hora = 0, neblina = 0.38,
+		chao = cor(80, 60, 135), material = Enum.Material.Slate, enfeiteCor = cor(190, 90, 255), ceu = cor(50, 30, 95), hora = 0, neblina = 0.38,
 		inimigos = {
 			inimigo("Devorador Estelar", 3.8, { corpo = cor(45, 35, 85), detalhe = cor(110, 220, 255), brilho = cor(110, 230, 255), pernas = 6, olhos = 4, cauda = 4 }),
 			inimigo("Serafim Caído", 4.3, { corpo = cor(90, 70, 130), detalhe = cor(255, 215, 110), brilho = cor(255, 110, 220), pernas = 2, emPe = true, asas = true }),
