@@ -13,6 +13,7 @@ export type Visual = {
 	corpo: Color3, detalhe: Color3, brilho: Color3,
 	pernas: number, emPe: boolean?, chifres: number?, asas: boolean?,
 	cauda: number?, espinhos: number?, olhos: number?, coroa: boolean?, aura: boolean?,
+	feroz: boolean?, -- boca aberta, presas, armadura e rachaduras brilhantes
 }
 export type Evolucao = {
 	id: string, nome: string, estagio: number, nivel: number, linhagem: string?,
@@ -101,6 +102,10 @@ for _, linhagem in Config.ordemLinhagens do
 		{ corpo = corpos[linhagem][4]:Lerp(Color3.new(0, 0, 0), 0.3), detalhe = cor(255, 205, 60), brilho = brilho, pernas = 2, emPe = true, cauda = 7, espinhos = 8, chifres = 4, asas = true, olhos = 4, coroa = true, aura = true })
 end
 
+for _, e in Config.evolucoes do
+	e.visual.feroz = e.estagio >= 5
+end
+
 ---------------------------------------------------------------- HABILIDADES
 -- dano = multiplicador do seu dano base; alcance e raio crescem com o tamanho da criatura
 Config.ordemHabilidades = { "golpe", "investida", "pisao", "disparo", "rugido", "cataclismo" }
@@ -182,6 +187,10 @@ Config.mundos = {
 		chefe = { nome = "O Devorador de Mundos", nivel = 80, escala = 11, visual = { corpo = cor(18, 12, 32), detalhe = cor(255, 200, 80), brilho = cor(255, 60, 160), pernas = 2, emPe = true, cauda = 7, chifres = 4, espinhos = 8, olhos = 4, asas = true, coroa = true, aura = true } },
 	},
 }
+
+for _, m in Config.mundos do
+	(m.chefe.visual :: any).feroz = true
+end
 
 ---------------------------------------------------------------- ARENA
 Config.arena = {
