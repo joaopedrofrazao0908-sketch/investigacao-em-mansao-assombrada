@@ -8,7 +8,7 @@ local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
-local Paisagens = require(script.Parent:WaitForChild("Paisagens"))
+local Fotos = require(script.Parent:WaitForChild("Fotos"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
@@ -202,11 +202,10 @@ local function limpar(v: ViewportFrame)
 		end
 	end
 end
-local function mostrar(v: ViewportFrame, campo: string, n: number)
+local function mostrar(v: any, campo: string, n: number)
 	limpar(v)
 	if campo == "bioma" then
-		local c = Paisagens.montar(v, n)
-		table.insert(girando, { v = v, camera = c, base = c.CFrame, meio = Vector3.new(0, 3, -4), paisagem = true })
+		Fotos.montar(v, n)
 		return
 	end
 	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) elseif campo == "mascote" then Modelos.mascote() else Modelos.bola(n)
@@ -399,17 +398,16 @@ local function montarPaineis()
 		linhasMelhorias[id] = { nome = nome, botao = b }
 	end
 	ui.painelBiomas, lista = criarPainel("Biomas", 660, 560, VERDE)
-	local paisagens: { any } = {}
+	local fotos: { any } = {}
 	for i, b in Config.biomas do
-		local y = (i - 1) * 110
-		local f = linha(lista, y, 102)
-		-- a "foto" do bioma: céu em degradê e uma maquete em 3D na frente
-		local foto = quadro(f, UDim2.fromOffset(9, 9), UDim2.fromOffset(168, 84), CLARO, 12)
+		local y = (i - 1) * 124
+		local f = linha(lista, y, 116)
+		local foto = quadro(f, UDim2.fromOffset(9, 9), UDim2.fromOffset(196, 98), b.chao, 12)
 		contorno(foto, CLARO, 3)
-		novo("UIGradient", foto, { Rotation = 90, Color = ColorSequence.new(Paisagens.ceu[i][1], Paisagens.ceu[i][2]) })
-		local v = vitrine(foto, UDim2.new(), UDim2.fromScale(1, 1))
+		-- o CanvasGroup desenha a foto uma vez só e guarda pronta
+		local v = novo("CanvasGroup", foto, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
 		novo("UICorner", v, { CornerRadius = UDim.new(0, 12) })
-		paisagens[i] = { campo = "bioma", n = i, y = y, v = v }
+		fotos[i] = { campo = "bioma", n = i, y = y, v = v }
 		local trava = quadro(foto, UDim2.new(), UDim2.fromScale(1, 1), rgb(16, 10, 44), 12)
 		trava.BackgroundTransparency = 0.6
 		rotulo(trava, "🔒", UDim2.new(), UDim2.fromScale(1, 1), 34)
@@ -417,17 +415,17 @@ local function montarPaineis()
 		contorno(numero, CLARO, 3)
 		rotulo(numero, tostring(i), UDim2.new(), UDim2.fromScale(1, 1), 18)
 		travas[i] = trava
-		rotulo(f, b.nome, UDim2.fromOffset(192, 10), UDim2.new(1, -350, 0, 28), 20, nil, ESQ)
-		rotulo(f, "⛳ Buraco dourado: " .. b.metros .. " m", UDim2.fromOffset(192, 42), UDim2.new(1, -350, 0, 22), 14, FRACO, ESQ)
-		rotulo(f, "💵 Prêmio: $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(192, 66), UDim2.new(1, -350, 0, 22), 15, rgb(150, 255, 140), ESQ)
-		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 32), UDim2.fromOffset(138, 38), VERDE, 16, function()
+		rotulo(f, b.nome, UDim2.fromOffset(220, 14), UDim2.new(1, -378, 0, 28), 20, nil, ESQ)
+		rotulo(f, "⛳ Buraco dourado: " .. b.metros .. " m", UDim2.fromOffset(220, 48), UDim2.new(1, -378, 0, 22), 14, FRACO, ESQ)
+		rotulo(f, "💵 Prêmio: $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(220, 74), UDim2.new(1, -378, 0, 22), 15, rgb(150, 255, 140), ESQ)
+		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 39), UDim2.fromOffset(138, 38), VERDE, 16, function()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
 				abrir(nil)
 			end
 		end)
 	end
-	sobDemanda(lista, ui.painelBiomas, 500, paisagens, function()
+	sobDemanda(lista, ui.painelBiomas, 500, fotos, function()
 		return true
 	end)
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
@@ -688,7 +686,7 @@ function Interface.quadro(naAcademia: boolean)
 		ui.naAcademia = naAcademia
 	end
 	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
-		local a = if g.paisagem then math.sin(os.clock() * 0.7) * 0.13 elseif g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
+		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
 		local centro = CFrame.new(g.meio)
 		g.camera.CFrame = centro * CFrame.Angles(0, a, 0) * centro:Inverse() * g.base
 	end

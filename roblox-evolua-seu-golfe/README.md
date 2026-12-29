@@ -26,5 +26,6 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 ## Animações
 - `src/cliente/Encanto.luau`: faz as partes de cada halter, taco e bola se mexerem. Em `Modelos`/`Elementos`/`Lendarios`, `anima(tipo, eixo, força)` diz como as próximas peças se movem (tipos na tabela `MOVER`). Só anima o que está perto (`Encanto.PERTO`).
 - `src/cliente/Magia.luau`: explosão de cada elemento (`EXPLOSOES`), cerimônia de evolução, carga e rastro da tacada, treino, nível e viagem.
-- `src/cliente/Paisagens.luau`: a maquete em 3D de cada bioma que aparece no menu Biomas.
+- `src/cliente/Fotos.luau`: pinta a foto de cada bioma no menu com faixas de degradê (dados em `Foto1` a `Foto8`), sem precisar enviar imagem ao Roblox.
 - Chão: as camadas (faixas, caminho, alvos) ficam sempre com pelo menos 0.1 de diferença de altura; menos que isso elas piscam de longe.
+- `ferramentas/fotos/`: como refazer as fotos no Blender (`pip install bpy pillow`): dentro da pasta, `python cenas.py <1 a 8>` cria `b<n>.png`, e `python codificar.py . ../../src/cliente` atualiza os arquivos `Foto<n>`.

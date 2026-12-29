@@ -203,8 +203,8 @@ if PARTE == "jogar" then
 		ok(prontos >= 8 and prontos <= 24, "a Coleção só monta os itens que aparecem na tela: " .. prontos)
 		achar("🌎 Biomas").Activated:Fire() Sim.passar(1.5)
 		local fotos = 0
-		for _, v in requerer("cliente/Interface").ui.painelBiomas:GetDescendants() do if v:IsA("ViewportFrame") and v:FindFirstChild("Paisagem") and v.CurrentCamera then fotos += 1 end end
-		ok(fotos >= 5, "o menu de biomas mostra a paisagem de cada um: " .. fotos)
+		for _, v in requerer("cliente/Interface").ui.painelBiomas:GetDescendants() do if v:IsA("CanvasGroup") then local n = 0 for _, f in v:GetChildren() do if f.Name == "Faixa" and f:FindFirstChildOfClass("UIGradient") then n += 1 end end if n == requerer("cliente/Fotos").FAIXAS then fotos += 1 end end end
+		ok(fotos >= 5, "o menu de biomas mostra a foto de cada um: " .. fotos)
 		pedir(ana, "visual", { campo = "bola", n = 22 }) pedir(ana, "visual", { campo = "taco", n = 25 }) pedir(ana, "visual", { campo = "halter", n = 20 })
 		ok(sa.bola.Name == Config.bolas[22].nome and ana.Character:GetAttribute("Taco") == 25 and ana.Character:GetAttribute("Halter") == 20, "dá para testar qualquer item")
 		ok(sa.dados.bola == tinha and Formulas.poder(sa.dados) == forca and not sa.dados.visual.bola, "testar não dá força nem fica salvo")
