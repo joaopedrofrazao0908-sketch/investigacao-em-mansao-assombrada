@@ -1,4 +1,5 @@
 -- CONFIG: tacos, bolas, melhorias e biomas. É o melhor lugar para personalizar o jogo!
+local Loja = require(script.Parent.Loja)
 local Config = {}
 local function cor(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -285,5 +286,10 @@ function Config.larguraBioma(_i: number): number
 end
 -- cor de cada pista
 Config.coresPistas = { cor(255, 75, 90), cor(255, 160, 40), cor(255, 225, 60), cor(70, 220, 100), cor(60, 165, 255), cor(185, 95, 255) }
+
+-- o taco de um número: os do jogo ou uma skin da loja
+function Config.taco(n: number): any
+	return if n > Loja.PRIMEIRA then Loja.skin(n) else Config.tacos[n]
+end
 
 return Config

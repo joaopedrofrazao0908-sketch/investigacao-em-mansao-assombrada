@@ -137,6 +137,7 @@ eu:SetAttribute("Abertura", nil)
         <Properties>
           <string name="Name">Config</string>
           <string name="Source"><![CDATA[-- CONFIG: tacos, bolas, melhorias e biomas. É o melhor lugar para personalizar o jogo!
+local Loja = require(script.Parent.Loja)
 local Config = {}
 local function cor(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -423,6 +424,11 @@ function Config.larguraBioma(_i: number): number
 end
 -- cor de cada pista
 Config.coresPistas = { cor(255, 75, 90), cor(255, 160, 40), cor(255, 225, 60), cor(70, 220, 100), cor(60, 165, 255), cor(185, 95, 255) }
+
+-- o taco de um número: os do jogo ou uma skin da loja
+function Config.taco(n: number): any
+	return if n > Loja.PRIMEIRA then Loja.skin(n) else Config.tacos[n]
+end
 
 return Config
 ]]></string>
@@ -813,10 +819,12 @@ Elementos.lista = {
 local FERRAMENTAS = {
 	veias = veias, cristais = cristais, bolinhas = bolinhas, manchas = manchas, chifres = chifres, orbita = orbita, lascas = lascas,
 	chama = chama, brasas = brasas, nevoa = nevoa, pingos = pingos, flocos = flocos, estrelas = estrelas, faiscas = faiscas, bolhas = bolhas,
-	multicor = multicor, ARCO = ARCO, OURO = OURO,
+	escamas = escamas, circuito = circuito, multicor = multicor, ARCO = ARCO, OURO = OURO,
 }
-for nome, e in require(script.Parent.Lendarios)(FERRAMENTAS) do
-	Elementos.lista[nome] = e
+for _, modulo in { script.Parent.Lendarios, script.Parent.Exclusivos } do
+	for nome, e in (require(modulo) :: any)(FERRAMENTAS) do
+		Elementos.lista[nome] = e
+	end
 end
 
 -- a explosão que cada elemento faz quando acerta o buraco ou evolui (veja Magia)
@@ -903,6 +911,136 @@ return Elementos
       </Item>
       <Item class="ModuleScript" referent="10">
         <Properties>
+          <string name="Name">Exclusivos</string>
+          <string name="Source"><![CDATA[-- EXCLUSIVOS: os elementos das skins de taco da loja. Recebe as ferramentas do Elementos, como o Lendarios.
+local V, C = Vector3.new, CFrame.new
+local M = Enum.Material
+local BRANCO = Color3.new(1, 1, 1)
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+local function A(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+
+return function(F: any): { [string]: any }
+	local OURO = F.OURO
+	return {
+		imperador = { mat = M.Marble, cor = rgb(34, 128, 96), reflexo = 0.12, metal = OURO, forma = "redondo", magia = "fogo", -- dragão de jade e ouro
+			efeito = function(t) return { F.chama(t, rgb(210, 255, 190), rgb(20, 200, 130), 13), F.brasas(t * 1.1, rgb(255, 236, 150), rgb(255, 180, 50), 13), F.estrelas(t, BRANCO, rgb(120, 255, 190), 6) } end,
+			vestir = function(x)
+				local u = x.u
+				F.escamas(x, 26 * x.q, rgb(46, 164, 122), OURO, M.Metal)
+				-- cabeça de dragão virada para a frente: a cabeça do taco mede (1.24, 0.84, 1.56) x u do meio até a borda
+				local jade, claro = rgb(30, 116, 88), rgb(255, 246, 220)
+				x.P(V(1.3, 0.62, 1.1) * u, rgb(52, 176, 130), x.topo * C(0, 0.16 * u, -1.6 * u) * A(8, 0, 0), "bolha", M.Metal) -- focinho
+				x.P(V(1.1, 0.34, 1) * u, jade, x.topo * C(0, -0.28 * u, -1.5 * u) * A(-14, 0, 0), "bolha", M.Metal) -- queixo
+				x.P(V(0.7, 0.2, 0.7) * u, rgb(255, 90, 40), x.topo * C(0, -0.08 * u, -1.66 * u), "bolha", M.Neon) -- fogo na boca
+				for _, l in { -1, 1 } do
+					x.P(V(0.42, 0.34, 0.44) * u, OURO, x.topo * C(l * 0.66 * u, 0.56 * u, -1.02 * u) * A(-16, l * 14, l * -24), "bolha", M.Metal) -- sobrancelha
+					x.P(V(0.3, 0.26, 0.34) * u, rgb(255, 226, 80), x.topo * C(l * 0.78 * u, 0.42 * u, -1.12 * u), "bolha", M.Neon) -- olho
+					x.P(V(0.1, 0.22, 0.1) * u, rgb(24, 14, 8), x.topo * C(l * 0.86 * u, 0.42 * u, -1.24 * u), "bolha")
+					x.P(V(0.16, 0.12, 0.16) * u, OURO, x.topo * C(l * 0.28 * u, 0.38 * u, -2 * u), "bolha", M.Metal) -- narina
+					for k = 0, 2 do -- presas
+						x.P(V(0.1, 0.3 - k * 0.06, 0.12) * u, claro, x.topo * C(l * (0.36 + k * 0.1) * u, -0.1 * u, (-1.98 + k * 0.26) * u), "bolha", M.Marble)
+					end
+					for k = 0, 5 do -- chifres curvos para trás
+						local a = math.rad(k * 15)
+						x.P(V(0.3 - k * 0.042, 0.3 - k * 0.042, 0.46) * u, OURO:Lerp(claro, k * 0.13), x.topo * C(l * (0.5 + k * 0.1) * u, (0.74 + math.sin(a) * 0.95) * u, (-0.42 + k * 0.27) * u) * A(-52 + k * 9, l * 14, 0), "bolha", M.Metal)
+					end
+					local base = x.topo * C(l * 0.52 * u, 0.06 * u, -1.84 * u)
+					x.anima("balanca", base, 0.22) -- bigodes compridos ao vento
+					for k = 0, 7 do
+						local g = 0.13 - k * 0.012
+						x.P(V(g, g, 0.36) * u, OURO:Lerp(claro, k * 0.09), base * C(l * (0.16 + k * 0.2) * u, math.sin(k * 0.8) * 0.24 * u, k * 0.2 * u) * A(math.cos(k * 0.8) * -28, l * 45, 0), "bolha", M.Metal)
+					end
+					x.anima()
+				end
+				for k = 0, 6 do -- crista de chamas nas costas
+					local z = -0.7 + k * 0.32
+					x.P(V(0.13, 0.62 - math.abs(k - 3) * 0.07, 0.4) * u, if k % 2 == 0 then rgb(255, 206, 90) else rgb(255, 130, 50), x.topo * C(0, (0.84 * math.sqrt(1 - (z / 1.56) ^ 2) + 0.16) * u, z * u) * A(34, 0, 0), "bolha", M.Neon)
+				end
+			end,
+		},
+		diamanterosa = { mat = M.Glass, cor = rgb(255, 176, 218), trans = 0.3, reflexo = 0.35, nucleo = rgb(255, 90, 170), aceso = true, metal = rgb(236, 196, 178), forma = "redondo", magia = "gelo", -- ouro rosé
+			efeito = function(t) return { F.estrelas(t * 1.4, BRANCO, rgb(255, 150, 215), 18), F.flocos(t * 0.9, rgb(255, 220, 240), rgb(255, 120, 200), 8), F.nevoa(t, rgb(255, 170, 220), 3, 0.3, 0.78) } end,
+			vestir = function(x)
+				local u = x.u
+				F.cristais(x, 14 * x.q, { rgb(255, 200, 230), rgb(255, 130, 195), rgb(255, 236, 248), rgb(226, 130, 255) }, M.Glass, 0.55)
+				F.bolinhas(x, 9 * x.q, { BRANCO }, 0.13, M.Neon, 0.06)
+				x.anima("orbita", x.topo, 0.9) -- diamantes lapidados girando em volta
+				for k = 0, 5 do
+					local c = x.topo * A(0, k * 60, 0) * C(1.55 * u, math.sin(k * 2) * 0.16 * u, 0) * A(0, 45, 0)
+					local p = x.P(V(0.2, 0.2, 0.2) * u, rgb(255, 210, 236), c * A(45, 0, 35), nil, M.Glass)
+					p.Reflectance = 0.4
+					x.P(V(0.1, 0.1, 0.1) * u, BRANCO, c, "bolha", M.Neon)
+				end
+				x.anima()
+			end,
+		},
+		samurai = { mat = M.Metal, cor = rgb(176, 28, 34), reflexo = 0.15, metal = rgb(36, 34, 40), forma = "hex", magia = "fogo", -- laca vermelha, preto e ouro
+			efeito = function(t) return { F.flocos(t * 1.2, rgb(255, 190, 205), rgb(255, 90, 110), 12), F.brasas(t, rgb(255, 210, 120), rgb(255, 50, 30), 11), F.faiscas(t * 0.7, BRANCO, rgb(255, 120, 90), 5) } end,
+			vestir = function(x)
+				local u = x.u
+				F.lascas(x, 11 * x.q, rgb(38, 34, 40), rgb(150, 24, 30), M.Metal, 0.12) -- placas da armadura
+				for _, l in { -1, 1 } do -- chifres do capacete, em lua crescente, e o brasão dos dois lados
+					for k = 0, 7 do
+						local a = math.rad(8 + k * 14)
+						local g = 0.34 - k * 0.035
+						x.P(V(g * 0.6, 0.62, g) * u, OURO:Lerp(BRANCO, k * 0.07), x.topo * C(0, (1.06 + (1 - math.cos(a)) * 1.6) * u, l * math.sin(a) * 1.55 * u) * A(l * math.deg(math.atan2(math.cos(a), math.sin(a))), 0, 0), "bolha", M.Metal)
+					end
+					x.P(V(0.08, 1.24, 1.24) * u, OURO, x.topo * C(l * 0.33 * u, -0.02 * u, 0), "cilindro", M.Metal)
+					x.P(V(0.08, 1.04, 1.04) * u, rgb(30, 26, 32), x.topo * C(l * 0.36 * u, -0.02 * u, 0), "cilindro", M.Metal)
+					x.P(V(0.08, 0.5, 0.5) * u, rgb(255, 80, 50), x.topo * C(l * 0.4 * u, -0.02 * u, 0), "cilindro", M.Neon)
+					for k = 0, 5 do
+						x.P(V(0.08, 0.2, 0.2) * u, OURO, x.topo * C(l * 0.4 * u, -0.02 * u, 0) * A(k * 60, 0, 0) * C(0, 0.38 * u, 0), "bolha", M.Metal)
+					end
+				end
+				x.P(V(0.2, 0.66, 0.66) * u, OURO, x.topo * C(0, 1.16 * u, 0), "cilindro", M.Metal) -- sol do capacete
+				x.anima("roda", x.topo * C(0, 1.16 * u, 0) * A(0, 90, 0), 1.2)
+				for k = 0, 7 do
+					x.P(V(0.12, 0.34, 0.2) * u, rgb(255, 70, 40), x.topo * C(0, 1.16 * u, 0) * A(k * 45, 0, 0) * C(0, 0.42 * u, 0), "bolha", M.Neon)
+				end
+				x.anima()
+			end,
+		},
+		cyber = { mat = M.DiamondPlate, cor = rgb(52, 56, 78), metal = rgb(150, 156, 176), forma = "anilha", magia = "digital", -- máquina do futuro
+			efeito = function(t) return { F.faiscas(t * 0.9, BRANCO, rgb(60, 240, 255), 14), F.bolhas(t * 0.8, rgb(255, 90, 230), rgb(60, 240, 255), 13), F.estrelas(t * 0.8, BRANCO, rgb(255, 80, 220), 5) } end,
+			vestir = function(x)
+				local u = x.u
+				F.circuito(x, 14 * x.q, { rgb(60, 240, 255), rgb(255, 60, 210) })
+				for q, giro in { A(0, 0, 0), A(70, 0, 20) } do -- anéis de holograma
+					x.anima("gira", x.topo * giro, if q == 1 then 1.3 else -1)
+					for k = 0, 15 do
+						if k % 4 ~= 3 then
+							x.P(V(0.05, 0.12, 0.56) * u, if q == 1 then rgb(60, 240, 255) else rgb(255, 60, 210), x.topo * giro * A(0, k * 22.5, 0) * C((1.95 + q * 0.16) * u, 0, 0), nil, M.Neon)
+						end
+					end
+					x.anima()
+				end
+				for _, l in { -1, 1 } do -- asas de luz abertas para trás
+					for k = 0, 3 do
+						local c = x.topo * C(l * 1.02 * u, (0.1 + k * 0.1) * u, (-0.3 + k * 0.12) * u) * A(0, l * 62, 0) * A(-10 - k * 15, 0, 0)
+						x.anima("balanca", x.topo * C(l * 1.02 * u, 0, 0), 0.14)
+						x.P(V(0.06, 0.24 - k * 0.03, 1.5 - k * 0.24) * u, if k % 2 == 0 then rgb(120, 250, 255) else rgb(255, 120, 230), c * C(0, 0, (0.75 - k * 0.12) * u), nil, M.Neon)
+						x.P(V(0.1, 0.12, 1.3 - k * 0.22) * u, rgb(70, 76, 100), c * C(0, -0.14 * u, (0.65 - k * 0.11) * u), nil, M.Metal)
+					end
+				end
+				-- visor com olhos digitais na ponta
+				x.P(V(1.5, 0.5, 0.12) * u, rgb(18, 20, 34), x.topo * C(0, 0.06 * u, -1.66 * u), nil, M.Glass)
+				for _, l in { -1, 1 } do
+					x.P(V(0.4, 0.13, 0.1) * u, rgb(60, 240, 255), x.topo * C(l * 0.36 * u, 0.1 * u, -1.73 * u) * A(0, 0, l * 14), nil, M.Neon)
+				end
+				x.anima()
+			end,
+		},
+	}
+end
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
           <string name="Name">Formulas</string>
           <string name="Source"><![CDATA[-- FÓRMULAS: contas puras do jogo (testadas em testes/). "d" são os dados salvos do jogador.
 local Config = require(script.Parent.Config)
@@ -921,7 +1059,7 @@ function Formulas.visual(d: any, campo: string): number
 end
 
 function Formulas.poder(d: any): number
-	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder
+	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder * (if d.passes.taco2 then 2 else 1)
 end
 -- distância máxima da tacada, em passos do Roblox
 function Formulas.alcance(d: any): number
@@ -933,7 +1071,7 @@ function Formulas.alcanceNoBioma(d: any, i: number): number
 	return math.min(Formulas.alcance(d), b.metros * 1.12) * b.escala
 end
 function Formulas.treino(d: any): number
-	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d))) * (if d.passes.forca2 then 2 else 1)
 end
 -- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
 function Formulas.forcaPara(nivel: number): number
@@ -1034,7 +1172,7 @@ return Formulas
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="11">
+      <Item class="ModuleScript" referent="12">
         <Properties>
           <string name="Name">Lendarios</string>
           <string name="Source"><![CDATA[-- LENDÁRIOS: os 35 temas cósmicos e sombrios (Cosmos, Quasar, Bloodmoon, Nether...).
@@ -1622,7 +1760,55 @@ end
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="12">
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Loja</string>
+          <string name="Source"><![CDATA[-- LOJA COM ROBUX: o que está à venda e o número (ID) de cada passe.
+--
+-- COMO LIGAR AS VENDAS: em create.roblox.com, abra o jogo > Monetização > Passes, crie um passe para cada item
+-- abaixo, ligue "Item à venda", escolha o preço e copie o ID do passe para cá, no lugar do 0.
+-- Enquanto o número for 0, o item aparece como "EM BREVE" e ninguém consegue comprar (no Studio dá para testar de graça).
+local Loja = {}
+local function cor(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+Loja.IDS = {
+	forca2 = 0, -- Força x2
+	taco2 = 0, -- Taco Forte x2
+	dragao = 0, -- skin Imperador Dragão
+	diamante = 0, -- skin Diamante Rosa
+	samurai = 0, -- skin Samurai
+	cyber = 0, -- skin Cyber Neon
+}
+
+-- "preco" é só a sugestão; na loja aparece o preço de verdade, o que estiver no site do Roblox
+Loja.vantagens = {
+	{ id = "forca2", icone = "💪", nome = "FORÇA x2", texto = "Cada levantada de halter dá o DOBRO de força, para sempre!", preco = 149, cor = cor(150, 70, 255) },
+	{ id = "taco2", icone = "🏌️", nome = "TACO FORTE x2", texto = "O dobro de poder em qualquer taco: a bola vai uns 9% mais longe, para sempre!", preco = 99, cor = cor(255, 120, 40) },
+}
+
+-- skins mudam só a aparência do taco; no jogo o número delas é PRIMEIRA + a posição na lista
+Loja.PRIMEIRA = 100
+Loja.skins = {
+	{ id = "dragao", nome = "Imperador Dragão", preco = 199, elemento = "imperador", forma = "driver", cor = cor(40, 150, 110), aura = cor(90, 255, 180) },
+	{ id = "diamante", nome = "Diamante Rosa", preco = 149, elemento = "diamanterosa", forma = "driver", cor = cor(255, 150, 205), aura = cor(255, 140, 215) },
+	{ id = "samurai", nome = "Samurai", preco = 149, elemento = "samurai", forma = "ferro", cor = cor(176, 28, 34), aura = cor(255, 70, 60) },
+	{ id = "cyber", nome = "Cyber Neon", preco = 99, elemento = "cyber", forma = "putter", cor = cor(46, 50, 70), aura = cor(60, 240, 255) },
+} :: { any }
+for _, s in Loja.skins do
+	s.cabeca, s.cabo, s.detalhe, s.brilho = s.cor, s.cor, s.aura, s.aura
+end
+
+function Loja.skin(n: number): any
+	return Loja.skins[n - Loja.PRIMEIRA]
+end
+
+return Loja
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="14">
         <Properties>
           <string name="Name">Mascote</string>
           <string name="Source"><![CDATA[-- MASCOTE: enfeita uma bola de raio 1 para virar a Bia, a abelhinha do tutorial.
@@ -1682,7 +1868,7 @@ end
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="13">
+      <Item class="ModuleScript" referent="15">
         <Properties>
           <string name="Name">Modelos</string>
           <string name="Source"><![CDATA[-- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
@@ -1846,7 +2032,7 @@ end
 local FORMAS_TACO = { "graveto", "driver", "ferro", "ferro", "ferro", "driver", "ferro", "putter", "driver", "driver", "ferro", "driver", "driver", "ferro", "driver", "ferro", "driver", "driver", "driver", "ferro", "driver", "driver", "ferro", "driver", "ferro", "driver", "driver", "driver", "driver", "ferro", "driver", "putter", "driver", "ferro", "driver" }
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model
-	local t = Config.tacos[n]
+	local t = Config.taco(n)
 	local e = Elementos.de(t)
 	local g = math.min(n, 15) -- a partir daqui não cresce mais
 	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055
@@ -2039,7 +2225,7 @@ return Modelos
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="14">
+      <Item class="ModuleScript" referent="16">
         <Properties>
           <string name="Name">Relevo</string>
           <string name="Source"><![CDATA[-- RELEVO: a forma das montanhas, dunas e praias em volta de cada campo.
@@ -2242,21 +2428,22 @@ return Relevo
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="15">
+  <Item class="ServerScriptService" referent="17">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Folder" referent="16">
+    <Item class="Folder" referent="18">
       <Properties>
         <string name="Name">Servidor</string>
       </Properties>
-      <Item class="ModuleScript" referent="17">
+      <Item class="ModuleScript" referent="19">
         <Properties>
           <string name="Name">Dados</string>
           <string name="Source"><![CDATA[-- DADOS: salva o progresso. Se o carregamento falhar, NÃO salva por cima (evita perder progresso).
 local DataStoreService = game:GetService("DataStoreService")
 local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
 local Config = require(Compartilhado.Config)
+local Loja = require(Compartilhado.Loja)
 local Dados = {}
 
 local okStore, store = pcall(function()
@@ -2264,7 +2451,7 @@ local okStore, store = pcall(function()
 end)
 
 local function novo(): any
-	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0, visual = {}, tutorial = 0 }
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0, visual = {}, tutorial = 0, passes = {} }
 end
 Dados.novo = novo
 
@@ -2297,6 +2484,10 @@ local function validar(salvo: any): any
 		for _, campo in { "taco", "bola", "halter" } do
 			local n = inteiro(salvo.visual[campo], 0, d[campo], 0)
 			d.visual[campo] = if n > 0 then n else nil
+		end
+		local skin = salvo.visual.taco -- só aparece depois que o Roblox confirma a compra
+		if type(skin) == "number" and Loja.skin(skin) then
+			d.visual.taco = skin
 		end
 	end
 	return d
@@ -2339,6 +2530,7 @@ function Dados.salvar(jogador: Player, dados: any, seguro: boolean)
 		return
 	end
 	local copia = copiar(dados)
+	copia.passes = nil -- as compras ficam guardadas no Roblox
 	for tentativa = 1, 3 do
 		local ok, erro = pcall(function()
 			(store :: any):UpdateAsync("jogador_" .. jogador.UserId, function()
@@ -2357,7 +2549,7 @@ return Dados
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="18">
+      <Item class="ModuleScript" referent="20">
         <Properties>
           <string name="Name">Jogadores</string>
           <string name="Source"><![CDATA[-- JOGADORES: treino, tacadas, evolução do taco e da bola, biomas e renascimento.
@@ -2370,12 +2562,19 @@ local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
 local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
+local Loja = require(Compartilhado.Loja)
+local Vendas = require(script.Parent.Vendas)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
 -- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
 local function aparencia(sessao: any, campo: string): number
-	return sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local n = sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local skin = campo == "taco" and Loja.skin(n)
+	if skin and not sessao.teste.taco and not sessao.dados.passes[skin.id] then
+		return sessao.dados.taco -- a skin salva só aparece com a compra confirmada
+	end
+	return n
 end
 local pastaBolas = Instance.new("Folder")
 pastaBolas.Name = "Bolas"
@@ -2483,7 +2682,7 @@ local function montarPlaca(sessao: any)
 	for k, campo in { "taco", "halter" } do
 		local base = CFrame.new(tee + Vector3.new(21, 0, 4 - k * 9))
 		local n = aparencia(sessao, campo)
-		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
+		local info = if campo == "taco" then Config.taco(n) else Config.halteres[n]
 		for q = 0, 2 do
 			peca(m, Vector3.new(if q == 0 then 2.3 else 0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, if q == 0 then -0.25 else 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then Color3.fromRGB(112, 80, 54) else Color3.fromRGB(206, 200, 190), if q == 1 then Enum.Material.Wood else Enum.Material.Limestone, Enum.PartType.Cylinder)
 		end
@@ -2523,7 +2722,7 @@ local function equipar(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
-	Modelos.contornar(m, Config.tacos[aparencia(sessao, "taco")].aura)
+	Modelos.contornar(m, Config.taco(aparencia(sessao, "taco")).aura)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
@@ -2674,7 +2873,10 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
-	d.visual[campo], sessao.teste[campo] = nil, nil -- mostra logo o item novo
+	sessao.teste[campo] = nil
+	if not (d.visual[campo] and d.visual[campo] > Loja.PRIMEIRA) then -- a skin comprada continua na mão
+		d.visual[campo] = nil -- mostra logo o item novo
+	end
 	if campo == "bola" then
 		atualizarBola(sessao)
 	else
@@ -2709,17 +2911,22 @@ function acoes.visual(sessao, valor)
 		return
 	end
 	local campo, n = valor.campo, valor.n
-	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" or not LISTAS[campo][n] then
+	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" then
+		return
+	end
+	local skin = campo == "taco" and Loja.skin(n)
+	local item = skin or LISTAS[campo][n]
+	if not item then
 		return
 	end
 	local d = sessao.dados
-	if n <= d[campo] then
+	if (skin and d.passes[skin.id]) or (not skin and n <= d[campo]) then
 		sessao.teste[campo] = nil
-		d.visual[campo] = if n < d[campo] then n else nil
+		d.visual[campo] = if n ~= d[campo] then n else nil
 	else
 		sessao.teste[campo] = n
 		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
-		Remotos.avisar(sessao.jogador, "Testando: " .. LISTAS[campo][n].nome .. (if livre then "!" else " por 2 minutos!"), "novo")
+		Remotos.avisar(sessao.jogador, "Testando: " .. item.nome .. (if livre then "!" else " por 2 minutos!"), "novo")
 		if not livre then
 			local ficha = {}
 			sessao.fichas = sessao.fichas or {}
@@ -2793,6 +3000,10 @@ function acoes.renascer(sessao)
 	novo.renascimentos = d.renascimentos + 1
 	novo.buracos = d.buracos
 	novo.tutorial = d.tutorial
+	novo.passes = d.passes
+	if d.visual.taco and d.visual.taco > Loja.PRIMEIRA then
+		novo.visual.taco = d.visual.taco
+	end
 	sessao.teste = {}
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
@@ -2812,6 +3023,37 @@ function acoes.tutorial(sessao, passo)
 		return
 	end
 	Jogadores.enviarEstado(sessao)
+end
+-- LOJA COM ROBUX
+function acoes.comprar(sessao, id)
+	if type(id) ~= "string" or not Loja.IDS[id] or sessao.dados.passes[id] or os.clock() < (sessao.proximaCompra or 0) then
+		return
+	end
+	sessao.proximaCompra = os.clock() + 1.5
+	Vendas.comprar(sessao.jogador, id)
+end
+function Vendas.aoGanhar(jogador: Player, id: string, agora: boolean)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao or sessao.dados.passes[id] then
+		return
+	end
+	sessao.dados.passes[id] = true
+	for k, skin in Loja.skins do
+		if skin.id == id and agora then
+			while os.clock() < sessao.proximaTacada do
+				task.wait(0.2) -- não troca o taco no meio da tacada
+			end
+			sessao.teste.taco, sessao.dados.visual.taco = nil, Loja.PRIMEIRA + k
+		end
+	end
+	if Jogadores.sessoes[jogador] ~= sessao then
+		return
+	end
+	equipar(sessao)
+	Jogadores.enviarEstado(sessao)
+	if agora then
+		Remotos.avisar(jogador, "Obrigado pela compra! Já está valendo!", "novo")
+	end
 end
 Jogadores.acoes = acoes
 
@@ -2842,6 +3084,7 @@ function Jogadores.entrar(jogador: Player)
 	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
+	Vendas.conferir(jogador)
 	Jogadores.criarCorpo(sessao)
 	if not seguro then
 		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")
@@ -2891,7 +3134,7 @@ return Jogadores
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="19">
+      <Item class="ModuleScript" referent="21">
         <Properties>
           <string name="Name">Mundos</string>
           <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
@@ -3816,7 +4059,7 @@ return Mundos
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="20">
+      <Item class="Script" referent="22">
         <Properties>
           <string name="Name">Principal</string>
           <token name="RunContext">0</token>
@@ -3902,7 +4145,7 @@ end)
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="21">
+      <Item class="ModuleScript" referent="23">
         <Properties>
           <string name="Name">Remotos</string>
           <string name="Source"><![CDATA[-- Canais de comunicação servidor <-> cliente
@@ -3932,21 +4175,85 @@ return Remotos
 ]]></string>
         </Properties>
       </Item>
+      <Item class="ModuleScript" referent="24">
+        <Properties>
+          <string name="Name">Vendas</string>
+          <string name="Source"><![CDATA[-- VENDAS: confere no Roblox quem comprou cada passe da loja. Só o servidor liga as vantagens.
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
+local Loja = require(game:GetService("ReplicatedStorage").Compartilhado.Loja)
+local Remotos = require(script.Parent.Remotos)
+local Vendas = {}
+
+-- chamado quando o jogador ganha um item: (jogador, id, acabou de comprar?)
+Vendas.aoGanhar = nil :: any
+
+-- ao entrar no jogo: procura os passes que a pessoa já tem
+function Vendas.conferir(jogador: Player)
+	for id, passe in Loja.IDS do
+		if passe > 0 then
+			task.spawn(function()
+				for tentativa = 1, 4 do
+					local ok, tem = pcall(function()
+						return MarketplaceService:UserOwnsGamePassAsync(jogador.UserId, passe)
+					end)
+					if ok then
+						if tem then
+							Vendas.aoGanhar(jogador, id, false)
+						end
+						return
+					end
+					task.wait(tentativa * 3)
+				end
+				Remotos.avisar(jogador, "Não consegui conferir as suas compras. Entre de novo no jogo.", "erro")
+			end)
+		end
+	end
+end
+
+-- abre a janela de compra do próprio Roblox; quem cobra é ele
+function Vendas.comprar(jogador: Player, id: string)
+	local passe = Loja.IDS[id]
+	if passe > 0 then
+		MarketplaceService:PromptGamePassPurchase(jogador, passe)
+	elseif RunService:IsStudio() then
+		Remotos.avisar(jogador, "Teste do Studio: item ligado de graça!", "novo")
+		Vendas.aoGanhar(jogador, id, true)
+	else
+		Remotos.avisar(jogador, "Este item ainda não está à venda.", "erro")
+	end
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(jogador, passe, comprou)
+	if not comprou then
+		return
+	end
+	for id, numero in Loja.IDS do
+		if numero == passe and passe > 0 then
+			Vendas.aoGanhar(jogador, id, true)
+		end
+	end
+end)
+
+return Vendas
+]]></string>
+        </Properties>
+      </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="22">
+  <Item class="StarterPlayer" referent="25">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="23">
+    <Item class="StarterPlayerScripts" referent="26">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="Folder" referent="24">
+      <Item class="Folder" referent="27">
         <Properties>
           <string name="Name">Cliente</string>
         </Properties>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="28">
           <Properties>
             <string name="Name">Ambiente</string>
             <string name="Source"><![CDATA[-- AMBIENTE: céu, luz e cores vivas de cada bioma.
@@ -4108,7 +4415,7 @@ return Ambiente
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="26">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">Balanco</string>
             <string name="Source"><![CDATA[-- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
@@ -4384,7 +4691,7 @@ return Balanco
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="27">
+        <Item class="ModuleScript" referent="30">
           <Properties>
             <string name="Name">Encanto</string>
             <string name="Source"><![CDATA[-- ENCANTO: dá vida aos itens. Anéis giram, cristais respiram, olhos piscam, veias de luz correm...
@@ -4608,7 +4915,7 @@ return Encanto
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Foto1</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4617,7 +4924,7 @@ return "&#4EH5B4M@Dc39Gi,#39JV02mrg<3ABg=39JWN2E;*`2^&Ha2mrgb2umfc2}eu%#39MGc2f'
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="32">
           <Properties>
             <string name="Name">Foto2</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4626,7 +4933,7 @@ return "7#5Ytt85jjr94Mi%:.t8o;,sK6<(I3,=(ix?A(ij7B(iX=E(yszH(ij6I)5UyJ'TYfK)-x3L
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="30">
+        <Item class="ModuleScript" referent="33">
           <Properties>
             <string name="Name">Foto3</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4635,7 +4942,7 @@ return "7#4E?_551c`:2TpVE0$jWG-7phH)6?*I+gb?J/8D0Q.ll@R.tdNT)wi?U'o:`V(R^#W*l%DX
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="31">
+        <Item class="ModuleScript" referent="34">
           <Properties>
             <string name="Name">Foto4</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4644,7 +4951,7 @@ return "%#1XcGc0m?f%#0m?gc0eGV%#0eGWc1Hs(%#1Hutc2-G5%#1a^Fc0}2v%#0}2vc0mBV%#0mBV
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="32">
+        <Item class="ModuleScript" referent="35">
           <Properties>
             <string name="Name">Foto5</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4653,7 +4960,7 @@ return "7#.SDf10$9g239+H3.[.`4##jV5&(},7$pMI9'M7N:%,U9</pIC=0KyuC.#fVH2$x'M5QNEQ
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="33">
+        <Item class="ModuleScript" referent="36">
           <Properties>
             <string name="Name">Foto6</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4662,7 +4969,7 @@ return ")#2the$2|fQ838VMF2[}FT17{)c17}s)#0[Gk50dBj617{)717{)80d?{c0SOZ(#0[Gk)17}
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="34">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">Foto7</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4671,7 +4978,7 @@ return ".#/mSM$/eXM0/]a=8.q@KA016~G/Ti.K0A*2L09,CU1==7]0q_cc1==7%#1=@'c1%Qu6#1-G
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="35">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">Foto8</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -4680,7 +4987,7 @@ return "7#,8a/$,XFU%,q:D&-%0D'-5#U(-Drf)-Lmf*-Lmf+-Thf,-e^f-.)Ic..9?b/.I5`0.ys]=
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="36">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">Fotos</string>
             <string name="Source"><![CDATA[-- FOTOS: desenha a foto de cada bioma no menu.
@@ -4729,7 +5036,7 @@ return Fotos
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">Golfe</string>
             <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
@@ -5106,7 +5413,7 @@ return Golfe
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">Interface</string>
             <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
@@ -5115,9 +5422,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Loja = require(Compartilhado:WaitForChild("Loja"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
 local Som = require(script.Parent:WaitForChild("Som"))
@@ -5486,6 +5796,92 @@ local function montarColecao()
 	end
 end
 
+-- LOJA COM ROBUX: o preço mostrado é o que está no site do Roblox; a compra abre a janela do próprio Roblox
+local ROBUX = utf8.char(0xE002)
+local precos: { [string]: number } = {}
+local botoesLoja: { any } = {}
+local function atualizarLoja()
+	for _, l in botoesLoja do
+		local meu = estado and estado.passes[l.item.id]
+		local b = l.botao
+		if meu and l.n then
+			b.Text = if estado.visual.taco == l.n then "USANDO" else "USAR"
+			b.BackgroundColor3 = if estado.visual.taco == l.n then rgb(170, 70, 255) else VERDE
+		elseif meu then
+			b.Text, b.BackgroundColor3 = "✅ ATIVADO", rgb(170, 70, 255)
+		elseif Loja.IDS[l.item.id] == 0 then
+			local studio = RunService:IsStudio()
+			b.Text = if studio then "TESTAR DE GRAÇA" else "EM BREVE"
+			b.BackgroundColor3 = if studio then LARANJA else CINZA
+		else
+			b.Text = if precos[l.item.id] then ROBUX .. " " .. precos[l.item.id] else "COMPRAR"
+			b.BackgroundColor3 = VERDE
+		end
+		if l.testar then
+			l.testar.Visible = not meu
+			l.testar.Text = if estado and estado.visual.taco == l.n then "TESTANDO" else "EXPERIMENTAR"
+		end
+	end
+end
+local function buscarPrecos()
+	for id, passe in Loja.IDS do
+		if passe > 0 and not precos[id] then
+			task.spawn(function()
+				local ok, info = pcall(function()
+					return MarketplaceService:GetProductInfoAsync(passe, Enum.InfoType.GamePass)
+				end)
+				if ok and info.PriceInRobux then
+					precos[id] = info.PriceInRobux
+					atualizarLoja()
+				end
+			end)
+		end
+	end
+end
+local function montarLoja()
+	local lista
+	ui.painelLoja, lista = criarPainel("💎 Loja", 760, 570, rgb(40, 170, 255))
+	for k, item in Loja.vantagens do
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) * 360, 4), UDim2.fromOffset(348, 176), item.cor, 16)
+		contorno(f, PRETO, 3)
+		brilho(f)
+		filete(f, 13, 0.7)
+		rotulo(f, item.icone, UDim2.fromOffset(12, 16), UDim2.fromOffset(84, 84), 64)
+		rotulo(f, item.nome, UDim2.fromOffset(104, 12), UDim2.new(1, -112, 0, 34), 25, OURO, ESQ)
+		rotulo(f, item.texto, UDim2.fromOffset(104, 48), UDim2.new(1, -114, 0, 66), 15, nil, ESQ)
+		local b = botao(f, "", UDim2.new(0, 14, 1, -54), UDim2.new(1, -28, 0, 42), VERDE, 21, function()
+			enviar("comprar", item.id)
+		end)
+		table.insert(botoesLoja, { item = item, botao = b })
+	end
+	rotulo(lista, "SKINS EXCLUSIVAS DE TACO", UDim2.fromOffset(4, 188), UDim2.fromOffset(708, 30), 20, OURO)
+	local vitrines: { any } = {}
+	for k, item in Loja.skins do
+		local n = Loja.PRIMEIRA + k
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) * 180, 224), UDim2.fromOffset(168, 262), FUNDO2, 14)
+		contorno(f, item.aura:Lerp(PRETO, 0.2), 3)
+		local luz = quadro(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 130), CLARO, 12)
+		novo("UIGradient", luz, { Color = Modelos.corAura(item), Transparency = NumberSequence.new(0.3, 0.8), Rotation = 60 })
+		vitrines[k] = { campo = "taco", n = n, y = 224, v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 130)) }
+		rotulo(f, item.nome, UDim2.fromOffset(4, 138), UDim2.new(1, -8, 0, 28), 16)
+		local b = botao(f, "", UDim2.fromOffset(12, 170), UDim2.new(1, -24, 0, 40), VERDE, 17, function()
+			if estado and estado.passes[item.id] then -- já é sua: põe ou tira
+				enviar("visual", { campo = "taco", n = if estado.visual.taco == n then estado.taco else n })
+			else
+				enviar("comprar", item.id)
+			end
+		end)
+		local t = botao(f, "", UDim2.fromOffset(12, 216), UDim2.new(1, -24, 0, 34), rgb(90, 110, 255), 13, function()
+			enviar("visual", { campo = "taco", n = if estado and estado.visual.taco == n then estado.taco else n })
+		end)
+		table.insert(botoesLoja, { item = item, botao = b, n = n, testar = t })
+	end
+	sobDemanda(lista, ui.painelLoja, 500, vitrines, function()
+		return true
+	end)
+	atualizarLoja()
+end
+
 local function linha(lista: Instance, y: number, alto: number): Frame
 	local f = quadro(lista, UDim2.fromOffset(3, y + 3), UDim2.new(1, -18, 0, alto), FUNDO2, 14)
 	contorno(f, rgb(28, 22, 72), 3)
@@ -5559,6 +5955,7 @@ local function montarPaineis()
 		return true
 	end)
 	montarColecao()
+	montarLoja()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -5760,6 +6157,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarColecao()
+	atualizarLoja()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -6026,9 +6424,14 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 			Interface.aoPedirAjuda()
 		end
 	end)
-	ui.renascer = menu(8, "🌟 Renascer", rgb(255, 170, 30), function()
+	varredura(menu(8, "💎 Loja", rgb(40, 170, 255), function()
+		abrir(ui.painelLoja)
+		buscarPrecos()
+	end))
+	ui.renascer = menu(9, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
+	ui.renascer.AnchorPoint, ui.renascer.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 60) -- em destaque, no alto da tela
 	ui.renascer.Visible = false
 
 	cartaoEvoluir("taco", "PRÓXIMO TACO", 10, "evoluirTaco")
@@ -6113,7 +6516,7 @@ return Interface
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">Magia</string>
             <string name="Source"><![CDATA[-- MAGIA: as animações grandes. Cada elemento tem a sua explosão (furacão de fogo, coroa de água, raios, galáxia...),
@@ -6831,7 +7234,7 @@ return Magia
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">Mato</string>
             <string name="Source"><![CDATA[-- MATO: capim e pedrinhas no chão, em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
@@ -6971,7 +7374,7 @@ return Mato
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="41">
+        <Item class="LocalScript" referent="44">
           <Properties>
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
@@ -7171,7 +7574,7 @@ Acao:FireServer("pronto")
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">Som</string>
             <string name="Source"><![CDATA[-- SOM: efeitos baixinhos e uma musiquinha calma, tocada nota por nota. Mude os volumes aqui!
@@ -7271,7 +7674,7 @@ return Som
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">Tacada</string>
             <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
@@ -7406,7 +7809,7 @@ return Tacada
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="47">
           <Properties>
             <string name="Name">Terreno</string>
             <string name="Source"><![CDATA[-- TERRENO: esculpe montanhas, dunas e mar de verdade em volta do bioma. Só neste aparelho, e aos poucos para não travar.
@@ -7528,7 +7931,7 @@ return Terreno
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="48">
           <Properties>
             <string name="Name">Tutorial</string>
             <string name="Source"><![CDATA[-- TUTORIAL: a abelhinha ensina a treinar, dar a tacada e evoluir. Cada passo só termina quando o jogador faz.
@@ -7745,7 +8148,7 @@ return Tutorial
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="49">
           <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
@@ -7952,13 +8355,13 @@ return Vida
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="47">
+  <Item class="TextChatService" referent="50">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="48">
+  <Item class="Workspace" referent="51">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>
@@ -7970,7 +8373,7 @@ return Vida
       <bool name="NeedsPivotMigration">false</bool>
       <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Terrain" referent="49">
+    <Item class="Terrain" referent="52">
       <Properties>
         <string name="Name">Terrain</string>
         <bool name="Decoration">true</bool>

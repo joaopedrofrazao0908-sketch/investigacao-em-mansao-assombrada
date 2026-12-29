@@ -15,7 +15,7 @@ function Formulas.visual(d: any, campo: string): number
 end
 
 function Formulas.poder(d: any): number
-	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder
+	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder * (if d.passes.taco2 then 2 else 1)
 end
 -- distância máxima da tacada, em passos do Roblox
 function Formulas.alcance(d: any): number
@@ -27,7 +27,7 @@ function Formulas.alcanceNoBioma(d: any, i: number): number
 	return math.min(Formulas.alcance(d), b.metros * 1.12) * b.escala
 end
 function Formulas.treino(d: any): number
-	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d))) * (if d.passes.forca2 then 2 else 1)
 end
 -- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
 function Formulas.forcaPara(nivel: number): number

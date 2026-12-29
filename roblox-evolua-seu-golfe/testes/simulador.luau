@@ -149,7 +149,7 @@ local function marcar(i, entrou)
 		end
 	end
 end
-local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
+local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PromptGamePassPurchaseFinished = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
 	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
 	Camera = { FieldOfView = 70 },
@@ -307,7 +307,11 @@ function metodos.GetPivot(m) return m.PrimaryPart.CFrame end
 function metodos.BulkMoveTo(_, ps, cs) assert(#ps == #cs) for k, p in ps do assert(cs[k].__t == "CFrame") p.CFrame = cs[k] end end
 function metodos.RegisterCollisionGroup() end
 function metodos.CollisionGroupSetCollidable() end
-function metodos.IsStudio() return false end
+function metodos.IsStudio() return Sim.studio == true end
+Sim.comprados, Sim.janelas = {}, {}
+function metodos.UserOwnsGamePassAsync(_, u, id) assert(u and id > 0) if (Sim.falhasLoja or 0) > 0 then Sim.falhasLoja -= 1 error("loja fora do ar") end return Sim.comprados[id] == true end
+function metodos.PromptGamePassPurchase(_, j, id) assert(j:IsA("Player") and id > 0) table.insert(Sim.janelas, id) end
+function metodos.GetProductInfoAsync(_, id) return { PriceInRobux = id } end
 function metodos.SetCoreGuiEnabled() end
 function metodos.AddTag(_, i, t) dados[i].tags[t] = true if noJogo(i) then marcar(i, true) end end
 function metodos.GetTagged(_, t) local r = {} for i in marcas[t] or {} do table.insert(r, i) end return r end

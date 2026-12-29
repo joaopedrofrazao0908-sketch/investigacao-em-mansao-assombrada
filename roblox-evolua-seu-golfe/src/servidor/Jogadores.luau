@@ -8,12 +8,19 @@ local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
 local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
+local Loja = require(Compartilhado.Loja)
+local Vendas = require(script.Parent.Vendas)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
 -- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
 local function aparencia(sessao: any, campo: string): number
-	return sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local n = sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local skin = campo == "taco" and Loja.skin(n)
+	if skin and not sessao.teste.taco and not sessao.dados.passes[skin.id] then
+		return sessao.dados.taco -- a skin salva só aparece com a compra confirmada
+	end
+	return n
 end
 local pastaBolas = Instance.new("Folder")
 pastaBolas.Name = "Bolas"
@@ -121,7 +128,7 @@ local function montarPlaca(sessao: any)
 	for k, campo in { "taco", "halter" } do
 		local base = CFrame.new(tee + Vector3.new(21, 0, 4 - k * 9))
 		local n = aparencia(sessao, campo)
-		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
+		local info = if campo == "taco" then Config.taco(n) else Config.halteres[n]
 		for q = 0, 2 do
 			peca(m, Vector3.new(if q == 0 then 2.3 else 0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, if q == 0 then -0.25 else 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then Color3.fromRGB(112, 80, 54) else Color3.fromRGB(206, 200, 190), if q == 1 then Enum.Material.Wood else Enum.Material.Limestone, Enum.PartType.Cylinder)
 		end
@@ -161,7 +168,7 @@ local function equipar(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
-	Modelos.contornar(m, Config.tacos[aparencia(sessao, "taco")].aura)
+	Modelos.contornar(m, Config.taco(aparencia(sessao, "taco")).aura)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
@@ -312,7 +319,10 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
-	d.visual[campo], sessao.teste[campo] = nil, nil -- mostra logo o item novo
+	sessao.teste[campo] = nil
+	if not (d.visual[campo] and d.visual[campo] > Loja.PRIMEIRA) then -- a skin comprada continua na mão
+		d.visual[campo] = nil -- mostra logo o item novo
+	end
 	if campo == "bola" then
 		atualizarBola(sessao)
 	else
@@ -347,17 +357,22 @@ function acoes.visual(sessao, valor)
 		return
 	end
 	local campo, n = valor.campo, valor.n
-	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" or not LISTAS[campo][n] then
+	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" then
+		return
+	end
+	local skin = campo == "taco" and Loja.skin(n)
+	local item = skin or LISTAS[campo][n]
+	if not item then
 		return
 	end
 	local d = sessao.dados
-	if n <= d[campo] then
+	if (skin and d.passes[skin.id]) or (not skin and n <= d[campo]) then
 		sessao.teste[campo] = nil
-		d.visual[campo] = if n < d[campo] then n else nil
+		d.visual[campo] = if n ~= d[campo] then n else nil
 	else
 		sessao.teste[campo] = n
 		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
-		Remotos.avisar(sessao.jogador, "Testando: " .. LISTAS[campo][n].nome .. (if livre then "!" else " por 2 minutos!"), "novo")
+		Remotos.avisar(sessao.jogador, "Testando: " .. item.nome .. (if livre then "!" else " por 2 minutos!"), "novo")
 		if not livre then
 			local ficha = {}
 			sessao.fichas = sessao.fichas or {}
@@ -431,6 +446,10 @@ function acoes.renascer(sessao)
 	novo.renascimentos = d.renascimentos + 1
 	novo.buracos = d.buracos
 	novo.tutorial = d.tutorial
+	novo.passes = d.passes
+	if d.visual.taco and d.visual.taco > Loja.PRIMEIRA then
+		novo.visual.taco = d.visual.taco
+	end
 	sessao.teste = {}
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
@@ -450,6 +469,37 @@ function acoes.tutorial(sessao, passo)
 		return
 	end
 	Jogadores.enviarEstado(sessao)
+end
+-- LOJA COM ROBUX
+function acoes.comprar(sessao, id)
+	if type(id) ~= "string" or not Loja.IDS[id] or sessao.dados.passes[id] or os.clock() < (sessao.proximaCompra or 0) then
+		return
+	end
+	sessao.proximaCompra = os.clock() + 1.5
+	Vendas.comprar(sessao.jogador, id)
+end
+function Vendas.aoGanhar(jogador: Player, id: string, agora: boolean)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao or sessao.dados.passes[id] then
+		return
+	end
+	sessao.dados.passes[id] = true
+	for k, skin in Loja.skins do
+		if skin.id == id and agora then
+			while os.clock() < sessao.proximaTacada do
+				task.wait(0.2) -- não troca o taco no meio da tacada
+			end
+			sessao.teste.taco, sessao.dados.visual.taco = nil, Loja.PRIMEIRA + k
+		end
+	end
+	if Jogadores.sessoes[jogador] ~= sessao then
+		return
+	end
+	equipar(sessao)
+	Jogadores.enviarEstado(sessao)
+	if agora then
+		Remotos.avisar(jogador, "Obrigado pela compra! Já está valendo!", "novo")
+	end
 end
 Jogadores.acoes = acoes
 
@@ -480,6 +530,7 @@ function Jogadores.entrar(jogador: Player)
 	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
+	Vendas.conferir(jogador)
 	Jogadores.criarCorpo(sessao)
 	if not seguro then
 		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")

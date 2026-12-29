@@ -252,6 +252,59 @@ if PARTE == "jogar" then
 	ok(sa.dados.renascimentos == 1 and sa.dados.taco == 1 and sa.dados.bioma == 1 and Formulas.treino(sa.dados) == 2, "renascer volta ao começo com o dobro de treino")
 end
 
+if PARTE == "loja" then
+	local Loja = requerer("compartilhado/Loja")
+	local mercado = Sim.servico("MarketplaceService")
+	local function finge(id, passe, comprou) mercado.PromptGamePassPurchaseFinished:Fire(ana, passe, comprou) end
+	for id, passe in Loja.IDS do ok(passe == 0 or passe % 1 == 0, "passe " .. id .. " é um número") Loja.IDS[id] = 0 end
+	pedir(ana, "comprar", "forca2") Sim.passar(2)
+	ok(not sa.dados.passes.forca2 and #Sim.janelas == 0, "sem o ID do passe, ninguém ganha nem compra")
+	Sim.studio = true pedir(ana, "comprar", "forca2") Sim.studio = false Sim.passar(2)
+	ok(sa.dados.passes.forca2, "no Studio dá para testar de graça")
+	sa.dados.passes.forca2 = nil
+	local n = 900 for _, l in { Loja.vantagens, Loja.skins } do for _, i in l do n += 1 Loja.IDS[i.id] = n end end
+	local treino, alcance = Formulas.treino(sa.dados), Formulas.alcance(sa.dados)
+	pedir(ana, "comprar", "forca2") Sim.passar(2)
+	ok(#Sim.janelas == 1 and Sim.janelas[1] == Loja.IDS.forca2 and not sa.dados.passes.forca2, "comprar abre a janela do Roblox e não dá nada antes de pagar")
+	finge("forca2", Loja.IDS.forca2, false) finge("x", 12345, true) finge("x", 0, true) Sim.passar(1)
+	ok(next(sa.dados.passes) == nil, "cancelar ou outro passe não liga nada")
+	finge("forca2", Loja.IDS.forca2, true) finge("taco2", Loja.IDS.taco2, true) Sim.passar(1)
+	ok(Formulas.treino(sa.dados) == treino * 2 and Formulas.treino(Sim.ultimo[ana]) == treino * 2, "Força x2 dobra o treino, no servidor e na tela")
+	local ganho = Formulas.alcance(sa.dados) / alcance
+	ok(ganho > 1.085 and ganho < 1.1, string.format("Taco Forte x2: tacada %.1f%% mais longe", (ganho - 1) * 100))
+	pedir(ana, "comprar", "forca2") Sim.passar(2) ok(#Sim.janelas == 1, "quem já tem não paga de novo")
+	-- skins
+	local n1 = Loja.PRIMEIRA + 1
+	pedir(ana, "visual", { campo = "taco", n = n1 }) Sim.passar(1)
+	ok(sa.teste.taco == n1 and not sa.dados.visual.taco and ana.Character:GetAttribute("Taco") == n1, "dá para experimentar a skin antes de comprar")
+	Sim.passar(121) ok(not sa.teste.taco and ana.Character:GetAttribute("Taco") == sa.dados.taco, "e o teste acaba em 2 minutos")
+	finge("dragao", Loja.IDS.dragao, true) Sim.passar(1)
+	ok(sa.dados.visual.taco == n1 and ana.Character:GetAttribute("Taco") == n1, "a skin comprada vai para a mão")
+	sa.dados.dinheiro = 1e6 pedir(ana, "evoluirTaco") Sim.passar(6)
+	ok(sa.dados.taco == 2 and ana.Character:GetAttribute("Taco") == n1, "evoluir o taco não tira a skin")
+	pedir(ana, "visual", { campo = "taco", n = 2 }) Sim.passar(1) ok(ana.Character:GetAttribute("Taco") == 2, "dá para voltar ao taco normal")
+	pedir(ana, "visual", { campo = "taco", n = n1 }) Sim.passar(1)
+	sa.dados.liberado = 9 pedir(ana, "renascer") Sim.passar(2)
+	ok(sa.dados.renascimentos == 1 and sa.dados.passes.forca2 and sa.dados.visual.taco == n1, "renascer não apaga as compras")
+	for _, lixo in { 0, n1, "nada", {}, true } do pedir(ana, "comprar", lixo) pedir(ana, "visual", { campo = "taco", n = 999 }) pedir(ana, "visual", { campo = "bola", n = n1 }) pedir(ana, "visual", { campo = "taco", n = 0 / 0 }) end
+	Sim.passar(2) ok(sa.dados.visual.taco == n1 and not sa.dados.visual.bola, "pedidos inválidos na loja são ignorados")
+	-- sai e volta: quem decide é o Roblox, não o que foi salvo
+	Players.PlayerRemoving:Fire(ana) Sim.passar(1)
+	ok(Sim.salvos.jogador_1.passes == nil and Sim.salvos.jogador_1.visual.taco == n1, "as compras não ficam no jogo salvo")
+	A.task.spawn(Jogadores.entrar, ana) Sim.passar(2) sa = Jogadores.sessoes[ana]
+	ok(not sa.dados.passes.dragao and ana.Character:GetAttribute("Taco") == 1, "sem a compra confirmada, a skin não aparece")
+	Players.PlayerRemoving:Fire(ana) Sim.passar(1)
+	Sim.comprados[Loja.IDS.dragao], Sim.comprados[Loja.IDS.forca2] = true, true Sim.falhasLoja = 5
+	A.task.spawn(Jogadores.entrar, ana) Sim.passar(12) sa = Jogadores.sessoes[ana]
+	ok(sa.dados.passes.dragao and sa.dados.passes.forca2 and not sa.dados.passes.taco2 and ana.Character:GetAttribute("Taco") == n1, "ao voltar, o jogo acha as compras mesmo se o Roblox falhar no começo")
+	-- a tela
+	local b = achar("💎 Loja") b.Activated:Fire() Sim.passar(1)
+	local achou = {} for _, x in ana.PlayerGui:GetDescendants() do if x:IsA("TextButton") then achou[x.Text] = true end end
+	ok(achou["✅ ATIVADO"] and achou["USANDO"] and achou[utf8.char(0xE002) .. " " .. Loja.IDS.taco2], "a loja mostra o preço, o que já é seu e o que está em uso")
+	for k in Loja.skins do assert(requerer("compartilhado/Modelos").taco(Loja.PRIMEIRA + k, true).PrimaryPart) end
+	ok(true, "todas as skins têm modelo")
+end
+
 if PARTE == "defesas" then
 	pedir(ana, "tacada", { graus = 0, forca = 1 })
 	local n = sa.proximaTacada

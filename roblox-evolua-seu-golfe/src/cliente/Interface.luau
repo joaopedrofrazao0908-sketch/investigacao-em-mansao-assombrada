@@ -4,9 +4,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Loja = require(Compartilhado:WaitForChild("Loja"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
 local Som = require(script.Parent:WaitForChild("Som"))
@@ -375,6 +378,92 @@ local function montarColecao()
 	end
 end
 
+-- LOJA COM ROBUX: o preço mostrado é o que está no site do Roblox; a compra abre a janela do próprio Roblox
+local ROBUX = utf8.char(0xE002)
+local precos: { [string]: number } = {}
+local botoesLoja: { any } = {}
+local function atualizarLoja()
+	for _, l in botoesLoja do
+		local meu = estado and estado.passes[l.item.id]
+		local b = l.botao
+		if meu and l.n then
+			b.Text = if estado.visual.taco == l.n then "USANDO" else "USAR"
+			b.BackgroundColor3 = if estado.visual.taco == l.n then rgb(170, 70, 255) else VERDE
+		elseif meu then
+			b.Text, b.BackgroundColor3 = "✅ ATIVADO", rgb(170, 70, 255)
+		elseif Loja.IDS[l.item.id] == 0 then
+			local studio = RunService:IsStudio()
+			b.Text = if studio then "TESTAR DE GRAÇA" else "EM BREVE"
+			b.BackgroundColor3 = if studio then LARANJA else CINZA
+		else
+			b.Text = if precos[l.item.id] then ROBUX .. " " .. precos[l.item.id] else "COMPRAR"
+			b.BackgroundColor3 = VERDE
+		end
+		if l.testar then
+			l.testar.Visible = not meu
+			l.testar.Text = if estado and estado.visual.taco == l.n then "TESTANDO" else "EXPERIMENTAR"
+		end
+	end
+end
+local function buscarPrecos()
+	for id, passe in Loja.IDS do
+		if passe > 0 and not precos[id] then
+			task.spawn(function()
+				local ok, info = pcall(function()
+					return MarketplaceService:GetProductInfoAsync(passe, Enum.InfoType.GamePass)
+				end)
+				if ok and info.PriceInRobux then
+					precos[id] = info.PriceInRobux
+					atualizarLoja()
+				end
+			end)
+		end
+	end
+end
+local function montarLoja()
+	local lista
+	ui.painelLoja, lista = criarPainel("💎 Loja", 760, 570, rgb(40, 170, 255))
+	for k, item in Loja.vantagens do
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) * 360, 4), UDim2.fromOffset(348, 176), item.cor, 16)
+		contorno(f, PRETO, 3)
+		brilho(f)
+		filete(f, 13, 0.7)
+		rotulo(f, item.icone, UDim2.fromOffset(12, 16), UDim2.fromOffset(84, 84), 64)
+		rotulo(f, item.nome, UDim2.fromOffset(104, 12), UDim2.new(1, -112, 0, 34), 25, OURO, ESQ)
+		rotulo(f, item.texto, UDim2.fromOffset(104, 48), UDim2.new(1, -114, 0, 66), 15, nil, ESQ)
+		local b = botao(f, "", UDim2.new(0, 14, 1, -54), UDim2.new(1, -28, 0, 42), VERDE, 21, function()
+			enviar("comprar", item.id)
+		end)
+		table.insert(botoesLoja, { item = item, botao = b })
+	end
+	rotulo(lista, "SKINS EXCLUSIVAS DE TACO", UDim2.fromOffset(4, 188), UDim2.fromOffset(708, 30), 20, OURO)
+	local vitrines: { any } = {}
+	for k, item in Loja.skins do
+		local n = Loja.PRIMEIRA + k
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) * 180, 224), UDim2.fromOffset(168, 262), FUNDO2, 14)
+		contorno(f, item.aura:Lerp(PRETO, 0.2), 3)
+		local luz = quadro(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 130), CLARO, 12)
+		novo("UIGradient", luz, { Color = Modelos.corAura(item), Transparency = NumberSequence.new(0.3, 0.8), Rotation = 60 })
+		vitrines[k] = { campo = "taco", n = n, y = 224, v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 130)) }
+		rotulo(f, item.nome, UDim2.fromOffset(4, 138), UDim2.new(1, -8, 0, 28), 16)
+		local b = botao(f, "", UDim2.fromOffset(12, 170), UDim2.new(1, -24, 0, 40), VERDE, 17, function()
+			if estado and estado.passes[item.id] then -- já é sua: põe ou tira
+				enviar("visual", { campo = "taco", n = if estado.visual.taco == n then estado.taco else n })
+			else
+				enviar("comprar", item.id)
+			end
+		end)
+		local t = botao(f, "", UDim2.fromOffset(12, 216), UDim2.new(1, -24, 0, 34), rgb(90, 110, 255), 13, function()
+			enviar("visual", { campo = "taco", n = if estado and estado.visual.taco == n then estado.taco else n })
+		end)
+		table.insert(botoesLoja, { item = item, botao = b, n = n, testar = t })
+	end
+	sobDemanda(lista, ui.painelLoja, 500, vitrines, function()
+		return true
+	end)
+	atualizarLoja()
+end
+
 local function linha(lista: Instance, y: number, alto: number): Frame
 	local f = quadro(lista, UDim2.fromOffset(3, y + 3), UDim2.new(1, -18, 0, alto), FUNDO2, 14)
 	contorno(f, rgb(28, 22, 72), 3)
@@ -448,6 +537,7 @@ local function montarPaineis()
 		return true
 	end)
 	montarColecao()
+	montarLoja()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -649,6 +739,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarColecao()
+	atualizarLoja()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -915,9 +1006,14 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 			Interface.aoPedirAjuda()
 		end
 	end)
-	ui.renascer = menu(8, "🌟 Renascer", rgb(255, 170, 30), function()
+	varredura(menu(8, "💎 Loja", rgb(40, 170, 255), function()
+		abrir(ui.painelLoja)
+		buscarPrecos()
+	end))
+	ui.renascer = menu(9, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
+	ui.renascer.AnchorPoint, ui.renascer.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 60) -- em destaque, no alto da tela
 	ui.renascer.Visible = false
 
 	cartaoEvoluir("taco", "PRÓXIMO TACO", 10, "evoluirTaco")

@@ -380,10 +380,12 @@ Elementos.lista = {
 local FERRAMENTAS = {
 	veias = veias, cristais = cristais, bolinhas = bolinhas, manchas = manchas, chifres = chifres, orbita = orbita, lascas = lascas,
 	chama = chama, brasas = brasas, nevoa = nevoa, pingos = pingos, flocos = flocos, estrelas = estrelas, faiscas = faiscas, bolhas = bolhas,
-	multicor = multicor, ARCO = ARCO, OURO = OURO,
+	escamas = escamas, circuito = circuito, multicor = multicor, ARCO = ARCO, OURO = OURO,
 }
-for nome, e in require(script.Parent.Lendarios)(FERRAMENTAS) do
-	Elementos.lista[nome] = e
+for _, modulo in { script.Parent.Lendarios, script.Parent.Exclusivos } do
+	for nome, e in (require(modulo) :: any)(FERRAMENTAS) do
+		Elementos.lista[nome] = e
+	end
 end
 
 -- a explosão que cada elemento faz quando acerta o buraco ou evolui (veja Magia)

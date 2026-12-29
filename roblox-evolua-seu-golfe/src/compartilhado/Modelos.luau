@@ -159,7 +159,7 @@ end
 local FORMAS_TACO = { "graveto", "driver", "ferro", "ferro", "ferro", "driver", "ferro", "putter", "driver", "driver", "ferro", "driver", "driver", "ferro", "driver", "ferro", "driver", "driver", "driver", "ferro", "driver", "driver", "ferro", "driver", "ferro", "driver", "driver", "driver", "driver", "ferro", "driver", "putter", "driver", "ferro", "driver" }
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model
-	local t = Config.tacos[n]
+	local t = Config.taco(n)
 	local e = Elementos.de(t)
 	local g = math.min(n, 15) -- a partir daqui não cresce mais
 	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055

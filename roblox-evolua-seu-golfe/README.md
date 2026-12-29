@@ -30,3 +30,8 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - Chão: o terreno (`Relevo.campo`) fica um pouco abaixo do piso invisível da altura 0; lagos e bancas de areia são afundados nele. As partes lisas (saída, caminho, greens) são peças, com pelo menos 0.1 de diferença de altura entre camadas; menos que isso elas piscam de longe.
 - `ferramentas/fotos/`: como refazer as fotos no Blender (`pip install bpy pillow`): dentro da pasta, `python cenas.py <1 a 8>` cria `b<n>.png`, e `python codificar.py . ../../src/cliente` atualiza os arquivos `Foto<n>`.
 - Modelos `Marcas` (seta, facho e placar de cada buraco): o `Vida` só mostra os da pista do próprio jogador. Bandeiras do tipo `pano` ondulam em tiras.
+
+## Loja com Robux
+- `src/compartilhado/Loja.luau`: itens à venda (Força x2, Taco Forte x2 e 4 skins de taco) e o **ID do passe** de cada um. Com ID 0 o item fica "EM BREVE"; no Studio dá para testar de graça.
+- `src/servidor/Vendas.luau`: confere no Roblox quem comprou. As compras nunca vão para o jogo salvo. `Exclusivos.luau` tem o visual das skins.
+- As skins usam números a partir de `Loja.PRIMEIRA`; pegue qualquer taco com `Config.taco(n)`.
