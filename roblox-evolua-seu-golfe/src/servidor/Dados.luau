@@ -3,6 +3,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
 local Config = require(Compartilhado.Config)
 local Loja = require(Compartilhado.Loja)
+local Opcoes = require(Compartilhado.Opcoes)
 local Dados = {}
 
 local okStore, store = pcall(function()
@@ -10,7 +11,7 @@ local okStore, store = pcall(function()
 end)
 
 local function novo(): any
-	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0, visual = {}, tutorial = 0, passes = {} }
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0, visual = {}, tutorial = 0, passes = {}, opcoes = {} }
 end
 Dados.novo = novo
 
@@ -37,6 +38,11 @@ local function validar(salvo: any): any
 	if type(salvo.melhorias) == "table" then
 		for id, m in Config.melhorias do
 			d.melhorias[id] = inteiro(salvo.melhorias[id], 0, m.maximo, 0)
+		end
+	end
+	if type(salvo.opcoes) == "table" then
+		for _, o in Opcoes.lista do
+			d.opcoes[o.id] = Opcoes.conferir(o.id, salvo.opcoes[o.id])
 		end
 	end
 	if type(salvo.visual) == "table" then

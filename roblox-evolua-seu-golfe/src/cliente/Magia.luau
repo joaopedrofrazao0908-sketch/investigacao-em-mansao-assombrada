@@ -452,7 +452,11 @@ function Magia.explodir(info: any, pos: Vector3, tam: number, especial: boolean)
 end
 
 ---------------------------------------------------------------- câmera
+Magia.treme = true -- opção do jogador
 function Magia.tremer(forca: number)
+	if not Magia.treme then
+		return
+	end
 	Magia.tremor = math.max(Magia.tremor, forca)
 end
 function Magia.balanco(): CFrame -- pequeno desvio para a câmera

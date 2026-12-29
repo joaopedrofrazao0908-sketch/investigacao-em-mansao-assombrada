@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
 local Config = require(Compartilhado.Config)
+local Opcoes = require(Compartilhado.Opcoes)
 local Formulas = require(Compartilhado.Formulas)
 local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
@@ -84,7 +85,7 @@ local function atualizarBola(sessao: any)
 	t.Text = "$" .. Formulas.curto(Formulas.renda(ver(sessao))) .. "/s"
 	t.TextColor3 = Color3.fromRGB(120, 255, 90)
 	t.TextScaled = true
-	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
 	Instance.new("UIStroke", t).Thickness = 2.5
 	t.Parent = g
 	g.Parent = m.PrimaryPart
@@ -107,7 +108,7 @@ local function escrever(pai: Instance, texto: string, y: number, alto: number, c
 	local t = Instance.new("TextLabel")
 	t.Position, t.Size, t.BackgroundTransparency = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, alto), 1
 	t.Text, t.TextColor3, t.TextScaled = texto, cor, true
-	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
 	Instance.new("UIStroke", t).Thickness = 5
 	t.Parent = pai
 	return t
@@ -478,6 +479,7 @@ function acoes.renascer(sessao)
 	novo.buracos = d.buracos
 	novo.tutorial = d.tutorial
 	novo.passes = d.passes
+	novo.opcoes = d.opcoes
 	if d.visual.taco and d.visual.taco > Loja.PRIMEIRA then
 		novo.visual.taco = d.visual.taco
 	end
@@ -500,6 +502,13 @@ function acoes.tutorial(sessao, passo)
 		return
 	end
 	Jogadores.enviarEstado(sessao)
+end
+-- escolhas da tela de opções: só guarda; o aparelho do jogador já aplicou
+function acoes.opcao(sessao, valor)
+	local n = type(valor) == "table" and Opcoes.conferir(valor.id, valor.n)
+	if n then
+		sessao.dados.opcoes[valor.id] = n
+	end
 end
 -- LOJA COM ROBUX
 function acoes.comprar(sessao, id)

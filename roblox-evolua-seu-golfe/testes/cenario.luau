@@ -151,7 +151,7 @@ if PARTE == "jogar" then
 	ok(sa.dados.forca == antes, "fora da academia não dá para puxar o halter")
 	achar("🏋️ IR PARA\nACADEMIA").Activated:Fire()
 	Sim.passar(0.2)
-	achar("TREINAR\n+1 força").Activated:Fire() achar("TREINAR\n+1 força").Activated:Fire()
+	achar("💪 TREINAR\n+1 força").Activated:Fire() achar("💪 TREINAR\n+1 força").Activated:Fire()
 	ok(sa.dados.forca == antes + 1, "treinar dá força, com intervalo entre treinos")
 	Sim.passar(0.2)
 	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
@@ -172,7 +172,7 @@ if PARTE == "jogar" then
 	Sim.passar(2)
 	ok(sa.dados.forca == forca + ganhou, "soltar para o treino")
 	-- começa a treinar e sai andando: solta o halter na hora
-	achar("TREINAR\n+1 força").Activated:Fire() Sim.passar(0.2)
+	achar("💪 TREINAR\n+1 força").Activated:Fire() Sim.passar(0.2)
 	ok(halter.Transparency == 0, "halter na mão dentro da área")
 	pedir(ana, "saida") Sim.passar(0.1)
 	ok(halter.Transparency == 1 and taco.Transparency == 0, "saiu da área: solta o halter e volta o taco")
@@ -226,6 +226,62 @@ if PARTE == "jogar" then
 	-- evoluir
 	do -- coleção: testar não muda a força, não é salvo e não vale para o que não existe
 		local tinha, forca = sa.dados.bola, Formulas.poder(sa.dados)
+		do -- HUD: nada encostado em nada, em qualquer tela
+			local I, Opcoes = requerer("cliente/Interface"), requerer("compartilhado/Opcoes")
+			local ui = I.ui
+			local antes = { ui.dono.Visible, ui.renascer.Visible, ui.sobe.Visible, ui.desce.Visible }
+			ui.dono.Visible, ui.renascer.Visible, ui.sobe.Visible, ui.desce.Visible = true, true, true, true
+			local menor, quem = 999, ""
+			for _, t in { { 1920, 1080 }, { 1280, 720 }, { 1024, 768 }, { 844, 390 }, { 667, 375 }, { 1180, 820 } } do
+				for _, fator in Opcoes.TAMANHO do
+					local s = math.clamp(math.min(t[2] / 680, t[1] / 1040), 0.4, 1.4)
+					s = math.min(s * fator, math.max(0.4, math.min(t[1] / 1040, t[2] / 602)))
+					local caixas = {}
+					local function por(i, x, y, w, h, fundo)
+						for _, c in i:GetChildren() do
+							if c:IsA("GuiObject") and c.Visible ~= false then
+								local p, q, a = c.Position or { 0, 0, 0, 0 }, c.Size or { 0, 0, 0, 0 }, c.AnchorPoint or { X = 0, Y = 0 }
+								local cw, ch = q[1] * w + q[2], q[3] * h + q[4]
+								local cx, cy = x + p[1] * w + p[2] - a.X * cw, y + p[3] * h + p[4] - a.Y * ch
+								if (c.BackgroundTransparency or 0) < 1 then -- o nome embaixo do ícone conta como parte dele
+									table.insert(caixas, { cx, cy, cw, if c:FindFirstChild("Nome") then ch + 8 else ch, c.Name .. (if c:IsA("TextButton") then c.Text else "") })
+								elseif fundo then
+									por(c, cx, cy, cw, ch, false)
+								end
+							end
+						end
+					end
+					local grupo = { GetChildren = function() return { ui.lateral, ui.baixo, ui.dinheiro.Parent.Parent, ui.barraNivel, ui.sobe, ui.desce } end }
+					por(grupo, 0, 0, t[1] / s, t[2] / s, true)
+					if #caixas ~= 19 then error("FALHOU: peças da tela medidas: " .. #caixas, 0) end
+					for a = 1, #caixas do for b = a + 1, #caixas do
+						local p, q = caixas[a], caixas[b]
+						local d = math.max(p[1] - q[1] - q[3], q[1] - p[1] - p[3], p[2] - q[2] - q[4], q[2] - p[2] - p[4])
+						if d < menor then menor, quem = d, p[5] .. " / " .. q[5] .. " em " .. t[1] .. "x" .. t[2] .. " x" .. fator end
+					end end
+					for _, c in caixas do if c[1] < 0 or c[2] < 0 or c[1] + c[3] > t[1] / s + 0.1 or c[2] + c[4] > t[2] / s + 0.1 then error("FALHOU: fora da tela: " .. c[5]) end end
+				end
+			end
+			ok(menor >= 9, string.format("nenhum botão da tela encosta no outro (menor distância: %.0f, %s)", menor, quem))
+			ui.dono.Visible, ui.renascer.Visible, ui.sobe.Visible, ui.desce.Visible = table.unpack(antes)
+			-- menu e opções
+			achar("☰ Menu").Activated:Fire() Sim.passar(0.3)
+			ok(ui.painelMenu.Visible and not ui.lateral.Visible and not ui.baixo.Visible, "o menu abre e a tela fica limpa")
+			achar("MenuOpções").Activated:Fire() Sim.passar(0.3) ok(ui.painelOpcoes.Visible and not ui.painelMenu.Visible, "o menu leva para as opções")
+			local function escolher(texto) for _, b in ui.painelOpcoes:GetDescendants() do if b:IsA("TextButton") and b.Text == texto then b.Activated:Fire() Sim.passar(0.2) return end end end
+			escolher("Sem") escolher("Pequeno") escolher("Leve")
+			ok(Sim.workspace.Sons.Musica.Volume == 0 and Sim.workspace.Sons.Efeitos.Volume > 0, "dá para desligar só a música")
+			ok(sa.dados.opcoes.musica == 1 and sa.dados.opcoes.tamanho == 1 and sa.dados.opcoes.animacoes == 1, "o servidor guarda as opções")
+			pedir(ana, "opcao", { id = "musica", n = 99 }) pedir(ana, "opcao", { id = "hack", n = 1 }) pedir(ana, "opcao", 5)
+			ok(sa.dados.opcoes.musica == 1 and sa.dados.opcoes.hack == nil, "opção inválida é ignorada")
+			for _, x in { { "musica", 3 }, { "tamanho", 2 }, { "animacoes", 2 } } do sa.dados.opcoes[x[1]] = x[2] end
+			escolher("Normal") escolher("Completa") Sim.workspace.Sons.Musica.Volume = 0.3
+			achar("✕").Activated:Fire()
+			for _, b in ui.painelOpcoes:GetDescendants() do if b:IsA("TextButton") and b.Text == "✕" then b.Activated:Fire() end end Sim.passar(0.3)
+			ok(I.livre() and ui.lateral.Visible, "fechar o painel traz a tela de volta")
+			achar("MenuModo foto").Activated:Fire() ok(not ui.escala.Visible and ui.foto.Visible, "o modo foto esconde tudo")
+			ui.foto.Activated:Fire() ok(ui.escala.Visible and not ui.foto.Visible, "e o botãozinho traz de volta")
+		end
 		achar("🎨 Coleção").Activated:Fire() Sim.passar(1.5)
 		local prontos = 0
 		for _, v in requerer("cliente/Interface").ui.colecao:GetDescendants() do if v:IsA("ViewportFrame") and v:FindFirstChildOfClass("Model") then prontos += 1 end end

@@ -62,7 +62,7 @@ local function ir(n: number)
 	local p = PASSOS[n]
 	Golfe.devagar = if n == 4 or n == 5 then 0.6 else 1
 	cartao.Visible = p ~= nil
-	ui.faixaDica.Visible = p == nil
+	ui.tutorial = p ~= nil -- a dica do alto espera o tutorial acabar
 	if not p then
 		apontar(nil)
 		return
@@ -178,7 +178,7 @@ end
 function Tutorial.iniciar(funcaoEnviar: (string, any?) -> ())
 	enviar = funcaoEnviar
 	Interface.aoPedirAjuda = Tutorial.comecar
-	cartao = Interface.quadro2(ui.escala, UDim2.new(0.5, 30, 0, 12), UDim2.fromOffset(500, 138), Color3.fromRGB(88, 66, 205), 24)
+	cartao = Interface.quadro2(ui.escala, UDim2.new(0.5, 26, 0, 64), UDim2.fromOffset(480, 138), Color3.fromRGB(62, 64, 80), 24)
 	cartao.AnchorPoint = Vector2.new(0.5, 0)
 	cartao.Name, cartao.Visible, cartao.ZIndex = "Tutorial", false, 7
 	Interface.contorno(cartao, Color3.fromRGB(12, 10, 24), 5)

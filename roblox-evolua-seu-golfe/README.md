@@ -7,6 +7,7 @@ Treine sua força, dê tacadas, acerte os buracos e evolua o taco e a bola por 8
 - **Gerar o arquivo:** `rojo build default.project.json -o EvoluaSeuGolfe.rbxlx`
 - **Testar:** `python3 testes/rodar.py <luau> <globalTypes.d.luau>`
 - **Conferir se o arquivo abre:** `python3 testes/arquivo.py` (rode sempre depois de gerar o `.rbxlx`)
+- **Tela (HUD):** os ícones ficam em `src/cliente/Desenhos.luau`, as opções do jogador em `src/compartilhado/Opcoes.luau`.
 
 Halteres: cada um aumenta a força por treino (`Config.halteres`); cada pista tem a sua academia e só dá para treinar dentro dela (`Config.ACADEMIA_TAM`).
 

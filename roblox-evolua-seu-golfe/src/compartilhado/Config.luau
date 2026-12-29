@@ -16,7 +16,7 @@ Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
 Config.PRESENTE_TUTORIAL = 100 -- dinheiro para a primeira evolução
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
-Config.VERSAO = "versão 3" -- aparece no canto da tela: aumente a cada arquivo novo
+Config.VERSAO = "versão 4" -- aparece no canto da tela: aumente a cada arquivo novo
 -- giro do taco na mão: para a frente e para cima. Apontado para baixo, a cabeça dele entra no chão
 Config.PUNHO = math.rad(135)
 Config.RAIO_BOLA = 0.42 -- pequena, na proporção de uma bola de golfe de verdade perto do taco

@@ -266,7 +266,7 @@ local function placa(pai: Instance, texto: string, cf: CFrame, cor: Color3, dist
 	t.Text = texto
 	t.TextColor3 = cor
 	t.TextScaled = true
-	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json")
 	local contorno = Instance.new("UIStroke")
 	contorno.Thickness = 3
 	contorno.Parent = t

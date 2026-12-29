@@ -2,8 +2,6 @@
 local Som = {}
 Som.VOLUME_MUSICA = 0.3
 Som.VOLUME_EFEITOS = 0.45
-Som.modo = 1 -- 1 = tudo, 2 = sem música, 3 = mudo
-Som.nomes = { "Som: LIGADO", "Sem música", "Som: MUDO" }
 
 local SINO = "rbxasset://sounds/electronicpingshort.wav"
 local ARQUIVOS = {
@@ -57,11 +55,13 @@ function Som.tocar(nome: string)
 	efeito(ARQUIVOS[nome][1], ARQUIVOS[nome][2], 0.95 + math.random() * 0.1)
 end
 
-function Som.trocar(): string
-	Som.modo = Som.modo % 3 + 1
-	gMusica.Volume = if Som.modo == 1 then Som.VOLUME_MUSICA else 0
-	gEfeitos.Volume = if Som.modo <= 2 then Som.VOLUME_EFEITOS else 0
-	return Som.nomes[Som.modo]
+-- quanto = multiplica o volume normal (0 = mudo), escolhido na tela de opções
+function Som.volume(qual: string, quanto: number)
+	if qual == "musica" then
+		gMusica.Volume = Som.VOLUME_MUSICA * quanto
+	else
+		gEfeitos.Volume = Som.VOLUME_EFEITOS * quanto
+	end
 end
 
 -- quatro acordes calmos; "false" é silêncio
@@ -74,7 +74,7 @@ function Som.iniciar()
 	task.spawn(function()
 		local passo = 0
 		while true do
-			if Som.modo == 1 then
+			if gMusica.Volume > 0 then
 				local compasso, t = math.floor(passo / 8) % 4 + 1, passo % 8 + 1
 				if t % 2 == 1 then
 					nota(SINO, 0.13, tom(ACORDES[compasso][(t + 1) / 2]))

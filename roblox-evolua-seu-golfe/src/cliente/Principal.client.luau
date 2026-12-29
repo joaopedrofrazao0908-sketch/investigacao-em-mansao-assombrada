@@ -58,6 +58,14 @@ Encanto.iniciar()
 Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
+local longe = Encanto.PERTO
+Interface.aoMudarOpcao = function(id, n)
+	if id == "tremor" then
+		Magia.treme = n == 2
+	elseif id == "animacoes" then
+		Encanto.PERTO = if n == 2 then longe else 14 -- leve: só o que está na sua mão e bem perto
+	end
+end
 Balanco.aoLevantar = function(pos)
 	Som.tocar("treino")
 	Interface.treinou(pos)

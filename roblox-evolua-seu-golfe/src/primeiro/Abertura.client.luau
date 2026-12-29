@@ -19,7 +19,7 @@ end
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
-local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json")
 local PRETO = rgb(12, 10, 24)
 local MEIO = Vector2.new(0.5, 0.5)
 
