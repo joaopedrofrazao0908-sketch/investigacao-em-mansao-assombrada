@@ -6,6 +6,7 @@ local Config = require(Compartilhado.Config)
 local Formulas = require(Compartilhado.Formulas)
 local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
+local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
 local Jogadores = {}
 
@@ -30,6 +31,9 @@ function Jogadores.enviarEstado(sessao: any)
 	local corpo = j.Character
 	if corpo then
 		corpo:SetAttribute("Nivel", Formulas.nivel(d)) -- os braços crescem com o nível
+	end
+	if sessao.placaNivel then
+		sessao.placaNivel.Text = "NÍVEL " .. Formulas.nivel(d)
 	end
 	local placar = j:FindFirstChild("leaderstats")
 	if placar then
@@ -71,7 +75,73 @@ local function atualizarBola(sessao: any)
 	sessao.bola = m
 end
 
+-- a placa com o nome do dono e a vitrine com o taco e o halter dele, ao lado da bola
+local pastaPlacas = Instance.new("Folder")
+pastaPlacas.Name = "Placas"
+pastaPlacas.Parent = workspace
+local function peca(pai: Instance, tam: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?, forma: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.Size, p.CFrame, p.Color, p.Material, p.Shape = tam, cf, cor, material or Enum.Material.SmoothPlastic, forma or Enum.PartType.Block
+	p.Parent = pai
+	return p
+end
+local function escrever(pai: Instance, texto: string, y: number, alto: number, cor: Color3): TextLabel
+	local t = Instance.new("TextLabel")
+	t.Position, t.Size, t.BackgroundTransparency = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, alto), 1
+	t.Text, t.TextColor3, t.TextScaled = texto, cor, true
+	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	Instance.new("UIStroke", t).Thickness = 5
+	t.Parent = pai
+	return t
+end
+local function montarPlaca(sessao: any)
+	if sessao.placa then
+		sessao.placa:Destroy()
+	end
+	local cor = Config.coresPistas[sessao.vaga]
+	local tee = Config.tee(sessao.dados.bioma, sessao.vaga)
+	local m = Instance.new("Model")
+	m.Name = "Placa" .. sessao.vaga
+	-- placa virada para quem está na bola
+	local cf = CFrame.lookAt(tee + Vector3.new(-23, 8, -9), tee + Vector3.new(0, 8, 9))
+	for _, l in { -1, 1 } do
+		peca(m, Vector3.new(0.9, 8, 0.9), cf * CFrame.new(l * 7.5, -4, 0.3), Color3.fromRGB(245, 245, 255))
+		peca(m, Vector3.new(1.6, 1.6, 1.6), cf * CFrame.new(l * 8.6, 3.6, 0), Color3.fromRGB(255, 225, 90), Enum.Material.Neon, Enum.PartType.Ball)
+	end
+	peca(m, Vector3.new(18, 8, 0.7), cf * CFrame.new(0, 0, 0.35), cor)
+	local tela = peca(m, Vector3.new(16.8, 6.8, 0.4), cf, Color3.fromRGB(45, 38, 100))
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.LightInfluence, g.CanvasSize = Enum.NormalId.Front, 0, Vector2.new(840, 340)
+	escrever(g, "PISTA DE", 0.06, 0.24, cor:Lerp(Color3.new(1, 1, 1), 0.35))
+	escrever(g, sessao.jogador.DisplayName, 0.3, 0.38, Color3.new(1, 1, 1))
+	sessao.placaNivel = escrever(g, "", 0.7, 0.24, Color3.fromRGB(255, 225, 90))
+	g.Parent = tela
+	-- vitrine: taco em pé e halter, cada um no seu pedestal
+	for k, campo in { "taco", "halter" } do
+		local base = CFrame.new(tee + Vector3.new(21, 0, 4 - k * 9))
+		local n = aparencia(sessao, campo)
+		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
+		for q = 0, 2 do
+			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then cor else Color3.fromRGB(250, 250, 255), nil, Enum.PartType.Cylinder)
+		end
+		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
+		local modelo: Model
+		if campo == "taco" then
+			modelo = Modelos.taco(n)
+			modelo:PivotTo(base * CFrame.new(0, 5.4, 0) * CFrame.Angles(0, -0.9, 0) * CFrame.Angles(math.pi, 0, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
+		else
+			modelo = Modelos.halter(n)
+			modelo:PivotTo(base * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0.9, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
+		end
+		modelo.Parent = m
+	end
+	m.Parent = pastaPlacas
+	sessao.placa = m
+end
+
 local function equipar(sessao: any)
+	montarPlaca(sessao)
 	for _, m in sessao.equipado or {} do
 		m:Destroy()
 	end
@@ -155,6 +225,7 @@ function Jogadores.criarCorpo(sessao: any)
 end
 
 function Jogadores.levarParaSaida(sessao: any)
+	Mundos.garantir(sessao.dados.bioma)
 	local corpo = sessao.jogador.Character
 	if corpo then
 		corpo:PivotTo(CFrame.new(Config.tee(sessao.dados.bioma, sessao.vaga) + Vector3.new(0, 3.6, 7)))
@@ -175,7 +246,7 @@ function acoes.treinar(sessao)
 	end
 	local corpo = sessao.jogador.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4) then
+	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga) then
 		return -- fora da academia não dá para puxar o halter
 	end
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
@@ -197,7 +268,7 @@ function acoes.tacada(sessao, valor)
 	local i, vaga = d.bioma, sessao.vaga
 	local queda = Formulas.queda(d, i, vaga, graus, forca)
 	local distancia = (queda - Config.tee(i, vaga)).Magnitude
-	local k, perfeito = Formulas.acerto(d, i, queda)
+	local k, perfeito = Formulas.acerto(d, i, vaga, queda)
 	local duracao = Formulas.duracaoVoo(distancia)
 	sessao.proximaTacada = agora + duracao + 0.6
 	local corpo = sessao.jogador.Character
@@ -208,7 +279,7 @@ function acoes.tacada(sessao, valor)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
-			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
+			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, vaga = vaga, perfeito = perfeito, premio = premio, metros = math.floor(distancia / Config.biomas[i].escala) })
 		end
 	end
 	task.delay(duracao, function()
@@ -335,6 +406,7 @@ function acoes.viajar(sessao, i)
 	d.bioma = i
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
+	montarPlaca(sessao)
 	Jogadores.enviarEstado(sessao)
 	Remotos.avisar(sessao.jogador, Config.biomas[i].nome, "novo")
 end
@@ -342,8 +414,7 @@ end
 function acoes.academia(sessao)
 	local corpo = sessao.jogador.Character
 	if corpo and os.clock() >= sessao.proximaTacada then
-		local x = (sessao.vaga - (Config.VAGAS + 1) / 2) * 3.6
-		corpo:PivotTo(CFrame.new(Config.centro(sessao.dados.bioma) + Config.ACADEMIA + Vector3.new(x, 3.8, -3)) * CFrame.Angles(0, math.pi, 0))
+		corpo:PivotTo(CFrame.new(Config.tee(sessao.dados.bioma, sessao.vaga) + Config.ACADEMIA + Vector3.new(0, 3.8, -4)))
 	end
 end
 function acoes.saida(sessao)
@@ -392,6 +463,7 @@ function Jogadores.entrar(jogador: Player)
 	end
 	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
 	Jogadores.sessoes[jogador] = sessao
+	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
 	Jogadores.criarCorpo(sessao)
@@ -408,6 +480,9 @@ function Jogadores.sair(jogador: Player)
 	Jogadores.sessoes[jogador] = nil
 	if sessao.bola then
 		sessao.bola:Destroy()
+	end
+	if sessao.placa then
+		sessao.placa:Destroy()
 	end
 	Dados.salvar(jogador, sessao.dados, sessao.seguro)
 end

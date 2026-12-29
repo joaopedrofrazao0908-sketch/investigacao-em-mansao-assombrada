@@ -8,7 +8,7 @@ local Dados = requerer("servidor/Dados")
 
 -- acha a direção e a força que acertam um buraco (ou nil se estiver fora do alcance)
 local function mirar(d, i, vaga, k)
-	local v = Config.centro(i) + Config.biomas[i].buracos[k].pos - Config.tee(i, vaga)
+	local v = Config.buraco(i, vaga, k) - Config.tee(i, vaga)
 	local c = Formulas.direcao(i, vaga, 0)
 	local g = math.deg(math.atan2(-v.X, -v.Z) - math.atan2(-c.X, -c.Z)) * -1
 	return g, v.Magnitude / Formulas.alcanceNoBioma(d, i)
@@ -20,7 +20,7 @@ if PARTE == "mira" then
 	for i in Config.biomas do for vaga = 1, Config.VAGAS do for k = 1, 3 do
 		local g, f = mirar(d, i, vaga, k)
 		assert(math.abs(g) < Config.ANGULO - 1 and f <= 1, string.format("bioma %d vaga %d buraco %d: %.1f graus, força %.2f", i, vaga, k, g, f))
-		assert(Formulas.acerto(d, i, Formulas.queda(d, i, vaga, g, f)) == k, "acerto")
+		assert(Formulas.acerto(d, i, vaga, Formulas.queda(d, i, vaga, g, f)) == k, "acerto")
 		-- quanto tempo o jogador tem para tocar na tela com a mira em cima do alvo
 		local alcance = Formulas.alcanceNoBioma(d, i)
 		local raio = Config.biomas[i].buracos[k].raio
@@ -98,7 +98,25 @@ if PARTE == "jogar" then
 	local partes = 0
 	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") then partes += 1 end end
 	print("  peças no mapa: " .. partes)
-	ok(partes < 5200, "mapa leve: cada jogador carrega só o seu bioma")
+	ok(partes < 4300, "mapa leve: cada jogador carrega só o seu bioma")
+	do -- cada jogador tem a sua pista
+		local zeca = novoJogador("Zeca", 7)
+		A.task.spawn(function() Players.PlayerAdded:Fire(zeca) end) Sim.passar(1)
+		local sz = Jogadores.sessoes[zeca]
+		ok(sz.vaga == 2 and (zeca.Character.HumanoidRootPart.Position - Config.tee(1, 2)).Magnitude < 12, "o segundo jogador ganha a pista do lado")
+		ok(#Sim.workspace.Placas:GetChildren() == 2 and sz.placa.Parent, "cada pista mostra a placa do dono")
+		zeca.Character:PivotTo(A.CFrame.new(Config.tee(1, 1) + Config.ACADEMIA + A.Vector3.new(0, 3, 0)))
+		local f = sz.dados.forca pedir(zeca, "treinar")
+		ok(sz.dados.forca == f, "não dá para treinar na academia do vizinho")
+		sz.dados.forca = 1e7
+		local gz, fz = mirar(sz.dados, 1, 2, 3)
+		pedir(zeca, "tacada", { graus = gz, forca = fz }) Sim.passar(5)
+		ok(sz.dados.liberado == 2 and sa.dados.liberado == 1, "acertar o seu buraco dourado só vale para você")
+		pedir(zeca, "viajar", 2) Sim.passar(2)
+		ok(not Sim.workspace.Biomas:FindFirstChild("Bioma2") and Sim.workspace.Biomas:FindFirstChild("Bioma1"), "o bioma dos outros não pesa no seu aparelho")
+		Players.PlayerRemoving:Fire(zeca) zeca.Parent = nil Sim.passar(1)
+		ok(#Sim.workspace.Placas:GetChildren() == 1, "quem sai libera a pista")
+	end
 	ok(ana.Character:FindFirstChild("Taco") and sa.bola.Parent, "começa com o Graveto na mão e a bola na saída")
 	local antes = sa.dados.forca
 	pedir(ana, "treinar")
@@ -189,9 +207,9 @@ if PARTE == "jogar" then
 		Sim.passar(125)
 		ok(sa.bola.Name == Config.bolas[tinha].nome and ana.Character:GetAttribute("Taco") == sa.dados.taco, "o teste acaba depois de 2 minutos")
 	end
-	sa.dados.dinheiro = 1e18
-	for _ = 1, 26 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
-	ok(sa.dados.taco == 25 and sa.dados.bola == 25 and sa.dados.halter == 25 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	sa.dados.dinheiro = 1e20
+	for _ = 1, 36 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
+	ok(sa.dados.taco == 35 and sa.dados.bola == 35 and sa.dados.halter == 35 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do
@@ -232,7 +250,7 @@ if PARTE == "defesas" then
 	ok(ana.Character.Humanoid.Health > 0 and ana.Character:FindFirstChild("Taco"), "botão Reiniciar devolve o corpo com o taco")
 	ana.Character.HumanoidRootPart.CFrame = A.CFrame.new(9999, 5, 0)
 	Sim.passar(1)
-	ok(math.abs(ana.Character.HumanoidRootPart.Position.X) < 100, "quem sai do campo volta para a saída")
+	ok(math.abs(ana.Character.HumanoidRootPart.Position.X - Config.tee(1, 1).X) < 30, "quem sai do campo volta para a saída")
 	sa.dados.dinheiro, sa.dados.liberado = 1e7, 9
 	Sim.passar(1)
 	local cliques = 0

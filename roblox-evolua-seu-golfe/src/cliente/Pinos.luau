@@ -2,7 +2,7 @@
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Pinos = {}
-local N, PASSO = 28, 5
+local N, PASSO = 24, 5
 
 local pecas: { any } = {}
 local ultimoX, ultimoZ, ultimoBioma = nil :: number?, nil :: number?, 0
@@ -10,13 +10,23 @@ local ultimoX, ultimoZ, ultimoBioma = nil :: number?, nil :: number?, 0
 local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
-	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60 and not (math.abs(x) < 34 and z > -10 and z < 14)
-	livre = livre and not (math.abs(x - Config.ACADEMIA.X) < 20 and math.abs(z - Config.ACADEMIA.Z) < 15)
+	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60
+	-- posição dentro da pista mais perto
+	local vaga = Config.pista(i, Config.centro(i) + Vector3.new(x, 0, z))
+	local px = x - (Config.tee(i, vaga) - Config.centro(i)).X
+	livre = livre and not (math.abs(px) < 8 and z > -14 and z < 15)
+	livre = livre and not (math.abs(px) < Config.ACADEMIA_TAM.X / 2 + 2 and math.abs(z - Config.ACADEMIA.Z) < Config.ACADEMIA_TAM.Z / 2 + 2)
+	livre = livre and math.abs(px) < Config.LARGURA_PISTA / 2 - 3
+	-- o caminho até o buraco dourado fica liso
+	local ouro = b.buracos[3].pos
+	if z < 0 and z > ouro.Z then
+		livre = livre and math.abs(px - ouro.X * z / ouro.Z) > 10.5
+	end
 	for _, h in b.buracos do
-		livre = livre and (h.pos - Vector3.new(x, 0, z)).Magnitude > h.raio * 1.6 + 2
+		livre = livre and (h.pos - Vector3.new(px, 0, z)).Magnitude > h.raio * 1.4 + 2
 	end
 	for _, l in b.lagos do
-		livre = livre and (l.pos - Vector3.new(x, 0, z)).Magnitude > l.raio + 3
+		livre = livre and (l.pos - Vector3.new(px, 0, z)).Magnitude > l.raio + 3
 	end
 	q.p.CFrame = CFrame.new(Config.centro(i) + Vector3.new(x, if livre then 0.16 else -8, z))
 	local faixa = math.floor(-z / (b.longe / 13))

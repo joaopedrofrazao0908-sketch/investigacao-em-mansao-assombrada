@@ -64,6 +64,7 @@ local LUZ = {
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
 }
 
+local vigiar: () -> ()
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
@@ -81,25 +82,24 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	Vida.iniciar()
+	task.spawn(function()
+		vigiar()
+	end)
 end
 
 -- só o bioma atual aparece neste aparelho: deixa o jogo leve no celular
+local vistos: { [Instance]: boolean } = {}
 local guardados = Instance.new("Folder") -- fora do mapa
 local function mostrarSo(zona: number)
 	local pasta = workspace:WaitForChild("Biomas")
 	for i = 1, #Config.biomas do
 		local nome = "Bioma" .. i
+		local chao = pasta:FindFirstChild(nome .. "Chao")
+		if chao then
+			(chao :: BasePart).Transparency = if i == zona then 0 else 1
+		end
 		local m = pasta:FindFirstChild(nome) or guardados:FindFirstChild(nome)
 		if m then
-			local chao = m:FindFirstChild("Chao")
-			if chao then
-				chao.Name = nome .. "Chao"
-				chao.Parent = pasta -- o chão fica sempre, para ninguém cair ao viajar
-			end
-			local chaoSolto = pasta:FindFirstChild(nome .. "Chao")
-			if chaoSolto then
-				(chaoSolto :: BasePart).Transparency = if i == zona then 0 else 1
-			end
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
@@ -108,7 +108,20 @@ local function mostrarSo(zona: number)
 	end
 end
 
-function Ambiente.mudar(zona: number)
+-- bioma que o servidor acabou de montar: mostra o seu e esconde os dos outros
+function vigiar()
+	local pasta = workspace:WaitForChild("Biomas")
+	pasta.ChildAdded:Connect(function(m)
+		if m:IsA("Model") and not vistos[m] then
+			vistos[m] = true
+			task.wait(0.6) -- espera as peças chegarem
+			mostrarSo(Ambiente.zona)
+		end
+	end)
+end
+
+function Ambiente.mudar(zona: number, vaga: number)
+	Vida.vaga = vaga
 	Ambiente.zona = zona
 	task.spawn(function()
 		if not game:IsLoaded() then

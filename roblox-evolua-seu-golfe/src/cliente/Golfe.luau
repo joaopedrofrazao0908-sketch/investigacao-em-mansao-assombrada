@@ -72,10 +72,10 @@ function Golfe.comecar(e: any)
 	end
 	estado = table.clone(e)
 	Golfe.fase, Golfe.valor, inicio = "mira", 0, os.clock()
-	for k, b in Config.biomas[estado.bioma].buracos do
+	for k = 1, #Config.biomas[estado.bioma].buracos do
 		local r = Formulas.raioAlvo(estado, estado.bioma, k)
 		aneis[k].Size = Vector3.new(0.14, r * 2, r * 2)
-		aneis[k].CFrame = CFrame.new(Config.centro(estado.bioma) + b.pos + Vector3.new(0, 0.16, 0)) * DEITADO
+		aneis[k].CFrame = CFrame.new(Config.buraco(estado.bioma, estado.vaga, k) + Vector3.new(0, 0.16, 0)) * DEITADO
 		aneis[k].Transparency = 0.6
 	end
 end
@@ -164,7 +164,7 @@ local function mirando(dt: number)
 	alvo.Size = Vector3.new(0.3, r * 2, r * 2)
 	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
 	alvo.Transparency = 0.1
-	alvo.Color = if Formulas.acerto(estado, i, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
+	alvo.Color = if Formulas.acerto(estado, i, vaga, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
 	-- câmera alta, atrás do jogador, enquadrando o campo
 	local centro = Formulas.direcao(i, vaga, g * 0.35)
 	local h = 9 + alcance * 0.2
@@ -243,7 +243,7 @@ function Golfe.voar(queda: Vector3, d: any)
 	local info = Config.bolas[d.bola]
 	local ate = queda
 	if d.buraco > 0 then
-		ate = Config.centro(d.bioma) + Config.biomas[d.bioma].buracos[d.buraco].pos
+		ate = Config.buraco(d.bioma, d.vaga, d.buraco)
 	end
 	local balanco = Tacada.IMPACTO
 	task.spawn(function()

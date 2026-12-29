@@ -26,7 +26,7 @@ local proximoTreino, proximaDica = 0, 0
 local function naAcademia(): boolean
 	local corpo = Players.LocalPlayer.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1)
+	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
 end
 local function enviar(nome: string, valor: any?)
 	if nome == "treinar" then
@@ -36,7 +36,7 @@ local function enviar(nome: string, valor: any?)
 		if not naAcademia() then
 			if valor ~= "automatico" and os.clock() > proximaDica then
 				proximaDica = os.clock() + 4
-				Interface.avisar("Entre na ACADEMIA para puxar os halteres!", "erro")
+				Interface.avisar("Entre na SUA academia para puxar os halteres!", "erro")
 			end
 			return
 		end
@@ -65,7 +65,7 @@ end)
 ;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
 	if not estado or estado.bioma ~= novo.bioma then
 		Golfe.cancelar()
-		Ambiente.mudar(novo.bioma)
+		Ambiente.mudar(novo.bioma, novo.vaga)
 	end
 	estado = novo
 	Interface.atualizar(novo)

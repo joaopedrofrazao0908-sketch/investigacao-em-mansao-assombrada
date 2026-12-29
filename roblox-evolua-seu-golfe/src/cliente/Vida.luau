@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Vida = {}
+Vida.vaga = 1
 
 type Grupo = { tipo: string, pivo: CFrame, forca: number, fase: number, partes: { BasePart }, soltas: { CFrame } }
 local prontos: { [Instance]: { Grupo } } = {} -- guardado por bioma, para não procurar de novo
@@ -71,7 +72,7 @@ local function criarBichos(zona: number)
 		b.b:Destroy()
 	end
 	table.clear(bichos)
-	local centro, longe = Config.centro(zona), Config.biomas[zona].longe
+	local centro, longe = Config.tee(zona, Vida.vaga), Config.biomas[zona].longe
 	for k = 1, BORBOLETAS[zona] do
 		local cor = CORES[k % #CORES + 1]
 		local lado = if k % 2 == 0 then 1 else -1

@@ -1,7 +1,6 @@
 -- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Compartilhado.Config)
-local Modelos = require(ReplicatedStorage.Compartilhado.Modelos)
 local Mundos = {}
 
 local pasta: Folder
@@ -22,6 +21,7 @@ local function parte(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, 
 	if forma then
 		p.Shape = forma
 	end
+	p.CastShadow = tamanho.X * tamanho.Y * tamanho.Z > 30 -- peça pequena não faz sombra: fica leve
 	p.Parent = pai
 	return p
 end
@@ -36,7 +36,7 @@ local BRANCO, PRETO = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
 -- bloco de montar: caixa com pinos quadrados em cima (n x n)
 local function bloco(pai: Instance, nome: string, tam: Vector3, cf: CFrame, cor: Color3, n: number?): Part
 	local p = parte(pai, nome, tam, cf, cor, LISO)
-	local lado = n or 0
+	local lado = math.min(n or 0, 2)
 	for a = 1, lado do
 		for c = 1, lado do
 			local x, z = tam.X / lado, tam.Z / lado
@@ -491,52 +491,180 @@ local function ilha(pai: Instance, cf: CFrame, s: number, info: any, agua: Color
 	soltar(pai, Vector3.new(5, 1, 2) * s, cf * CFrame.new(4 * s, -31 * s, 11.2 * s), { Texture = FUMACA, Color = ColorSequence.new(agua:Lerp(BRANCO, 0.7)), Size = NumberSequence.new(4 * s, 9 * s), Transparency = SUMIR, Lifetime = NumberRange.new(1, 2), Rate = 7, Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(70, 70), LightEmission = 0.4, LightInfluence = 0.2 })
 end
 
--- academia: tablado, estantes com todos os halteres e um banco
-local function academia(pai: Instance, cf: CFrame)
-	local roxo, escuro = Color3.fromRGB(150, 70, 255), Color3.fromRGB(45, 38, 85)
+-- academia da pista: tablado aceso, estante de halteres e banco
+local function academia(pai: Instance, cf: CFrame, cor: Color3)
+	local escuro = Color3.fromRGB(45, 38, 85)
 	local t = Config.ACADEMIA_TAM
 	parte(pai, "Tablado", Vector3.new(t.X, 0.4, t.Z), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
 	-- borda acesa: mostra até onde dá para treinar
-	parte(pai, "Borda", Vector3.new(t.X - 1, 0.1, t.Z - 1), cf * CFrame.new(0, 0.43, 0), Color3.fromRGB(255, 190, 40), M.Neon)
-	parte(pai, "Tapete", Vector3.new(t.X - 2, 0.16, t.Z - 2), cf * CFrame.new(0, 0.44, 0), roxo, LISO)
+	parte(pai, "Borda", Vector3.new(t.X - 1, 0.1, t.Z - 1), cf * CFrame.new(0, 0.43, 0), cor:Lerp(BRANCO, 0.2), M.Neon)
+	parte(pai, "Tapete", Vector3.new(t.X - 2, 0.16, t.Z - 2), cf * CFrame.new(0, 0.44, 0), cor:Lerp(escuro, 0.25), LISO)
 	for a = 0, 3 do -- quadriculado
-		for c = 0, 2 do
+		for c = 0, 1 do
 			if (a + c) % 2 == 0 then
-				parte(pai, "Tapete", Vector3.new(8.4, 0.16, 7.9), cf * CFrame.new((a - 1.5) * 8.5, 0.46, (c - 1) * 8), roxo:Lerp(PRETO, 0.14), LISO)
+				parte(pai, "Tapete", Vector3.new(7.9, 0.16, 9.9), cf * CFrame.new((a - 1.5) * 8, 0.46, (c - 0.5) * 10), cor:Lerp(escuro, 0.45), LISO)
 			end
 		end
 	end
 	for _, l in { -1, 1 } do
-		poste(pai, (cf * CFrame.new(l * 17, 0, 12)).Position, 21, 1.4)
+		parte(pai, "Poste", Vector3.new(1.3, 17, 1.3), cf * CFrame.new(l * 16, 8.5, 9.8), BRANCO, LISO)
+		parte(pai, "Poste", Vector3.new(1.4, 3, 1.4), cf * CFrame.new(l * 16, 5, 9.8), cor, LISO)
+		parte(pai, "Poste", Vector3.new(1.4, 3, 1.4), cf * CFrame.new(l * 16, 12, 9.8), cor, LISO)
+		lampada(pai, 1.9, cf * CFrame.new(l * 16, 18, 9.8), 1 + l)
 	end
-	varal(pai, (cf * CFrame.new(-17, 21, 12)).Position, (cf * CFrame.new(17, 21, 12)).Position, 10, 1.2)
-	for andar = 0, 2 do
-		local y = 2 + andar * 3.6
-		local prateleira = parte(pai, "Estante", Vector3.new(24, 0.6, 3.4), cf * CFrame.new(0, y, 7 + andar * 1.6), Color3.fromRGB(255, 140, 30), LISO)
+	varal(pai, (cf * CFrame.new(-16, 17, 9.8)).Position, (cf * CFrame.new(16, 17, 9.8)).Position, 8, 1.1)
+	for andar = 0, 1 do
+		local y, z = 2.2 + andar * 3.6, 7.6 + andar * 1.6
+		local prateleira = parte(pai, "Estante", Vector3.new(22, 0.6, 2.6), cf * CFrame.new(0, y, z), Color3.fromRGB(255, 140, 30), LISO)
 		prateleira.CanCollide = true
 		for _, l in { -1, 1 } do
-			parte(pai, "Pe", Vector3.new(0.8, y, 0.8), cf * CFrame.new(l * 11, y / 2, 7 + andar * 1.6), escuro, LISO)
+			parte(pai, "Pe", Vector3.new(0.8, y, 0.8), cf * CFrame.new(l * 10, y / 2, z), escuro, LISO)
 		end
-		for k = 1, 5 do
-			local h = Modelos.halter(andar * 5 + k)
-			h:PivotTo(cf * CFrame.new((3 - k) * 4.6, y + 1.3, 7 + andar * 1.6) * CFrame.Angles(0, 0.35, 0))
-			h.Parent = pai
+		for k = 0, 4 do -- halteres leves, só de enfeite: os de verdade ficam na mão e na vitrine
+			local info = Config.halteres[andar * 5 + k * 6 % 5 + k + 6]
+			local h = cf * CFrame.new((k - 2) * 4.2, y + 1.25, z) * CFrame.Angles(0, 0.4, 0)
+			parte(pai, "Peso", Vector3.new(2, 0.4, 0.4), h, rgb(225, 230, 245), M.Metal, CIL)
+			for _, l in { -1, 1 } do
+				parte(pai, "Peso", Vector3.new(0.7, 1.9, 1.9), h * CFrame.new(l * 1.05, 0, 0), info.aura, LISO, CIL)
+			end
 		end
 	end
-	parte(pai, "Banco", Vector3.new(2.6, 0.7, 7), cf * CFrame.new(-9, 2, -2), Color3.fromRGB(255, 60, 110), LISO)
+	parte(pai, "Banco", Vector3.new(2.6, 0.7, 7), cf * CFrame.new(-12, 2, -4), Color3.fromRGB(255, 60, 110), LISO)
 	for _, l in { -1, 1 } do
-		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-9, 0.9, -2 + l * 2.4), escuro, LISO)
+		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-12, 0.9, -4 + l * 2.4), escuro, LISO)
 	end
-	placa(pai, "ACADEMIA - TREINE AQUI", cf * CFrame.new(0, 25, 9), Color3.fromRGB(255, 150, 50))
-	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 5), roxo, LISO)
+	placa(pai, "ACADEMIA", cf * CFrame.new(0, 21, 9.8), cor:Lerp(BRANCO, 0.3), 110)
+	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 6), cor, LISO)
 	convite.Transparency = 1
 	local botao = Instance.new("ProximityPrompt")
 	botao.Name = "VerHalteres"
 	botao.ActionText = "Ver halteres"
 	botao.ObjectText = "Academia"
-	botao.MaxActivationDistance = 16
+	botao.MaxActivationDistance = 12
 	botao.RequiresLineOfSight = false
 	botao.Parent = convite
+end
+
+-- número feito de blocos (1 a 6), para marcar cada pista no chão
+local NUMEROS = { "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111" }
+local function numero(pai: Instance, cf: CFrame, n: number, t: number, cor: Color3)
+	for q = 0, 14 do
+		if NUMEROS[n]:sub(q + 1, q + 1) == "1" then
+			parte(pai, "Numero", Vector3.new(t, 0.12, t), cf * CFrame.new((q % 3 - 1) * t, 0, (q // 3 - 2) * t), cor, M.Neon).CastShadow = false
+		end
+	end
+end
+
+-- a pista de um jogador: saída, caminho, 3 buracos, laguinhos, cerca e academia
+local function pista(m: Instance, i: number, v: number)
+	local info = Config.biomas[i]
+	local longe = info.longe
+	local tee = Config.tee(i, v)
+	local cor = Config.coresPistas[v]
+	local agua = Config.mares[i]
+	local lava = i == 7
+	local meia = Config.LARGURA_PISTA / 2
+	-- cerquinha colorida entre as pistas
+	local lados = if v == Config.VAGAS then { -1, 1 } else { -1 }
+	for _, l in lados do
+		for k = 0, 8 do
+			local z = 44 - k * (longe * 1.1 + 44) / 8
+			local e = CFrame.new(tee + Vector3.new(l * meia, 0, z))
+			parte(m, "Cerca", Vector3.new(1.8, 4.6, 1.8), e * CFrame.new(0, 2.3, 0), if k % 2 == 0 then cor else BRANCO, LISO)
+			lampada(m, 1.5, e * CFrame.new(0, 5.5, 0), k + v)
+			if k < 8 then
+				local passo = (longe * 1.1 + 44) / 8
+				for q = 0, 1 do
+					parte(m, "Cerca", Vector3.new(0.6, 0.7, passo), e * CFrame.new(0, 1.5 + q * 1.8, -passo / 2), if q == 0 then BRANCO else cor:Lerp(BRANCO, 0.25), LISO).CastShadow = false
+				end
+				for q = 0, 1 do -- canteiro de flores no pé da cerca
+					local fl = e * CFrame.new(1.8 - q * 3.6, 0, -passo * (0.3 + q * 0.4))
+					parte(m, "Folhagem", Vector3.new(2.2, 1.3, passo * 0.38), fl * CFrame.new(0, 0.6, 0), if lava then rgb(95, 50, 60) elseif i == 5 then rgb(150, 215, 240) elseif i == 8 then rgb(130, 80, 230) else rgb(45, 165, 70):Lerp(info.chao, 0.25), LISO)
+					for r = -1, 1, 2 do
+						parte(m, "Flor", Vector3.new(1, 0.7, 1), fl * CFrame.new(0, 1.5, r * passo * 0.12) * CFrame.Angles(0, r, 0), LUZES[(k + q + r + 6) % #LUZES + 1], LISO).CastShadow = false
+					end
+				end
+			end
+		end
+	end
+	-- lagos com margem de pedra
+	for k, l in info.lagos do
+		local p = tee + l.pos
+		parte(m, "Margem", Vector3.new(0.7, l.raio * 2.2, l.raio * 2.2), CFrame.new(p) * DEITADO, info.chao:Lerp(rgb(255, 240, 205), 0.6), LISO, CIL)
+		local a = parte(m, "Agua", Vector3.new(0.8, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua, if lava then M.Neon else LISO, CIL)
+		a.Reflectance = if lava then 0 else 0.2
+		parte(m, "Agua", Vector3.new(0.86, l.raio * 1.3, l.raio * 1.3), CFrame.new(p) * DEITADO, agua:Lerp(BRANCO, 0.25), if lava then M.Neon else LISO, CIL)
+		for q = 0, 4 do
+			local g = q / 5 * math.pi * 2 + k
+			local t = 1.2 + q % 3 * 0.5
+			parte(m, "Pedra", Vector3.new(t, t * 0.7, t), CFrame.new(p + Vector3.new(math.cos(g), 0, math.sin(g)) * l.raio * 1.05) * CFrame.Angles(0, g * 2, 0), rgb(205, 205, 220):Lerp(info.chao, 0.35):Lerp(PRETO, q % 3 * 0.08), LISO)
+		end
+		for q = 0, 1 do -- vitórias-régias com flor
+			local n = CFrame.new(p + Vector3.new(math.cos(q * 2.6 + k), 0, math.sin(q * 2.6 + k)) * l.raio * 0.55)
+			parte(m, "Folha", Vector3.new(1.05, 2, 2), n * DEITADO, if lava then rgb(70, 35, 45) else rgb(70, 200, 95), LISO, CIL)
+			parte(m, "Flor", Vector3.one * 0.8, n * CFrame.new(0, 0.7, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LUZES[(q + k) % #LUZES + 1], M.Neon)
+		end
+	end
+	-- caminho da saída até o buraco dourado, com lanternas dos dois lados
+	local ouro = info.buracos[3]
+	local ida = ouro.pos.Unit
+	local comeco, fim = 10, ouro.pos.Magnitude - ouro.raio * 1.2
+	local reto = CFrame.lookAt(tee + ida * ((comeco + fim) / 2), tee + ouro.pos)
+	parte(m, "Beira", Vector3.new(17.6, 0.1, fim - comeco), reto * CFrame.new(0, 0.06, 0), cor:Lerp(BRANCO, 0.45), LISO).CastShadow = false
+	for k = 1, 9 do
+		local passo = (fim - comeco) / 9
+		parte(m, "Caminho", Vector3.new(16, 0.1, passo), reto * CFrame.new(0, 0.1, passo * (k - 5)), info.chao:Lerp(rgb(120, 240, 100), 0.35):Lerp(BRANCO, if k % 2 == 0 then 0.3 else 0.17), LISO).CastShadow = false
+	end
+	for k = 0, 4 do
+		local z = (fim - comeco) * (k / 4.6 - 0.45)
+		for _, l in { -1, 1 } do
+			local pe = reto * CFrame.new(l * 10, 0, z)
+			local livre = true
+			for _, b in info.buracos do
+				livre = livre and (tee + b.pos - pe.Position).Magnitude > b.raio * 1.5
+			end
+			if livre then
+				parte(m, "Lanterna", Vector3.new(0.55, 3.6, 0.55), pe * CFrame.new(0, 1.8, 0), rgb(60, 50, 85), LISO)
+				parte(m, "Lanterna", Vector3.new(1.6, 1.8, 1.6), pe * CFrame.new(0, 4.4, 0), cor:Lerp(BRANCO, 0.3), M.Neon)
+				parte(m, "Lanterna", Vector3.new(2.1, 0.45, 2.1), pe * CFrame.new(0, 5.5, 0), rgb(60, 50, 85), LISO)
+			end
+		end
+	end
+	-- buracos: green, copo, bandeira e facho de luz
+	for k, b in info.buracos do
+		local p = tee + b.pos
+		local corB = if b.dourado then rgb(255, 200, 40) else ({ rgb(70, 170, 255), rgb(255, 80, 90) })[k]
+		local t = 1 + longe / 260
+		parte(m, "Green", Vector3.new(0.1, b.raio * 2.8, b.raio * 2.8), CFrame.new(p + Vector3.new(0, 0.15, 0)) * DEITADO, corB:Lerp(BRANCO, 0.35), LISO, CIL)
+		parte(m, "Green", Vector3.new(0.12, b.raio * 2.6, b.raio * 2.6), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, info.chao:Lerp(rgb(60, 190, 70), 0.6), LISO, CIL)
+		parte(m, "Green", Vector3.new(0.12, b.raio * 2, b.raio * 2), CFrame.new(p + Vector3.new(0, 0.22, 0)) * DEITADO, info.chao:Lerp(rgb(120, 235, 100), 0.6), LISO, CIL)
+		for q = 0, 3 do
+			local a = q * math.pi / 2 + 0.8
+			lampada(m, 1.1, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.36, 0.8, math.sin(a) * b.raio * 1.36)), q)
+		end
+		parte(m, "Copo", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.28, 0)) * DEITADO, BRANCO, LISO, CIL)
+		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.34, 0)) * DEITADO, rgb(15, 15, 20), LISO, CIL)
+		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, BRANCO, LISO, CIL)
+		local bandeira = Instance.new("WedgePart")
+		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
+		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), corB
+		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
+		bandeira.Parent = vivo(m, "balanca", CFrame.new(p + Vector3.new(0, 13.6 * t, 0)), 0.22)
+		if b.dourado then
+			soltar(m, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(corB:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = 12, Speed = NumberRange.new(4, 9), LightEmission = 1, LightInfluence = 0 })
+		end
+		local facho = parte(m, "Facho", Vector3.new(90, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 45, 0)) * DEITADO, corB, M.Neon, CIL)
+		facho.Transparency = 0.75
+		facho.CastShadow = false
+		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), corB, 240)
+	end
+	-- saída: tapete da cor da pista, com o número no chão
+	parte(m, "Saida", Vector3.new(14.5, 0.3, 26), CFrame.new(tee + Vector3.new(0, 0.12, 1)), BRANCO, LISO)
+	parte(m, "Saida", Vector3.new(13, 0.3, 24.5), CFrame.new(tee + Vector3.new(0, 0.16, 1)), cor, LISO)
+	parte(m, "Saida", Vector3.new(11, 0.3, 11), CFrame.new(tee + Vector3.new(0, 0.2, 1)), rgb(80, 205, 100), LISO)
+	numero(m, CFrame.new(tee + Vector3.new(0, 0.36, -8.2)), v, 1.1, BRANCO)
+	parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(tee + Vector3.new(0, 0.6, 0)) * DEITADO, rgb(255, 110, 60), LISO, CIL)
+	academia(m, CFrame.new(tee + Config.ACADEMIA), cor)
 end
 
 local function construirBioma(i: number)
@@ -549,50 +677,41 @@ local function construirBioma(i: number)
 	local comp = longe * 1.12 + 110 -- campo inteiro, com o espaço atrás da saída
 	local meioZ = 60 - comp / 2
 
-	local chao = parte(m, "Chao", Vector3.new(larg + 160, 20, comp + 160), CFrame.new(centro + Vector3.new(0, -10, meioZ)), info.chao, info.material)
-	chao.CanCollide, chao.CanQuery = true, true
-	for _, l in { -1, 1 } do
-		parede(m, Vector3.new(4, 200, comp), centro + Vector3.new(l * larg / 2, 90, meioZ))
-		parede(m, Vector3.new(larg, 200, 4), centro + Vector3.new(0, 90, meioZ + l * comp / 2))
-	end
 	local agua = Config.mares[i]
 	-- mar em volta de tudo e uma praia na beirada
 	local mar = parte(m, "Mar", Vector3.new(2000, 2, 2000), CFrame.new(centro + Vector3.new(0, -9, meioZ)), agua, if i == 7 then M.Neon else LISO)
 	mar.CastShadow = false
 	mar.Reflectance = if i == 7 then 0 else 0.12
 	parte(m, "Praia", Vector3.new(larg + 200, 4, comp + 200), CFrame.new(centro + Vector3.new(0, -8.4, meioZ)), info.chao:Lerp(rgb(255, 235, 180), 0.55), LISO)
-	-- lagos com margem de pedra
-	for k, l in info.lagos do
-		local p = centro + l.pos
-		parte(m, "Margem", Vector3.new(0.7, l.raio * 2.2, l.raio * 2.2), CFrame.new(p) * DEITADO, info.chao:Lerp(rgb(255, 240, 205), 0.6), LISO, CIL)
-		local a = parte(m, "Agua", Vector3.new(0.8, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua, if i == 7 then M.Neon else LISO, CIL)
-		a.Reflectance = if i == 7 then 0 else 0.2
-		parte(m, "Agua", Vector3.new(0.86, l.raio * 1.3, l.raio * 1.3), CFrame.new(p) * DEITADO, agua:Lerp(BRANCO, 0.25), if i == 7 then M.Neon else LISO, CIL).Reflectance = if i == 7 then 0 else 0.2
-		for q = 0, 9 do
-			local g = q / 10 * math.pi * 2 + k
-			local t = l.raio * sorte:NextNumber(0.1, 0.2)
-			parte(m, "Pedra", Vector3.new(t, t * 0.7, t), CFrame.new(p + Vector3.new(math.cos(g), 0, math.sin(g)) * l.raio * 1.05) * CFrame.Angles(0, g * 2, 0), rgb(205, 205, 220):Lerp(info.chao, 0.35):Lerp(PRETO, q % 3 * 0.08), LISO)
+	for v = 1, Config.VAGAS do
+		pista(m, i, v)
+	end
+	-- lugar sem nada importante da pista
+	local function livre(p: Vector3): boolean
+		local q = p - (Config.tee(i, Config.pista(i, centro + p)) - centro)
+		if math.abs(q.X) < 26 and q.Z > -20 or math.abs(q.X) > 34 and math.abs(q.X) < 42 then
+			return false
 		end
-		soltar(m, Vector3.new(l.raio * 1.3, 0.2, l.raio * 1.3), CFrame.new(p + Vector3.new(0, 0.8, 0)), { Texture = ESTRELA, Color = ColorSequence.new(if i == 7 then rgb(255, 210, 80) else BRANCO), Size = NumberSequence.new(0.5 + longe / 500, 0), Lifetime = NumberRange.new(0.6, 1.4), Rate = 9, Speed = NumberRange.new(0.2, if i == 7 then 7 else 1), LightEmission = 1, LightInfluence = 0 })
-		for q = 0, 3 do -- vitórias-régias com flor
-			local n = CFrame.new(p + Vector3.new(math.cos(q * 1.9 + k), 0, math.sin(q * 1.9 + k)) * l.raio * 0.6)
-			local t = l.raio * 0.22
-			parte(m, "Folha", Vector3.new(1.05, t, t), n * DEITADO, if i == 7 then rgb(70, 35, 45) else rgb(70, 200, 95), LISO, CIL)
-			parte(m, "Flor", Vector3.one * t * 0.35, n * CFrame.new(0, 0.7, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LUZES[(q + k) % #LUZES + 1], M.Neon)
+		if math.abs(q.X - info.buracos[3].pos.X * math.clamp(q.Z / info.buracos[3].pos.Z, 0, 1)) < 13 then
+			return false
 		end
+		for _, b in info.buracos do
+			if (b.pos - q).Magnitude < b.raio * 1.5 + 2 then
+				return false
+			end
+		end
+		for _, l in info.lagos do
+			if (l.pos - q).Magnitude < l.raio * 1.3 then
+				return false
+			end
+		end
+		return true
 	end
 	-- flores e tufos espalhados
 	for k = 1, 90 do
-		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 5, larg / 2 - 5), 0, sorte:NextNumber(-longe * 1.05, -14))
-		local livre = true
-		for _, b in info.buracos do
-			livre = livre and (b.pos - p).Magnitude > b.raio * 2.6
-		end
-		for _, l in info.lagos do
-			livre = livre and (l.pos - p).Magnitude > l.raio * 1.25
-		end
-		if livre then
-			local t = sorte:NextNumber(0.8, 1.4) * (1 + longe / 500)
+		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 5, larg / 2 - 5), 0, sorte:NextNumber(-longe * 1.1, 10))
+		if livre(p) then
+			local t = sorte:NextNumber(1.1, 1.9)
 			local cf = CFrame.new(centro + p) * CFrame.Angles(0, k, 0)
 			if k % 3 == 0 then
 				parte(m, "Flor", Vector3.new(0.3, 1.8, 0.3) * t, cf * CFrame.new(0, 0.9 * t, 0), rgb(60, 170, 70), LISO)
@@ -641,12 +760,6 @@ local function construirBioma(i: number)
 			parte(m, "Faixa", Vector3.new(larg, 0.1, passo), CFrame.new(centro + Vector3.new(0, 0.02, -k * passo - passo / 2)), info.chao2, info.material)
 		end
 	end
-	for k = 1, 4 do
-		local z = longe * k / 4
-		for _, l in { -1, 1 } do
-			placa(m, math.floor(z) .. " m", CFrame.new(centro + Vector3.new(l * larg * 0.42 * (0.45 + k * 0.13), 5 + k * 2, -z)), Color3.new(1, 1, 1), 1000)
-		end
-	end
 	-- morros em volta
 	for k = 0, 33 do
 		local a = k / 34 * math.pi * 2
@@ -662,27 +775,25 @@ local function construirBioma(i: number)
 		local base = CFrame.new(centro + dir * t * 1.04 + Vector3.new(0, 0, meioZ))
 		for q = 0, 2 do
 			local f = 1 - q * 0.28
-			bloco(m, "Morro", Vector3.new(l1 * f, h * 0.22, l2 * f), base * CFrame.new(0, h * (0.1 + q * 0.2), 0), corMorro:Lerp(BRANCO, q * 0.09), if q == 2 then 2 else nil)
+			bloco(m, "Morro", Vector3.new(l1 * f, h * 0.22, l2 * f), base * CFrame.new(0, h * (0.1 + q * 0.2), 0), corMorro:Lerp(BRANCO, q * 0.09), nil)
 		end
 	end
-	-- enfeites, longe dos buracos e do meio do campo
-	local feitos = 0
-	for _ = 1, 500 do
-		if feitos >= 34 then
-			break
+	-- enfeites: nas beiradas, no fundo e uns pequenos dentro das pistas
+	for k = 1, 46 do
+		local p, t
+		if k <= 16 then
+			p = Vector3.new((k % 2 * 2 - 1) * (larg / 2 - sorte:NextNumber(4, 14)), 0, 40 - (longe * 1.1 + 40) * (k - 1) / 15)
+			t = sorte:NextNumber(0.9, 1.4)
+		elseif k <= 32 then
+			p = Vector3.new(((k - 17) / 15 - 0.5) * (larg - 30), 0, -longe * 1.12 - sorte:NextNumber(22, 42))
+			t = sorte:NextNumber(1, 1.5)
+		else
+			local v = (k - 33) % Config.VAGAS + 1
+			p = Config.tee(i, v) - centro + Vector3.new(if k % 2 == 0 then -28 else 28, 0, -longe * sorte:NextNumber(0.78, 0.95))
+			t = sorte:NextNumber(0.55, 0.75)
 		end
-		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 8, larg / 2 - 8), 0, sorte:NextNumber(meioZ - comp / 2 + 8, 40))
-		local livre = math.abs(p.X) > 34 + math.max(0, -p.Z) * 0.2
-		for _, b in info.buracos do
-			livre = livre and (b.pos - p).Magnitude > b.raio * 1.8 + 8
-		end
-		for _, l in info.lagos do
-			livre = livre and (l.pos - p).Magnitude > l.raio + 9
-		end
-		livre = livre and not (math.abs(p.X - Config.ACADEMIA.X) < 28 and math.abs(p.Z - Config.ACADEMIA.Z) < 24)
-		if livre then
-			feitos += 1
-			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.3) * (1 + longe / 700), info.enfeiteCor)
+		if k <= 32 or livre(p) then
+			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), t, info.enfeiteCor)
 		end
 	end
 	for k = 1, if i == 8 then 0 else 9 do
@@ -692,119 +803,58 @@ local function construirBioma(i: number)
 			parte(nuvem, "Nuvem", Vector3.new(38 - math.abs(q) * 10, 14 - math.abs(q) * 3, 24), CFrame.new(p + Vector3.new(q * 16, -math.abs(q) * 2, 0)), Color3.new(1, 1, 1):Lerp(info.ceu, if i == 7 then 0.7 else 0.12), LISO).CastShadow = false
 		end
 	end
-	-- buracos: green, copo, bandeira e facho de luz
-	for k, b in info.buracos do
-		local p = centro + b.pos
-		local cor = if b.dourado then Color3.fromRGB(255, 200, 40) else ({ Color3.fromRGB(70, 170, 255), Color3.fromRGB(255, 80, 90) })[k]
-		local t = 1 + longe / 260
-		-- bancos de areia e luzinhas em volta do green
-		for q = 0, 2 do
-			local a = q * 2.2 + k
-			local e = CFrame.new(p + Vector3.new(math.cos(a), 0, math.sin(a)) * b.raio * 1.95) * CFrame.Angles(0, -a, 0)
-			parte(m, "Areia", Vector3.new(0.9, b.raio * 0.75, b.raio * 1.2), e * CFrame.new(0, -0.05, 0) * DEITADO, rgb(255, 228, 155), LISO, CIL)
-			parte(m, "Areia", Vector3.new(0.96, b.raio * 0.5, b.raio * 0.9), e * CFrame.new(0, -0.05, 0) * DEITADO, rgb(255, 240, 190), LISO, CIL)
-		end
-		for q = 0, 11 do
-			local a = q * math.pi / 6
-			lampada(m, 0.7 * t, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.6, 0.6 * t, math.sin(a) * b.raio * 1.6)), q)
-		end
-		parte(m, "Green", Vector3.new(0.08, b.raio * 3.5, b.raio * 3.5), CFrame.new(p + Vector3.new(0, 0.14, 0)) * DEITADO, info.chao:Lerp(rgb(60, 190, 70), 0.6), LISO, CIL)
-		parte(m, "Green", Vector3.new(0.12, b.raio * 3.2, b.raio * 3.2), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, info.chao:Lerp(Color3.fromRGB(120, 235, 100), 0.6), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Borda", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.26, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.32, 0)) * DEITADO, Color3.fromRGB(15, 15, 20), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
-		local bandeira = Instance.new("WedgePart")
-		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
-		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), cor
-		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
-		bandeira.Parent = vivo(m, "balanca", CFrame.new(p + Vector3.new(0, 13.6 * t, 0)), 0.22)
-		soltar(m, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(cor:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(0.7 * t, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = if b.dourado then 26 else 12, Speed = NumberRange.new(3 * t, 7 * t), LightEmission = 1, LightInfluence = 0 })
-		local facho = parte(m, "Facho", Vector3.new(130, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 65, 0)) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
-		facho.Transparency = 0.75
-		facho.CastShadow = false
-		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), cor, 1200)
-	end
-	-- caminho cortado da saída até o buraco dourado, com lanternas dos dois lados
-	local ouro = info.buracos[3]
-	local ida = ouro.pos.Unit
-	local comeco, tamanho = 12, ouro.pos.Magnitude - ouro.raio * 1.7
-	local largo = 13 + longe * 0.028
-	local reto = CFrame.lookAt(centro + ida * ((comeco + tamanho) / 2), centro + ouro.pos)
-	parte(m, "Beira", Vector3.new(largo + 1.6, 0.1, tamanho - comeco), reto * CFrame.new(0, 0.06, 0), info.chao:Lerp(BRANCO, 0.62), LISO).CastShadow = false
-	local fatias = 14
-	for k = 1, fatias do
-		local z = (tamanho - comeco) * ((k - 0.5) / fatias - 0.5)
-		parte(m, "Caminho", Vector3.new(largo, 0.1, (tamanho - comeco) / fatias), reto * CFrame.new(0, 0.1, z), info.chao:Lerp(rgb(120, 240, 100), 0.35):Lerp(BRANCO, if k % 2 == 0 then 0.3 else 0.17), LISO).CastShadow = false
-	end
-	for k = 0, 8 do
-		local z = (tamanho - comeco) * (k / 8 - 0.5)
-		local t = 1 + longe / 420
-		for _, l in { -1, 1 } do
-			local pe = reto * CFrame.new(l * (largo / 2 + 2.2), 0, z)
-			local livre = true
-			for _, b in info.buracos do
-				livre = livre and (centro + b.pos - pe.Position).Magnitude > b.raio * 1.9
-			end
-			if livre then
-				parte(m, "Lanterna", Vector3.new(0.45, 3, 0.45) * t, pe * CFrame.new(0, 1.5 * t, 0), rgb(60, 50, 85), LISO)
-				parte(m, "Lanterna", Vector3.new(1.3, 1.5, 1.3) * t, pe * CFrame.new(0, 3.6 * t, 0), LUZES[(k + (l + 1)) % #LUZES + 1]:Lerp(BRANCO, 0.25), M.Neon)
-				parte(m, "Lanterna", Vector3.new(1.7, 0.35, 1.7) * t, pe * CFrame.new(0, 4.5 * t, 0), rgb(60, 50, 85), LISO)
-			end
-		end
-	end
-	-- saída: um tapete para cada jogador
-	parte(m, "Saida", Vector3.new(Config.VAGAS * 7 + 8, 0.3, 18), CFrame.new(centro + Vector3.new(0, 0.12, 2)), Color3.fromRGB(245, 245, 250), M.SmoothPlastic)
-	for v = 1, Config.VAGAS do
-		parte(m, "Tapete", Vector3.new(6, 0.2, 15), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.24, 2)), if v % 2 == 0 then Color3.fromRGB(70, 185, 90) else Color3.fromRGB(90, 205, 105), LISO)
-		parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.6, 0)) * DEITADO, Color3.fromRGB(255, 110, 60), M.SmoothPlastic, Enum.PartType.Cylinder)
-	end
 	-- festa na saída: postes de doce, luzinhas e presentes
 	local function p3(x: number, y: number, z: number): Vector3
 		return centro + Vector3.new(x, y, z)
 	end
-	for _, l in { -1, 1 } do
-		poste(m, p3(l * 38, 0, 24), 24, 2)
-		poste(m, p3(l * 38, 0, -6), 15, 1.6)
-		varal(m, p3(l * 38, 24, 24), p3(l * 38, 15, -6), 9, 1.2)
-		varal(m, p3(l * 38, 24, 24), p3(0, 25, 34), 11, 1.4)
-		for k = 0, 3 do
-			presente(m, CFrame.new(p3(l * (31 - k % 2 * 6), 0, 23 + k * 3.2)) * CFrame.Angles(0, k * 0.7, 0), 4.2 - k * 0.4, k + l + 1)
-		end
-		-- luzinhas nas laterais do campo
-		local t = 1 + longe / 300
-		local antes: Vector3? = nil
-		for k = 0, 5 do
-			local p = p3(l * (larg / 2 - 4), 0, -longe * 1.05 * k / 5)
-			poste(m, p, 13 * t, 1.5 * t)
-			local topo = p + Vector3.new(0, 13 * t, 0)
-			if antes then
-				varal(m, antes, topo, 8, 1.3 * t)
-			end
-			antes = topo
+	for v = 0, Config.VAGAS do -- postes no começo de cada cerca, ligados por luzinhas
+		local x = (v - Config.VAGAS / 2) * Config.LARGURA_PISTA
+		poste(m, p3(x, 0, 47), 20, 2)
+		if v > 0 then
+			varal(m, p3(x - Config.LARGURA_PISTA, 20, 47), p3(x, 20, 47), 9, 1.7)
+			presente(m, CFrame.new(p3(x - 6, 0, 44)) * CFrame.Angles(0, v, 0), 4, v)
+			presente(m, CFrame.new(p3(x - 10.5, 0, 45)) * CFrame.Angles(0, v * 2, 0), 3, v + 3)
 		end
 	end
 	-- portal com o nome do bioma
 	for _, l in { -1, 1 } do
-		bloco(m, "Portal", Vector3.new(6, 26, 6), CFrame.new(p3(l * 19, 13, 40)), LUZES[i % #LUZES + 1], 2)
+		bloco(m, "Portal", Vector3.new(6, 26, 6), CFrame.new(p3(l * 19, 13, 53)), LUZES[i % #LUZES + 1], 2)
 		for k = 0, 2 do
-			parte(m, "Faixa", Vector3.new(6.4, 1.2, 6.4), CFrame.new(p3(l * 19, 5 + k * 7, 40)), BRANCO, LISO)
+			parte(m, "Faixa", Vector3.new(6.4, 1.2, 6.4), CFrame.new(p3(l * 19, 5 + k * 7, 53)), BRANCO, LISO)
 		end
 	end
-	bloco(m, "Portal", Vector3.new(46, 8, 7), CFrame.new(p3(0, 30, 40)), LUZES[(i + 2) % #LUZES + 1], nil)
+	bloco(m, "Portal", Vector3.new(46, 8, 7), CFrame.new(p3(0, 30, 53)), LUZES[(i + 2) % #LUZES + 1], nil)
 	for k = 0, 10 do
-		lampada(m, 1.8, CFrame.new(p3((k - 5) * 4.2, 35, 40)), k)
+		lampada(m, 1.8, CFrame.new(p3((k - 5) * 4.2, 35, 53)), k)
 	end
-	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 40)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
-	academia(m, CFrame.new(centro + Config.ACADEMIA))
-	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 34)), Color3.fromRGB(255, 255, 255))
+	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 53)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
+	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 47)), Color3.fromRGB(255, 255, 255))
 	m.Parent = pasta
+end
+
+local feitos: { [number]: boolean } = {}
+-- monta o bioma só quando o primeiro jogador chega nele: o jogo abre rápido
+function Mundos.garantir(i: number)
+	if not feitos[i] then
+		feitos[i] = true
+		construirBioma(i)
+	end
 end
 
 function Mundos.construir()
 	pasta = Instance.new("Folder")
 	pasta.Name = "Biomas"
-	for i = 1, #Config.biomas do
-		construirBioma(i)
+	-- o chão e as paredes de todos ficam prontos desde o começo, para ninguém cair
+	for i, info in Config.biomas do
+		local centro, larg = Config.centro(i), Config.larguraBioma(i)
+		local comp = info.longe * 1.12 + 110
+		local meioZ = 60 - comp / 2
+		local chao = parte(pasta, "Bioma" .. i .. "Chao", Vector3.new(larg + 160, 20, comp + 160), CFrame.new(centro + Vector3.new(0, -10, meioZ)), info.chao, info.material)
+		chao.CanCollide, chao.CanQuery = true, true
+		for _, l in { -1, 1 } do
+			parede(pasta, Vector3.new(4, 200, comp), centro + Vector3.new(l * larg / 2, 90, meioZ))
+			parede(pasta, Vector3.new(larg, 200, 4), centro + Vector3.new(0, 90, meioZ + l * comp / 2))
+		end
 	end
 	pasta.Parent = workspace
 	local chaoPadrao = workspace:FindFirstChild("Baseplate")

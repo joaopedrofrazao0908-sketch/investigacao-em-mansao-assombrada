@@ -7,7 +7,9 @@ Treine sua força, dê tacadas, acerte os buracos e evolua o taco e a bola por 8
 - **Gerar o arquivo:** `rojo build default.project.json -o EvoluaSeuGolfe.rbxlx`
 - **Testar:** `python3 testes/rodar.py <luau> <globalTypes.d.luau>`
 
-Halteres: cada um aumenta a força por treino (`Config.halteres`); a academia fica ao lado da saída e só dá para treinar dentro dela (`Config.ACADEMIA_TAM`).
+Halteres: cada um aumenta a força por treino (`Config.halteres`); cada pista tem a sua academia e só dá para treinar dentro dela (`Config.ACADEMIA_TAM`).
 
 Controles: clique/toque treina; TACADA (ou E) abre a mira; o 1º toque trava a direção e o 2º, a força; Q cancela.
 O progresso só é salvo depois de publicar o jogo.
+
+Pistas: cada bioma tem 6 pistas lado a lado, uma por jogador (`Config.VAGAS`). No Roblox, deixe o servidor com no máximo 6 jogadores.

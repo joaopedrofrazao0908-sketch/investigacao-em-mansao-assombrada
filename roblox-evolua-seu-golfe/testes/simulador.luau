@@ -146,7 +146,7 @@ local function marcar(i, entrou)
 		end
 	end
 end
-local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
+local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
 	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
 	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 }, StringValue = { Value = "" },
@@ -182,7 +182,7 @@ Inst.__newindex = function(i, k, v)
 		local estava = noJogo(i)
 		if d.Parent then local f = dados[d.Parent].filhos local p = table.find(f, i) if p then table.remove(f, p) end end
 		d.Parent = v
-		if v then table.insert(dados[v].filhos, i) end
+		if v then table.insert(dados[v].filhos, i) if dados[v].Name == "Biomas" then v.ChildAdded:Fire(i) end end
 		local esta = noJogo(i)
 		if esta ~= estava then cadaUm(i, function(x) marcar(x, esta) end) end
 		return

@@ -5,7 +5,8 @@ local function cor(r: number, g: number, b: number): Color3
 end
 
 Config.VELOCIDADE = 24
-Config.VAGAS = 8 -- jogadores lado a lado em cada bioma
+Config.VAGAS = 6 -- pistas lado a lado em cada bioma, uma para cada jogador
+Config.LARGURA_PISTA = 76
 Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
 Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
 Config.TEMPO_FORCA = 1.7
@@ -39,6 +40,16 @@ Config.tacos = {
 	{ nome = "Taco da Tempestade", preco = 2.3e15, poder = 30870, estilo = "tema", tema = "tempestade", cabo = cor(75, 120, 255), cabeca = cor(75, 120, 255), cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Taco Supernova", preco = 5.5e15, poder = 49392, estilo = "tema", tema = "supernova", cabo = cor(150, 80, 255), cabeca = cor(150, 80, 255), cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Taco Rei do Universo", preco = 1.3e16, poder = 79027, estilo = "tema", tema = "divino", cabo = cor(255, 253, 245), cabeca = cor(255, 253, 245), cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Taco Abelha", preco = 1.9e16, poder = 106686, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Taco do Amor", preco = 2.8e16, poder = 144026, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Taco de Natal", preco = 4.2e16, poder = 194436, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Taco Fantasma", preco = 6.2e16, poder = 262488, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Taco Dinossauro", preco = 9.2e16, poder = 354359, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Taco Polvo Real", preco = 1.4e17, poder = 478385, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Taco Robô", preco = 2e17, poder = 645820, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Taco Unicórnio", preco = 3e17, poder = 871857, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Taco Dragão de Gelo", preco = 4.4e17, poder = 1177007, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Taco Dragão Supremo", preco = 6.6e17, poder = 1588960, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- treino = força ganha em cada levantada; aura = cor da energia em volta
@@ -68,6 +79,16 @@ Config.halteres = {
 	{ nome = "Halter da Tempestade", preco = 6.8e14, treino = 13718968, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Halter Supernova", preco = 1.6e15, treino = 30181730, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Halter Rei do Universo", preco = 3.6e15, treino = 66399806, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Halter Abelha", preco = 5.3e15, treino = 96279718, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Halter do Amor", preco = 7.9e15, treino = 139605592, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Halter de Natal", preco = 1.2e16, treino = 202428108, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Halter Fantasma", preco = 1.7e16, treino = 293520757, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Halter Dinossauro", preco = 2.6e16, treino = 425605098, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Halter Polvo Real", preco = 3.8e16, treino = 617127392, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Halter Robô", preco = 5.6e16, treino = 894834719, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Halter Unicórnio", preco = 8.3e16, treino = 1297510342, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Halter Dragão de Gelo", preco = 1.2e17, treino = 1881389996, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Halter Dragão Supremo", preco = 1.8e17, treino = 2728015495, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
@@ -97,6 +118,16 @@ Config.bolas = {
 	{ nome = "Bola da Tempestade", preco = 3.2e15, poder = 264, dinheiro = 6834, renda = 2e11, raio = 2.1, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Bola Supernova", preco = 7.7e15, poder = 343, dinheiro = 10251, renda = 4.4e11, raio = 2.1, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Bola Rei do Universo", preco = 1.8e16, poder = 445, dinheiro = 15377, renda = 9.7e11, raio = 2.1, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Bola Abelha", preco = 2.7e16, poder = 600, dinheiro = 19221, renda = 1.4e12, raio = 2.1, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Bola do Amor", preco = 3.9e16, poder = 811, dinheiro = 24026, renda = 1.9e12, raio = 2.1, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Bola de Natal", preco = 5.8e16, poder = 1094, dinheiro = 30033, renda = 2.7e12, raio = 2.1, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Bola Fantasma", preco = 8.6e16, poder = 1478, dinheiro = 37541, renda = 3.7e12, raio = 2.1, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Bola Dinossauro", preco = 1.3e17, poder = 1995, dinheiro = 46926, renda = 5.2e12, raio = 2.1, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Bola Polvo Real", preco = 1.9e17, poder = 2693, dinheiro = 58658, renda = 7.3e12, raio = 2.1, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Bola Robô", preco = 2.8e17, poder = 3636, dinheiro = 73323, renda = 1e13, raio = 2.1, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Bola Unicórnio", preco = 4.1e17, poder = 4909, dinheiro = 91654, renda = 1.4e13, raio = 2.1, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Bola Dragão de Gelo", preco = 6.1e17, poder = 6627, dinheiro = 114567, renda = 2e13, raio = 2.1, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Bola Dragão Supremo", preco = 9.1e17, poder = 8947, dinheiro = 143209, renda = 2.8e13, raio = 2.1, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- melhorias com vários níveis
@@ -109,17 +140,20 @@ Config.melhorias = {
 
 -- Cada bioma tem 3 buracos: perto, médio e DOURADO (longe). O dourado libera o próximo bioma.
 local function bioma(nome: string, longe: number, premio: number, enfeite: string, chao: Color3, chao2: Color3, material: Enum.Material, enfeiteCor: Color3, ceu: Color3, hora: number, neblina: number, angulos: { number })
+	-- a distância escrita na tela é maior que a do mapa: as pistas ficam juntas e fáceis de ver
+	local metros = longe
+	longe = 130 + (metros - 130) * 0.1
 	local buracos = {}
 	for k, fracao in { 0.46, 0.72, 1 } do
-		local a = math.rad(angulos[k])
+		local a = math.rad(angulos[k] * 0.4)
 		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.088, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
 	end
-	-- lagos nas laterais do campo
+	-- laguinhos nos cantos de cada pista
 	local lagos = {}
-	for k, l in { { 1, 0.3 }, { -1, 0.5 }, { 1, 0.78 }, { -1, 0.95 } } do
-		lagos[k] = { pos = Vector3.new(l[1] * (longe * 0.21 + 24), 0, -longe * l[2]), raio = 9 + longe * (0.03 + k % 2 * 0.012) }
+	for k, l in { { 1, 0.32 }, { -1, 0.6 } } do
+		lagos[k] = { pos = Vector3.new(l[1] * 28, 0, -longe * l[2]), raio = 6.5 }
 	end
-	return { lagos = lagos, nome = nome, longe = longe, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
+	return { lagos = lagos, nome = nome, longe = longe, metros = metros, escala = longe / metros, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
 end
 local M = Enum.Material
 -- cor do mar (ou da lava, do chocolate...) em volta de cada bioma
@@ -138,20 +172,28 @@ Config.biomas = {
 function Config.centro(i: number): Vector3
 	return Vector3.new((i - 1) * 900, 0, 0)
 end
--- só dá para levantar halteres dentro da academia
-function Config.naAcademia(i: number, pos: Vector3, folga: number): boolean
-	local p = pos - Config.centro(i) - Config.ACADEMIA
+-- onde fica a bola de cada pista
+function Config.tee(i: number, vaga: number): Vector3
+	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * Config.LARGURA_PISTA, 0, 0)
+end
+function Config.buraco(i: number, vaga: number, k: number): Vector3
+	return Config.tee(i, vaga) + Config.biomas[i].buracos[k].pos
+end
+-- pista mais perto de uma posição
+function Config.pista(i: number, pos: Vector3): number
+	return math.clamp(math.floor((pos.X - Config.centro(i).X) / Config.LARGURA_PISTA + (Config.VAGAS + 1) / 2 + 0.5), 1, Config.VAGAS)
+end
+-- cada pista tem a sua academia, atrás da bola: só ali dá para levantar halteres
+Config.ACADEMIA = Vector3.new(0, 0, 28)
+Config.ACADEMIA_TAM = Vector3.new(34, 0, 22)
+function Config.naAcademia(i: number, pos: Vector3, folga: number, vaga: number?): boolean
+	local p = pos - Config.tee(i, vaga or Config.pista(i, pos)) - Config.ACADEMIA
 	return math.abs(p.X) <= Config.ACADEMIA_TAM.X / 2 + folga and math.abs(p.Z) <= Config.ACADEMIA_TAM.Z / 2 + folga
 end
-function Config.larguraBioma(i: number): number
-	return Config.biomas[i].longe * 0.66 + 90
+function Config.larguraBioma(_i: number): number
+	return Config.VAGAS * Config.LARGURA_PISTA + 50
 end
--- academia ao lado da saída, em todos os biomas
-Config.ACADEMIA = Vector3.new(-60, 0, 12)
-Config.ACADEMIA_TAM = Vector3.new(36, 0, 26)
--- onde fica a bola de cada vaga
-function Config.tee(i: number, vaga: number): Vector3
-	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)
-end
+-- cor de cada pista
+Config.coresPistas = { cor(255, 75, 90), cor(255, 160, 40), cor(255, 225, 60), cor(70, 220, 100), cor(60, 165, 255), cor(185, 95, 255) }
 
 return Config

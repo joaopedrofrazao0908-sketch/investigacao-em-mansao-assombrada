@@ -23,7 +23,8 @@ function Formulas.alcance(d: any): number
 end
 -- num bioma pequeno a barra de força não passa muito do fim do campo
 function Formulas.alcanceNoBioma(d: any, i: number): number
-	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
+	local b = Config.biomas[i]
+	return math.min(Formulas.alcance(d), b.metros * 1.12) * b.escala
 end
 function Formulas.treino(d: any): number
 	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
@@ -59,17 +60,17 @@ end
 
 -- direção central da mira: do lugar do jogador até o buraco do meio
 function Formulas.direcao(i: number, vaga: number, graus: number): Vector3
-	local d = Config.centro(i) + Config.biomas[i].buracos[2].pos - Config.tee(i, vaga)
+	local d = Config.buraco(i, vaga, 2) - Config.tee(i, vaga)
 	return CFrame.Angles(0, math.rad(-graus), 0):VectorToWorldSpace(Vector3.new(d.X, 0, d.Z).Unit)
 end
 function Formulas.queda(d: any, i: number, vaga: number, graus: number, forca: number): Vector3
 	return Config.tee(i, vaga) + Formulas.direcao(i, vaga, graus) * Formulas.alcanceNoBioma(d, i) * math.max(0.08, forca)
 end
 -- qual buraco a bola acertou e se foi bem no meio
-function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
-	for k, b in Config.biomas[i].buracos do
+function Formulas.acerto(d: any, i: number, vaga: number, queda: Vector3): (number?, boolean)
+	for k = 1, #Config.biomas[i].buracos do
 		local raio = Formulas.raioAlvo(d, i, k)
-		local longe = (Config.centro(i) + b.pos - queda).Magnitude
+		local longe = (Config.buraco(i, vaga, k) - queda).Magnitude
 		if longe <= raio then
 			return k, longe <= raio * 0.35
 		end

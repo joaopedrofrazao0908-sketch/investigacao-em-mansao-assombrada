@@ -31,7 +31,8 @@ local function cor(r: number, g: number, b: number): Color3
 end
 
 Config.VELOCIDADE = 24
-Config.VAGAS = 8 -- jogadores lado a lado em cada bioma
+Config.VAGAS = 6 -- pistas lado a lado em cada bioma, uma para cada jogador
+Config.LARGURA_PISTA = 76
 Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
 Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
 Config.TEMPO_FORCA = 1.7
@@ -65,6 +66,16 @@ Config.tacos = {
 	{ nome = "Taco da Tempestade", preco = 2.3e15, poder = 30870, estilo = "tema", tema = "tempestade", cabo = cor(75, 120, 255), cabeca = cor(75, 120, 255), cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Taco Supernova", preco = 5.5e15, poder = 49392, estilo = "tema", tema = "supernova", cabo = cor(150, 80, 255), cabeca = cor(150, 80, 255), cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Taco Rei do Universo", preco = 1.3e16, poder = 79027, estilo = "tema", tema = "divino", cabo = cor(255, 253, 245), cabeca = cor(255, 253, 245), cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Taco Abelha", preco = 1.9e16, poder = 106686, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Taco do Amor", preco = 2.8e16, poder = 144026, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Taco de Natal", preco = 4.2e16, poder = 194436, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Taco Fantasma", preco = 6.2e16, poder = 262488, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Taco Dinossauro", preco = 9.2e16, poder = 354359, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Taco Polvo Real", preco = 1.4e17, poder = 478385, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Taco Robô", preco = 2e17, poder = 645820, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Taco Unicórnio", preco = 3e17, poder = 871857, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Taco Dragão de Gelo", preco = 4.4e17, poder = 1177007, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Taco Dragão Supremo", preco = 6.6e17, poder = 1588960, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- treino = força ganha em cada levantada; aura = cor da energia em volta
@@ -94,6 +105,16 @@ Config.halteres = {
 	{ nome = "Halter da Tempestade", preco = 6.8e14, treino = 13718968, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Halter Supernova", preco = 1.6e15, treino = 30181730, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Halter Rei do Universo", preco = 3.6e15, treino = 66399806, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Halter Abelha", preco = 5.3e15, treino = 96279718, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Halter do Amor", preco = 7.9e15, treino = 139605592, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Halter de Natal", preco = 1.2e16, treino = 202428108, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Halter Fantasma", preco = 1.7e16, treino = 293520757, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Halter Dinossauro", preco = 2.6e16, treino = 425605098, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Halter Polvo Real", preco = 3.8e16, treino = 617127392, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Halter Robô", preco = 5.6e16, treino = 894834719, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Halter Unicórnio", preco = 8.3e16, treino = 1297510342, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Halter Dragão de Gelo", preco = 1.2e17, treino = 1881389996, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Halter Dragão Supremo", preco = 1.8e17, treino = 2728015495, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
@@ -123,6 +144,16 @@ Config.bolas = {
 	{ nome = "Bola da Tempestade", preco = 3.2e15, poder = 264, dinheiro = 6834, renda = 2e11, raio = 2.1, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
 	{ nome = "Bola Supernova", preco = 7.7e15, poder = 343, dinheiro = 10251, renda = 4.4e11, raio = 2.1, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
 	{ nome = "Bola Rei do Universo", preco = 1.8e16, poder = 445, dinheiro = 15377, renda = 9.7e11, raio = 2.1, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
+	{ nome = "Bola Abelha", preco = 2.7e16, poder = 600, dinheiro = 19221, renda = 1.4e12, raio = 2.1, estilo = "tema", tema = "abelha", cabo = cor(255, 205, 50), cabeca = cor(255, 205, 50), cor = cor(255, 205, 50), brilho = cor(255, 240, 150), detalhe = cor(255, 240, 150), aura = cor(255, 215, 70) },
+	{ nome = "Bola do Amor", preco = 3.9e16, poder = 811, dinheiro = 24026, renda = 1.9e12, raio = 2.1, estilo = "tema", tema = "amor", cabo = cor(255, 110, 160), cabeca = cor(255, 110, 160), cor = cor(255, 110, 160), brilho = cor(255, 60, 120), detalhe = cor(255, 60, 120), aura = cor(255, 110, 170) },
+	{ nome = "Bola de Natal", preco = 5.8e16, poder = 1094, dinheiro = 30033, renda = 2.7e12, raio = 2.1, estilo = "tema", tema = "natal", cabo = cor(225, 45, 60), cabeca = cor(225, 45, 60), cor = cor(225, 45, 60), brilho = cor(60, 200, 90), detalhe = cor(60, 200, 90), aura = cor(255, 225, 110) },
+	{ nome = "Bola Fantasma", preco = 8.6e16, poder = 1478, dinheiro = 37541, renda = 3.7e12, raio = 2.1, estilo = "tema", tema = "fantasma", cabo = cor(240, 240, 255), cabeca = cor(240, 240, 255), cor = cor(240, 240, 255), brilho = cor(180, 110, 255), detalhe = cor(180, 110, 255), aura = cor(190, 130, 255) },
+	{ nome = "Bola Dinossauro", preco = 1.3e17, poder = 1995, dinheiro = 46926, renda = 5.2e12, raio = 2.1, estilo = "tema", tema = "dino", cabo = cor(85, 205, 95), cabeca = cor(85, 205, 95), cor = cor(85, 205, 95), brilho = cor(255, 140, 50), detalhe = cor(255, 140, 50), aura = cor(150, 255, 110) },
+	{ nome = "Bola Polvo Real", preco = 1.9e17, poder = 2693, dinheiro = 58658, renda = 7.3e12, raio = 2.1, estilo = "tema", tema = "polvo", cabo = cor(190, 85, 235), cabeca = cor(190, 85, 235), cor = cor(190, 85, 235), brilho = cor(255, 150, 225), detalhe = cor(255, 150, 225), aura = cor(110, 240, 255) },
+	{ nome = "Bola Robô", preco = 2.8e17, poder = 3636, dinheiro = 73323, renda = 1e13, raio = 2.1, estilo = "tema", tema = "robo", cabo = cor(215, 225, 245), cabeca = cor(215, 225, 245), cor = cor(215, 225, 245), brilho = cor(255, 150, 50), detalhe = cor(255, 150, 50), aura = cor(80, 255, 240) },
+	{ nome = "Bola Unicórnio", preco = 4.1e17, poder = 4909, dinheiro = 91654, renda = 1.4e13, raio = 2.1, estilo = "tema", tema = "unicornio", cabo = cor(255, 248, 255), cabeca = cor(255, 248, 255), cor = cor(255, 248, 255), brilho = cor(255, 170, 225), detalhe = cor(255, 170, 225), aura = cor(255, 160, 235) },
+	{ nome = "Bola Dragão de Gelo", preco = 6.1e17, poder = 6627, dinheiro = 114567, renda = 2e13, raio = 2.1, estilo = "tema", tema = "dragaogelo", cabo = cor(75, 165, 255), cabeca = cor(75, 165, 255), cor = cor(75, 165, 255), brilho = cor(170, 245, 255), detalhe = cor(170, 245, 255), aura = cor(110, 220, 255) },
+	{ nome = "Bola Dragão Supremo", preco = 9.1e17, poder = 8947, dinheiro = 143209, renda = 2.8e13, raio = 2.1, estilo = "tema", tema = "dragaosupremo", cabo = cor(255, 190, 45), cabeca = cor(255, 190, 45), cor = cor(255, 190, 45), brilho = cor(255, 70, 50), detalhe = cor(255, 70, 50), aura = cor(255, 200, 60) },
 }
 
 -- melhorias com vários níveis
@@ -135,17 +166,20 @@ Config.melhorias = {
 
 -- Cada bioma tem 3 buracos: perto, médio e DOURADO (longe). O dourado libera o próximo bioma.
 local function bioma(nome: string, longe: number, premio: number, enfeite: string, chao: Color3, chao2: Color3, material: Enum.Material, enfeiteCor: Color3, ceu: Color3, hora: number, neblina: number, angulos: { number })
+	-- a distância escrita na tela é maior que a do mapa: as pistas ficam juntas e fáceis de ver
+	local metros = longe
+	longe = 130 + (metros - 130) * 0.1
 	local buracos = {}
 	for k, fracao in { 0.46, 0.72, 1 } do
-		local a = math.rad(angulos[k])
+		local a = math.rad(angulos[k] * 0.4)
 		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.088, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
 	end
-	-- lagos nas laterais do campo
+	-- laguinhos nos cantos de cada pista
 	local lagos = {}
-	for k, l in { { 1, 0.3 }, { -1, 0.5 }, { 1, 0.78 }, { -1, 0.95 } } do
-		lagos[k] = { pos = Vector3.new(l[1] * (longe * 0.21 + 24), 0, -longe * l[2]), raio = 9 + longe * (0.03 + k % 2 * 0.012) }
+	for k, l in { { 1, 0.32 }, { -1, 0.6 } } do
+		lagos[k] = { pos = Vector3.new(l[1] * 28, 0, -longe * l[2]), raio = 6.5 }
 	end
-	return { lagos = lagos, nome = nome, longe = longe, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
+	return { lagos = lagos, nome = nome, longe = longe, metros = metros, escala = longe / metros, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
 end
 local M = Enum.Material
 -- cor do mar (ou da lava, do chocolate...) em volta de cada bioma
@@ -164,21 +198,29 @@ Config.biomas = {
 function Config.centro(i: number): Vector3
 	return Vector3.new((i - 1) * 900, 0, 0)
 end
--- só dá para levantar halteres dentro da academia
-function Config.naAcademia(i: number, pos: Vector3, folga: number): boolean
-	local p = pos - Config.centro(i) - Config.ACADEMIA
+-- onde fica a bola de cada pista
+function Config.tee(i: number, vaga: number): Vector3
+	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * Config.LARGURA_PISTA, 0, 0)
+end
+function Config.buraco(i: number, vaga: number, k: number): Vector3
+	return Config.tee(i, vaga) + Config.biomas[i].buracos[k].pos
+end
+-- pista mais perto de uma posição
+function Config.pista(i: number, pos: Vector3): number
+	return math.clamp(math.floor((pos.X - Config.centro(i).X) / Config.LARGURA_PISTA + (Config.VAGAS + 1) / 2 + 0.5), 1, Config.VAGAS)
+end
+-- cada pista tem a sua academia, atrás da bola: só ali dá para levantar halteres
+Config.ACADEMIA = Vector3.new(0, 0, 28)
+Config.ACADEMIA_TAM = Vector3.new(34, 0, 22)
+function Config.naAcademia(i: number, pos: Vector3, folga: number, vaga: number?): boolean
+	local p = pos - Config.tee(i, vaga or Config.pista(i, pos)) - Config.ACADEMIA
 	return math.abs(p.X) <= Config.ACADEMIA_TAM.X / 2 + folga and math.abs(p.Z) <= Config.ACADEMIA_TAM.Z / 2 + folga
 end
-function Config.larguraBioma(i: number): number
-	return Config.biomas[i].longe * 0.66 + 90
+function Config.larguraBioma(_i: number): number
+	return Config.VAGAS * Config.LARGURA_PISTA + 50
 end
--- academia ao lado da saída, em todos os biomas
-Config.ACADEMIA = Vector3.new(-60, 0, 12)
-Config.ACADEMIA_TAM = Vector3.new(36, 0, 26)
--- onde fica a bola de cada vaga
-function Config.tee(i: number, vaga: number): Vector3
-	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)
-end
+-- cor de cada pista
+Config.coresPistas = { cor(255, 75, 90), cor(255, 160, 40), cor(255, 225, 60), cor(70, 220, 100), cor(60, 165, 255), cor(185, 95, 255) }
 
 return Config
 ]]></string>
@@ -212,7 +254,8 @@ function Formulas.alcance(d: any): number
 end
 -- num bioma pequeno a barra de força não passa muito do fim do campo
 function Formulas.alcanceNoBioma(d: any, i: number): number
-	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
+	local b = Config.biomas[i]
+	return math.min(Formulas.alcance(d), b.metros * 1.12) * b.escala
 end
 function Formulas.treino(d: any): number
 	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
@@ -248,17 +291,17 @@ end
 
 -- direção central da mira: do lugar do jogador até o buraco do meio
 function Formulas.direcao(i: number, vaga: number, graus: number): Vector3
-	local d = Config.centro(i) + Config.biomas[i].buracos[2].pos - Config.tee(i, vaga)
+	local d = Config.buraco(i, vaga, 2) - Config.tee(i, vaga)
 	return CFrame.Angles(0, math.rad(-graus), 0):VectorToWorldSpace(Vector3.new(d.X, 0, d.Z).Unit)
 end
 function Formulas.queda(d: any, i: number, vaga: number, graus: number, forca: number): Vector3
 	return Config.tee(i, vaga) + Formulas.direcao(i, vaga, graus) * Formulas.alcanceNoBioma(d, i) * math.max(0.08, forca)
 end
 -- qual buraco a bola acertou e se foi bem no meio
-function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
-	for k, b in Config.biomas[i].buracos do
+function Formulas.acerto(d: any, i: number, vaga: number, queda: Vector3): (number?, boolean)
+	for k = 1, #Config.biomas[i].buracos do
 		local raio = Formulas.raioAlvo(d, i, k)
-		local longe = (Config.centro(i) + b.pos - queda).Magnitude
+		local longe = (Config.buraco(i, vaga, k) - queda).Magnitude
 		if longe <= raio then
 			return k, longe <= raio * 0.35
 		end
@@ -970,6 +1013,37 @@ local function coroa(P: Peca, altura: number)
 	end
 end
 
+-- olhos grandes com brilho, na frente (Z)
+local function olhos(P: Peca, iris: Color3, y: number, tam: number, afasta: number)
+	for _, l in { -1, 1 } do
+		P(V(0.42, 0.52, 0.2) * tam, BRANCO, C(l * afasta, y, 0.88), "bolha")
+		P(V(0.27, 0.37, 0.16) * tam, iris, C(l * (afasta - 0.02), y - 0.01, 0.97), "bolha")
+		P(V(0.15, 0.23, 0.12) * tam, rgb(20, 12, 35), C(l * (afasta - 0.02), y - 0.01, 1.03), "bolha")
+		P(V(0.09, 0.09, 0.07) * tam, BRANCO, C(l * (afasta - 0.02) + 0.05, y + 0.08, 1.08), "bolha", NEON)
+	end
+end
+local function sorriso(P: Peca, y: number, largura: number, cor: Color3)
+	for k = -3, 3 do
+		P(V(0.13, 0.09, 0.09), cor, C(k / 3 * largura, y + (k / 3) ^ 2 * 0.13, 1 - (k / 3) ^ 2 * largura * 0.3), "bolha")
+	end
+end
+local function bochechas(P: Peca, y: number)
+	for _, l in { -1, 1 } do
+		P(V(0.25, 0.15, 0.1), rgb(255, 130, 160), C(l * 0.62, y, 0.77), "bolha")
+	end
+end
+-- estrela de cinco pontas achatada
+local function estrela(P: Peca, cf: CFrame, tam: number, cor: Color3)
+	for q = 0, 4 do
+		P(V(0.24, 0.62, 0.16) * tam, cor, cf * A(0, 0, q * 72) * C(0, 0.27 * tam, 0), "bolha", NEON)
+	end
+end
+local function coracao(P: Peca, cf: CFrame, t: number, cor: Color3, material: Enum.Material?)
+	for _, l in { -1, 1 } do
+		P(V(0.3, 0.52, 0.2) * t, cor, cf * C(l * 0.11 * t, 0.02 * t, 0) * A(0, 0, l * 38), "bolha", material)
+	end
+end
+
 local Temas: { [string]: (Peca, any) -> () } = {
 	-- cristais de gelo e um floco de neve gigante atrás
 	geada = function(P, i)
@@ -1129,6 +1203,226 @@ local Temas: { [string]: (Peca, any) -> () } = {
 		P(V(0.5, 0.5, 0.36), rgb(90, 225, 255), C(0, -0.42, 0.93) * A(0, 0, 45), nil, NEON)
 		orbita(P, 20, 1.62, A(14, 0, 16), V(0.1, 0.1, 0.32), { OURO, BRANCO })
 	end,
+	-- abelhinha com listras, asas de cristal e favos de mel
+	abelha = function(P, i)
+		for k = -1, 1 do
+			local r = math.sqrt(1 - (k * 0.5) ^ 2) * 2.05
+			P(V(0.24, r, r), rgb(70, 45, 40), A(0, 90, 0) * C(k * 0.5 + 0.28, 0, 0), "cilindro")
+		end
+		olhos(P, rgb(120, 70, 30), 0.22, 0.95, 0.34)
+		sorriso(P, -0.3, 0.26, rgb(90, 45, 35))
+		bochechas(P, -0.1)
+		for _, l in { -1, 1 } do
+			P(V(1.2, 0.72, 0.1), rgb(205, 245, 255), C(l * 0.95, 1.08, -0.25) * A(0, l * 20, l * 38), "bolha", NEON)
+			P(V(0.8, 0.5, 0.1), BRANCO, C(l * 1.12, 0.5, -0.3) * A(0, l * 20, l * 8), "bolha")
+			P(V(0.07, 0.62, 0.07), rgb(70, 45, 40), C(l * 0.3, 1.2, 0.35) * A(20, 0, l * -20), "cilindro")
+			P(V(0.22, 0.22, 0.22), i.aura, C(l * 0.42, 1.5, 0.47), "bolha", NEON)
+		end
+		P(V(0.3, 0.3, 0.62), rgb(70, 45, 40), C(0, 0, -1.12) * A(0, 0, 45))
+		orbita(P, 12, 1.6, A(12, 0, -14), V(0.18, 0.18, 0.18), { rgb(255, 180, 30), rgb(255, 235, 110) })
+	end,
+	-- corações de todos os tamanhos e laço
+	amor = function(P, i)
+		espalhar(16, function(cf, k)
+			coracao(P, cf * C(0, 0, 0.05), 0.85 + k % 3 * 0.25, if k % 3 == 0 then BRANCO elseif k % 3 == 1 then i.detalhe else rgb(255, 195, 215), if k % 3 == 0 then NEON else nil)
+		end)
+		for _, l in { -1, 1 } do -- laço
+			P(V(0.85, 0.6, 0.3), rgb(255, 60, 120), C(l * 0.45, 1.16, 0) * A(0, 0, l * 22), "bolha")
+			P(V(0.5, 0.3, 0.34), rgb(255, 150, 190), C(l * 0.5, 1.17, 0) * A(0, 0, l * 22), "bolha")
+		end
+		P(V(0.32, 0.36, 0.38), OURO, C(0, 1.1, 0), "bolha", METAL)
+		for k = 0, 5 do -- corações flutuando
+			coracao(P, A(0, k * 60, 0) * C(0, math.sin(k * 2) * 0.3, 1.6), 0.9, if k % 2 == 0 then i.aura else rgb(255, 200, 220), NEON)
+		end
+	end,
+	-- enfeite de Natal: luzinhas, neve e estrela no topo
+	natal = function(P, i)
+		P(V(0.34, 2.05, 2.05), BRANCO, A(0, 0, 90), "cilindro")
+		for _, y in { -0.24, 0.24 } do
+			P(V(0.09, 2.04, 2.04), OURO, C(0, y, 0) * A(0, 0, 90), "cilindro", METAL)
+		end
+		for k = 0, 4 do -- arvorezinhas na faixa
+			local a = A(0, k * 72, 0) * C(0, 0, 1.03)
+			for q = 0, 1 do
+				P(V(0.3 - q * 0.12, 0.16, 0.08), rgb(40, 175, 80), a * C(0, -0.08 + q * 0.13, 0), "bolha")
+			end
+		end
+		for f = 0, 1 do -- pisca-pisca
+			for k = 0, 11 do
+				local a = k * 30
+				P(V(0.2, 0.2, 0.2), PEDRAS[k % 6 + 1], A(0, a, 0) * A(if f == 0 then 34 else -34, 0, 0) * C(0, math.sin(math.rad(a * 3)) * 0.07, 1.04), "bolha", NEON)
+			end
+		end
+		P(V(1.25, 0.4, 1.25), BRANCO, C(0, 0.92, 0), "bolha")
+		P(V(0.3, 0.42, 0.42), OURO, C(0, 1.18, 0) * A(0, 0, 90), "cilindro", METAL)
+		estrela(P, C(0, 1.72, 0), 0.95, rgb(255, 235, 90))
+		orbita(P, 14, 1.55, A(18, 0, 12), V(0.12, 0.12, 0.12), { BRANCO, rgb(200, 240, 255) })
+	end,
+	-- fantasminha fofo com chapéu de bruxa e abóboras
+	fantasma = function(P, i)
+		olhos(P, rgb(120, 60, 220), 0.18, 1.1, 0.36)
+		P(V(0.34, 0.36, 0.14), rgb(90, 40, 140), C(0, -0.32, 0.93), "bolha")
+		P(V(0.22, 0.15, 0.12), rgb(255, 120, 160), C(0, -0.4, 0.98), "bolha")
+		bochechas(P, -0.12)
+		for k = 0, 7 do -- barra do lençol
+			P(V(0.62, 0.95, 0.5), i.cor, A(0, k * 45, 0) * C(0, -0.72 - k % 2 * 0.16, 0.62), "bolha")
+		end
+		P(V(0.14, 2, 2), rgb(105, 55, 190), C(0, 0.82, 0) * A(0, 0, 90) , "cilindro")
+		P(V(0.2, 1.3, 1.3), rgb(255, 150, 40), C(0, 0.96, 0) * A(0, 0, 90), "cilindro", NEON)
+		for k = 0, 3 do
+			P(V(0.42, 1.2 - k * 0.28, 1.2 - k * 0.28), rgb(125, 70, 215), C(k * k * 0.045, 1.2 + k * 0.32, 0) * A(0, 0, 90 - k * 6), "cilindro")
+		end
+		for k = 0, 2 do -- abóboras
+			local a = A(0, k * 120 + 60, 0) * C(0, -0.1, 1.6)
+			P(V(0.46, 0.38, 0.46), rgb(255, 140, 35), a, "bolha")
+			P(V(0.09, 0.2, 0.09), rgb(80, 180, 70), a * C(0, 0.22, 0))
+			P(V(0.26, 0.1, 0.1), rgb(255, 240, 90), a * C(0, -0.02, 0.2), "bolha", NEON)
+		end
+	end,
+	-- dinossauro com placas nas costas
+	dino = function(P, i)
+		olhos(P, rgb(255, 160, 30), 0.36, 1, 0.4)
+		P(V(1.15, 0.72, 0.8), i.cor:Lerp(BRANCO, 0.18), C(0, -0.22, 0.88), "bolha")
+		for _, l in { -1, 1 } do
+			P(V(0.1, 0.12, 0.08), rgb(30, 90, 50), C(l * 0.16, -0.02, 1.25), "bolha")
+			P(V(0.5, 0.36, 0.7), i.cor:Lerp(BRANCO, 0.12), C(l * 0.55, -0.98, 0.3), "bolha")
+			for q = -1, 1 do
+				P(V(0.13, 0.13, 0.2), BRANCO, C(l * 0.55 + q * 0.14, -1.04, 0.64), "bolha")
+			end
+		end
+		for k = -2, 2 do
+			P(V(0.12, 0.2, 0.1), BRANCO, C(k * 0.17, -0.44, 1.2 - math.abs(k) * 0.05), "bolha")
+		end
+		for k = 0, 6 do -- placas
+			local a = A(28 - k * 26, 0, 0)
+			local t = 0.62 - math.abs(k - 2.5) * 0.06
+			P(V(0.15, t, t), if k % 2 == 0 then i.detalhe else rgb(255, 225, 80), a * C(0, 1.08, 0) * A(45, 0, 0), nil, if k % 2 == 0 then nil else NEON)
+		end
+		for k = 0, 3 do
+			P(V(0.62, 0.55, 0.62) * (1 - k * 0.2), i.cor, C(0, -0.5 + k * k * 0.06, -1.02 - k * 0.32), "bolha")
+		end
+		espalhar(12, function(cf, k)
+			if cf.Z < 0.45 then
+				P(V(0.32, 0.28, 0.08), i.aura, cf * A(0, 0, k * 40), "bolha")
+			end
+		end)
+	end,
+	-- polvo das profundezas com tentáculos
+	polvo = function(P, i)
+		olhos(P, rgb(60, 200, 255), 0.2, 1.15, 0.38)
+		sorriso(P, -0.28, 0.2, rgb(120, 30, 110))
+		bochechas(P, -0.08)
+		for k = 0, 7 do
+			local a = A(0, k * 45 + 22, 0)
+			for q = 0, 4 do
+				local t = 0.52 - q * 0.075
+				P(V(t, t, t * 1.35), if q % 2 == 0 then i.cor else i.detalhe, a * C(math.sin(q * 1.4 + k) * 0.1, -0.82 - math.sin(q * 0.75) * 0.38, 0.55 + q * 0.27), "bolha")
+			end
+			P(V(0.16, 0.16, 0.16), i.aura, a * C(0, -0.98, 1.74), "bolha", NEON)
+		end
+		espalhar(12, function(cf, k)
+			if cf.Y > 0.35 then
+				P(V(0.3, 0.3, 0.08), if k % 2 == 0 then i.detalhe else i.aura, cf, "bolha", if k % 2 == 0 then nil else NEON)
+			end
+		end)
+		coroa(P, 0.88)
+	end,
+	-- robô com visor, antenas e propulsores
+	robo = function(P, i)
+		P(V(1.35, 0.68, 0.4), rgb(45, 50, 95), C(0, 0.18, 0.8), "bolha")
+		for _, l in { -1, 1 } do
+			P(V(0.28, 0.36, 0.14), rgb(80, 255, 240), C(l * 0.27, 0.2, 1.01), "bolha", NEON)
+			P(V(0.26, 0.72, 0.72), rgb(255, 150, 50), C(l * 1.03, 0.05, 0), "cilindro", METAL)
+			P(V(0.32, 0.42, 0.42), rgb(80, 255, 240), C(l * 1.06, 0.05, 0), "cilindro", NEON)
+			P(V(0.62, 0.09, 0.09), rgb(190, 200, 225), C(l * 0.42, 1.2, 0) * A(0, 0, l * 58), "cilindro", METAL)
+			P(V(0.24, 0.24, 0.24), rgb(255, 80, 120), C(l * 0.6, 1.5, 0), "bolha", NEON)
+			P(V(0.4, 0.42, 0.42), rgb(120, 130, 170), C(l * 0.45, -1, -0.2) * A(0, 0, 90), "cilindro", METAL)
+			P(V(0.3, 0.62, 0.3), rgb(90, 220, 255), C(l * 0.45, -1.42, -0.2), "bolha", NEON)
+		end
+		for k = -2, 2 do -- boca de luz
+			P(V(0.1, 0.12 + (2 - math.abs(k)) * 0.05, 0.1), rgb(80, 255, 240), C(k * 0.15, -0.38, 0.95), nil, NEON)
+		end
+		P(V(0.09, 2.03, 2.03), rgb(255, 150, 50), C(0, -0.62, 0) * CFrame.new() * A(0, 0, 90), "cilindro", METAL)
+		espalhar(18, function(cf, k)
+			if cf.Z < 0.4 then
+				P(V(0.5, 0.05, 0.06), i.aura, cf * A(0, 0, k % 4 * 45), nil, NEON)
+				P(V(0.12, 0.12, 0.08), rgb(150, 160, 195), cf * C(0.24, 0.2, 0), "bolha", METAL)
+			end
+		end)
+	end,
+	-- unicórnio com crina de arco-íris
+	unicornio = function(P, i)
+		olhos(P, rgb(170, 90, 255), 0.14, 1.1, 0.4)
+		P(V(0.78, 0.5, 0.45), rgb(255, 215, 230), C(0, -0.38, 0.88), "bolha")
+		sorriso(P, -0.42, 0.16, rgb(200, 90, 140))
+		bochechas(P, -0.08)
+		for k = 0, 4 do -- chifre
+			P(V(0.24, 0.36 - k * 0.065, 0.36 - k * 0.065), if k % 2 == 0 then OURO else rgb(255, 245, 170), C(0, 1.05 + k * 0.2, 0.45 + k * 0.08) * A(20, 0, 0) * A(0, 0, 90), "cilindro", if k % 2 == 0 then METAL else NEON)
+		end
+		for _, l in { -1, 1 } do
+			P(V(0.32, 0.6, 0.16), i.cor, C(l * 0.56, 1, 0.2) * A(0, 0, l * -22), "bolha")
+			P(V(0.18, 0.38, 0.18), rgb(255, 170, 205), C(l * 0.56, 0.99, 0.25) * A(0, 0, l * -22), "bolha")
+		end
+		for f = 0, 5 do -- crina
+			for k = 0, 4 do
+				local a = A(-8 - k * 34, 0, 0)
+				P(V(0.24, 0.5, 0.62), PEDRAS[({ 1, 5, 3, 2, 6, 4 })[f + 1]], a * C((f - 2.5) * 0.17, 1.04 + math.abs(k - 1) * 0.03, 0) * A(0, 0, (2.5 - f) * 6), "bolha")
+			end
+		end
+		asas(P, 4, BRANCO, rgb(255, 190, 235))
+		orbita(P, 12, 1.62, A(16, 0, -14), V(0.15, 0.15, 0.15), PEDRAS)
+	end,
+	-- dragão de gelo: chifres de cristal, asas e escamas
+	dragaogelo = function(P, i)
+		olhos(P, rgb(255, 190, 40), 0.28, 1.05, 0.4)
+		P(V(0.95, 0.6, 0.85), i.cor:Lerp(BRANCO, 0.3), C(0, -0.25, 0.9), "bolha")
+		for _, l in { -1, 1 } do
+			P(V(0.12, 0.14, 0.08), rgb(30, 70, 150), C(l * 0.17, -0.08, 1.29), "bolha")
+			P(V(0.12, 0.26, 0.1), BRANCO, C(l * 0.24, -0.5, 1.17), "bolha")
+			for k = 0, 2 do -- chifres
+				P(V(0.32, 0.5, 0.32) * (1 - k * 0.24), if k == 2 then BRANCO else rgb(130, 235, 255), C(l * (0.48 + k * 0.13), 1.02 + k * 0.32, -0.15 - k * 0.14) * A(-20, 45, l * -18), nil, if k == 0 then nil else NEON)
+			end
+			for k = 0, 3 do -- asas
+				P(V(1.55 - k * 0.24, 0.3, 0.1), if k % 2 == 0 then rgb(70, 130, 255) else rgb(170, 245, 255), C(l * (1.45 - k * 0.12), 0.95 - k * 0.32, -0.35) * A(0, l * 18, l * (48 - k * 20)), "bolha", if k % 2 == 0 then nil else NEON)
+			end
+		end
+		for k = 0, 5 do
+			P(V(0.26, 0.62 - k * 0.05, 0.26), if k % 2 == 0 then rgb(150, 240, 255) else BRANCO, A(-14 - k * 26, 0, 0) * C(0, 1.15, 0) * A(0, 45, 0), nil, NEON)
+		end
+		espalhar(20, function(cf, k)
+			if cf.Z < 0.35 then
+				P(V(0.42, 0.42, 0.1), i.cor:Lerp(rgb(40, 90, 230), k % 3 * 0.25), cf * A(0, 0, 45))
+			end
+		end)
+		orbita(P, 12, 1.7, A(-12, 0, 18), V(0.12, 0.12, 0.3), { BRANCO, rgb(120, 230, 255) })
+	end,
+	-- dragão supremo: ouro, rubis, coroa e fogo
+	dragaosupremo = function(P, i)
+		olhos(P, rgb(255, 40, 60), 0.26, 1.05, 0.4)
+		P(V(1, 0.62, 0.9), rgb(255, 225, 110), C(0, -0.27, 0.9), "bolha")
+		P(V(0.62, 0.2, 0.5), rgb(255, 110, 30), C(0, -0.5, 1.02), "bolha", NEON)
+		for _, l in { -1, 1 } do
+			P(V(0.13, 0.15, 0.08), rgb(140, 50, 20), C(l * 0.18, -0.1, 1.32), "bolha")
+			P(V(0.13, 0.3, 0.11), BRANCO, C(l * 0.27, -0.48, 1.2), "bolha")
+			for k = 0, 3 do -- chifres curvos
+				P(V(0.3, 0.42, 0.3) * (1 - k * 0.18), if k % 2 == 0 then rgb(215, 35, 50) else OURO, C(l * (0.78 + math.sin(k * 0.8) * 0.26), 0.82 + k * 0.29, -0.2 - k * 0.1) * A(-15, 0, l * (-35 + k * 20)), "bolha")
+			end
+			for k = 0, 4 do -- asas de fogo
+				P(V(1.8 - k * 0.24, 0.34, 0.12), ({ rgb(215, 35, 50), rgb(255, 215, 70), rgb(255, 120, 40) })[k % 3 + 1], C(l * (1.5 - k * 0.11), 1.02 - k * 0.31, -0.35) * A(0, l * 18, l * (52 - k * 18)), "bolha", if k % 3 == 0 then nil else NEON)
+			end
+			P(V(0.62, 0.06, 0.06), OURO, C(l * 0.7, -0.22, 1.1) * A(0, l * -20, l * -18), "cilindro", METAL)
+		end
+		coroa(P, 0.84)
+		for k = 0, 4 do -- crista de fogo nas costas
+			P(V(0.24, 0.74 - k * 0.08, 0.36), if k % 2 == 0 then rgb(255, 80, 40) else rgb(255, 225, 80), A(-46 - k * 24, 0, 0) * C(0, 1.18, 0), "bolha", NEON)
+		end
+		espalhar(20, function(cf, k)
+			if cf.Z < 0.4 and cf.Y < 0.75 then
+				P(V(0.4, 0.4, 0.1), if k % 3 == 0 then rgb(255, 60, 80) else rgb(255, 235, 140), cf * A(0, 0, 45), nil, if k % 3 == 0 then NEON else METAL)
+			end
+		end)
+		orbita(P, 18, 1.75, A(12, 0, 14), V(0.14, 0.14, 0.34), { rgb(255, 215, 70), rgb(255, 90, 50), BRANCO })
+	end,
 }
 return Temas
 ]]></string>
@@ -1260,6 +1554,7 @@ local Config = require(Compartilhado.Config)
 local Formulas = require(Compartilhado.Formulas)
 local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
+local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
 local Jogadores = {}
 
@@ -1284,6 +1579,9 @@ function Jogadores.enviarEstado(sessao: any)
 	local corpo = j.Character
 	if corpo then
 		corpo:SetAttribute("Nivel", Formulas.nivel(d)) -- os braços crescem com o nível
+	end
+	if sessao.placaNivel then
+		sessao.placaNivel.Text = "NÍVEL " .. Formulas.nivel(d)
 	end
 	local placar = j:FindFirstChild("leaderstats")
 	if placar then
@@ -1325,7 +1623,73 @@ local function atualizarBola(sessao: any)
 	sessao.bola = m
 end
 
+-- a placa com o nome do dono e a vitrine com o taco e o halter dele, ao lado da bola
+local pastaPlacas = Instance.new("Folder")
+pastaPlacas.Name = "Placas"
+pastaPlacas.Parent = workspace
+local function peca(pai: Instance, tam: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?, forma: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.Size, p.CFrame, p.Color, p.Material, p.Shape = tam, cf, cor, material or Enum.Material.SmoothPlastic, forma or Enum.PartType.Block
+	p.Parent = pai
+	return p
+end
+local function escrever(pai: Instance, texto: string, y: number, alto: number, cor: Color3): TextLabel
+	local t = Instance.new("TextLabel")
+	t.Position, t.Size, t.BackgroundTransparency = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, alto), 1
+	t.Text, t.TextColor3, t.TextScaled = texto, cor, true
+	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	Instance.new("UIStroke", t).Thickness = 5
+	t.Parent = pai
+	return t
+end
+local function montarPlaca(sessao: any)
+	if sessao.placa then
+		sessao.placa:Destroy()
+	end
+	local cor = Config.coresPistas[sessao.vaga]
+	local tee = Config.tee(sessao.dados.bioma, sessao.vaga)
+	local m = Instance.new("Model")
+	m.Name = "Placa" .. sessao.vaga
+	-- placa virada para quem está na bola
+	local cf = CFrame.lookAt(tee + Vector3.new(-23, 8, -9), tee + Vector3.new(0, 8, 9))
+	for _, l in { -1, 1 } do
+		peca(m, Vector3.new(0.9, 8, 0.9), cf * CFrame.new(l * 7.5, -4, 0.3), Color3.fromRGB(245, 245, 255))
+		peca(m, Vector3.new(1.6, 1.6, 1.6), cf * CFrame.new(l * 8.6, 3.6, 0), Color3.fromRGB(255, 225, 90), Enum.Material.Neon, Enum.PartType.Ball)
+	end
+	peca(m, Vector3.new(18, 8, 0.7), cf * CFrame.new(0, 0, 0.35), cor)
+	local tela = peca(m, Vector3.new(16.8, 6.8, 0.4), cf, Color3.fromRGB(45, 38, 100))
+	local g = Instance.new("SurfaceGui")
+	g.Face, g.LightInfluence, g.CanvasSize = Enum.NormalId.Front, 0, Vector2.new(840, 340)
+	escrever(g, "PISTA DE", 0.06, 0.24, cor:Lerp(Color3.new(1, 1, 1), 0.35))
+	escrever(g, sessao.jogador.DisplayName, 0.3, 0.38, Color3.new(1, 1, 1))
+	sessao.placaNivel = escrever(g, "", 0.7, 0.24, Color3.fromRGB(255, 225, 90))
+	g.Parent = tela
+	-- vitrine: taco em pé e halter, cada um no seu pedestal
+	for k, campo in { "taco", "halter" } do
+		local base = CFrame.new(tee + Vector3.new(21, 0, 4 - k * 9))
+		local n = aparencia(sessao, campo)
+		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
+		for q = 0, 2 do
+			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then cor else Color3.fromRGB(250, 250, 255), nil, Enum.PartType.Cylinder)
+		end
+		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
+		local modelo: Model
+		if campo == "taco" then
+			modelo = Modelos.taco(n)
+			modelo:PivotTo(base * CFrame.new(0, 5.4, 0) * CFrame.Angles(0, -0.9, 0) * CFrame.Angles(math.pi, 0, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
+		else
+			modelo = Modelos.halter(n)
+			modelo:PivotTo(base * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0.9, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
+		end
+		modelo.Parent = m
+	end
+	m.Parent = pastaPlacas
+	sessao.placa = m
+end
+
 local function equipar(sessao: any)
+	montarPlaca(sessao)
 	for _, m in sessao.equipado or {} do
 		m:Destroy()
 	end
@@ -1409,6 +1773,7 @@ function Jogadores.criarCorpo(sessao: any)
 end
 
 function Jogadores.levarParaSaida(sessao: any)
+	Mundos.garantir(sessao.dados.bioma)
 	local corpo = sessao.jogador.Character
 	if corpo then
 		corpo:PivotTo(CFrame.new(Config.tee(sessao.dados.bioma, sessao.vaga) + Vector3.new(0, 3.6, 7)))
@@ -1429,7 +1794,7 @@ function acoes.treinar(sessao)
 	end
 	local corpo = sessao.jogador.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4) then
+	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga) then
 		return -- fora da academia não dá para puxar o halter
 	end
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
@@ -1451,7 +1816,7 @@ function acoes.tacada(sessao, valor)
 	local i, vaga = d.bioma, sessao.vaga
 	local queda = Formulas.queda(d, i, vaga, graus, forca)
 	local distancia = (queda - Config.tee(i, vaga)).Magnitude
-	local k, perfeito = Formulas.acerto(d, i, queda)
+	local k, perfeito = Formulas.acerto(d, i, vaga, queda)
 	local duracao = Formulas.duracaoVoo(distancia)
 	sessao.proximaTacada = agora + duracao + 0.6
 	local corpo = sessao.jogador.Character
@@ -1462,7 +1827,7 @@ function acoes.tacada(sessao, valor)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
-			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
+			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, vaga = vaga, perfeito = perfeito, premio = premio, metros = math.floor(distancia / Config.biomas[i].escala) })
 		end
 	end
 	task.delay(duracao, function()
@@ -1589,6 +1954,7 @@ function acoes.viajar(sessao, i)
 	d.bioma = i
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
+	montarPlaca(sessao)
 	Jogadores.enviarEstado(sessao)
 	Remotos.avisar(sessao.jogador, Config.biomas[i].nome, "novo")
 end
@@ -1596,8 +1962,7 @@ end
 function acoes.academia(sessao)
 	local corpo = sessao.jogador.Character
 	if corpo and os.clock() >= sessao.proximaTacada then
-		local x = (sessao.vaga - (Config.VAGAS + 1) / 2) * 3.6
-		corpo:PivotTo(CFrame.new(Config.centro(sessao.dados.bioma) + Config.ACADEMIA + Vector3.new(x, 3.8, -3)) * CFrame.Angles(0, math.pi, 0))
+		corpo:PivotTo(CFrame.new(Config.tee(sessao.dados.bioma, sessao.vaga) + Config.ACADEMIA + Vector3.new(0, 3.8, -4)))
 	end
 end
 function acoes.saida(sessao)
@@ -1646,6 +2011,7 @@ function Jogadores.entrar(jogador: Player)
 	end
 	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
 	Jogadores.sessoes[jogador] = sessao
+	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
 	Jogadores.criarCorpo(sessao)
@@ -1662,6 +2028,9 @@ function Jogadores.sair(jogador: Player)
 	Jogadores.sessoes[jogador] = nil
 	if sessao.bola then
 		sessao.bola:Destroy()
+	end
+	if sessao.placa then
+		sessao.placa:Destroy()
 	end
 	Dados.salvar(jogador, sessao.dados, sessao.seguro)
 end
@@ -1700,7 +2069,6 @@ return Jogadores
           <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Compartilhado.Config)
-local Modelos = require(ReplicatedStorage.Compartilhado.Modelos)
 local Mundos = {}
 
 local pasta: Folder
@@ -1721,6 +2089,7 @@ local function parte(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, 
 	if forma then
 		p.Shape = forma
 	end
+	p.CastShadow = tamanho.X * tamanho.Y * tamanho.Z > 30 -- peça pequena não faz sombra: fica leve
 	p.Parent = pai
 	return p
 end
@@ -1735,7 +2104,7 @@ local BRANCO, PRETO = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
 -- bloco de montar: caixa com pinos quadrados em cima (n x n)
 local function bloco(pai: Instance, nome: string, tam: Vector3, cf: CFrame, cor: Color3, n: number?): Part
 	local p = parte(pai, nome, tam, cf, cor, LISO)
-	local lado = n or 0
+	local lado = math.min(n or 0, 2)
 	for a = 1, lado do
 		for c = 1, lado do
 			local x, z = tam.X / lado, tam.Z / lado
@@ -2190,52 +2559,180 @@ local function ilha(pai: Instance, cf: CFrame, s: number, info: any, agua: Color
 	soltar(pai, Vector3.new(5, 1, 2) * s, cf * CFrame.new(4 * s, -31 * s, 11.2 * s), { Texture = FUMACA, Color = ColorSequence.new(agua:Lerp(BRANCO, 0.7)), Size = NumberSequence.new(4 * s, 9 * s), Transparency = SUMIR, Lifetime = NumberRange.new(1, 2), Rate = 7, Speed = NumberRange.new(1, 4), SpreadAngle = Vector2.new(70, 70), LightEmission = 0.4, LightInfluence = 0.2 })
 end
 
--- academia: tablado, estantes com todos os halteres e um banco
-local function academia(pai: Instance, cf: CFrame)
-	local roxo, escuro = Color3.fromRGB(150, 70, 255), Color3.fromRGB(45, 38, 85)
+-- academia da pista: tablado aceso, estante de halteres e banco
+local function academia(pai: Instance, cf: CFrame, cor: Color3)
+	local escuro = Color3.fromRGB(45, 38, 85)
 	local t = Config.ACADEMIA_TAM
 	parte(pai, "Tablado", Vector3.new(t.X, 0.4, t.Z), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
 	-- borda acesa: mostra até onde dá para treinar
-	parte(pai, "Borda", Vector3.new(t.X - 1, 0.1, t.Z - 1), cf * CFrame.new(0, 0.43, 0), Color3.fromRGB(255, 190, 40), M.Neon)
-	parte(pai, "Tapete", Vector3.new(t.X - 2, 0.16, t.Z - 2), cf * CFrame.new(0, 0.44, 0), roxo, LISO)
+	parte(pai, "Borda", Vector3.new(t.X - 1, 0.1, t.Z - 1), cf * CFrame.new(0, 0.43, 0), cor:Lerp(BRANCO, 0.2), M.Neon)
+	parte(pai, "Tapete", Vector3.new(t.X - 2, 0.16, t.Z - 2), cf * CFrame.new(0, 0.44, 0), cor:Lerp(escuro, 0.25), LISO)
 	for a = 0, 3 do -- quadriculado
-		for c = 0, 2 do
+		for c = 0, 1 do
 			if (a + c) % 2 == 0 then
-				parte(pai, "Tapete", Vector3.new(8.4, 0.16, 7.9), cf * CFrame.new((a - 1.5) * 8.5, 0.46, (c - 1) * 8), roxo:Lerp(PRETO, 0.14), LISO)
+				parte(pai, "Tapete", Vector3.new(7.9, 0.16, 9.9), cf * CFrame.new((a - 1.5) * 8, 0.46, (c - 0.5) * 10), cor:Lerp(escuro, 0.45), LISO)
 			end
 		end
 	end
 	for _, l in { -1, 1 } do
-		poste(pai, (cf * CFrame.new(l * 17, 0, 12)).Position, 21, 1.4)
+		parte(pai, "Poste", Vector3.new(1.3, 17, 1.3), cf * CFrame.new(l * 16, 8.5, 9.8), BRANCO, LISO)
+		parte(pai, "Poste", Vector3.new(1.4, 3, 1.4), cf * CFrame.new(l * 16, 5, 9.8), cor, LISO)
+		parte(pai, "Poste", Vector3.new(1.4, 3, 1.4), cf * CFrame.new(l * 16, 12, 9.8), cor, LISO)
+		lampada(pai, 1.9, cf * CFrame.new(l * 16, 18, 9.8), 1 + l)
 	end
-	varal(pai, (cf * CFrame.new(-17, 21, 12)).Position, (cf * CFrame.new(17, 21, 12)).Position, 10, 1.2)
-	for andar = 0, 2 do
-		local y = 2 + andar * 3.6
-		local prateleira = parte(pai, "Estante", Vector3.new(24, 0.6, 3.4), cf * CFrame.new(0, y, 7 + andar * 1.6), Color3.fromRGB(255, 140, 30), LISO)
+	varal(pai, (cf * CFrame.new(-16, 17, 9.8)).Position, (cf * CFrame.new(16, 17, 9.8)).Position, 8, 1.1)
+	for andar = 0, 1 do
+		local y, z = 2.2 + andar * 3.6, 7.6 + andar * 1.6
+		local prateleira = parte(pai, "Estante", Vector3.new(22, 0.6, 2.6), cf * CFrame.new(0, y, z), Color3.fromRGB(255, 140, 30), LISO)
 		prateleira.CanCollide = true
 		for _, l in { -1, 1 } do
-			parte(pai, "Pe", Vector3.new(0.8, y, 0.8), cf * CFrame.new(l * 11, y / 2, 7 + andar * 1.6), escuro, LISO)
+			parte(pai, "Pe", Vector3.new(0.8, y, 0.8), cf * CFrame.new(l * 10, y / 2, z), escuro, LISO)
 		end
-		for k = 1, 5 do
-			local h = Modelos.halter(andar * 5 + k)
-			h:PivotTo(cf * CFrame.new((3 - k) * 4.6, y + 1.3, 7 + andar * 1.6) * CFrame.Angles(0, 0.35, 0))
-			h.Parent = pai
+		for k = 0, 4 do -- halteres leves, só de enfeite: os de verdade ficam na mão e na vitrine
+			local info = Config.halteres[andar * 5 + k * 6 % 5 + k + 6]
+			local h = cf * CFrame.new((k - 2) * 4.2, y + 1.25, z) * CFrame.Angles(0, 0.4, 0)
+			parte(pai, "Peso", Vector3.new(2, 0.4, 0.4), h, rgb(225, 230, 245), M.Metal, CIL)
+			for _, l in { -1, 1 } do
+				parte(pai, "Peso", Vector3.new(0.7, 1.9, 1.9), h * CFrame.new(l * 1.05, 0, 0), info.aura, LISO, CIL)
+			end
 		end
 	end
-	parte(pai, "Banco", Vector3.new(2.6, 0.7, 7), cf * CFrame.new(-9, 2, -2), Color3.fromRGB(255, 60, 110), LISO)
+	parte(pai, "Banco", Vector3.new(2.6, 0.7, 7), cf * CFrame.new(-12, 2, -4), Color3.fromRGB(255, 60, 110), LISO)
 	for _, l in { -1, 1 } do
-		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-9, 0.9, -2 + l * 2.4), escuro, LISO)
+		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-12, 0.9, -4 + l * 2.4), escuro, LISO)
 	end
-	placa(pai, "ACADEMIA - TREINE AQUI", cf * CFrame.new(0, 25, 9), Color3.fromRGB(255, 150, 50))
-	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 5), roxo, LISO)
+	placa(pai, "ACADEMIA", cf * CFrame.new(0, 21, 9.8), cor:Lerp(BRANCO, 0.3), 110)
+	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 6), cor, LISO)
 	convite.Transparency = 1
 	local botao = Instance.new("ProximityPrompt")
 	botao.Name = "VerHalteres"
 	botao.ActionText = "Ver halteres"
 	botao.ObjectText = "Academia"
-	botao.MaxActivationDistance = 16
+	botao.MaxActivationDistance = 12
 	botao.RequiresLineOfSight = false
 	botao.Parent = convite
+end
+
+-- número feito de blocos (1 a 6), para marcar cada pista no chão
+local NUMEROS = { "010110010010111", "111001111100111", "111001111001111", "101101111001001", "111100111001111", "111100111101111" }
+local function numero(pai: Instance, cf: CFrame, n: number, t: number, cor: Color3)
+	for q = 0, 14 do
+		if NUMEROS[n]:sub(q + 1, q + 1) == "1" then
+			parte(pai, "Numero", Vector3.new(t, 0.12, t), cf * CFrame.new((q % 3 - 1) * t, 0, (q // 3 - 2) * t), cor, M.Neon).CastShadow = false
+		end
+	end
+end
+
+-- a pista de um jogador: saída, caminho, 3 buracos, laguinhos, cerca e academia
+local function pista(m: Instance, i: number, v: number)
+	local info = Config.biomas[i]
+	local longe = info.longe
+	local tee = Config.tee(i, v)
+	local cor = Config.coresPistas[v]
+	local agua = Config.mares[i]
+	local lava = i == 7
+	local meia = Config.LARGURA_PISTA / 2
+	-- cerquinha colorida entre as pistas
+	local lados = if v == Config.VAGAS then { -1, 1 } else { -1 }
+	for _, l in lados do
+		for k = 0, 8 do
+			local z = 44 - k * (longe * 1.1 + 44) / 8
+			local e = CFrame.new(tee + Vector3.new(l * meia, 0, z))
+			parte(m, "Cerca", Vector3.new(1.8, 4.6, 1.8), e * CFrame.new(0, 2.3, 0), if k % 2 == 0 then cor else BRANCO, LISO)
+			lampada(m, 1.5, e * CFrame.new(0, 5.5, 0), k + v)
+			if k < 8 then
+				local passo = (longe * 1.1 + 44) / 8
+				for q = 0, 1 do
+					parte(m, "Cerca", Vector3.new(0.6, 0.7, passo), e * CFrame.new(0, 1.5 + q * 1.8, -passo / 2), if q == 0 then BRANCO else cor:Lerp(BRANCO, 0.25), LISO).CastShadow = false
+				end
+				for q = 0, 1 do -- canteiro de flores no pé da cerca
+					local fl = e * CFrame.new(1.8 - q * 3.6, 0, -passo * (0.3 + q * 0.4))
+					parte(m, "Folhagem", Vector3.new(2.2, 1.3, passo * 0.38), fl * CFrame.new(0, 0.6, 0), if lava then rgb(95, 50, 60) elseif i == 5 then rgb(150, 215, 240) elseif i == 8 then rgb(130, 80, 230) else rgb(45, 165, 70):Lerp(info.chao, 0.25), LISO)
+					for r = -1, 1, 2 do
+						parte(m, "Flor", Vector3.new(1, 0.7, 1), fl * CFrame.new(0, 1.5, r * passo * 0.12) * CFrame.Angles(0, r, 0), LUZES[(k + q + r + 6) % #LUZES + 1], LISO).CastShadow = false
+					end
+				end
+			end
+		end
+	end
+	-- lagos com margem de pedra
+	for k, l in info.lagos do
+		local p = tee + l.pos
+		parte(m, "Margem", Vector3.new(0.7, l.raio * 2.2, l.raio * 2.2), CFrame.new(p) * DEITADO, info.chao:Lerp(rgb(255, 240, 205), 0.6), LISO, CIL)
+		local a = parte(m, "Agua", Vector3.new(0.8, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua, if lava then M.Neon else LISO, CIL)
+		a.Reflectance = if lava then 0 else 0.2
+		parte(m, "Agua", Vector3.new(0.86, l.raio * 1.3, l.raio * 1.3), CFrame.new(p) * DEITADO, agua:Lerp(BRANCO, 0.25), if lava then M.Neon else LISO, CIL)
+		for q = 0, 4 do
+			local g = q / 5 * math.pi * 2 + k
+			local t = 1.2 + q % 3 * 0.5
+			parte(m, "Pedra", Vector3.new(t, t * 0.7, t), CFrame.new(p + Vector3.new(math.cos(g), 0, math.sin(g)) * l.raio * 1.05) * CFrame.Angles(0, g * 2, 0), rgb(205, 205, 220):Lerp(info.chao, 0.35):Lerp(PRETO, q % 3 * 0.08), LISO)
+		end
+		for q = 0, 1 do -- vitórias-régias com flor
+			local n = CFrame.new(p + Vector3.new(math.cos(q * 2.6 + k), 0, math.sin(q * 2.6 + k)) * l.raio * 0.55)
+			parte(m, "Folha", Vector3.new(1.05, 2, 2), n * DEITADO, if lava then rgb(70, 35, 45) else rgb(70, 200, 95), LISO, CIL)
+			parte(m, "Flor", Vector3.one * 0.8, n * CFrame.new(0, 0.7, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LUZES[(q + k) % #LUZES + 1], M.Neon)
+		end
+	end
+	-- caminho da saída até o buraco dourado, com lanternas dos dois lados
+	local ouro = info.buracos[3]
+	local ida = ouro.pos.Unit
+	local comeco, fim = 10, ouro.pos.Magnitude - ouro.raio * 1.2
+	local reto = CFrame.lookAt(tee + ida * ((comeco + fim) / 2), tee + ouro.pos)
+	parte(m, "Beira", Vector3.new(17.6, 0.1, fim - comeco), reto * CFrame.new(0, 0.06, 0), cor:Lerp(BRANCO, 0.45), LISO).CastShadow = false
+	for k = 1, 9 do
+		local passo = (fim - comeco) / 9
+		parte(m, "Caminho", Vector3.new(16, 0.1, passo), reto * CFrame.new(0, 0.1, passo * (k - 5)), info.chao:Lerp(rgb(120, 240, 100), 0.35):Lerp(BRANCO, if k % 2 == 0 then 0.3 else 0.17), LISO).CastShadow = false
+	end
+	for k = 0, 4 do
+		local z = (fim - comeco) * (k / 4.6 - 0.45)
+		for _, l in { -1, 1 } do
+			local pe = reto * CFrame.new(l * 10, 0, z)
+			local livre = true
+			for _, b in info.buracos do
+				livre = livre and (tee + b.pos - pe.Position).Magnitude > b.raio * 1.5
+			end
+			if livre then
+				parte(m, "Lanterna", Vector3.new(0.55, 3.6, 0.55), pe * CFrame.new(0, 1.8, 0), rgb(60, 50, 85), LISO)
+				parte(m, "Lanterna", Vector3.new(1.6, 1.8, 1.6), pe * CFrame.new(0, 4.4, 0), cor:Lerp(BRANCO, 0.3), M.Neon)
+				parte(m, "Lanterna", Vector3.new(2.1, 0.45, 2.1), pe * CFrame.new(0, 5.5, 0), rgb(60, 50, 85), LISO)
+			end
+		end
+	end
+	-- buracos: green, copo, bandeira e facho de luz
+	for k, b in info.buracos do
+		local p = tee + b.pos
+		local corB = if b.dourado then rgb(255, 200, 40) else ({ rgb(70, 170, 255), rgb(255, 80, 90) })[k]
+		local t = 1 + longe / 260
+		parte(m, "Green", Vector3.new(0.1, b.raio * 2.8, b.raio * 2.8), CFrame.new(p + Vector3.new(0, 0.15, 0)) * DEITADO, corB:Lerp(BRANCO, 0.35), LISO, CIL)
+		parte(m, "Green", Vector3.new(0.12, b.raio * 2.6, b.raio * 2.6), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, info.chao:Lerp(rgb(60, 190, 70), 0.6), LISO, CIL)
+		parte(m, "Green", Vector3.new(0.12, b.raio * 2, b.raio * 2), CFrame.new(p + Vector3.new(0, 0.22, 0)) * DEITADO, info.chao:Lerp(rgb(120, 235, 100), 0.6), LISO, CIL)
+		for q = 0, 3 do
+			local a = q * math.pi / 2 + 0.8
+			lampada(m, 1.1, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.36, 0.8, math.sin(a) * b.raio * 1.36)), q)
+		end
+		parte(m, "Copo", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.28, 0)) * DEITADO, BRANCO, LISO, CIL)
+		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.34, 0)) * DEITADO, rgb(15, 15, 20), LISO, CIL)
+		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, BRANCO, LISO, CIL)
+		local bandeira = Instance.new("WedgePart")
+		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
+		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), corB
+		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
+		bandeira.Parent = vivo(m, "balanca", CFrame.new(p + Vector3.new(0, 13.6 * t, 0)), 0.22)
+		if b.dourado then
+			soltar(m, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(corB:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = 12, Speed = NumberRange.new(4, 9), LightEmission = 1, LightInfluence = 0 })
+		end
+		local facho = parte(m, "Facho", Vector3.new(90, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 45, 0)) * DEITADO, corB, M.Neon, CIL)
+		facho.Transparency = 0.75
+		facho.CastShadow = false
+		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), corB, 240)
+	end
+	-- saída: tapete da cor da pista, com o número no chão
+	parte(m, "Saida", Vector3.new(14.5, 0.3, 26), CFrame.new(tee + Vector3.new(0, 0.12, 1)), BRANCO, LISO)
+	parte(m, "Saida", Vector3.new(13, 0.3, 24.5), CFrame.new(tee + Vector3.new(0, 0.16, 1)), cor, LISO)
+	parte(m, "Saida", Vector3.new(11, 0.3, 11), CFrame.new(tee + Vector3.new(0, 0.2, 1)), rgb(80, 205, 100), LISO)
+	numero(m, CFrame.new(tee + Vector3.new(0, 0.36, -8.2)), v, 1.1, BRANCO)
+	parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(tee + Vector3.new(0, 0.6, 0)) * DEITADO, rgb(255, 110, 60), LISO, CIL)
+	academia(m, CFrame.new(tee + Config.ACADEMIA), cor)
 end
 
 local function construirBioma(i: number)
@@ -2248,50 +2745,41 @@ local function construirBioma(i: number)
 	local comp = longe * 1.12 + 110 -- campo inteiro, com o espaço atrás da saída
 	local meioZ = 60 - comp / 2
 
-	local chao = parte(m, "Chao", Vector3.new(larg + 160, 20, comp + 160), CFrame.new(centro + Vector3.new(0, -10, meioZ)), info.chao, info.material)
-	chao.CanCollide, chao.CanQuery = true, true
-	for _, l in { -1, 1 } do
-		parede(m, Vector3.new(4, 200, comp), centro + Vector3.new(l * larg / 2, 90, meioZ))
-		parede(m, Vector3.new(larg, 200, 4), centro + Vector3.new(0, 90, meioZ + l * comp / 2))
-	end
 	local agua = Config.mares[i]
 	-- mar em volta de tudo e uma praia na beirada
 	local mar = parte(m, "Mar", Vector3.new(2000, 2, 2000), CFrame.new(centro + Vector3.new(0, -9, meioZ)), agua, if i == 7 then M.Neon else LISO)
 	mar.CastShadow = false
 	mar.Reflectance = if i == 7 then 0 else 0.12
 	parte(m, "Praia", Vector3.new(larg + 200, 4, comp + 200), CFrame.new(centro + Vector3.new(0, -8.4, meioZ)), info.chao:Lerp(rgb(255, 235, 180), 0.55), LISO)
-	-- lagos com margem de pedra
-	for k, l in info.lagos do
-		local p = centro + l.pos
-		parte(m, "Margem", Vector3.new(0.7, l.raio * 2.2, l.raio * 2.2), CFrame.new(p) * DEITADO, info.chao:Lerp(rgb(255, 240, 205), 0.6), LISO, CIL)
-		local a = parte(m, "Agua", Vector3.new(0.8, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua, if i == 7 then M.Neon else LISO, CIL)
-		a.Reflectance = if i == 7 then 0 else 0.2
-		parte(m, "Agua", Vector3.new(0.86, l.raio * 1.3, l.raio * 1.3), CFrame.new(p) * DEITADO, agua:Lerp(BRANCO, 0.25), if i == 7 then M.Neon else LISO, CIL).Reflectance = if i == 7 then 0 else 0.2
-		for q = 0, 9 do
-			local g = q / 10 * math.pi * 2 + k
-			local t = l.raio * sorte:NextNumber(0.1, 0.2)
-			parte(m, "Pedra", Vector3.new(t, t * 0.7, t), CFrame.new(p + Vector3.new(math.cos(g), 0, math.sin(g)) * l.raio * 1.05) * CFrame.Angles(0, g * 2, 0), rgb(205, 205, 220):Lerp(info.chao, 0.35):Lerp(PRETO, q % 3 * 0.08), LISO)
+	for v = 1, Config.VAGAS do
+		pista(m, i, v)
+	end
+	-- lugar sem nada importante da pista
+	local function livre(p: Vector3): boolean
+		local q = p - (Config.tee(i, Config.pista(i, centro + p)) - centro)
+		if math.abs(q.X) < 26 and q.Z > -20 or math.abs(q.X) > 34 and math.abs(q.X) < 42 then
+			return false
 		end
-		soltar(m, Vector3.new(l.raio * 1.3, 0.2, l.raio * 1.3), CFrame.new(p + Vector3.new(0, 0.8, 0)), { Texture = ESTRELA, Color = ColorSequence.new(if i == 7 then rgb(255, 210, 80) else BRANCO), Size = NumberSequence.new(0.5 + longe / 500, 0), Lifetime = NumberRange.new(0.6, 1.4), Rate = 9, Speed = NumberRange.new(0.2, if i == 7 then 7 else 1), LightEmission = 1, LightInfluence = 0 })
-		for q = 0, 3 do -- vitórias-régias com flor
-			local n = CFrame.new(p + Vector3.new(math.cos(q * 1.9 + k), 0, math.sin(q * 1.9 + k)) * l.raio * 0.6)
-			local t = l.raio * 0.22
-			parte(m, "Folha", Vector3.new(1.05, t, t), n * DEITADO, if i == 7 then rgb(70, 35, 45) else rgb(70, 200, 95), LISO, CIL)
-			parte(m, "Flor", Vector3.one * t * 0.35, n * CFrame.new(0, 0.7, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LUZES[(q + k) % #LUZES + 1], M.Neon)
+		if math.abs(q.X - info.buracos[3].pos.X * math.clamp(q.Z / info.buracos[3].pos.Z, 0, 1)) < 13 then
+			return false
 		end
+		for _, b in info.buracos do
+			if (b.pos - q).Magnitude < b.raio * 1.5 + 2 then
+				return false
+			end
+		end
+		for _, l in info.lagos do
+			if (l.pos - q).Magnitude < l.raio * 1.3 then
+				return false
+			end
+		end
+		return true
 	end
 	-- flores e tufos espalhados
 	for k = 1, 90 do
-		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 5, larg / 2 - 5), 0, sorte:NextNumber(-longe * 1.05, -14))
-		local livre = true
-		for _, b in info.buracos do
-			livre = livre and (b.pos - p).Magnitude > b.raio * 2.6
-		end
-		for _, l in info.lagos do
-			livre = livre and (l.pos - p).Magnitude > l.raio * 1.25
-		end
-		if livre then
-			local t = sorte:NextNumber(0.8, 1.4) * (1 + longe / 500)
+		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 5, larg / 2 - 5), 0, sorte:NextNumber(-longe * 1.1, 10))
+		if livre(p) then
+			local t = sorte:NextNumber(1.1, 1.9)
 			local cf = CFrame.new(centro + p) * CFrame.Angles(0, k, 0)
 			if k % 3 == 0 then
 				parte(m, "Flor", Vector3.new(0.3, 1.8, 0.3) * t, cf * CFrame.new(0, 0.9 * t, 0), rgb(60, 170, 70), LISO)
@@ -2340,12 +2828,6 @@ local function construirBioma(i: number)
 			parte(m, "Faixa", Vector3.new(larg, 0.1, passo), CFrame.new(centro + Vector3.new(0, 0.02, -k * passo - passo / 2)), info.chao2, info.material)
 		end
 	end
-	for k = 1, 4 do
-		local z = longe * k / 4
-		for _, l in { -1, 1 } do
-			placa(m, math.floor(z) .. " m", CFrame.new(centro + Vector3.new(l * larg * 0.42 * (0.45 + k * 0.13), 5 + k * 2, -z)), Color3.new(1, 1, 1), 1000)
-		end
-	end
 	-- morros em volta
 	for k = 0, 33 do
 		local a = k / 34 * math.pi * 2
@@ -2361,27 +2843,25 @@ local function construirBioma(i: number)
 		local base = CFrame.new(centro + dir * t * 1.04 + Vector3.new(0, 0, meioZ))
 		for q = 0, 2 do
 			local f = 1 - q * 0.28
-			bloco(m, "Morro", Vector3.new(l1 * f, h * 0.22, l2 * f), base * CFrame.new(0, h * (0.1 + q * 0.2), 0), corMorro:Lerp(BRANCO, q * 0.09), if q == 2 then 2 else nil)
+			bloco(m, "Morro", Vector3.new(l1 * f, h * 0.22, l2 * f), base * CFrame.new(0, h * (0.1 + q * 0.2), 0), corMorro:Lerp(BRANCO, q * 0.09), nil)
 		end
 	end
-	-- enfeites, longe dos buracos e do meio do campo
-	local feitos = 0
-	for _ = 1, 500 do
-		if feitos >= 34 then
-			break
+	-- enfeites: nas beiradas, no fundo e uns pequenos dentro das pistas
+	for k = 1, 46 do
+		local p, t
+		if k <= 16 then
+			p = Vector3.new((k % 2 * 2 - 1) * (larg / 2 - sorte:NextNumber(4, 14)), 0, 40 - (longe * 1.1 + 40) * (k - 1) / 15)
+			t = sorte:NextNumber(0.9, 1.4)
+		elseif k <= 32 then
+			p = Vector3.new(((k - 17) / 15 - 0.5) * (larg - 30), 0, -longe * 1.12 - sorte:NextNumber(22, 42))
+			t = sorte:NextNumber(1, 1.5)
+		else
+			local v = (k - 33) % Config.VAGAS + 1
+			p = Config.tee(i, v) - centro + Vector3.new(if k % 2 == 0 then -28 else 28, 0, -longe * sorte:NextNumber(0.78, 0.95))
+			t = sorte:NextNumber(0.55, 0.75)
 		end
-		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 8, larg / 2 - 8), 0, sorte:NextNumber(meioZ - comp / 2 + 8, 40))
-		local livre = math.abs(p.X) > 34 + math.max(0, -p.Z) * 0.2
-		for _, b in info.buracos do
-			livre = livre and (b.pos - p).Magnitude > b.raio * 1.8 + 8
-		end
-		for _, l in info.lagos do
-			livre = livre and (l.pos - p).Magnitude > l.raio + 9
-		end
-		livre = livre and not (math.abs(p.X - Config.ACADEMIA.X) < 28 and math.abs(p.Z - Config.ACADEMIA.Z) < 24)
-		if livre then
-			feitos += 1
-			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.3) * (1 + longe / 700), info.enfeiteCor)
+		if k <= 32 or livre(p) then
+			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), t, info.enfeiteCor)
 		end
 	end
 	for k = 1, if i == 8 then 0 else 9 do
@@ -2391,119 +2871,58 @@ local function construirBioma(i: number)
 			parte(nuvem, "Nuvem", Vector3.new(38 - math.abs(q) * 10, 14 - math.abs(q) * 3, 24), CFrame.new(p + Vector3.new(q * 16, -math.abs(q) * 2, 0)), Color3.new(1, 1, 1):Lerp(info.ceu, if i == 7 then 0.7 else 0.12), LISO).CastShadow = false
 		end
 	end
-	-- buracos: green, copo, bandeira e facho de luz
-	for k, b in info.buracos do
-		local p = centro + b.pos
-		local cor = if b.dourado then Color3.fromRGB(255, 200, 40) else ({ Color3.fromRGB(70, 170, 255), Color3.fromRGB(255, 80, 90) })[k]
-		local t = 1 + longe / 260
-		-- bancos de areia e luzinhas em volta do green
-		for q = 0, 2 do
-			local a = q * 2.2 + k
-			local e = CFrame.new(p + Vector3.new(math.cos(a), 0, math.sin(a)) * b.raio * 1.95) * CFrame.Angles(0, -a, 0)
-			parte(m, "Areia", Vector3.new(0.9, b.raio * 0.75, b.raio * 1.2), e * CFrame.new(0, -0.05, 0) * DEITADO, rgb(255, 228, 155), LISO, CIL)
-			parte(m, "Areia", Vector3.new(0.96, b.raio * 0.5, b.raio * 0.9), e * CFrame.new(0, -0.05, 0) * DEITADO, rgb(255, 240, 190), LISO, CIL)
-		end
-		for q = 0, 11 do
-			local a = q * math.pi / 6
-			lampada(m, 0.7 * t, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.6, 0.6 * t, math.sin(a) * b.raio * 1.6)), q)
-		end
-		parte(m, "Green", Vector3.new(0.08, b.raio * 3.5, b.raio * 3.5), CFrame.new(p + Vector3.new(0, 0.14, 0)) * DEITADO, info.chao:Lerp(rgb(60, 190, 70), 0.6), LISO, CIL)
-		parte(m, "Green", Vector3.new(0.12, b.raio * 3.2, b.raio * 3.2), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, info.chao:Lerp(Color3.fromRGB(120, 235, 100), 0.6), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Borda", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.26, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.32, 0)) * DEITADO, Color3.fromRGB(15, 15, 20), M.SmoothPlastic, Enum.PartType.Cylinder)
-		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
-		local bandeira = Instance.new("WedgePart")
-		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
-		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), cor
-		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
-		bandeira.Parent = vivo(m, "balanca", CFrame.new(p + Vector3.new(0, 13.6 * t, 0)), 0.22)
-		soltar(m, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(cor:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(0.7 * t, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = if b.dourado then 26 else 12, Speed = NumberRange.new(3 * t, 7 * t), LightEmission = 1, LightInfluence = 0 })
-		local facho = parte(m, "Facho", Vector3.new(130, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 65, 0)) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
-		facho.Transparency = 0.75
-		facho.CastShadow = false
-		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), cor, 1200)
-	end
-	-- caminho cortado da saída até o buraco dourado, com lanternas dos dois lados
-	local ouro = info.buracos[3]
-	local ida = ouro.pos.Unit
-	local comeco, tamanho = 12, ouro.pos.Magnitude - ouro.raio * 1.7
-	local largo = 13 + longe * 0.028
-	local reto = CFrame.lookAt(centro + ida * ((comeco + tamanho) / 2), centro + ouro.pos)
-	parte(m, "Beira", Vector3.new(largo + 1.6, 0.1, tamanho - comeco), reto * CFrame.new(0, 0.06, 0), info.chao:Lerp(BRANCO, 0.62), LISO).CastShadow = false
-	local fatias = 14
-	for k = 1, fatias do
-		local z = (tamanho - comeco) * ((k - 0.5) / fatias - 0.5)
-		parte(m, "Caminho", Vector3.new(largo, 0.1, (tamanho - comeco) / fatias), reto * CFrame.new(0, 0.1, z), info.chao:Lerp(rgb(120, 240, 100), 0.35):Lerp(BRANCO, if k % 2 == 0 then 0.3 else 0.17), LISO).CastShadow = false
-	end
-	for k = 0, 8 do
-		local z = (tamanho - comeco) * (k / 8 - 0.5)
-		local t = 1 + longe / 420
-		for _, l in { -1, 1 } do
-			local pe = reto * CFrame.new(l * (largo / 2 + 2.2), 0, z)
-			local livre = true
-			for _, b in info.buracos do
-				livre = livre and (centro + b.pos - pe.Position).Magnitude > b.raio * 1.9
-			end
-			if livre then
-				parte(m, "Lanterna", Vector3.new(0.45, 3, 0.45) * t, pe * CFrame.new(0, 1.5 * t, 0), rgb(60, 50, 85), LISO)
-				parte(m, "Lanterna", Vector3.new(1.3, 1.5, 1.3) * t, pe * CFrame.new(0, 3.6 * t, 0), LUZES[(k + (l + 1)) % #LUZES + 1]:Lerp(BRANCO, 0.25), M.Neon)
-				parte(m, "Lanterna", Vector3.new(1.7, 0.35, 1.7) * t, pe * CFrame.new(0, 4.5 * t, 0), rgb(60, 50, 85), LISO)
-			end
-		end
-	end
-	-- saída: um tapete para cada jogador
-	parte(m, "Saida", Vector3.new(Config.VAGAS * 7 + 8, 0.3, 18), CFrame.new(centro + Vector3.new(0, 0.12, 2)), Color3.fromRGB(245, 245, 250), M.SmoothPlastic)
-	for v = 1, Config.VAGAS do
-		parte(m, "Tapete", Vector3.new(6, 0.2, 15), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.24, 2)), if v % 2 == 0 then Color3.fromRGB(70, 185, 90) else Color3.fromRGB(90, 205, 105), LISO)
-		parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.6, 0)) * DEITADO, Color3.fromRGB(255, 110, 60), M.SmoothPlastic, Enum.PartType.Cylinder)
-	end
 	-- festa na saída: postes de doce, luzinhas e presentes
 	local function p3(x: number, y: number, z: number): Vector3
 		return centro + Vector3.new(x, y, z)
 	end
-	for _, l in { -1, 1 } do
-		poste(m, p3(l * 38, 0, 24), 24, 2)
-		poste(m, p3(l * 38, 0, -6), 15, 1.6)
-		varal(m, p3(l * 38, 24, 24), p3(l * 38, 15, -6), 9, 1.2)
-		varal(m, p3(l * 38, 24, 24), p3(0, 25, 34), 11, 1.4)
-		for k = 0, 3 do
-			presente(m, CFrame.new(p3(l * (31 - k % 2 * 6), 0, 23 + k * 3.2)) * CFrame.Angles(0, k * 0.7, 0), 4.2 - k * 0.4, k + l + 1)
-		end
-		-- luzinhas nas laterais do campo
-		local t = 1 + longe / 300
-		local antes: Vector3? = nil
-		for k = 0, 5 do
-			local p = p3(l * (larg / 2 - 4), 0, -longe * 1.05 * k / 5)
-			poste(m, p, 13 * t, 1.5 * t)
-			local topo = p + Vector3.new(0, 13 * t, 0)
-			if antes then
-				varal(m, antes, topo, 8, 1.3 * t)
-			end
-			antes = topo
+	for v = 0, Config.VAGAS do -- postes no começo de cada cerca, ligados por luzinhas
+		local x = (v - Config.VAGAS / 2) * Config.LARGURA_PISTA
+		poste(m, p3(x, 0, 47), 20, 2)
+		if v > 0 then
+			varal(m, p3(x - Config.LARGURA_PISTA, 20, 47), p3(x, 20, 47), 9, 1.7)
+			presente(m, CFrame.new(p3(x - 6, 0, 44)) * CFrame.Angles(0, v, 0), 4, v)
+			presente(m, CFrame.new(p3(x - 10.5, 0, 45)) * CFrame.Angles(0, v * 2, 0), 3, v + 3)
 		end
 	end
 	-- portal com o nome do bioma
 	for _, l in { -1, 1 } do
-		bloco(m, "Portal", Vector3.new(6, 26, 6), CFrame.new(p3(l * 19, 13, 40)), LUZES[i % #LUZES + 1], 2)
+		bloco(m, "Portal", Vector3.new(6, 26, 6), CFrame.new(p3(l * 19, 13, 53)), LUZES[i % #LUZES + 1], 2)
 		for k = 0, 2 do
-			parte(m, "Faixa", Vector3.new(6.4, 1.2, 6.4), CFrame.new(p3(l * 19, 5 + k * 7, 40)), BRANCO, LISO)
+			parte(m, "Faixa", Vector3.new(6.4, 1.2, 6.4), CFrame.new(p3(l * 19, 5 + k * 7, 53)), BRANCO, LISO)
 		end
 	end
-	bloco(m, "Portal", Vector3.new(46, 8, 7), CFrame.new(p3(0, 30, 40)), LUZES[(i + 2) % #LUZES + 1], nil)
+	bloco(m, "Portal", Vector3.new(46, 8, 7), CFrame.new(p3(0, 30, 53)), LUZES[(i + 2) % #LUZES + 1], nil)
 	for k = 0, 10 do
-		lampada(m, 1.8, CFrame.new(p3((k - 5) * 4.2, 35, 40)), k)
+		lampada(m, 1.8, CFrame.new(p3((k - 5) * 4.2, 35, 53)), k)
 	end
-	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 40)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
-	academia(m, CFrame.new(centro + Config.ACADEMIA))
-	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 34)), Color3.fromRGB(255, 255, 255))
+	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 53)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
+	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 47)), Color3.fromRGB(255, 255, 255))
 	m.Parent = pasta
+end
+
+local feitos: { [number]: boolean } = {}
+-- monta o bioma só quando o primeiro jogador chega nele: o jogo abre rápido
+function Mundos.garantir(i: number)
+	if not feitos[i] then
+		feitos[i] = true
+		construirBioma(i)
+	end
 end
 
 function Mundos.construir()
 	pasta = Instance.new("Folder")
 	pasta.Name = "Biomas"
-	for i = 1, #Config.biomas do
-		construirBioma(i)
+	-- o chão e as paredes de todos ficam prontos desde o começo, para ninguém cair
+	for i, info in Config.biomas do
+		local centro, larg = Config.centro(i), Config.larguraBioma(i)
+		local comp = info.longe * 1.12 + 110
+		local meioZ = 60 - comp / 2
+		local chao = parte(pasta, "Bioma" .. i .. "Chao", Vector3.new(larg + 160, 20, comp + 160), CFrame.new(centro + Vector3.new(0, -10, meioZ)), info.chao, info.material)
+		chao.CanCollide, chao.CanQuery = true, true
+		for _, l in { -1, 1 } do
+			parede(pasta, Vector3.new(4, 200, comp), centro + Vector3.new(l * larg / 2, 90, meioZ))
+			parede(pasta, Vector3.new(larg, 200, 4), centro + Vector3.new(0, 90, meioZ + l * comp / 2))
+		end
 	end
 	pasta.Parent = workspace
 	local chaoPadrao = workspace:FindFirstChild("Baseplate")
@@ -2715,6 +3134,7 @@ local LUZ = {
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
 }
 
+local vigiar: () -> ()
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
@@ -2732,25 +3152,24 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	Vida.iniciar()
+	task.spawn(function()
+		vigiar()
+	end)
 end
 
 -- só o bioma atual aparece neste aparelho: deixa o jogo leve no celular
+local vistos: { [Instance]: boolean } = {}
 local guardados = Instance.new("Folder") -- fora do mapa
 local function mostrarSo(zona: number)
 	local pasta = workspace:WaitForChild("Biomas")
 	for i = 1, #Config.biomas do
 		local nome = "Bioma" .. i
+		local chao = pasta:FindFirstChild(nome .. "Chao")
+		if chao then
+			(chao :: BasePart).Transparency = if i == zona then 0 else 1
+		end
 		local m = pasta:FindFirstChild(nome) or guardados:FindFirstChild(nome)
 		if m then
-			local chao = m:FindFirstChild("Chao")
-			if chao then
-				chao.Name = nome .. "Chao"
-				chao.Parent = pasta -- o chão fica sempre, para ninguém cair ao viajar
-			end
-			local chaoSolto = pasta:FindFirstChild(nome .. "Chao")
-			if chaoSolto then
-				(chaoSolto :: BasePart).Transparency = if i == zona then 0 else 1
-			end
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
@@ -2759,7 +3178,20 @@ local function mostrarSo(zona: number)
 	end
 end
 
-function Ambiente.mudar(zona: number)
+-- bioma que o servidor acabou de montar: mostra o seu e esconde os dos outros
+function vigiar()
+	local pasta = workspace:WaitForChild("Biomas")
+	pasta.ChildAdded:Connect(function(m)
+		if m:IsA("Model") and not vistos[m] then
+			vistos[m] = true
+			task.wait(0.6) -- espera as peças chegarem
+			mostrarSo(Ambiente.zona)
+		end
+	end)
+end
+
+function Ambiente.mudar(zona: number, vaga: number)
+	Vida.vaga = vaga
 	Ambiente.zona = zona
 	task.spawn(function()
 		if not game:IsLoaded() then
@@ -3144,10 +3576,10 @@ function Golfe.comecar(e: any)
 	end
 	estado = table.clone(e)
 	Golfe.fase, Golfe.valor, inicio = "mira", 0, os.clock()
-	for k, b in Config.biomas[estado.bioma].buracos do
+	for k = 1, #Config.biomas[estado.bioma].buracos do
 		local r = Formulas.raioAlvo(estado, estado.bioma, k)
 		aneis[k].Size = Vector3.new(0.14, r * 2, r * 2)
-		aneis[k].CFrame = CFrame.new(Config.centro(estado.bioma) + b.pos + Vector3.new(0, 0.16, 0)) * DEITADO
+		aneis[k].CFrame = CFrame.new(Config.buraco(estado.bioma, estado.vaga, k) + Vector3.new(0, 0.16, 0)) * DEITADO
 		aneis[k].Transparency = 0.6
 	end
 end
@@ -3236,7 +3668,7 @@ local function mirando(dt: number)
 	alvo.Size = Vector3.new(0.3, r * 2, r * 2)
 	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
 	alvo.Transparency = 0.1
-	alvo.Color = if Formulas.acerto(estado, i, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
+	alvo.Color = if Formulas.acerto(estado, i, vaga, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
 	-- câmera alta, atrás do jogador, enquadrando o campo
 	local centro = Formulas.direcao(i, vaga, g * 0.35)
 	local h = 9 + alcance * 0.2
@@ -3315,7 +3747,7 @@ function Golfe.voar(queda: Vector3, d: any)
 	local info = Config.bolas[d.bola]
 	local ate = queda
 	if d.buraco > 0 then
-		ate = Config.centro(d.bioma) + Config.biomas[d.bioma].buracos[d.buraco].pos
+		ate = Config.buraco(d.bioma, d.vaga, d.buraco)
 	end
 	local balanco = Tacada.IMPACTO
 	task.spawn(function()
@@ -3762,7 +4194,7 @@ local function montarPaineis()
 		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), b.chao:Lerp(b.enfeiteCor, 0.3), 25)
 		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
 		rotulo(f, b.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, ESQ)
-		rotulo(f, "Buraco dourado a " .. b.longe .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
+		rotulo(f, "Buraco dourado a " .. b.metros .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
 		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 14), UDim2.fromOffset(138, 38), VERDE, 16, function()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
@@ -3932,7 +4364,7 @@ local function dica(): string
 	elseif estado.liberado > estado.bioma then
 		return "Vá para " .. Config.biomas[estado.bioma + 1].nome .. " em BIOMAS: prêmios maiores!"
 	elseif Formulas.alcance(estado) < b.longe * 1.03 then
-		return "Treine e evolua até alcançar " .. b.longe .. " m: o buraco DOURADO libera o próximo bioma"
+		return "Treine e evolua até alcançar " .. b.metros .. " m: o buraco DOURADO libera o próximo bioma"
 	end
 	return "Acerte o buraco DOURADO para liberar o próximo bioma!"
 end
@@ -4238,7 +4670,7 @@ return Interface
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Pinos = {}
-local N, PASSO = 28, 5
+local N, PASSO = 24, 5
 
 local pecas: { any } = {}
 local ultimoX, ultimoZ, ultimoBioma = nil :: number?, nil :: number?, 0
@@ -4246,13 +4678,23 @@ local ultimoX, ultimoZ, ultimoBioma = nil :: number?, nil :: number?, 0
 local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
-	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60 and not (math.abs(x) < 34 and z > -10 and z < 14)
-	livre = livre and not (math.abs(x - Config.ACADEMIA.X) < 20 and math.abs(z - Config.ACADEMIA.Z) < 15)
+	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60
+	-- posição dentro da pista mais perto
+	local vaga = Config.pista(i, Config.centro(i) + Vector3.new(x, 0, z))
+	local px = x - (Config.tee(i, vaga) - Config.centro(i)).X
+	livre = livre and not (math.abs(px) < 8 and z > -14 and z < 15)
+	livre = livre and not (math.abs(px) < Config.ACADEMIA_TAM.X / 2 + 2 and math.abs(z - Config.ACADEMIA.Z) < Config.ACADEMIA_TAM.Z / 2 + 2)
+	livre = livre and math.abs(px) < Config.LARGURA_PISTA / 2 - 3
+	-- o caminho até o buraco dourado fica liso
+	local ouro = b.buracos[3].pos
+	if z < 0 and z > ouro.Z then
+		livre = livre and math.abs(px - ouro.X * z / ouro.Z) > 10.5
+	end
 	for _, h in b.buracos do
-		livre = livre and (h.pos - Vector3.new(x, 0, z)).Magnitude > h.raio * 1.6 + 2
+		livre = livre and (h.pos - Vector3.new(px, 0, z)).Magnitude > h.raio * 1.4 + 2
 	end
 	for _, l in b.lagos do
-		livre = livre and (l.pos - Vector3.new(x, 0, z)).Magnitude > l.raio + 3
+		livre = livre and (l.pos - Vector3.new(px, 0, z)).Magnitude > l.raio + 3
 	end
 	q.p.CFrame = CFrame.new(Config.centro(i) + Vector3.new(x, if livre then 0.16 else -8, z))
 	local faixa = math.floor(-z / (b.longe / 13))
@@ -4335,7 +4777,7 @@ local proximoTreino, proximaDica = 0, 0
 local function naAcademia(): boolean
 	local corpo = Players.LocalPlayer.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1)
+	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
 end
 local function enviar(nome: string, valor: any?)
 	if nome == "treinar" then
@@ -4345,7 +4787,7 @@ local function enviar(nome: string, valor: any?)
 		if not naAcademia() then
 			if valor ~= "automatico" and os.clock() > proximaDica then
 				proximaDica = os.clock() + 4
-				Interface.avisar("Entre na ACADEMIA para puxar os halteres!", "erro")
+				Interface.avisar("Entre na SUA academia para puxar os halteres!", "erro")
 			end
 			return
 		end
@@ -4374,7 +4816,7 @@ end)
 ;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
 	if not estado or estado.bioma ~= novo.bioma then
 		Golfe.cancelar()
-		Ambiente.mudar(novo.bioma)
+		Ambiente.mudar(novo.bioma, novo.vaga)
 	end
 	estado = novo
 	Interface.atualizar(novo)
@@ -4704,6 +5146,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Vida = {}
+Vida.vaga = 1
 
 type Grupo = { tipo: string, pivo: CFrame, forca: number, fase: number, partes: { BasePart }, soltas: { CFrame } }
 local prontos: { [Instance]: { Grupo } } = {} -- guardado por bioma, para não procurar de novo
@@ -4771,7 +5214,7 @@ local function criarBichos(zona: number)
 		b.b:Destroy()
 	end
 	table.clear(bichos)
-	local centro, longe = Config.centro(zona), Config.biomas[zona].longe
+	local centro, longe = Config.tee(zona, Vida.vaga), Config.biomas[zona].longe
 	for k = 1, BORBOLETAS[zona] do
 		local cor = CORES[k % #CORES + 1]
 		local lado = if k % 2 == 0 then 1 else -1

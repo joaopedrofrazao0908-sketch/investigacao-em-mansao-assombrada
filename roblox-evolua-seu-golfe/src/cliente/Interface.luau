@@ -330,7 +330,7 @@ local function montarPaineis()
 		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), b.chao:Lerp(b.enfeiteCor, 0.3), 25)
 		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
 		rotulo(f, b.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, ESQ)
-		rotulo(f, "Buraco dourado a " .. b.longe .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
+		rotulo(f, "Buraco dourado a " .. b.metros .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
 		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 14), UDim2.fromOffset(138, 38), VERDE, 16, function()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
@@ -500,7 +500,7 @@ local function dica(): string
 	elseif estado.liberado > estado.bioma then
 		return "Vá para " .. Config.biomas[estado.bioma + 1].nome .. " em BIOMAS: prêmios maiores!"
 	elseif Formulas.alcance(estado) < b.longe * 1.03 then
-		return "Treine e evolua até alcançar " .. b.longe .. " m: o buraco DOURADO libera o próximo bioma"
+		return "Treine e evolua até alcançar " .. b.metros .. " m: o buraco DOURADO libera o próximo bioma"
 	end
 	return "Acerte o buraco DOURADO para liberar o próximo bioma!"
 end
