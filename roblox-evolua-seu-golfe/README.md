@@ -1,0 +1,11 @@
+# Evolua Seu Golfe (Roblox)
+
+Treine sua força, dê tacadas, acerte os buracos e evolua o taco e a bola por 8 biomas.
+
+- **Abrir:** `EvoluaSeuGolfe.rbxlx` no Roblox Studio e apertar Play (F5). O mapa é construído quando o jogo começa.
+- **Mudar preços, tacos, bolas e biomas:** `src/compartilhado/Config.luau`
+- **Gerar o arquivo:** `rojo build default.project.json -o EvoluaSeuGolfe.rbxlx`
+- **Testar:** `python3 testes/rodar.py <luau> <globalTypes.d.luau>`
+
+Controles: clique/toque treina; TACADA (ou E) abre a mira; o 1º toque trava a direção e o 2º, a força; Q cancela.
+O progresso só é salvo depois de publicar o jogo.

@@ -1,0 +1,2187 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">2.2</float>
+      <bool name="GlobalShadows">true</bool>
+      <token name="Technology">4</token>
+    </Properties>
+  </Item>
+  <Item class="Players" referent="1">
+    <Properties>
+      <string name="Name">Players</string>
+      <bool name="CharacterAutoLoads">false</bool>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="2">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="3">
+      <Properties>
+        <string name="Name">Compartilhado</string>
+      </Properties>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[-- CONFIG: tacos, bolas, melhorias e biomas. É o melhor lugar para personalizar o jogo!
+local Config = {}
+local function cor(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+Config.VELOCIDADE = 24
+Config.VAGAS = 8 -- jogadores lado a lado em cada bioma
+Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
+Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
+Config.TEMPO_FORCA = 1.7
+Config.RECARGA_TREINO = 0.3
+Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
+
+-- poder = deixa a tacada mais longe; treino = força ganha em cada treino
+Config.tacos = {
+	{ nome = "Graveto", preco = 0, poder = 1, treino = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
+	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, treino = 2, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
+	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, treino = 4, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
+	{ nome = "Taco de Ouro", preco = 10000, poder = 4, treino = 8, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
+	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, treino = 16, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
+	{ nome = "Martelo de Lava", preco = 880000, poder = 10, treino = 32, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
+	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, treino = 65, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
+	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, treino = 130, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
+	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, treino = 260, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
+	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, treino = 520, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+}
+
+-- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
+Config.bolas = {
+	{ nome = "Bola Comum", preco = 0, poder = 1, dinheiro = 1, renda = 1, raio = 0.55, estilo = "golfe", cor = cor(250, 250, 250), detalhe = cor(205, 210, 220) },
+	{ nome = "Bola Laranja", preco = 80, poder = 1.2, dinheiro = 1.5, renda = 3, raio = 0.7, estilo = "golfe", cor = cor(255, 150, 40), detalhe = cor(225, 105, 20) },
+	{ nome = "Bola Melancia", preco = 1020, poder = 1.5, dinheiro = 2.2, renda = 12, raio = 0.9, estilo = "listras", cor = cor(75, 185, 75), detalhe = cor(30, 105, 50) },
+	{ nome = "Bola de Ouro", preco = 16000, poder = 1.9, dinheiro = 3.3, renda = 50, raio = 1.1, estilo = "golfe", cor = cor(255, 205, 55), detalhe = cor(220, 150, 20) },
+	{ nome = "Bola de Gelo", preco = 168000, poder = 2.4, dinheiro = 5, renda = 220, raio = 1.3, estilo = "espinhos", cor = cor(140, 220, 255), detalhe = cor(230, 250, 255) },
+	{ nome = "Bola de Fogo", preco = 1.4e6, poder = 3, dinheiro = 7.5, renda = 1000, raio = 1.5, estilo = "fogo", cor = cor(255, 90, 25), detalhe = cor(255, 210, 60) },
+	{ nome = "Bola Arco-Íris", preco = 1.1e7, poder = 3.8, dinheiro = 11, renda = 4500, raio = 1.75, estilo = "arcoiris", cor = cor(255, 255, 255), detalhe = cor(255, 90, 170) },
+	{ nome = "Bola Planeta", preco = 8.8e7, poder = 4.8, dinheiro = 16, renda = 20000, raio = 2, estilo = "planeta", cor = cor(230, 170, 105), detalhe = cor(255, 225, 160) },
+	{ nome = "Bola Buraco Negro", preco = 6.6e8, poder = 6, dinheiro = 24, renda = 90000, raio = 2.3, estilo = "planeta", cor = cor(18, 12, 35), detalhe = cor(255, 120, 60) },
+	{ nome = "Bola Sol", preco = 4.8e9, poder = 8, dinheiro = 36, renda = 400000, raio = 2.7, estilo = "fogo", cor = cor(255, 215, 60), detalhe = cor(255, 130, 20) },
+}
+
+-- melhorias com vários níveis
+Config.ordemMelhorias = { "treino", "alvo", "dinheiro" }
+Config.melhorias = {
+	treino = { nome = "Músculos", texto = "+20% de força por treino", preco = 40, cresce = 1.9, maximo = 25, valor = 0.2 },
+	alvo = { nome = "Mira", texto = "+5% no tamanho do alvo dos buracos", preco = 100, cresce = 2.6, maximo = 12, valor = 0.05 },
+	dinheiro = { nome = "Sorte Grande", texto = "+15% de dinheiro nos buracos", preco = 60, cresce = 2, maximo = 25, valor = 0.15 },
+}
+
+-- Cada bioma tem 3 buracos: perto, médio e DOURADO (longe). O dourado libera o próximo bioma.
+local function bioma(nome: string, longe: number, premio: number, enfeite: string, chao: Color3, chao2: Color3, material: Enum.Material, enfeiteCor: Color3, ceu: Color3, hora: number, neblina: number, angulos: { number })
+	local buracos = {}
+	for k, fracao in { 0.46, 0.72, 1 } do
+		local a = math.rad(angulos[k])
+		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.088, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
+	end
+	return { nome = nome, longe = longe, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
+end
+local M = Enum.Material
+Config.biomas = {
+	bioma("Campo Verde", 130, 10, "cogumelo", cor(95, 200, 75), cor(75, 180, 60), M.Grass, cor(240, 65, 75), cor(150, 215, 255), 11, 0.24, { -2, 4, -3 }),
+	bioma("Floresta Gigante", 190, 45, "arvore", cor(60, 150, 70), cor(48, 130, 58), M.Grass, cor(50, 160, 75), cor(150, 200, 190), 14, 0.32, { 3, -5, 4 }),
+	bioma("Praia Tropical", 260, 200, "palmeira", cor(250, 222, 150), cor(240, 205, 125), M.Sand, cor(70, 190, 90), cor(130, 225, 255), 12, 0.22, { -5, 3, -7 }),
+	bioma("Deserto Dourado", 340, 900, "cacto", cor(240, 185, 100), cor(225, 165, 80), M.Sand, cor(80, 180, 80), cor(255, 215, 160), 15.5, 0.28, { 5, -7, 2 }),
+	bioma("Montanha de Neve", 430, 4200, "cristal", cor(232, 243, 252), cor(208, 228, 246), M.Snow, cor(130, 210, 255), cor(205, 232, 252), 10, 0.36, { -7, 6, -3 }),
+	bioma("Reino dos Doces", 530, 20000, "doce", cor(255, 170, 210), cor(255, 145, 195), M.SmoothPlastic, cor(255, 80, 150), cor(255, 215, 240), 13, 0.28, { 6, -4, 7 }),
+	bioma("Vulcão Furioso", 650, 100000, "lava", cor(92, 62, 62), cor(75, 50, 52), M.Basalt, cor(255, 100, 25), cor(165, 75, 50), 17.8, 0.38, { -4, 7, -5 }),
+	bioma("Espaço Sideral", 800, 550000, "obelisco", cor(85, 65, 145), cor(70, 50, 125), M.Slate, cor(190, 90, 255), cor(50, 30, 95), 0, 0.28, { 4, -7, 1 }),
+}
+
+function Config.centro(i: number): Vector3
+	return Vector3.new((i - 1) * 900, 0, 0)
+end
+function Config.larguraBioma(i: number): number
+	return Config.biomas[i].longe * 0.66 + 90
+end
+-- onde fica a bola de cada vaga
+function Config.tee(i: number, vaga: number): Vector3
+	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)
+end
+
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">Formulas</string>
+          <string name="Source"><![CDATA[-- FÓRMULAS: contas puras do jogo (testadas em testes/). "d" são os dados salvos do jogador.
+local Config = require(script.Parent.Config)
+local Formulas = {}
+
+function Formulas.bonusRenascer(d: any): number
+	return 1 + d.renascimentos * Config.BONUS_RENASCER
+end
+local function melhoria(d: any, id: string): number
+	return 1 + d.melhorias[id] * Config.melhorias[id].valor
+end
+
+function Formulas.poder(d: any): number
+	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder
+end
+-- distância máxima da tacada, em passos do Roblox
+function Formulas.alcance(d: any): number
+	return 58 * Formulas.poder(d) ^ 0.13
+end
+-- num bioma pequeno a barra de força não passa muito do fim do campo
+function Formulas.alcanceNoBioma(d: any, i: number): number
+	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
+end
+function Formulas.treino(d: any): number
+	return math.max(1, math.floor(Config.tacos[d.taco].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+end
+function Formulas.premioBuraco(d: any, i: number, k: number): number
+	local b = Config.biomas[i]
+	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d))
+end
+function Formulas.premioErro(d: any, i: number): number
+	return math.max(1, math.floor(Formulas.premioBuraco(d, i, 1) * 0.15))
+end
+function Formulas.renda(d: any): number
+	return math.floor(Config.bolas[d.bola].renda * Formulas.bonusRenascer(d))
+end
+function Formulas.raioAlvo(d: any, i: number, k: number): number
+	return Config.biomas[i].buracos[k].raio * melhoria(d, "alvo")
+end
+function Formulas.precoMelhoria(d: any, id: string): number?
+	local m = Config.melhorias[id]
+	local n = d.melhorias[id]
+	return if n >= m.maximo then nil else math.floor(m.preco * m.cresce ^ n)
+end
+function Formulas.podeRenascer(d: any): boolean
+	return d.liberado > #Config.biomas
+end
+
+-- direção central da mira: do lugar do jogador até o buraco do meio
+function Formulas.direcao(i: number, vaga: number, graus: number): Vector3
+	local d = Config.centro(i) + Config.biomas[i].buracos[2].pos - Config.tee(i, vaga)
+	return CFrame.Angles(0, math.rad(-graus), 0):VectorToWorldSpace(Vector3.new(d.X, 0, d.Z).Unit)
+end
+function Formulas.queda(d: any, i: number, vaga: number, graus: number, forca: number): Vector3
+	return Config.tee(i, vaga) + Formulas.direcao(i, vaga, graus) * Formulas.alcanceNoBioma(d, i) * math.max(0.08, forca)
+end
+-- qual buraco a bola acertou e se foi bem no meio
+function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
+	for k, b in Config.biomas[i].buracos do
+		local raio = Formulas.raioAlvo(d, i, k)
+		local longe = (Config.centro(i) + b.pos - queda).Magnitude
+		if longe <= raio then
+			return k, longe <= raio * 0.35
+		end
+	end
+	return nil, false
+end
+function Formulas.duracaoVoo(distancia: number): number
+	return math.min(2.8, 0.9 + distancia / 320)
+end
+
+local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi" }
+function Formulas.curto(n: number): string
+	local i = 1
+	while n >= 1000 and i < #SUFIXOS do
+		n /= 1000
+		i += 1
+	end
+	return if i == 1 then tostring(math.floor(n)) else (string.format(if n >= 100 then "%.0f" else "%.1f", n):gsub("%.0$", "")) .. SUFIXOS[i]
+end
+
+return Formulas
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="6">
+        <Properties>
+          <string name="Name">Modelos</string>
+          <string name="Source"><![CDATA[-- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
+local Config = require(script.Parent.Config)
+local Modelos = {}
+local V, C = Vector3.new, CFrame.new
+local BRANCO = Color3.fromRGB(255, 255, 255)
+local function A(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+
+-- cria peças em volta de uma raiz. presa = soldada (na mão); senão, ancorada
+local function oficina(nome: string, s: number, presa: boolean)
+	local m = Instance.new("Model")
+	m.Name = nome
+	local raiz: BasePart
+	local function P(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
+		local p: any = Instance.new(if forma == "cunha" then "WedgePart" else "Part")
+		p.Size = tam * s
+		p.Color = cor
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
+		p.Anchored = not presa
+		p.CFrame = C(cf.Position * s) * cf.Rotation
+		if forma == "cilindro" then
+			p.Shape = Enum.PartType.Cylinder
+		elseif forma == "bolha" then
+			local malha = Instance.new("SpecialMesh")
+			malha.MeshType = Enum.MeshType.Sphere
+			malha.Parent = p
+		end
+		if raiz and presa then
+			local solda = Instance.new("Weld")
+			solda.Part0, solda.Part1, solda.C0 = raiz, p, p.CFrame
+			solda.Parent = p
+		end
+		if not raiz then
+			raiz = p
+			m.PrimaryPart = p
+		end
+		p.Parent = m
+		return p
+	end
+	return m, P
+end
+local function faiscas(p: BasePart, cor: Color3, tam: number, quantas: number)
+	local e = Instance.new("ParticleEmitter")
+	e.Color = ColorSequence.new(cor)
+	e.LightEmission = 0.8
+	e.Rate = quantas
+	e.Lifetime = NumberRange.new(0.4, 0.9)
+	e.Speed = NumberRange.new(0.5, 2)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, tam), NumberSequenceKeypoint.new(1, 0) })
+	e.Parent = p
+end
+
+local DEITADO = A(0, 0, 90)
+-- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
+function Modelos.taco(n: number, presa: boolean?): Model
+	local t = Config.tacos[n]
+	local s = 0.9 + n * 0.055
+	local m, P = oficina(t.nome, s, presa == true)
+	local neon = Enum.Material.Neon
+	P(V(0.8, 0.26, 0.26), Color3.fromRGB(35, 35, 45), C(0, 0, 0) * DEITADO, "cilindro") -- punho (raiz)
+	for k = 0, 2 do
+		P(V(0.08, 0.3, 0.3), t.brilho, C(0, 0.25 - k * 0.25, 0) * DEITADO, "cilindro")
+	end
+	P(V(3, 0.16, 0.16), t.cabo, C(0, -1.85, 0) * DEITADO, "cilindro")
+	local y = -3.4
+	local cabeca: BasePart
+	if t.estilo == "graveto" then
+		cabeca = P(V(0.3, 0.32, 1.1), t.cabeca, C(0, y, -0.35) * A(-14, 0, 0), "bolha", Enum.Material.Wood)
+		P(V(0.8, 0.1, 0.1), t.cabo, C(0.22, -2, 0) * A(0, 0, 42), "cilindro", Enum.Material.Wood)
+		P(V(0.4, 0.08, 0.28), t.brilho, C(0.55, -1.7, 0) * A(0, 0, 35), "bolha")
+		P(V(0.36, 0.08, 0.24), t.brilho, C(0.42, -1.5, 0.1) * A(0, 40, 60), "bolha")
+	elseif t.estilo == "madeira" then
+		cabeca = P(V(0.7, 0.6, 1.3), t.cabeca, C(0, y, -0.4), "bolha", Enum.Material.Wood)
+		P(V(0.74, 0.3, 0.5), t.brilho, C(0, y - 0.02, -0.75), "bolha")
+	elseif t.estilo == "ferro" then
+		cabeca = P(V(0.24, 0.75, 1.25), t.cabeca, C(0, y, -0.42) * A(-8, 0, 0), nil, Enum.Material.Metal)
+		P(V(0.36, 0.22, 1.3), t.cabeca:Lerp(Color3.new(), 0.2), C(0, y - 0.3, -0.42) * A(-8, 0, 0), nil, Enum.Material.Metal)
+		for k = 0, 2 do
+			P(V(0.28, 0.05, 0.85), t.brilho, C(0, y - 0.05 + k * 0.14, -0.45) * A(-8, 0, 0))
+		end
+	elseif t.estilo == "cristal" then
+		cabeca = P(V(0.5, 0.7, 1.2), t.cabeca, C(0, y, -0.4) * A(12, 0, 45), nil, Enum.Material.Glass)
+		for k = 0, 4 do
+			P(V(0.22, 0.75 - k * 0.07, 0.22), if k % 2 == 0 then t.brilho else t.cabeca, C((k % 2 - 0.5) * 0.4, y + 0.3, 0.1 - k * 0.26) * A(k * 14 - 25, 0, (k % 2 - 0.5) * -50), nil, if k % 2 == 0 then neon else Enum.Material.Glass)
+		end
+	elseif t.estilo == "martelo" then
+		cabeca = P(V(1, 1, 1.9), t.cabeca, C(0, y, -0.1), nil, Enum.Material.Basalt)
+		for _, z in { -1, 0.8 } do
+			P(V(1.15, 1.15, 0.25), t.cabeca:Lerp(Color3.new(), 0.3), C(0, y, z), nil, Enum.Material.Slate)
+		end
+		for k = 0, 3 do
+			P(V(1.05, 0.12, 0.55), t.brilho, C(0, y - 0.3 + k * 0.2, -0.6 + k * 0.35) * A(k * 50, 0, 0), nil, neon)
+		end
+	elseif t.estilo == "raio" then
+		cabeca = P(V(0.4, 0.5, 1), t.cabeca, C(0, y, -0.25) * A(-20, 0, 0), nil, neon)
+		P(V(0.36, 0.4, 0.9), t.cabeca, C(0, y + 0.22, -0.85) * A(28, 0, 0), nil, neon)
+		P(V(0.3, 0.3, 0.8), t.brilho, C(0, y + 0.05, -1.45) * A(-25, 0, 0), "cunha", neon)
+		for k = 0, 2 do
+			P(V(0.1, 0.5, 0.1), t.brilho, C((k % 2 - 0.5) * 0.24, -1 - k * 0.7, 0) * A(0, 0, (k % 2 - 0.5) * 70), nil, neon)
+		end
+	elseif t.estilo == "neon" then
+		cabeca = P(V(0.5, 0.75, 1.4), Color3.fromRGB(30, 28, 50), C(0, y, -0.45))
+		for _, q in { -1, 1 } do
+			P(V(0.56, 0.1, 1.46), if q > 0 then t.cabeca else t.brilho, C(0, y + q * 0.32, -0.45), nil, neon)
+		end
+		for k = 0, 4 do
+			P(V(0.1, 0.26, 0.26), if k % 2 == 0 then t.cabeca else t.brilho, C(0, -0.7 - k * 0.5, 0) * DEITADO, "cilindro", neon)
+		end
+	elseif t.estilo == "galaxia" then
+		cabeca = P(V(1.25, 1.25, 1.25), t.cabeca, C(0, y, -0.2), "bolha")
+		P(V(0.06, 2.1, 2.1), t.brilho, C(0, y, -0.2) * A(0, 0, 72), "cilindro", neon)
+		for k = 0, 7 do
+			local a = k * 0.8
+			P(V(0.13, 0.13, 0.13), BRANCO, C(math.cos(a) * 0.55, y + math.sin(a * 1.7) * 0.4, -0.2 + math.sin(a) * 0.55), "bolha", neon)
+		end
+	else -- dragão
+		cabeca = P(V(0.95, 0.85, 1.1), t.cabeca, C(0, y, -0.15), "bolha")
+		P(V(0.7, 0.45, 1), t.cabeca, C(0, y + 0.05, -0.85), "bolha")
+		P(V(0.55, 0.2, 0.9), t.brilho, C(0, y - 0.32, -0.7) * A(-14, 0, 0), "bolha")
+		for _, l in { -1, 1 } do
+			P(V(0.2, 0.26, 0.2), Color3.fromRGB(255, 240, 90), C(l * 0.34, y + 0.24, -0.5), "bolha", neon)
+			P(V(0.1, 0.16, 0.1), Color3.new(), C(l * 0.38, y + 0.24, -0.58), "bolha")
+			P(V(0.2, 0.2, 0.9), t.brilho, C(l * 0.3, y + 0.5, 0.35) * A(-35, l * 14, 0), "bolha")
+			for k = 0, 2 do
+				P(V(0.1, 0.24, 0.1), BRANCO, C(l * (0.2 + k * 0.03), y - 0.14, -1.2 + k * 0.22), "bolha")
+			end
+			P(V(1.3, 0.08, 0.7), t.brilho, C(l * 0.7, y + 1, 0.15) * A(0, l * 20, l * 35), "bolha")
+		end
+		for k = 0, 4 do
+			P(V(0.14, 0.3, 0.26), t.brilho, C(0, y + 0.9 + k * 0.42, 0.16) * A(-30, 0, 0), "bolha")
+		end
+	end
+	if n >= 4 then
+		faiscas(cabeca, t.brilho, 0.2 + n * 0.02, 4 + n)
+	end
+	return m
+end
+
+function Modelos.bola(n: number): Model
+	local b = Config.bolas[n]
+	local m, P = oficina(b.nome, b.raio, false)
+	local neon = Enum.Material.Neon
+	local corpo = P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" then neon else nil)
+	-- espalha detalhes pela superfície
+	local function espalhar(quantos: number, f: (CFrame, number) -> ())
+		for k = 0, quantos - 1 do
+			local y = 1 - (k + 0.5) / quantos * 2
+			local a = k * 2.39996
+			local r = math.sqrt(1 - y * y)
+			local d = V(math.cos(a) * r, y, math.sin(a) * r)
+			f(CFrame.lookAt(d, d * 2), k)
+		end
+	end
+	if b.estilo == "golfe" then
+		espalhar(34, function(cf)
+			P(V(0.27, 0.27, 0.06), b.detalhe, cf * C(0, 0, 0.012), "bolha")
+		end)
+	elseif b.estilo == "listras" then
+		for k = 0, 4 do
+			P(V(2.03, 2.03, 0.24), b.detalhe, A(0, k * 36, 0), "bolha")
+		end
+		P(V(0.16, 0.5, 0.16), Color3.fromRGB(120, 85, 50), C(0, 1.1, 0) * A(0, 0, 18), "bolha")
+	elseif b.estilo == "espinhos" then
+		espalhar(16, function(cf, k)
+			P(V(0.3, 0.3, 0.75), if k % 2 == 0 then b.detalhe else b.cor, cf * A(0, 0, 45), nil, Enum.Material.Glass)
+		end)
+	elseif b.estilo == "fogo" then
+		espalhar(20, function(cf, k)
+			P(V(0.42, 0.42, 0.4), if k % 2 == 0 then b.detalhe else b.cor:Lerp(b.detalhe, 0.4), cf * C(0, 0, 0.1), "bolha", neon)
+		end)
+	elseif b.estilo == "arcoiris" then
+		local cores = { Color3.fromRGB(255, 70, 80), Color3.fromRGB(255, 165, 50), Color3.fromRGB(255, 235, 70), Color3.fromRGB(80, 220, 100), Color3.fromRGB(70, 160, 255), Color3.fromRGB(175, 90, 255) }
+		for k = 0, 17 do -- fatias finas deixam a bola redonda
+			local y = (8.5 - k) * 0.106
+			local r = math.sqrt(1 - y * y) * 2.02
+			P(V(0.11, r, r), cores[math.floor(k / 3) + 1], C(0, y, 0) * DEITADO, "cilindro")
+		end
+	else -- planeta
+		P(V(0.08, 3.4, 3.4), b.detalhe, A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
+		P(V(0.1, 2.8, 2.8), b.cor:Lerp(b.detalhe, 0.5), A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
+		for k = -1, 1 do
+			local r = math.sqrt(1 - (k * 0.5) ^ 2) * 2.01
+			P(V(0.12, r, r), b.cor:Lerp(b.detalhe, 0.25), C(0, k * 0.5, 0) * DEITADO, "cilindro")
+		end
+	end
+	if n >= 4 then
+		faiscas(corpo, b.detalhe, 0.25 + b.raio * 0.2, 4 + n * 2)
+	end
+	return m
+end
+
+return Modelos
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="7">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="8">
+      <Properties>
+        <string name="Name">Servidor</string>
+      </Properties>
+      <Item class="ModuleScript" referent="9">
+        <Properties>
+          <string name="Name">Dados</string>
+          <string name="Source"><![CDATA[-- DADOS: salva o progresso. Se o carregamento falhar, NÃO salva por cima (evita perder progresso).
+local DataStoreService = game:GetService("DataStoreService")
+local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
+local Config = require(Compartilhado.Config)
+local Dados = {}
+
+local okStore, store = pcall(function()
+	return DataStoreService:GetDataStore("EvoluaSeuGolfe_v1")
+end)
+
+local function novo(): any
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
+end
+Dados.novo = novo
+
+local function validar(salvo: any): any
+	local d = novo()
+	if type(salvo) ~= "table" then
+		return d
+	end
+	local function inteiro(v: any, min: number, max: number, padrao: number): number
+		return if type(v) == "number" and v == v then math.clamp(math.floor(v), min, max) else padrao
+	end
+	d.dinheiro = inteiro(salvo.dinheiro, 0, 1e18, 0)
+	d.forca = inteiro(salvo.forca, 10, 1e15, 10)
+	d.taco = inteiro(salvo.taco, 1, #Config.tacos, 1)
+	d.bola = inteiro(salvo.bola, 1, #Config.bolas, 1)
+	d.liberado = inteiro(salvo.liberado, 1, #Config.biomas + 1, 1)
+	d.bioma = inteiro(salvo.bioma, 1, math.min(d.liberado, #Config.biomas), 1)
+	d.buracos = inteiro(salvo.buracos, 0, 1e12, 0)
+	d.renascimentos = inteiro(salvo.renascimentos, 0, 1e6, 0)
+	if type(salvo.melhorias) == "table" then
+		for id, m in Config.melhorias do
+			d.melhorias[id] = inteiro(salvo.melhorias[id], 0, m.maximo, 0)
+		end
+	end
+	return d
+end
+
+-- Devolve os dados e se é seguro salvar depois
+function Dados.carregar(jogador: Player): (any, boolean)
+	if not okStore then
+		return novo(), false
+	end
+	for tentativa = 1, 3 do
+		local ok, resultado = pcall(function()
+			return (store :: any):GetAsync("jogador_" .. jogador.UserId)
+		end)
+		if ok then
+			return validar(resultado), true
+		end
+		if game:GetService("RunService"):IsStudio() then
+			break -- no Studio, sem acesso à API, joga sem salvar
+		end
+		warn("[Dados] falha ao carregar, tentativa " .. tentativa, resultado)
+		task.wait(tentativa)
+	end
+	return novo(), false
+end
+
+local function copiar(v: any): any
+	if type(v) ~= "table" then
+		return v
+	end
+	local c = {}
+	for k, x in v do
+		c[k] = copiar(x)
+	end
+	return c
+end
+
+function Dados.salvar(jogador: Player, dados: any, seguro: boolean)
+	if not seguro then
+		return
+	end
+	local copia = copiar(dados)
+	for tentativa = 1, 3 do
+		local ok, erro = pcall(function()
+			(store :: any):UpdateAsync("jogador_" .. jogador.UserId, function()
+				return copia
+			end)
+		end)
+		if ok then
+			return
+		end
+		warn("[Dados] falha ao salvar", erro)
+		task.wait(tentativa)
+	end
+end
+
+return Dados
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="10">
+        <Properties>
+          <string name="Name">Jogadores</string>
+          <string name="Source"><![CDATA[-- JOGADORES: treino, tacadas, evolução do taco e da bola, biomas e renascimento.
+-- O cliente só diz a direção e a força da barra; quem decide se entrou no buraco é o servidor.
+local Players = game:GetService("Players")
+local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
+local Config = require(Compartilhado.Config)
+local Formulas = require(Compartilhado.Formulas)
+local Modelos = require(Compartilhado.Modelos)
+local Remotos = require(script.Parent.Remotos)
+local Dados = require(script.Parent.Dados)
+local Jogadores = {}
+
+Jogadores.sessoes = {} :: { [Player]: any }
+local pastaBolas = Instance.new("Folder")
+pastaBolas.Name = "Bolas"
+pastaBolas.Parent = workspace
+
+function Jogadores.enviarEstado(sessao: any)
+	sessao.sujo = false
+	local d = sessao.dados
+	local j: Player = sessao.jogador
+	local copia = table.clone(d)
+	copia.vaga = sessao.vaga
+	Remotos.Estado:FireClient(j, copia)
+	local placar = j:FindFirstChild("leaderstats")
+	if placar then
+		(placar:FindFirstChild("Dinheiro") :: StringValue).Value = "$" .. Formulas.curto(d.dinheiro);
+		(placar:FindFirstChild("Força") :: StringValue).Value = Formulas.curto(d.forca);
+		(placar:FindFirstChild("Buracos") :: IntValue).Value = d.buracos
+	end
+end
+
+---------------------------------------------------------------- MODELOS
+-- bola esperando na saída, com o dinheiro por segundo em cima
+local function atualizarBola(sessao: any)
+	if sessao.bola then
+		sessao.bola:Destroy()
+	end
+	local d = sessao.dados
+	local info = Config.bolas[d.bola]
+	local m = Modelos.bola(d.bola)
+	m:SetAttribute("Dono", sessao.jogador.UserId)
+	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromScale(6, 1.6)
+	g.StudsOffsetWorldSpace = Vector3.new(0, info.raio + 1.4, 0)
+	g.MaxDistance = 90
+	g.LightInfluence = 0
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = "$" .. Formulas.curto(Formulas.renda(d)) .. "/s"
+	t.TextColor3 = Color3.fromRGB(120, 255, 90)
+	t.TextStrokeTransparency = 0
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Parent = g
+	g.Parent = m.PrimaryPart
+	m.Parent = pastaBolas
+	sessao.bola = m
+end
+
+local function atualizarTaco(sessao: any)
+	if sessao.taco then
+		sessao.taco:Destroy()
+		sessao.taco = nil
+	end
+	local corpo = sessao.jogador.Character
+	local mao = corpo and (corpo:FindFirstChild("RightHand") or corpo:FindFirstChild("Right Arm")) :: BasePart?
+	if not corpo or not mao then
+		return
+	end
+	local m = Modelos.taco(sessao.dados.taco, true)
+	local solda = Instance.new("Weld")
+	solda.Name = "Punho"
+	solda.Part0 = mao
+	solda.Part1 = m.PrimaryPart
+	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
+	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
+	solda.Parent = m.PrimaryPart
+	m.Name = "Taco"
+	m.Parent = corpo
+	sessao.taco = m
+end
+
+function Jogadores.criarCorpo(sessao: any)
+	local jogador: Player = sessao.jogador
+	local ok, erro = pcall(function()
+		jogador:LoadCharacterAsync()
+	end)
+	if Jogadores.sessoes[jogador] ~= sessao then
+		return
+	end
+	local corpo = jogador.Character
+	local hum = corpo and corpo:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not ok or not corpo or not hum then
+		warn("[Jogadores] avatar não carregou", erro)
+		task.delay(3, function()
+			if Jogadores.sessoes[jogador] == sessao then
+				Jogadores.criarCorpo(sessao)
+			end
+		end)
+		return
+	end
+	task.wait() -- espera o Roblox terminar de posicionar o avatar
+	hum.WalkSpeed = Config.VELOCIDADE
+	Jogadores.levarParaSaida(sessao)
+	atualizarTaco(sessao)
+	hum.Died:Connect(function()
+		task.wait(2)
+		if Jogadores.sessoes[jogador] == sessao and jogador.Character == corpo then
+			Jogadores.criarCorpo(sessao)
+		end
+	end)
+end
+
+function Jogadores.levarParaSaida(sessao: any)
+	local corpo = sessao.jogador.Character
+	if corpo then
+		corpo:PivotTo(CFrame.new(Config.tee(sessao.dados.bioma, sessao.vaga) + Vector3.new(0, 3.6, 7)))
+	end
+end
+
+---------------------------------------------------------------- PEDIDOS DO JOGADOR (tudo é conferido aqui)
+local acoes: { [string]: (any, any, any) -> () } = {}
+
+local function numero(v: any, min: number, max: number): number?
+	return if type(v) == "number" and v >= min and v <= max then v else nil
+end
+
+function acoes.treinar(sessao)
+	local agora = os.clock()
+	if agora < sessao.proximoTreino or agora < sessao.proximaTacada - 0.3 then
+		return
+	end
+	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
+	sessao.dados.forca += Formulas.treino(sessao.dados)
+	sessao.sujo = true
+	local corpo = sessao.jogador.Character
+	if corpo then
+		corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
+	end
+end
+
+function acoes.tacada(sessao, valor)
+	local d = sessao.dados
+	local agora = os.clock()
+	if type(valor) ~= "table" or agora < sessao.proximaTacada then
+		return
+	end
+	local graus, forca = numero(valor.graus, -Config.ANGULO, Config.ANGULO), numero(valor.forca, 0, 1)
+	if not graus or not forca then
+		return
+	end
+	local i, vaga = d.bioma, sessao.vaga
+	local queda = Formulas.queda(d, i, vaga, graus, forca)
+	local distancia = (queda - Config.tee(i, vaga)).Magnitude
+	local k, perfeito = Formulas.acerto(d, i, queda)
+	local duracao = Formulas.duracaoVoo(distancia)
+	sessao.proximaTacada = agora + duracao + 0.6
+	local corpo = sessao.jogador.Character
+	if corpo then
+		corpo:SetAttribute("TacadaN", ((corpo:GetAttribute("TacadaN") or 0) :: number) + 1)
+	end
+	local premio = if k then Formulas.premioBuraco(d, i, k) * (if perfeito then 2 else 1) else Formulas.premioErro(d, i)
+	-- quem está no mesmo bioma vê a bola voar
+	for outro, s in Jogadores.sessoes do
+		if s.dados.bioma == i then
+			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = d.bola, inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
+		end
+	end
+	task.delay(duracao, function()
+		if Jogadores.sessoes[sessao.jogador] ~= sessao then
+			return
+		end
+		d.dinheiro += premio
+		if k then
+			d.buracos += 1
+			if k == 3 and d.liberado == i then
+				d.liberado = i + 1
+				local novo = Config.biomas[i + 1]
+				Remotos.avisar(sessao.jogador, if novo then "Bioma novo liberado: " .. novo.nome .. "!" else "Você zerou todos os biomas! Agora pode RENASCER!", "novo")
+			end
+		end
+		Jogadores.enviarEstado(sessao)
+	end)
+end
+
+local function evoluir(sessao: any, campo: string, lista: { any })
+	local d = sessao.dados
+	local proximo = lista[d[campo] + 1]
+	if not proximo then
+		return
+	end
+	if d.dinheiro < proximo.preco then
+		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(proximo.preco - d.dinheiro) .. " para evoluir.", "erro")
+		return
+	end
+	d.dinheiro -= proximo.preco
+	d[campo] += 1
+	atualizarBola(sessao)
+	if campo == "taco" then
+		atualizarTaco(sessao)
+	end
+	Remotos.Efeito:FireClient(sessao.jogador, "evoluiu", Config.tee(d.bioma, sessao.vaga), { campo = campo, n = d[campo] })
+	Jogadores.enviarEstado(sessao)
+end
+function acoes.evoluirTaco(sessao)
+	evoluir(sessao, "taco", Config.tacos)
+end
+function acoes.evoluirBola(sessao)
+	evoluir(sessao, "bola", Config.bolas)
+end
+
+function acoes.melhorar(sessao, id)
+	local d = sessao.dados
+	if type(id) ~= "string" or not Config.melhorias[id] then
+		return
+	end
+	local preco = Formulas.precoMelhoria(d, id)
+	if not preco then
+		return
+	end
+	if d.dinheiro < preco then
+		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(preco - d.dinheiro) .. " para melhorar.", "erro")
+		return
+	end
+	d.dinheiro -= preco
+	d.melhorias[id] += 1
+	Jogadores.enviarEstado(sessao)
+end
+
+function acoes.viajar(sessao, i)
+	local d = sessao.dados
+	-- não troca de bioma com a bola no ar
+	if type(i) ~= "number" or not Config.biomas[i] or os.clock() < sessao.proximaTacada - 0.5 then
+		return
+	end
+	if i > d.liberado then
+		Remotos.avisar(sessao.jogador, "Acerte o buraco DOURADO de " .. Config.biomas[i - 1].nome .. " para liberar.", "erro")
+		return
+	end
+	d.bioma = i
+	Jogadores.levarParaSaida(sessao)
+	atualizarBola(sessao)
+	Jogadores.enviarEstado(sessao)
+	Remotos.avisar(sessao.jogador, Config.biomas[i].nome, "novo")
+end
+
+function acoes.saida(sessao)
+	Jogadores.levarParaSaida(sessao)
+end
+
+function acoes.renascer(sessao)
+	local d = sessao.dados
+	if not Formulas.podeRenascer(d) or os.clock() < sessao.proximaTacada then
+		return
+	end
+	local novo = Dados.novo()
+	novo.renascimentos = d.renascimentos + 1
+	novo.buracos = d.buracos
+	sessao.dados = novo
+	Jogadores.levarParaSaida(sessao)
+	atualizarBola(sessao)
+	atualizarTaco(sessao)
+	Jogadores.enviarEstado(sessao)
+	Remotos.avisar(sessao.jogador, "Você renasceu! Dinheiro e treino x" .. Formulas.bonusRenascer(novo), "novo")
+end
+Jogadores.acoes = acoes
+
+---------------------------------------------------------------- ENTRAR E SAIR
+function Jogadores.entrar(jogador: Player)
+	local placar = Instance.new("Folder")
+	placar.Name = "leaderstats"
+	for nome, classe in { ["Dinheiro"] = "StringValue", ["Força"] = "StringValue", ["Buracos"] = "IntValue" } do
+		local v: any = Instance.new(classe :: any)
+		v.Name = nome
+		v.Parent = placar
+	end
+	placar.Parent = jogador
+	local dados, seguro = Dados.carregar(jogador)
+	if jogador.Parent ~= Players then
+		return -- saiu enquanto carregava
+	end
+	local usadas = {}
+	for _, s in Jogadores.sessoes do
+		usadas[s.vaga] = true
+	end
+	local vaga = 1
+	while usadas[vaga] and vaga < Config.VAGAS do
+		vaga += 1
+	end
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0 }
+	Jogadores.sessoes[jogador] = sessao
+	atualizarBola(sessao)
+	Jogadores.enviarEstado(sessao)
+	Jogadores.criarCorpo(sessao)
+	if not seguro then
+		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")
+	end
+end
+
+function Jogadores.sair(jogador: Player)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao then
+		return
+	end
+	Jogadores.sessoes[jogador] = nil
+	if sessao.bola then
+		sessao.bola:Destroy()
+	end
+	Dados.salvar(jogador, sessao.dados, sessao.seguro)
+end
+
+-- 1x por segundo: a bola rende dinheiro sozinha
+function Jogadores.pagarRenda()
+	for _, sessao in Jogadores.sessoes do
+		sessao.dados.dinheiro += Formulas.renda(sessao.dados)
+		sessao.sujo = true
+	end
+end
+
+function Jogadores.atualizar()
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		if sessao.sujo then
+			Jogadores.enviarEstado(sessao)
+		end
+		local corpo = jogador.Character
+		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if raiz then
+			local p = raiz.Position - Config.centro(sessao.dados.bioma)
+			if p.Y < -15 or p.Y > 200 or math.abs(p.X) > Config.larguraBioma(sessao.dados.bioma) / 2 + 10 or p.Z > 75 or p.Z < -Config.biomas[sessao.dados.bioma].longe * 1.12 - 65 then
+				Jogadores.levarParaSaida(sessao)
+			end
+		end
+	end
+end
+
+return Jogadores
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="11">
+        <Properties>
+          <string name="Name">Mundos</string>
+          <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Mundos = {}
+
+local pasta: Folder
+
+local function parte(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material, forma: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = nome
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanTouch = false
+	p.CanQuery = false
+	p.Size = tamanho
+	p.CFrame = cf
+	p.Color = cor
+	p.Material = material
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if forma then
+		p.Shape = forma
+	end
+	p.Parent = pai
+	return p
+end
+
+local DEITADO = CFrame.Angles(0, 0, math.pi / 2) -- cilindros do Roblox apontam para o eixo X
+local M = Enum.Material
+
+-- bolha: esfera que pode ser achatada (copas, nuvens, pedras)
+local function bolha(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?): Part
+	local p = parte(pai, nome, tamanho, cf, cor, material or Enum.Material.SmoothPlastic)
+	local malha = Instance.new("SpecialMesh")
+	malha.MeshType = Enum.MeshType.Sphere
+	malha.Parent = p
+	return p
+end
+
+local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
+	-- Vale dos Filhotes: árvores redondas, cogumelos e flores
+	cogumelo = function(pai, cf, s, cor)
+		if s > 0.95 then
+			parte(pai, "Tronco", Vector3.new(9 * s, 1.8 * s, 1.8 * s), cf * CFrame.new(0, 4.5 * s, 0) * DEITADO, Color3.fromRGB(125, 85, 55), M.Wood, Enum.PartType.Cylinder)
+			for k = 0, 3 do
+				local a = k * 2.1
+				bolha(pai, "Copa", Vector3.new(8, 7, 8) * s, cf * CFrame.new(math.cos(a) * 2.4 * s, (10 + k) * s, math.sin(a) * 2.4 * s), Color3.fromRGB(80 + k * 14, 185 + k * 10, 70), M.Grass)
+			end
+		else
+			parte(pai, "Caule", Vector3.new(5 * s, 1.8 * s, 1.8 * s), cf * CFrame.new(0, 2.5 * s, 0) * DEITADO, Color3.fromRGB(250, 240, 220), M.SmoothPlastic, Enum.PartType.Cylinder)
+			bolha(pai, "Chapeu", Vector3.new(8, 4.4, 8) * s, cf * CFrame.new(0, 5.6 * s, 0), cor)
+			for k = 0, 4 do
+				local a = k * 1.26
+				bolha(pai, "Pinta", Vector3.new(1.4, 0.7, 1.4) * s, cf * CFrame.new(math.cos(a) * 2.3 * s, 7.1 * s, math.sin(a) * 2.3 * s), Color3.new(1, 1, 1))
+			end
+		end
+	end,
+	arvore = function(pai, cf, s, cor)
+		parte(pai, "Tronco", Vector3.new(18 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 9 * s, 0) * DEITADO, Color3.fromRGB(92, 66, 46), M.Wood, Enum.PartType.Cylinder)
+		for k = 0, 3 do
+			local d = (14 - k * 3) * s
+			bolha(pai, "Folhas", Vector3.new(d, d * 0.62, d), cf * CFrame.new(0, (11 + k * 4.4) * s, 0), cor:Lerp(Color3.new(0, 0, 0), 0.25 - k * 0.08), M.Grass)
+		end
+	end,
+	cacto = function(pai, cf, s, cor)
+		bolha(pai, "Cacto", Vector3.new(3.4, 13, 3.4) * s, cf * CFrame.new(0, 5.5 * s, 0), cor)
+		for _, l in { -1, 1 } do
+			bolha(pai, "Braco", Vector3.new(4.6, 1.9, 1.9) * s, cf * CFrame.new(l * 2.4 * s, (5 + l) * s, 0), cor)
+			bolha(pai, "Braco", Vector3.new(1.9, 5, 1.9) * s, cf * CFrame.new(l * 4 * s, (6.8 + l) * s, 0), cor)
+		end
+		bolha(pai, "Flor", Vector3.new(1.8, 1.2, 1.8) * s, cf * CFrame.new(0, 12 * s, 0), Color3.fromRGB(255, 110, 170))
+	end,
+	palmeira = function(pai, cf, s, cor)
+		for k = 0, 3 do
+			parte(pai, "Tronco", Vector3.new(4.4 * s, (2 - k * 0.2) * s, (2 - k * 0.2) * s), cf * CFrame.new(k * k * 0.35 * s, (2 + k * 3.8) * s, 0) * CFrame.Angles(0, 0, math.pi / 2 - 0.1 - k * 0.09), Color3.fromRGB(165, 120, 75):Lerp(Color3.fromRGB(125, 88, 55), k % 2), M.Wood, Enum.PartType.Cylinder)
+		end
+		for k = 0, 6 do
+			local folha = cf * CFrame.new(3.4 * s, 15.6 * s, 0) * CFrame.Angles(0, k * 0.9, 0)
+			bolha(pai, "Folha", Vector3.new(2, 0.5, 7) * s, folha * CFrame.Angles(-0.12, 0, 0) * CFrame.new(0, 0, -3 * s), cor)
+			bolha(pai, "Folha", Vector3.new(1.6, 0.4, 5) * s, folha * CFrame.Angles(-0.6, 0, 0) * CFrame.new(0, 2.2 * s, -6.6 * s), cor:Lerp(Color3.new(0, 0, 0), 0.12))
+		end
+		for k = 0, 2 do
+			bolha(pai, "Coco", Vector3.new(1.4, 1.4, 1.4) * s, cf * CFrame.new((3.4 + math.cos(k * 2.1)) * s, 14.6 * s, math.sin(k * 2.1) * s), Color3.fromRGB(110, 70, 45))
+		end
+	end,
+	doce = function(pai, cf, s, cor)
+		if s > 1 then -- pirulito
+			parte(pai, "Palito", Vector3.new(12 * s, 0.9 * s, 0.9 * s), cf * CFrame.new(0, 6 * s, 0) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+			for k = 0, 3 do
+				local t = (8.5 - k * 2.2) * s
+				parte(pai, "Pirulito", Vector3.new((1.4 + k * 0.12) * s, t, t), cf * CFrame.new(0, 14 * s, 0) * CFrame.Angles(0, math.pi / 2, 0), if k % 2 == 0 then cor else Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+			end
+		else -- cupcake
+			parte(pai, "Forminha", Vector3.new(4 * s, 6 * s, 6 * s), cf * CFrame.new(0, 2 * s, 0) * DEITADO, Color3.fromRGB(150, 220, 255), M.SmoothPlastic, Enum.PartType.Cylinder)
+			for k = 0, 2 do
+				bolha(pai, "Creme", Vector3.new(7.4 - k * 2, 3.4, 7.4 - k * 2) * s, cf * CFrame.new(0, (4.8 + k * 1.9) * s, 0), Color3.fromRGB(255, 240, 250):Lerp(cor, k * 0.15))
+			end
+			bolha(pai, "Cereja", Vector3.new(1.9, 1.9, 1.9) * s, cf * CFrame.new(0, 11 * s, 0), Color3.fromRGB(230, 30, 60))
+		end
+	end,
+	cristal = function(pai, cf, s, cor)
+		for k = 0, 3 do
+			local a = k * 1.7
+			local h = (12 - k * 2) * s
+			local c = parte(pai, "Cristal", Vector3.new(2 * s, h, 2 * s), cf * CFrame.new(math.cos(a) * k * s, h * 0.4, math.sin(a) * k * s) * CFrame.Angles(math.sin(a) * 0.12 * k, a, -math.cos(a) * 0.12 * k), cor, M.Glass)
+			c.Transparency = 0.25
+		end
+	end,
+	lava = function(pai, cf, s, cor)
+		parte(pai, "Poca", Vector3.new(0.3, 16 * s, 16 * s), cf * CFrame.new(0, 0.12, 0) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
+		for k = 0, 2 do
+			local a = k * 2.2
+			parte(pai, "Rocha", Vector3.new(4 * s, (7 + k * 3) * s, 4 * s), cf * CFrame.new(math.cos(a) * 8 * s, 2.5 * s, math.sin(a) * 8 * s) * CFrame.Angles(0.15, a, 0.12), Color3.fromRGB(45, 36, 38), M.Basalt)
+		end
+	end,
+	obelisco = function(pai, cf, s, cor)
+		parte(pai, "Obelisco", Vector3.new(3 * s, 16 * s, 3 * s), cf * CFrame.new(0, 7 * s, 0) * CFrame.Angles(0.06, 0, 0.08), Color3.fromRGB(35, 26, 60), M.Slate)
+		parte(pai, "Runa", Vector3.new(3.2 * s, 1 * s, 3.2 * s), cf * CFrame.new(0, 10 * s, 0) * CFrame.Angles(0.06, 0, 0.08), cor, M.Neon)
+		parte(pai, "Orbe", Vector3.new(2.6 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 18.5 * s, 0), cor, M.Neon, Enum.PartType.Ball)
+	end,
+}
+
+local function placa(pai: Instance, texto: string, cf: CFrame, cor: Color3, distancia: number?)
+	local p = parte(pai, "Placa", Vector3.new(1, 1, 1), cf, cor, M.SmoothPlastic)
+	p.Transparency = 1
+	local g = Instance.new("BillboardGui")
+	g.Size = UDim2.fromScale(26, 5)
+	g.MaxDistance = distancia or 400
+	g.LightInfluence = 0
+	g.Parent = p
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = texto
+	t.TextColor3 = cor
+	t.TextStrokeTransparency = 0.2
+	t.TextScaled = true
+	t.Font = Enum.Font.FredokaOne
+	t.Parent = g
+end
+
+local function parede(pai: Instance, tamanho: Vector3, pos: Vector3)
+	local p = parte(pai, "Limite", tamanho, CFrame.new(pos), Color3.new(), M.SmoothPlastic)
+	p.Transparency = 1
+	p.CanCollide = true
+end
+
+local function construirBioma(i: number)
+	local info = Config.biomas[i]
+	local centro = Config.centro(i)
+	local larg, longe = Config.larguraBioma(i), info.longe
+	local sorte = Random.new(500 + i)
+	local m = Instance.new("Model")
+	m.Name = "Bioma" .. i
+	local comp = longe * 1.12 + 110 -- campo inteiro, com o espaço atrás da saída
+	local meioZ = 60 - comp / 2
+
+	local chao = parte(m, "Chao", Vector3.new(larg + 160, 20, comp + 160), CFrame.new(centro + Vector3.new(0, -10, meioZ)), info.chao, info.material)
+	chao.CanCollide, chao.CanQuery = true, true
+	for _, l in { -1, 1 } do
+		parede(m, Vector3.new(4, 200, comp), centro + Vector3.new(l * larg / 2, 90, meioZ))
+		parede(m, Vector3.new(larg, 200, 4), centro + Vector3.new(0, 90, meioZ + l * comp / 2))
+	end
+	-- faixas de grama cortada, com a distância escrita
+	local passo = longe / 13
+	for k = 0, 13 do
+		if k % 2 == 0 then
+			parte(m, "Faixa", Vector3.new(larg, 0.1, passo), CFrame.new(centro + Vector3.new(0, 0.02, -k * passo - passo / 2)), info.chao2, info.material)
+		end
+	end
+	for k = 1, 4 do
+		local z = longe * k / 4
+		for _, l in { -1, 1 } do
+			placa(m, math.floor(z) .. " m", CFrame.new(centro + Vector3.new(l * larg * 0.42 * (0.45 + k * 0.13), 5 + k * 2, -z)), Color3.new(1, 1, 1), 1000)
+		end
+	end
+	-- morros em volta
+	for k = 0, 33 do
+		local a = k / 34 * math.pi * 2
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local t = 1 / math.max(math.abs(dir.X) / (larg / 2 + 34), math.abs(dir.Z) / (comp / 2 + 34))
+		local h = sorte:NextNumber(40, 90)
+		bolha(m, "Morro", Vector3.new(sorte:NextNumber(70, 120), h, sorte:NextNumber(70, 120)), CFrame.new(centro + dir * t + Vector3.new(0, 0, meioZ)) * CFrame.Angles(0, a, 0), info.chao:Lerp(Color3.new(0, 0, 0), sorte:NextNumber(0.08, 0.3)), info.material)
+	end
+	-- enfeites, longe dos buracos e do meio do campo
+	local feitos = 0
+	for _ = 1, 500 do
+		if feitos >= 42 then
+			break
+		end
+		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 8, larg / 2 - 8), 0, sorte:NextNumber(meioZ - comp / 2 + 8, 40))
+		local livre = math.abs(p.X) > 34 + math.max(0, -p.Z) * 0.2
+		for _, b in info.buracos do
+			livre = livre and (b.pos - p).Magnitude > b.raio * 1.8 + 8
+		end
+		if livre then
+			feitos += 1
+			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.3) * (1 + longe / 700), info.enfeiteCor)
+		end
+	end
+	for k = 1, 9 do
+		local p = centro + Vector3.new(sorte:NextNumber(-larg / 2, larg / 2), sorte:NextNumber(100, 140) + longe * 0.25, -k * comp / 9 + 50)
+		for q = -1, 1 do
+			bolha(m, "Nuvem", Vector3.new(38 - math.abs(q) * 10, 14 - math.abs(q) * 3, 24), CFrame.new(p + Vector3.new(q * 16, -math.abs(q) * 2, 0)), Color3.new(1, 1, 1):Lerp(info.ceu, 0.2)).CastShadow = false
+		end
+	end
+	-- buracos: green, copo, bandeira e facho de luz
+	for k, b in info.buracos do
+		local p = centro + b.pos
+		local cor = if b.dourado then Color3.fromRGB(255, 200, 40) else ({ Color3.fromRGB(70, 170, 255), Color3.fromRGB(255, 80, 90) })[k]
+		local t = 1 + longe / 260
+		parte(m, "Green", Vector3.new(0.12, b.raio * 3.2, b.raio * 3.2), CFrame.new(p + Vector3.new(0, 0.08, 0)) * DEITADO, info.chao:Lerp(Color3.fromRGB(120, 235, 100), 0.6), M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(m, "Borda", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.24, 0)) * DEITADO, Color3.fromRGB(15, 15, 20), M.SmoothPlastic, Enum.PartType.Cylinder)
+		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+		local bandeira = Instance.new("WedgePart")
+		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
+		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), cor
+		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
+		bandeira.Parent = m
+		local facho = parte(m, "Facho", Vector3.new(130, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 65, 0)) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
+		facho.Transparency = 0.75
+		facho.CastShadow = false
+		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), cor, 1200)
+	end
+	-- saída: um tapete para cada jogador
+	parte(m, "Saida", Vector3.new(Config.VAGAS * 7 + 8, 0.3, 18), CFrame.new(centro + Vector3.new(0, 0.12, 2)), Color3.fromRGB(245, 245, 250), M.SmoothPlastic)
+	for v = 1, Config.VAGAS do
+		parte(m, "Tapete", Vector3.new(6, 0.2, 15), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.24, 2)), if v % 2 == 0 then Color3.fromRGB(70, 185, 90) else Color3.fromRGB(90, 205, 105), M.Grass)
+		parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.6, 0)) * DEITADO, Color3.fromRGB(255, 110, 60), M.SmoothPlastic, Enum.PartType.Cylinder)
+	end
+	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 26, 34)), Color3.new(1, 1, 1))
+	m.Parent = pasta
+end
+
+function Mundos.construir()
+	pasta = Instance.new("Folder")
+	pasta.Name = "Biomas"
+	for i = 1, #Config.biomas do
+		construirBioma(i)
+	end
+	pasta.Parent = workspace
+	local chaoPadrao = workspace:FindFirstChild("Baseplate")
+	if chaoPadrao then
+		chaoPadrao:Destroy()
+	end
+end
+
+return Mundos
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="12">
+        <Properties>
+          <string name="Name">Principal</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[-- PRINCIPAL: liga tudo na ordem certa.
+local Players = game:GetService("Players")
+
+Players.CharacterAutoLoads = false
+
+local Remotos = require(script.Parent.Remotos)
+local Mundos = require(script.Parent.Mundos)
+local Jogadores = require(script.Parent.Jogadores)
+local Dados = require(script.Parent.Dados)
+
+Mundos.construir()
+
+Players.PlayerAdded:Connect(Jogadores.entrar)
+for _, jogador in Players:GetPlayers() do
+	task.spawn(Jogadores.entrar, jogador)
+end
+Players.PlayerRemoving:Connect(function(jogador)
+	Jogadores.sair(jogador)
+end)
+
+Remotos.Acao.OnServerEvent:Connect(function(jogador, nome, valor)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao or type(nome) ~= "string" then
+		return
+	end
+	-- limite de pedidos por segundo contra trapaças
+	sessao.pedidos += 1
+	if sessao.pedidos > 40 then
+		return
+	end
+	if nome == "pronto" then
+		Jogadores.enviarEstado(sessao)
+		return
+	end
+	local acao = Jogadores.acoes[nome]
+	if acao then
+		acao(sessao, valor)
+	end
+end)
+
+-- um erro em um ciclo nunca deve parar o jogo inteiro
+local function repetir(intervalo: number, funcao: (number) -> ())
+	task.spawn(function()
+		while true do
+			local dt = task.wait(intervalo)
+			local ok, erro = pcall(funcao, dt)
+			if not ok then
+				warn("[Jogo]", erro)
+			end
+		end
+	end)
+end
+repetir(0.2, Jogadores.atualizar)
+repetir(1, function()
+	Jogadores.pagarRenda()
+	for _, sessao in Jogadores.sessoes do
+		sessao.pedidos = 0
+	end
+end)
+repetir(90, function()
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		task.spawn(Dados.salvar, jogador, sessao.dados, sessao.seguro)
+	end
+end)
+
+game:BindToClose(function()
+	local faltam = 0
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		faltam += 1
+		task.spawn(function()
+			Dados.salvar(jogador, sessao.dados, sessao.seguro)
+			faltam -= 1
+		end)
+	end
+	local limite = os.clock() + 25
+	while faltam > 0 and os.clock() < limite do
+		task.wait(0.1)
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="13">
+        <Properties>
+          <string name="Name">Remotos</string>
+          <string name="Source"><![CDATA[-- Canais de comunicação servidor <-> cliente
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local pasta = Instance.new("Folder")
+pasta.Name = "Remotos"
+local function evento(nome: string): RemoteEvent
+	local r = Instance.new("RemoteEvent")
+	r.Name = nome
+	r.Parent = pasta
+	return r
+end
+
+local Remotos = {
+	Estado = evento("Estado"), -- servidor -> cliente: progresso do jogador
+	Aviso = evento("Aviso"), -- servidor -> cliente: mensagem na tela
+	Efeito = evento("Efeito"), -- servidor -> cliente: efeitos visuais
+	Acao = evento("Acao"), -- cliente -> servidor: pedidos do jogador
+}
+pasta.Parent = ReplicatedStorage
+
+function Remotos.avisar(jogador: Player, texto: string, tipo: string?)
+	Remotos.Aviso:FireClient(jogador, texto, tipo or "info")
+end
+return Remotos
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="14">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="15">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="16">
+        <Properties>
+          <string name="Name">Cliente</string>
+        </Properties>
+        <Item class="ModuleScript" referent="17">
+          <Properties>
+            <string name="Name">Ambiente</string>
+            <string name="Source"><![CDATA[-- AMBIENTE: céu, luz e neblina de cada mundo.
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Ambiente = {}
+
+local atmosfera: Atmosphere
+
+function Ambiente.iniciar()
+	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosfera.Parent = Lighting
+	local brilho = Instance.new("BloomEffect")
+	brilho.Intensity = 0.5
+	brilho.Size = 20
+	brilho.Threshold = 1.4
+	brilho.Parent = Lighting
+end
+
+function Ambiente.mudar(zona: any)
+	local cor, hora, neblina = Color3.fromRGB(190, 150, 200), 18, 0.25
+	local mundo = Config.biomas[zona]
+	if mundo then
+		cor, hora, neblina = mundo.ceu, mundo.hora, mundo.neblina
+	end
+	Lighting.ClockTime = hora
+	local ambiente = Color3.fromRGB(95, 95, 105):Lerp(cor, 0.35)
+	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = cor, Decay = cor:Lerp(Color3.new(0, 0, 0), 0.4), Density = neblina, Haze = 1.5 }):Play()
+end
+
+return Ambiente
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="18">
+          <Properties>
+            <string name="Name">Balanco</string>
+            <string name="Source"><![CDATA[-- BALANÇO: movimento dos braços na tacada e no treino, por cima da animação normal do avatar.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Balanco = {}
+
+local corpos: { [Model]: any } = {}
+
+local function acompanhar(corpo: Model)
+	local c = { quando = -9, duracao = 1, juntas = {} :: { [string]: Motor6D } }
+	corpos[corpo] = c
+	local function guardar(d: Instance)
+		if d:IsA("Motor6D") then
+			c.juntas[d.Name] = d
+		end
+	end
+	for _, d in corpo:GetDescendants() do
+		guardar(d)
+	end
+	corpo.DescendantAdded:Connect(guardar)
+	corpo:GetAttributeChangedSignal("TacadaN"):Connect(function()
+		c.quando, c.duracao = os.clock(), 0.75
+	end)
+	corpo:GetAttributeChangedSignal("TreinoN"):Connect(function()
+		c.quando, c.duracao = os.clock(), 0.32
+	end)
+end
+
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+function Balanco.iniciar()
+	local function jogador(j: Player)
+		j.CharacterAdded:Connect(acompanhar)
+		if j.Character then
+			acompanhar(j.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(jogador)
+	for _, j in Players:GetPlayers() do
+		jogador(j)
+	end
+	RunService.PreSimulation:Connect(function()
+		for corpo, c in corpos do
+			if not corpo.Parent then
+				corpos[corpo] = nil
+				continue
+			end
+			local t = (os.clock() - c.quando) / c.duracao
+			if t >= 1 then
+				continue
+			end
+			-- sobe para trás até 25%, desce forte até 45% e termina na frente
+			local sobe, desce, volta = suave(t / 0.25), suave((t - 0.25) / 0.2), suave((t - 0.7) / 0.3)
+			local giro = (sobe * 1 - desce * 1.9) * (1 - volta)
+			local braco = (sobe * 2.3 - desce * 1.7) * (1 - volta)
+			local j = c.juntas
+			for nome, cf in {
+				RightShoulder = CFrame.Angles(braco, 0, -0.25), LeftShoulder = CFrame.Angles(braco * 0.9, 0, 0.45),
+				Waist = CFrame.Angles(0, -giro * 0.7, 0),
+				["Right Shoulder"] = CFrame.Angles(0, 0, braco), ["Left Shoulder"] = CFrame.Angles(0, 0, -braco * 0.9),
+			} do
+				if j[nome] then
+					j[nome].Transform = cf
+				end
+			end
+		end
+	end)
+end
+
+return Balanco
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="19">
+          <Properties>
+            <string name="Name">Golfe</string>
+            <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado")
+local Config = require(Compartilhado:WaitForChild("Config"))
+local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Golfe = {}
+
+Golfe.fase = "livre" -- livre, mira, forca, voando
+Golfe.valor = 0
+Golfe.aoTerminar = nil :: any -- (dados do voo)
+local enviar: (string, any?) -> ()
+local eu = Players.LocalPlayer
+local estado: any
+local inicio, graus = 0, 0
+local pasta = Instance.new("Folder")
+pasta.Name = "Efeitos"
+pasta.Parent = workspace
+
+local DEITADO = CFrame.Angles(0, 0, math.pi / 2)
+local SONS = { tacada = { "rbxasset://sounds/swordslash.wav", 0.6 }, buraco = { "rbxasset://sounds/victory.wav", 0.7 }, erro = { "rbxasset://sounds/collide.wav", 0.4 }, treino = { "rbxasset://sounds/swordlunge.wav", 0.15 }, trava = { "rbxasset://sounds/electronicpingshort.wav", 0.4 } }
+function Golfe.som(nome: string)
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume = SONS[nome][1], SONS[nome][2]
+	s.PlaybackSpeed = 0.95 + math.random() * 0.1
+	s.Parent = pasta
+	s:Play()
+	Debris:AddItem(s, 4)
+end
+
+local function peca(tam: Vector3, cf: CFrame, cor: Color3, forma: Enum.PartType, transparencia: number): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Material = Enum.Material.Neon
+	p.Size, p.CFrame, p.Color, p.Shape, p.Transparency = tam, cf, cor, forma, transparencia
+	p.Parent = pasta
+	return p
+end
+
+-- marcas no chão que só aparecem mirando
+local linha: { Part } = {}
+local alvo: Part
+local aneis: { Part } = {}
+local function esconder()
+	for _, p in linha do
+		p.Transparency = 1
+	end
+	for _, p in aneis do
+		p.Transparency = 1
+	end
+	alvo.Transparency = 1
+end
+
+local function camera(cf: CFrame, dt: number)
+	local c = workspace.CurrentCamera
+	c.CameraType = Enum.CameraType.Scriptable
+	c.CFrame = c.CFrame:Lerp(cf, 1 - math.exp(-7 * dt))
+end
+local function devolverCamera()
+	local c = workspace.CurrentCamera
+	c.CameraType = Enum.CameraType.Custom
+	local corpo = eu.Character
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if hum then
+		c.CameraSubject = hum
+	end
+end
+
+function Golfe.comecar(e: any)
+	local corpo = eu.Character
+	if Golfe.fase ~= "livre" or not corpo or not corpo:FindFirstChild("HumanoidRootPart") then
+		return
+	end
+	estado = table.clone(e)
+	Golfe.fase, Golfe.valor, inicio = "mira", 0, os.clock()
+	for k, b in Config.biomas[estado.bioma].buracos do
+		local r = Formulas.raioAlvo(estado, estado.bioma, k)
+		aneis[k].Size = Vector3.new(0.14, r * 2, r * 2)
+		aneis[k].CFrame = CFrame.new(Config.centro(estado.bioma) + b.pos + Vector3.new(0, 0.16, 0)) * DEITADO
+		aneis[k].Transparency = 0.6
+	end
+end
+
+function Golfe.travar()
+	-- ignora o mesmo toque que abriu a mira
+	if os.clock() - inicio < 0.2 then
+		return
+	end
+	if Golfe.fase == "mira" then
+		graus = Golfe.valor
+		Golfe.fase, Golfe.valor, inicio = "forca", 0, os.clock()
+		Golfe.som("trava")
+	elseif Golfe.fase == "forca" then
+		Golfe.fase, inicio = "voando", os.clock()
+		Golfe.som("trava")
+		enviar("tacada", { graus = graus, forca = Golfe.valor })
+	end
+end
+
+function Golfe.cancelar()
+	if Golfe.fase == "mira" or Golfe.fase == "forca" then
+		Golfe.fase = "livre"
+		esconder()
+		devolverCamera()
+	end
+end
+
+-- vai e volta entre 0 e 1
+local function vaivem(tempo: number, duracao: number): number
+	local t = (tempo / duracao) % 2
+	return if t > 1 then 2 - t else t
+end
+
+local function mirando(dt: number)
+	local i, vaga = estado.bioma, estado.vaga
+	local tee = Config.tee(i, vaga)
+	local corpo = eu.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not corpo or not raiz then
+		Golfe.cancelar()
+		return
+	end
+	local tempo = os.clock() - inicio
+	if Golfe.fase == "mira" then
+		Golfe.valor = (vaivem(tempo + Config.TEMPO_MIRA / 2, Config.TEMPO_MIRA) * 2 - 1) * Config.ANGULO
+	else
+		Golfe.valor = vaivem(tempo, Config.TEMPO_FORCA)
+	end
+	local g = if Golfe.fase == "mira" then Golfe.valor else graus
+	local dir = Formulas.direcao(i, vaga, g)
+	local alcance = Formulas.alcanceNoBioma(estado, i)
+	-- o jogador fica ao lado da bola, de frente para o campo
+	local lado = dir:Cross(Vector3.yAxis)
+	local pe = tee - lado * 2.4 + dir * -1.4
+	raiz.AssemblyLinearVelocity = Vector3.zero
+	raiz.CFrame = CFrame.lookAt(Vector3.new(pe.X, raiz.Position.Y, pe.Z), Vector3.new(pe.X, raiz.Position.Y, pe.Z) + dir)
+	-- linha de bolinhas até o alcance máximo
+	for k, p in linha do
+		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.5, 0))
+		p.Size = Vector3.one * (0.7 + alcance * k / #linha * 0.012)
+		p.Transparency = 0.15
+	end
+	local queda = Formulas.queda(estado, i, vaga, g, if Golfe.fase == "mira" then 1 else Golfe.valor)
+	local r = 2 + (queda - tee).Magnitude * 0.018
+	alvo.Size = Vector3.new(0.3, r * 2, r * 2)
+	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
+	alvo.Transparency = 0.1
+	alvo.Color = if Formulas.acerto(estado, i, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
+	-- câmera alta, atrás do jogador, enquadrando o campo
+	local centro = Formulas.direcao(i, vaga, g * 0.35)
+	local h = 9 + alcance * 0.2
+	camera(CFrame.lookAt(tee - centro * (15 + alcance * 0.1) + Vector3.new(0, h, 0), tee + centro * alcance * 0.55), dt)
+end
+
+local function festa(pos: Vector3, cor: Color3, tam: number)
+	for k = 1, 26 do
+		local t = tam * (0.2 + math.random() * 0.25)
+		local p = peca(Vector3.one * t, CFrame.new(pos), if k % 3 == 0 then Color3.new(1, 1, 1) else cor, Enum.PartType.Ball, 0)
+		local a = math.random() * math.pi * 2
+		TweenService:Create(p, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = pos + Vector3.new(math.cos(a), 1 + math.random() * 1.6, math.sin(a)) * tam * 3.4, Transparency = 1 }):Play()
+		Debris:AddItem(p, 1)
+	end
+	local anel = peca(Vector3.new(0.4, 1, 1), CFrame.new(pos + Vector3.new(0, 0.5, 0)) * DEITADO, cor, Enum.PartType.Cylinder, 0.3)
+	TweenService:Create(anel, TweenInfo.new(0.7), { Size = Vector3.new(0.4, tam * 7, tam * 7), Transparency = 1 }):Play()
+	Debris:AddItem(anel, 0.8)
+end
+Golfe.festa = festa
+
+local function esconderBola(dono: number, sumir: boolean)
+	local bolas = workspace:FindFirstChild("Bolas")
+	for _, m in if bolas then bolas:GetChildren() else {} do
+		if m:GetAttribute("Dono") == dono then
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.LocalTransparencyModifier = if sumir then 1 else 0
+				end
+			end
+		end
+	end
+end
+
+-- Voo da bola (de qualquer jogador do bioma)
+function Golfe.voar(queda: Vector3, d: any)
+	local minha = d.dono == eu.UserId
+	if minha then
+		esconder()
+		Golfe.fase = "voando"
+	end
+	local info = Config.bolas[d.bola]
+	local ate = queda
+	if d.buraco > 0 then
+		ate = Config.centro(d.bioma) + Config.biomas[d.bioma].buracos[d.buraco].pos
+	end
+	local balanco = 0.28 -- tempo do taco descer até a bola
+	task.spawn(function()
+		task.wait(balanco)
+		Golfe.som("tacada")
+		esconderBola(d.dono, true)
+		local m = Modelos.bola(d.bola)
+		local origem = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
+		local dist = (queda - d.inicio).Magnitude
+		local altura = 6 + dist * 0.24
+		m:PivotTo(CFrame.new(origem))
+		m.Parent = pasta
+		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+		a0.Position, a1.Position = Vector3.new(0, info.raio * 0.6, 0), Vector3.new(0, -info.raio * 0.6, 0)
+		a0.Parent, a1.Parent = m.PrimaryPart, m.PrimaryPart
+		local rastro = Instance.new("Trail")
+		rastro.Attachment0, rastro.Attachment1, rastro.Lifetime, rastro.LightEmission = a0, a1, 0.7, 0.6
+		rastro.Color = ColorSequence.new(info.detalhe)
+		rastro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+		rastro.Parent = m.PrimaryPart
+		local total = d.duracao - balanco
+		local noAr = total * 0.8
+		local dir = (queda - d.inicio).Unit
+		local t = 0
+		while t < total do
+			local dt = RunService.RenderStepped:Wait()
+			t += dt
+			local pos: Vector3
+			if t < noAr then
+				local f = t / noAr
+				pos = origem:Lerp(queda + Vector3.new(0, info.raio, 0), f) + Vector3.new(0, 4 * altura * f * (1 - f), 0)
+			else -- quica e rola até parar ou cair no buraco
+				local f = math.min(1, (t - noAr) / (total - noAr))
+				local fim = if d.buraco > 0 then ate else queda + dir * math.min(8, dist * 0.04)
+				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
+			end
+			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
+			if minha then
+				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
+			end
+		end
+		if d.buraco > 0 then
+			local dourado = d.buraco == 3
+			festa(ate + Vector3.new(0, 1, 0), if dourado then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(100, 255, 110), 3 + dist * 0.02)
+			TweenService:Create(m.PrimaryPart :: BasePart, TweenInfo.new(0.25), { Position = ate - Vector3.new(0, 3, 0) }):Play()
+			m:Destroy()
+		end
+		if minha then
+			Golfe.som(if d.buraco > 0 then "buraco" else "erro")
+			if Golfe.aoTerminar then
+				Golfe.aoTerminar(d)
+			end
+			task.wait(if d.buraco > 0 then 0.9 else 0.45)
+		end
+		m:Destroy()
+		esconderBola(d.dono, false)
+		if minha then
+			Golfe.fase = "livre"
+			devolverCamera()
+		end
+	end)
+end
+
+function Golfe.iniciar(funcaoEnviar: (string, any?) -> ())
+	enviar = funcaoEnviar
+	for k = 1, 16 do
+		linha[k] = peca(Vector3.one, CFrame.new(), Color3.fromRGB(255, 255, 255), Enum.PartType.Ball, 1)
+	end
+	for k = 1, 3 do
+		aneis[k] = peca(Vector3.one, CFrame.new(), if k == 3 then Color3.fromRGB(255, 200, 40) else Color3.fromRGB(110, 255, 120), Enum.PartType.Cylinder, 1)
+	end
+	alvo = peca(Vector3.one, CFrame.new(), Color3.new(1, 1, 1), Enum.PartType.Cylinder, 1)
+	RunService.RenderStepped:Connect(function(dt)
+		if Golfe.fase == "mira" or Golfe.fase == "forca" then
+			mirando(dt)
+		elseif Golfe.fase == "voando" and os.clock() - inicio > 6 then
+			-- o servidor não respondeu: nunca deixa o jogador preso
+			Golfe.fase = "livre"
+			esconder()
+			devolverCamera()
+		end
+	end)
+	eu.CharacterAdded:Connect(function()
+		Golfe.cancelar()
+		devolverCamera()
+	end)
+end
+
+return Golfe
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="20">
+          <Properties>
+            <string name="Name">Interface</string>
+            <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
+local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
+local Config = require(Compartilhado:WaitForChild("Config"))
+local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Interface = {}
+
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+local FUNDO, FUNDO2 = rgb(30, 70, 60), rgb(48, 100, 84)
+local CLARO, FRACO = rgb(255, 255, 255), rgb(185, 225, 205)
+local VERDE, AZUL, ROXO, LARANJA = rgb(70, 205, 90), rgb(55, 150, 240), rgb(150, 90, 240), rgb(250, 135, 40)
+local OURO, VERMELHO, CINZA = rgb(255, 205, 55), rgb(240, 75, 80), rgb(100, 118, 112)
+local ESQ = Enum.TextXAlignment.Left
+
+local tela: ScreenGui
+local estado: any
+local enviar: (string, any?) -> ()
+local ui: any = {}
+local painelAberto: Frame?
+local girando: { any } = {}
+local autoTreino = false
+
+local function novo(classe: string, pai: Instance?, props: any): any
+	local i: any = Instance.new(classe :: any)
+	for k, v in props do
+		i[k] = v
+	end
+	if i:IsA("GuiObject") and props.BorderSizePixel == nil then
+		i.BorderSizePixel = 0
+	end
+	i.Parent = pai
+	return i
+end
+
+local function quadro(pai: Instance, pos: UDim2, tam: UDim2, cor: Color3, raio: number?): Frame
+	local f = novo("Frame", pai, { Position = pos, Size = tam, BackgroundColor3 = cor })
+	novo("UICorner", f, { CornerRadius = UDim.new(0, raio or 12) })
+	return f
+end
+
+local function rotulo(pai: Instance, texto: string, pos: UDim2, tam: UDim2, tamanho: number, cor: Color3?, alinhar: Enum.TextXAlignment?): TextLabel
+	return novo("TextLabel", pai, {
+		Text = texto, Position = pos, Size = tam, TextSize = tamanho, TextColor3 = cor or CLARO, BackgroundTransparency = 1,
+		Font = Enum.Font.FredokaOne, TextXAlignment = alinhar or Enum.TextXAlignment.Center, TextWrapped = true,
+	})
+end
+
+local function contorno(pai: Instance, cor: Color3, grossura: number): UIStroke
+	return novo("UIStroke", pai, { Color = cor, Thickness = grossura, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+
+local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: Color3, tamanho: number, aoClicar: () -> ()): TextButton
+	local b = novo("TextButton", pai, {
+		Text = texto, Position = pos, Size = tam, BackgroundColor3 = cor, TextSize = tamanho, TextColor3 = CLARO,
+		Font = Enum.Font.FredokaOne, AutoButtonColor = true, TextWrapped = true,
+	})
+	novo("UICorner", b, { CornerRadius = UDim.new(0, 12) })
+	contorno(b, rgb(20, 22, 45), 2.5)
+	b.Activated:Connect(aoClicar)
+	return b
+end
+
+local function abrir(painel: Frame?)
+	if painelAberto then
+		painelAberto.Visible = false
+	end
+	painelAberto = if painel ~= painelAberto then painel else nil
+	if painelAberto then
+		painelAberto.Visible = true
+	end
+end
+
+local function criarPainel(titulo: string, largura: number, altura: number, cor: Color3): (Frame, ScrollingFrame)
+	local p = quadro(ui.escala, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(largura, altura), FUNDO, 20)
+	p.AnchorPoint = Vector2.new(0.5, 0.5)
+	p.Visible = false
+	p.Active = true
+	p.ZIndex = 5
+	contorno(p, cor, 4)
+	rotulo(p, titulo, UDim2.fromOffset(20, 10), UDim2.new(1, -90, 0, 36), 28, nil, ESQ)
+	botao(p, "X", UDim2.new(1, -52, 0, 10), UDim2.fromOffset(40, 36), VERMELHO, 22, function()
+		abrir(nil)
+	end)
+	local rolagem = novo("ScrollingFrame", p, {
+		Position = UDim2.fromOffset(14, 56), Size = UDim2.new(1, -28, 1, -68), BackgroundTransparency = 1,
+		ScrollBarThickness = 8, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	})
+	return p, rolagem
+end
+
+-- Modelo 3D girando dentro da tela
+local function vitrine(pai: Instance, pos: UDim2, tam: UDim2): ViewportFrame
+	return novo("ViewportFrame", pai, { Position = pos, Size = tam, BackgroundTransparency = 1, Ambient = rgb(165, 165, 180), LightColor = CLARO, LightDirection = Vector3.new(-0.4, -1, 0.7) })
+end
+local function mostrar(v: ViewportFrame, campo: string, n: number)
+	for _, f in v:GetChildren() do
+		f:Destroy()
+	end
+	local m = if campo == "taco" then Modelos.taco(n) else Modelos.bola(n)
+	m.Parent = v
+	local camera = novo("Camera", v, { FieldOfView = 34 })
+	if campo == "taco" then
+		-- mostra a cabeça do taco de perto
+		local s = 0.9 + n * 0.055
+		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, -1, -3.4) * s, Vector3.new(0, -2.7, -0.3) * s)
+	else
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.4, -5.6 - n * 0.12) * Config.bolas[n].raio, Vector3.zero)
+	end
+	v.CurrentCamera = camera
+	for i = #girando, 1, -1 do
+		if girando[i].v == v then
+			table.remove(girando, i)
+		end
+	end
+	if campo == "bola" then
+		table.insert(girando, { v = v, m = m })
+	end
+end
+
+---------------------------------------------------------------- CARTÕES DE EVOLUÇÃO (direita)
+local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: string)
+	local f = quadro(ui.escala, UDim2.new(1, -14, 0, y), UDim2.fromOffset(236, 186), FUNDO, 18)
+	f.AnchorPoint = Vector2.new(1, 0)
+	f.BackgroundTransparency = 0.1
+	contorno(f, OURO, 3)
+	local c: any = { campo = campo, quadro = f }
+	rotulo(f, titulo, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 18), 14, OURO)
+	c.atual = vitrine(f, UDim2.fromOffset(6, 22), UDim2.fromOffset(98, 84))
+	c.seta = rotulo(f, ">", UDim2.fromOffset(104, 44), UDim2.fromOffset(28, 34), 30, OURO)
+	c.proximo = vitrine(f, UDim2.fromOffset(132, 22), UDim2.fromOffset(98, 84))
+	c.nome = rotulo(f, "", UDim2.fromOffset(6, 104), UDim2.new(1, -12, 0, 18), 15)
+	c.bonus = rotulo(f, "", UDim2.fromOffset(6, 121), UDim2.new(1, -12, 0, 17), 13, FRACO)
+	c.botao = botao(f, "", UDim2.new(0, 10, 1, -45), UDim2.new(1, -20, 0, 37), VERDE, 17, function()
+		enviar(acao)
+	end)
+	ui["evo_" .. campo] = c
+end
+
+local function atualizarEvoluir(campo: string, lista: { any })
+	local c = ui["evo_" .. campo]
+	local n = estado[campo]
+	local atual, prox = lista[n], lista[n + 1]
+	if c.n ~= n then
+		c.n = n
+		mostrar(c.atual, campo, n)
+		c.seta.Visible = prox ~= nil
+		if prox then
+			mostrar(c.proximo, campo, n + 1)
+		else
+			for _, f in c.proximo:GetChildren() do
+				f:Destroy()
+			end
+		end
+	end
+	if prox then
+		c.nome.Text = prox.nome
+		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder .. "   Treino +" .. prox.treino else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
+		c.botao.Text = "EVOLUIR  $" .. Formulas.curto(prox.preco)
+		c.botao.BackgroundColor3 = if estado.dinheiro >= prox.preco then VERDE else CINZA
+	else
+		c.nome.Text, c.bonus.Text = atual.nome, "Forma máxima!"
+		c.botao.Text, c.botao.BackgroundColor3 = "MÁXIMO", CINZA
+	end
+end
+
+---------------------------------------------------------------- PAINÉIS
+local linhasMelhorias: { [string]: any }, linhasBiomas: { any } = {}, {}
+local function montarPaineis()
+	local lista
+	ui.painelMelhorias, lista = criarPainel("Melhorias", 560, 330, LARANJA)
+	for i, id in Config.ordemMelhorias do
+		local m = Config.melhorias[id]
+		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		local nome = rotulo(f, "", UDim2.fromOffset(16, 10), UDim2.new(1, -190, 0, 28), 21, nil, ESQ)
+		rotulo(f, m.texto, UDim2.fromOffset(16, 40), UDim2.new(1, -190, 0, 24), 14, FRACO, ESQ)
+		local b = botao(f, "", UDim2.new(1, -158, 0, 16), UDim2.fromOffset(144, 44), VERDE, 18, function()
+			enviar("melhorar", id)
+		end)
+		linhasMelhorias[id] = { nome = nome, botao = b }
+	end
+	ui.painelBiomas, lista = criarPainel("Biomas", 640, 540, VERDE)
+	for i, b in Config.biomas do
+		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 74), UDim2.new(1, -14, 0, 66), FUNDO2, 14)
+		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), b.chao:Lerp(b.enfeiteCor, 0.3), 25)
+		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
+		rotulo(f, b.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, ESQ)
+		rotulo(f, "Buraco dourado a " .. b.longe .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
+		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 14), UDim2.fromOffset(138, 38), VERDE, 16, function()
+			enviar("viajar", i)
+			if estado and i <= estado.liberado then
+				abrir(nil)
+			end
+		end)
+	end
+	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
+	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
+	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
+		enviar("renascer")
+		abrir(nil)
+	end)
+end
+
+---------------------------------------------------------------- AVISOS
+local CORES_AVISO = { novo = OURO, erro = rgb(255, 135, 125), buraco = rgb(130, 255, 120) }
+local avisos: { TextLabel } = {}
+function Interface.avisar(texto: string, tipo: string)
+	local t = rotulo(ui.avisos, texto, UDim2.new(), UDim2.new(1, 0, 0, 30), 23, CORES_AVISO[tipo] or CLARO)
+	t.TextStrokeTransparency = 0.1
+	t.LayoutOrder = math.floor(os.clock() * 100)
+	table.insert(avisos, t)
+	if #avisos > 3 then
+		table.remove(avisos, 1):Destroy()
+	end
+	task.delay(3.5, function()
+		if t.Parent then
+			local i = table.find(avisos, t)
+			if i then
+				table.remove(avisos, i)
+			end
+			t:Destroy()
+		end
+	end)
+end
+
+-- letreiro grande no meio da tela: resultado da tacada e evoluções
+function Interface.letreiro(texto: string, menor: string, corTexto: Color3)
+	ui.grande.Text, ui.grande.TextColor3, ui.pequeno.Text = texto, corTexto, menor
+	for _, t in { ui.grande, ui.pequeno } do
+		t.TextTransparency, t.TextStrokeTransparency = 0, 0
+	end
+	ui.letreiroN = (ui.letreiroN or 0) + 1
+	local n = ui.letreiroN
+	task.delay(1.4, function()
+		if ui.letreiroN == n then
+			for _, t in { ui.grande, ui.pequeno } do
+				TweenService:Create(t, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+			end
+		end
+	end)
+end
+
+function Interface.evoluiu(d: any)
+	local info = (if d.campo == "taco" then Config.tacos else Config.bolas)[d.n]
+	Interface.letreiro("EVOLUIU!", info.nome, OURO)
+end
+
+---------------------------------------------------------------- ESTADO
+local function dica(): string
+	local b = Config.biomas[estado.bioma]
+	if Formulas.podeRenascer(estado) then
+		return "Abra RENASCER e fique o dobro mais forte!"
+	elseif estado.liberado > estado.bioma then
+		return "Vá para " .. Config.biomas[estado.bioma + 1].nome .. " em BIOMAS: prêmios maiores!"
+	elseif Formulas.alcance(estado) < b.longe * 1.03 then
+		return "Treine e evolua até alcançar " .. b.longe .. " m: o buraco DOURADO libera o próximo bioma"
+	end
+	return "Acerte o buraco DOURADO para liberar o próximo bioma!"
+end
+
+function Interface.atualizar(novoEstado: any)
+	estado = novoEstado
+	ui.dinheiro.Text = "$" .. Formulas.curto(estado.dinheiro)
+	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
+	ui.forca.Text = "Força " .. Formulas.curto(estado.forca)
+	ui.alcance.Text = "Tacada: até " .. math.floor(Formulas.alcance(estado)) .. " m"
+	ui.dica.Text = dica()
+	ui.treinar.Text = "TREINAR\n+" .. Formulas.curto(Formulas.treino(estado)) .. " força"
+	ui.renascer.Visible = Formulas.podeRenascer(estado)
+	atualizarEvoluir("taco", Config.tacos)
+	atualizarEvoluir("bola", Config.bolas)
+	for id, l in linhasMelhorias do
+		local m = Config.melhorias[id]
+		local preco = Formulas.precoMelhoria(estado, id)
+		l.nome.Text = m.nome .. "   " .. estado.melhorias[id] .. "/" .. m.maximo
+		l.botao.Text = if preco then "$" .. Formulas.curto(preco) else "MÁXIMO"
+		l.botao.BackgroundColor3 = if preco and estado.dinheiro >= preco then VERDE else CINZA
+	end
+	for i, b in linhasBiomas do
+		b.Text = if i == estado.bioma then "Você está aqui" elseif i <= estado.liberado then "Jogar" else "Bloqueado"
+		b.BackgroundColor3 = if i == estado.bioma then ROXO elseif i <= estado.liberado then VERDE else CINZA
+	end
+end
+
+-- Chamado a cada quadro
+function Interface.quadro()
+	for _, g in girando do
+		g.m:PivotTo(CFrame.Angles(0.25, os.clock() * 0.8, 0))
+	end
+	local fase, valor = Golfe.fase, Golfe.valor
+	local livre = fase == "livre"
+	ui.baixo.Visible = livre
+	ui.toque.Visible = fase == "mira" or fase == "forca"
+	ui.medidor.Visible = fase == "forca"
+	ui.instrucao.Visible = ui.toque.Visible
+	if fase == "mira" then
+		ui.instrucao.Text = "TOQUE para escolher a DIREÇÃO"
+	elseif fase == "forca" then
+		ui.instrucao.Text = "TOQUE para escolher a FORÇA"
+		ui.nivelForca.Size = UDim2.fromScale(1, valor)
+		ui.nivelForca.BackgroundColor3 = rgb(80, 220, 90):Lerp(rgb(255, 60, 50), valor)
+	end
+	ui.auto.BackgroundColor3 = if autoTreino then VERDE else CINZA
+	ui.auto.Text = if autoTreino then "Auto\nLIGADO" else "Auto\ndeslig."
+end
+
+function Interface.livre(): boolean
+	return painelAberto == nil
+end
+function Interface.auto(): boolean
+	return autoTreino
+end
+
+function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
+	enviar = funcaoEnviar
+	tela = novo("ScreenGui", Players.LocalPlayer:WaitForChild("PlayerGui"), { Name = "JogoTela", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
+	-- durante a mira, a tela inteira vira um botão (funciona igual no celular e no computador)
+	ui.toque = novo("TextButton", tela, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Visible = false, AutoButtonColor = false, ZIndex = 20 })
+	ui.toque.Activated:Connect(function()
+		Golfe.travar()
+	end)
+	-- "escala" encolhe tudo em telas pequenas (celular)
+	ui.escala = novo("Frame", tela, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
+	local uiScale = novo("UIScale", ui.escala, {})
+	local function ajustar()
+		local t = tela.AbsoluteSize
+		local s = math.clamp(math.min(t.Y / 680, t.X / 1000), 0.4, 1.4)
+		uiScale.Scale = s
+		ui.escala.Size = UDim2.fromScale(1 / s, 1 / s)
+	end
+	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+	ajustar()
+
+	local c = quadro(ui.escala, UDim2.fromOffset(14, 10), UDim2.fromOffset(270, 106), FUNDO, 18)
+	c.BackgroundTransparency = 0.1
+	contorno(c, OURO, 3)
+	ui.dinheiro = rotulo(c, "$0", UDim2.fromOffset(14, 6), UDim2.new(1, -110, 0, 36), 32, rgb(130, 255, 100), ESQ)
+	ui.renda = rotulo(c, "", UDim2.new(1, -104, 0, 12), UDim2.fromOffset(92, 26), 16, OURO, Enum.TextXAlignment.Right)
+	ui.forca = rotulo(c, "", UDim2.fromOffset(14, 46), UDim2.new(1, -28, 0, 26), 21, rgb(255, 170, 90), ESQ)
+	ui.alcance = rotulo(c, "", UDim2.fromOffset(14, 74), UDim2.new(1, -28, 0, 22), 16, FRACO, ESQ)
+	local o = quadro(ui.escala, UDim2.fromOffset(14, 124), UDim2.fromOffset(270, 58), FUNDO, 14)
+	o.BackgroundTransparency = 0.25
+	ui.dica = rotulo(o, "", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 1, -6), 14, nil, ESQ)
+
+	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
+		return botao(ui.escala, texto, UDim2.fromOffset(14, 192 + (i - 1) * 50), UDim2.fromOffset(124, 42), cor, 17, f)
+	end
+	menu(1, "Biomas", VERDE, function()
+		abrir(ui.painelBiomas)
+	end)
+	menu(2, "Melhorias", LARANJA, function()
+		abrir(ui.painelMelhorias)
+	end)
+	menu(3, "Ir à saída", AZUL, function()
+		enviar("saida")
+	end)
+	-- a lista de jogadores do Roblox usa o mesmo canto dos cartões: mostra um de cada vez
+	local placar = false
+	local function trocarPlacar(ligar: boolean)
+		placar = ligar
+		ui.evo_taco.quadro.Visible, ui.evo_bola.quadro.Visible = not ligar, not ligar
+		pcall(function()
+			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, ligar)
+		end)
+	end
+	menu(4, "Placar", rgb(60, 175, 175), function()
+		trocarPlacar(not placar)
+	end)
+	ui.renascer = menu(5, "RENASCER", ROXO, function()
+		abrir(ui.painelRenascer)
+	end)
+	ui.renascer.Visible = false
+
+	cartaoEvoluir("taco", "PRÓXIMO TACO", 10, "evoluirTaco")
+	cartaoEvoluir("bola", "PRÓXIMA BOLA", 204, "evoluirBola")
+	trocarPlacar(false)
+
+	-- botões principais
+	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
+	ui.treinar = botao(ui.baixo, "TREINAR", UDim2.fromOffset(0, 0), UDim2.fromOffset(160, 76), LARANJA, 19, function()
+		enviar("treinar")
+	end)
+	botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
+		if estado and painelAberto == nil then
+			Golfe.comecar(estado)
+		end
+	end)
+	ui.auto = botao(ui.baixo, "", UDim2.fromOffset(390, 0), UDim2.fromOffset(80, 76), CINZA, 14, function()
+		autoTreino = not autoTreino
+	end)
+
+	-- barra de força
+	ui.medidor = quadro(ui.escala, UDim2.new(0.5, 170, 0.5, 0), UDim2.fromOffset(46, 300), rgb(20, 25, 30), 14)
+	ui.medidor.AnchorPoint = Vector2.new(0, 0.5)
+	contorno(ui.medidor, CLARO, 4)
+	ui.nivelForca = quadro(ui.medidor, UDim2.fromScale(0, 1), UDim2.fromScale(1, 0), VERDE, 12)
+	ui.nivelForca.AnchorPoint = Vector2.new(0, 1)
+	ui.instrucao = rotulo(ui.escala, "", UDim2.new(0, 0, 1, -110), UDim2.new(1, 0, 0, 50), 32, OURO)
+	ui.instrucao.TextStrokeTransparency = 0
+
+	ui.avisos = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(440, 100), BackgroundTransparency = 1 })
+	novo("UIListLayout", ui.avisos, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
+	ui.grande = rotulo(ui.escala, "", UDim2.fromScale(0, 0.24), UDim2.fromScale(1, 0.13), 74, OURO)
+	ui.pequeno = rotulo(ui.escala, "", UDim2.fromScale(0, 0.37), UDim2.fromScale(1, 0.07), 38)
+	ui.grande.TextTransparency, ui.pequeno.TextTransparency = 1, 1
+	montarPaineis()
+end
+
+return Interface
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="21">
+          <Properties>
+            <string name="Name">Principal</string>
+            <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+
+local Interface = require(script.Parent:WaitForChild("Interface"))
+local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Balanco = require(script.Parent:WaitForChild("Balanco"))
+local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
+local remotos = ReplicatedStorage:WaitForChild("Remotos")
+local Acao = remotos:WaitForChild("Acao") :: RemoteEvent
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+local proximoTreino = 0
+local function enviar(nome: string, valor: any?)
+	if nome == "treinar" then
+		if os.clock() < proximoTreino or Golfe.fase ~= "livre" then
+			return
+		end
+		proximoTreino = os.clock() + Config.RECARGA_TREINO
+		Golfe.som("treino")
+	end
+	Acao:FireServer(nome, valor)
+end
+Golfe.iniciar(enviar)
+Interface.iniciar(enviar)
+Balanco.iniciar()
+Ambiente.iniciar()
+
+local estado: any
+;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
+	if not estado or estado.bioma ~= novo.bioma then
+		Golfe.cancelar()
+		Ambiente.mudar(novo.bioma)
+	end
+	estado = novo
+	Interface.atualizar(novo)
+end)
+;(remotos:WaitForChild("Aviso") :: RemoteEvent).OnClientEvent:Connect(Interface.avisar)
+;(remotos:WaitForChild("Efeito") :: RemoteEvent).OnClientEvent:Connect(function(tipo, pos, dados)
+	if tipo == "voo" then
+		Golfe.voar(pos, dados)
+	elseif tipo == "evoluiu" then
+		Interface.evoluiu(dados)
+		Golfe.som("buraco")
+		Golfe.festa(pos + Vector3.new(0, 2, 0), Color3.fromRGB(255, 215, 70), 3)
+	end
+end)
+Golfe.aoTerminar = function(d)
+	local premio = "+$" .. Formulas.curto(d.premio)
+	if d.buraco == 0 then
+		Interface.letreiro(d.metros .. " m", "Errou o buraco   " .. premio, Color3.fromRGB(235, 235, 235))
+	elseif d.perfeito then
+		Interface.letreiro("PERFEITO! x2", premio, Color3.fromRGB(255, 120, 230))
+	elseif d.buraco == 3 then
+		Interface.letreiro("BURACO DOURADO!", premio, Color3.fromRGB(255, 205, 50))
+	else
+		Interface.letreiro("ACERTOU!", premio, Color3.fromRGB(120, 255, 110))
+	end
+end
+
+---------------------------------------------------------------- controles
+UserInputService.InputBegan:Connect(function(entrada, usado)
+	if usado then
+		return
+	end
+	local mirando = Golfe.fase == "mira" or Golfe.fase == "forca"
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
+		if not mirando and Interface.livre() then
+			enviar("treinar")
+		end
+	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
+		if mirando then
+			Golfe.travar()
+		elseif estado and Interface.livre() then
+			Golfe.comecar(estado)
+		end
+	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
+		Golfe.cancelar()
+	end
+end)
+UserInputService.TouchTapInWorld:Connect(function(_, usado)
+	if not usado and Interface.livre() then
+		enviar("treinar")
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if Interface.auto() then
+		enviar("treinar")
+	end
+	Interface.quadro()
+end)
+Acao:FireServer("pronto")
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="TextChatService" referent="22">
+    <Properties>
+      <string name="Name">TextChatService</string>
+      <token name="ChatVersion">1</token>
+    </Properties>
+  </Item>
+  <Item class="Workspace" referent="23">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="FallenPartsDestroyHeight">-200</float>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+  </Item>
+</roblox>

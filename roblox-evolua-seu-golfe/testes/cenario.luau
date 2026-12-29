@@ -1,0 +1,218 @@
+-- CENÁRIO: joga o jogo de verdade (servidor + cliente) dentro do simulador.
+local A = Sim.ambiente
+local Players = Sim.servico("Players")
+local Config, Formulas = requerer("compartilhado/Config"), requerer("compartilhado/Formulas")
+local total = 0 -- PARTE vem de rodar.py: cada parte roda sozinha, em paralelo
+local function ok(cond, nome) total += 1 if not cond then error("FALHOU: " .. nome, 0) end print("  ok  " .. nome) end
+local Dados = requerer("servidor/Dados")
+
+-- acha a direção e a força que acertam um buraco (ou nil se estiver fora do alcance)
+local function mirar(d, i, vaga, k)
+	local v = Config.centro(i) + Config.biomas[i].buracos[k].pos - Config.tee(i, vaga)
+	local c = Formulas.direcao(i, vaga, 0)
+	local g = math.deg(math.atan2(-v.X, -v.Z) - math.atan2(-c.X, -c.Z)) * -1
+	return g, v.Magnitude / Formulas.alcanceNoBioma(d, i)
+end
+
+if PARTE == "mira" then
+	local d = Dados.novo() d.forca = 1e9 d.taco, d.bola = 10, 10
+	local pior = 99
+	for i in Config.biomas do for vaga = 1, Config.VAGAS do for k = 1, 3 do
+		local g, f = mirar(d, i, vaga, k)
+		assert(math.abs(g) < Config.ANGULO - 1 and f <= 1, string.format("bioma %d vaga %d buraco %d: %.1f graus, força %.2f", i, vaga, k, g, f))
+		assert(Formulas.acerto(d, i, Formulas.queda(d, i, vaga, g, f)) == k, "acerto")
+		-- quanto tempo o jogador tem para tocar na tela com a mira em cima do alvo
+		local alcance = Formulas.alcanceNoBioma(d, i)
+		local raio = Config.biomas[i].buracos[k].raio
+		local tDir = math.deg(math.atan(raio / (alcance * f))) * 2 / (Config.ANGULO * 2) * Config.TEMPO_MIRA
+		local tFor = raio * 2 / alcance * Config.TEMPO_FORCA
+		pior = math.min(pior, tDir, tFor)
+	end end end
+	ok(true, "todo buraco é alcançável de todas as vagas, em todos os biomas")
+	print(string.format("  janela mais curta para acertar: %.2fs", pior))
+	ok(pior > 0.11, "dá para acertar no reflexo")
+	for i, b in Config.biomas do for a = 1, 2 do for c = a + 1, 3 do assert((b.buracos[a].pos - b.buracos[c].pos).Magnitude > (b.buracos[a].raio + b.buracos[c].raio) * 1.6, "buracos juntos em " .. i) end end end
+	ok(true, "os alvos não se misturam, nem com a Mira no máximo")
+	ok(Formulas.curto(999) == "999" and Formulas.curto(1500) == "1.5K" and Formulas.curto(2e6) == "2M" and Formulas.curto(1.25e10) == "12.5B", "números grandes ficam curtos")
+end
+
+if PARTE == "progresso" then
+	-- jogador mediano: treina 6s, dá uma tacada, acerta 50% e compra o que dá
+	local d = Dados.novo()
+	local t, chegou = 0, { 0 }
+	local sorte = 7
+	local function rnd() sorte = (sorte * 16807) % 2147483647 return sorte / 2147483647 end
+	local primeira
+	while d.liberado <= #Config.biomas and t < 36000 do
+		d.forca += Formulas.treino(d) * 14
+		local i = d.bioma
+		local alvo
+		for k = 3, 1, -1 do local _, f = mirar(d, i, 4, k) if f <= 1 then alvo = k break end end
+		local gasto = 6 + 6
+		t += gasto
+		d.dinheiro += Formulas.renda(d) * gasto
+		if alvo and rnd() < 0.5 then
+			d.dinheiro += Formulas.premioBuraco(d, i, alvo)
+			if alvo == 3 then d.liberado = math.max(d.liberado, i + 1) d.bioma = math.min(i + 1, #Config.biomas) chegou[i + 1] = t end
+		else d.dinheiro += Formulas.premioErro(d, i) end
+		while true do
+			local compras = {}
+			for _, c in { { "taco", Config.tacos }, { "bola", Config.bolas } } do local p = c[2][d[c[1]] + 1] if p then table.insert(compras, { p.preco, function() d[c[1]] += 1 end }) end end
+			for _, id in Config.ordemMelhorias do local p = Formulas.precoMelhoria(d, id) if p then table.insert(compras, { p * 1.5, function() d.melhorias[id] += 1 end, p }) end end
+			table.sort(compras, function(a, b) return a[1] < b[1] end)
+			local c = compras[1]
+			if not c or d.dinheiro < (c[3] or c[1]) then break end
+			d.dinheiro -= c[3] or c[1] c[2]() primeira = primeira or t
+		end
+	end
+	for i = 2, #chegou do print(string.format("  %s em %.0f min", if i <= 8 then "bioma " .. i else "zerou", chegou[i] / 60)) end
+	print("  final: taco " .. d.taco .. ", bola " .. d.bola .. ", força " .. Formulas.curto(d.forca))
+	ok(primeira <= 90, "primeira compra em " .. primeira .. "s")
+	ok(chegou[2] and chegou[2] < 600, "segundo bioma em menos de 10 minutos")
+	ok(#chegou == 9 and chegou[9] > 2400 and chegou[9] < 14400, "jogo inteiro entre 40 minutos e 4 horas")
+end
+
+local function novoJogador(nome, id)
+	local j = Sim.criarInst("Player")
+	j.Name, j.DisplayName, j.UserId = nome, nome, id
+	Sim.criarInst("PlayerGui").Parent = j
+	j.Parent = Players
+	return j
+end
+if PARTE == "mira" or PARTE == "progresso" then print("PARTE " .. PARTE .. ": " .. total .. " testes passaram") return end
+local ana = novoJogador("Ana", 1)
+Players.LocalPlayer = ana
+Sim.local_ = ana
+executar("servidor/Principal.server")
+executar("cliente/Principal.client")
+Sim.passar(2)
+local Jogadores, Golfe = requerer("servidor/Jogadores"), requerer("cliente/Golfe")
+local Acao = Sim.game:GetService("ReplicatedStorage").Remotos.Acao
+local function pedir(j, ...) Acao.OnServerEvent:Fire(j, ...) end
+local sa = Jogadores.sessoes[ana]
+local uis = Sim.servico("UserInputService")
+local function tecla(k) uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode[k], UserInputType = A.Enum.UserInputType.Keyboard }, false) end
+local function achar(nome) for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Text == nome then return b end end end
+
+if PARTE == "jogar" then
+	local partes = 0
+	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") then partes += 1 end end
+	print("  peças no mapa: " .. partes)
+	ok(partes < 9000, "mapa leve")
+	ok(ana.Character:FindFirstChild("Taco") and sa.bola.Parent, "começa com o Graveto na mão e a bola na saída")
+	local antes = sa.dados.forca
+	achar("TREINAR\n+1 força").Activated:Fire() achar("TREINAR\n+1 força").Activated:Fire()
+	ok(sa.dados.forca == antes + 1, "treinar dá força, com intervalo entre treinos")
+	-- acerta um buraco usando a tela de verdade: espera a mira passar em cima do alvo
+	local g, f = mirar(sa.dados, 1, sa.vaga, 1)
+	achar("TACADA!").Activated:Fire()
+	ok(Golfe.fase == "mira", "botão TACADA abre a mira")
+	local limite = Sim.tempo + 6
+	repeat Sim.passar(1 / 30) until (math.abs(Golfe.valor - g) < 1.3 and Sim.tempo > limite - 5.5) or Sim.tempo > limite
+	Golfe.travar()
+	ok(Golfe.fase == "forca", "primeiro toque trava a direção")
+	limite = Sim.tempo + 6
+	repeat Sim.passar(1 / 30) until math.abs(Golfe.valor - f) < 0.03 or Sim.tempo > limite
+	local dinheiro = sa.dados.dinheiro
+	Golfe.travar()
+	ok(Golfe.fase == "voando", "segundo toque solta a tacada")
+	Sim.passar(4)
+	ok(sa.dados.buracos == 1 and sa.dados.dinheiro >= dinheiro + 10, "a bola cai no buraco e paga o prêmio")
+	ok(Golfe.fase == "livre", "depois do voo o controle volta")
+	local b = #Sim.workspace.Efeitos:GetChildren()
+	ok(b <= 22, "efeitos são limpos")
+	-- evoluir
+	sa.dados.dinheiro = 1e12
+	for _ = 1, 12 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") Sim.passar(0.2) end
+	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	-- joga os 8 biomas até zerar, sempre no buraco dourado
+	sa.dados.forca = 1e7
+	for i = 1, #Config.biomas do
+		ok(sa.dados.bioma == i, "jogando em " .. Config.biomas[i].nome)
+		if i < 8 then pedir(ana, "viajar", i + 1) assert(sa.dados.bioma == i, "bloqueado") end
+		local gg, ff = mirar(sa.dados, i, sa.vaga, 3)
+		pedir(ana, "tacada", { graus = gg, forca = ff })
+		Sim.passar(4.5)
+		assert(sa.dados.liberado == i + 1, "libera")
+		pedir(ana, "viajar", i + 1)
+		Sim.passar(1)
+	end
+	pedir(ana, "renascer")
+	ok(sa.dados.renascimentos == 1 and sa.dados.taco == 1 and sa.dados.bioma == 1 and Formulas.treino(sa.dados) == 2, "renascer volta ao começo com o dobro de treino")
+end
+
+if PARTE == "defesas" then
+	pedir(ana, "tacada", { graus = 0, forca = 1 })
+	local n = sa.proximaTacada
+	pedir(ana, "tacada", { graus = 0, forca = 1 })
+	ok(sa.proximaTacada == n, "não dá para dar duas tacadas ao mesmo tempo")
+	Sim.passar(4)
+	pedir(ana, "viajar", 2) pedir(ana, "evoluirTaco") pedir(ana, "renascer")
+	ok(sa.dados.bioma == 1 and sa.dados.taco == 1 and sa.dados.renascimentos == 0, "sem dinheiro e sem liberar, nada muda")
+	for _, nome in { "treinar", "tacada", "evoluirTaco", "melhorar", "viajar", "saida", "renascer", "inventada" } do
+		for _, lixo in { {}, "x", 1.5, -1, 0 / 0, true, 1e300, { graus = 0 / 0, forca = 1 }, { graus = 999, forca = 1 }, { graus = 0, forca = 50 }, { graus = "a", forca = {} } } do pedir(ana, nome, lixo) end
+		pedir(ana, nome) pedir(ana, 5)
+		Sim.passar(1.1)
+	end
+	ok(sa.dados.bioma == 1 and sa.dados.buracos == 0 and sa.dados.dinheiro < 200, "pedidos inválidos são ignorados")
+	local f = sa.dados.forca
+	for _ = 1, 100 do pedir(ana, "treinar") end
+	ok(sa.dados.forca <= f + 1 and sa.pedidos > 40, "clicador rápido demais não ajuda")
+	Sim.passar(1)
+	ana.Character.Humanoid.Health = 0
+	Sim.passar(4)
+	ok(ana.Character.Humanoid.Health > 0 and ana.Character:FindFirstChild("Taco"), "botão Reiniciar devolve o corpo com o taco")
+	ana.Character.HumanoidRootPart.CFrame = A.CFrame.new(9999, 5, 0)
+	Sim.passar(1)
+	ok(math.abs(ana.Character.HumanoidRootPart.Position.X) < 100, "quem sai do campo volta para a saída")
+	sa.dados.dinheiro, sa.dados.liberado = 1e7, 9
+	Sim.passar(1)
+	local cliques = 0
+	for _ = 1, 2 do for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Parent then b.Activated:Fire() cliques += 1 Sim.passar(0.15) end end end
+	ok(cliques > 40, "todos os botões funcionam (" .. cliques .. " cliques)")
+	Sim.passar(8)
+	for _, k in { "E", "Q", "E" } do tecla(k) Sim.passar(0.5) end
+	tecla("E") Sim.passar(0.5) tecla("E") Sim.passar(5)
+	uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
+	uis.TouchTapInWorld:Fire(A.Vector2.new(5, 5), false)
+	Sim.passar(1)
+	ok(Golfe.fase == "livre", "teclado, mouse e toque funcionam")
+	-- morrer no meio da mira não prende a câmera
+	Golfe.comecar(Sim.ultimo[ana])
+	ana.Character.Humanoid.Health = 0
+	Sim.passar(4)
+	ok(Golfe.fase == "livre", "cair no meio da mira não trava o jogo")
+end
+
+if PARTE == "salvar" then
+	local bia = novoJogador("Bia", 2)
+	A.task.spawn(function() Players.PlayerAdded:Fire(bia) end) Sim.passar(1)
+	local sb = Jogadores.sessoes[bia]
+	ok(sb.vaga ~= sa.vaga, "cada jogador tem seu lugar")
+	pedir(bia, "tacada", { graus = 0, forca = 0.6 }) Sim.passar(0.6)
+	ok(#Sim.workspace.Efeitos:GetChildren() > 20, "os outros veem a bola voar")
+	Sim.passar(4)
+	sb.dados.dinheiro, sb.dados.taco, sb.dados.melhorias.alvo = 777, 3, 4
+	Players.PlayerRemoving:Fire(bia) bia.Parent = nil
+	ok(Sim.salvos.jogador_2.taco == 3, "progresso salvo ao sair")
+	local bia2 = novoJogador("Bia", 2)
+	A.task.spawn(function() Players.PlayerAdded:Fire(bia2) end) Sim.passar(0.5)
+	local s2 = Jogadores.sessoes[bia2].dados
+	ok(s2.taco == 3 and s2.melhorias.alvo == 4 and s2.dinheiro >= 777, "progresso carregado ao voltar")
+	-- sair com a bola no ar
+	pedir(bia2, "tacada", { graus = 0, forca = 1 })
+	Players.PlayerRemoving:Fire(bia2) bia2.Parent = nil
+	Sim.passar(4)
+	ok(true, "sair com a bola no ar não dá erro")
+	Sim.falharDados = true
+	local bia3 = novoJogador("Bia", 2)
+	A.task.spawn(function() Players.PlayerAdded:Fire(bia3) end) Sim.passar(8)
+	Players.PlayerRemoving:Fire(bia3)
+	ok(Sim.salvos.jogador_2.taco == 3, "falha ao carregar não apaga o progresso salvo")
+	Sim.falharDados = false
+	sa.dados.forca = 555
+	for _, fechar in Sim.fechar do A.task.spawn(fechar) end
+	Sim.passar(1)
+	ok(Sim.salvos.jogador_1.forca == 555, "salva quando o servidor desliga")
+end
+print("PARTE " .. PARTE .. ": " .. total .. " testes passaram")

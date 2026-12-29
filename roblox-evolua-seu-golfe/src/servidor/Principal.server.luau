@@ -1,0 +1,79 @@
+-- PRINCIPAL: liga tudo na ordem certa.
+local Players = game:GetService("Players")
+
+Players.CharacterAutoLoads = false
+
+local Remotos = require(script.Parent.Remotos)
+local Mundos = require(script.Parent.Mundos)
+local Jogadores = require(script.Parent.Jogadores)
+local Dados = require(script.Parent.Dados)
+
+Mundos.construir()
+
+Players.PlayerAdded:Connect(Jogadores.entrar)
+for _, jogador in Players:GetPlayers() do
+	task.spawn(Jogadores.entrar, jogador)
+end
+Players.PlayerRemoving:Connect(function(jogador)
+	Jogadores.sair(jogador)
+end)
+
+Remotos.Acao.OnServerEvent:Connect(function(jogador, nome, valor)
+	local sessao = Jogadores.sessoes[jogador]
+	if not sessao or type(nome) ~= "string" then
+		return
+	end
+	-- limite de pedidos por segundo contra trapaças
+	sessao.pedidos += 1
+	if sessao.pedidos > 40 then
+		return
+	end
+	if nome == "pronto" then
+		Jogadores.enviarEstado(sessao)
+		return
+	end
+	local acao = Jogadores.acoes[nome]
+	if acao then
+		acao(sessao, valor)
+	end
+end)
+
+-- um erro em um ciclo nunca deve parar o jogo inteiro
+local function repetir(intervalo: number, funcao: (number) -> ())
+	task.spawn(function()
+		while true do
+			local dt = task.wait(intervalo)
+			local ok, erro = pcall(funcao, dt)
+			if not ok then
+				warn("[Jogo]", erro)
+			end
+		end
+	end)
+end
+repetir(0.2, Jogadores.atualizar)
+repetir(1, function()
+	Jogadores.pagarRenda()
+	for _, sessao in Jogadores.sessoes do
+		sessao.pedidos = 0
+	end
+end)
+repetir(90, function()
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		task.spawn(Dados.salvar, jogador, sessao.dados, sessao.seguro)
+	end
+end)
+
+game:BindToClose(function()
+	local faltam = 0
+	for jogador, sessao in table.clone(Jogadores.sessoes) do
+		faltam += 1
+		task.spawn(function()
+			Dados.salvar(jogador, sessao.dados, sessao.seguro)
+			faltam -= 1
+		end)
+	end
+	local limite = os.clock() + 25
+	while faltam > 0 and os.clock() < limite do
+		task.wait(0.1)
+	end
+end)

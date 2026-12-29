@@ -1,0 +1,81 @@
+-- FÓRMULAS: contas puras do jogo (testadas em testes/). "d" são os dados salvos do jogador.
+local Config = require(script.Parent.Config)
+local Formulas = {}
+
+function Formulas.bonusRenascer(d: any): number
+	return 1 + d.renascimentos * Config.BONUS_RENASCER
+end
+local function melhoria(d: any, id: string): number
+	return 1 + d.melhorias[id] * Config.melhorias[id].valor
+end
+
+function Formulas.poder(d: any): number
+	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder
+end
+-- distância máxima da tacada, em passos do Roblox
+function Formulas.alcance(d: any): number
+	return 58 * Formulas.poder(d) ^ 0.13
+end
+-- num bioma pequeno a barra de força não passa muito do fim do campo
+function Formulas.alcanceNoBioma(d: any, i: number): number
+	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
+end
+function Formulas.treino(d: any): number
+	return math.max(1, math.floor(Config.tacos[d.taco].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+end
+function Formulas.premioBuraco(d: any, i: number, k: number): number
+	local b = Config.biomas[i]
+	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d))
+end
+function Formulas.premioErro(d: any, i: number): number
+	return math.max(1, math.floor(Formulas.premioBuraco(d, i, 1) * 0.15))
+end
+function Formulas.renda(d: any): number
+	return math.floor(Config.bolas[d.bola].renda * Formulas.bonusRenascer(d))
+end
+function Formulas.raioAlvo(d: any, i: number, k: number): number
+	return Config.biomas[i].buracos[k].raio * melhoria(d, "alvo")
+end
+function Formulas.precoMelhoria(d: any, id: string): number?
+	local m = Config.melhorias[id]
+	local n = d.melhorias[id]
+	return if n >= m.maximo then nil else math.floor(m.preco * m.cresce ^ n)
+end
+function Formulas.podeRenascer(d: any): boolean
+	return d.liberado > #Config.biomas
+end
+
+-- direção central da mira: do lugar do jogador até o buraco do meio
+function Formulas.direcao(i: number, vaga: number, graus: number): Vector3
+	local d = Config.centro(i) + Config.biomas[i].buracos[2].pos - Config.tee(i, vaga)
+	return CFrame.Angles(0, math.rad(-graus), 0):VectorToWorldSpace(Vector3.new(d.X, 0, d.Z).Unit)
+end
+function Formulas.queda(d: any, i: number, vaga: number, graus: number, forca: number): Vector3
+	return Config.tee(i, vaga) + Formulas.direcao(i, vaga, graus) * Formulas.alcanceNoBioma(d, i) * math.max(0.08, forca)
+end
+-- qual buraco a bola acertou e se foi bem no meio
+function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
+	for k, b in Config.biomas[i].buracos do
+		local raio = Formulas.raioAlvo(d, i, k)
+		local longe = (Config.centro(i) + b.pos - queda).Magnitude
+		if longe <= raio then
+			return k, longe <= raio * 0.35
+		end
+	end
+	return nil, false
+end
+function Formulas.duracaoVoo(distancia: number): number
+	return math.min(2.8, 0.9 + distancia / 320)
+end
+
+local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi" }
+function Formulas.curto(n: number): string
+	local i = 1
+	while n >= 1000 and i < #SUFIXOS do
+		n /= 1000
+		i += 1
+	end
+	return if i == 1 then tostring(math.floor(n)) else (string.format(if n >= 100 then "%.0f" else "%.1f", n):gsub("%.0$", "")) .. SUFIXOS[i]
+end
+
+return Formulas

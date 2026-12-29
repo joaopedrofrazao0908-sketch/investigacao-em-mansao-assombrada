@@ -1,0 +1,100 @@
+-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+
+local Interface = require(script.Parent:WaitForChild("Interface"))
+local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Balanco = require(script.Parent:WaitForChild("Balanco"))
+local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
+local remotos = ReplicatedStorage:WaitForChild("Remotos")
+local Acao = remotos:WaitForChild("Acao") :: RemoteEvent
+
+pcall(function()
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+end)
+
+local proximoTreino = 0
+local function enviar(nome: string, valor: any?)
+	if nome == "treinar" then
+		if os.clock() < proximoTreino or Golfe.fase ~= "livre" then
+			return
+		end
+		proximoTreino = os.clock() + Config.RECARGA_TREINO
+		Golfe.som("treino")
+	end
+	Acao:FireServer(nome, valor)
+end
+Golfe.iniciar(enviar)
+Interface.iniciar(enviar)
+Balanco.iniciar()
+Ambiente.iniciar()
+
+local estado: any
+;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
+	if not estado or estado.bioma ~= novo.bioma then
+		Golfe.cancelar()
+		Ambiente.mudar(novo.bioma)
+	end
+	estado = novo
+	Interface.atualizar(novo)
+end)
+;(remotos:WaitForChild("Aviso") :: RemoteEvent).OnClientEvent:Connect(Interface.avisar)
+;(remotos:WaitForChild("Efeito") :: RemoteEvent).OnClientEvent:Connect(function(tipo, pos, dados)
+	if tipo == "voo" then
+		Golfe.voar(pos, dados)
+	elseif tipo == "evoluiu" then
+		Interface.evoluiu(dados)
+		Golfe.som("buraco")
+		Golfe.festa(pos + Vector3.new(0, 2, 0), Color3.fromRGB(255, 215, 70), 3)
+	end
+end)
+Golfe.aoTerminar = function(d)
+	local premio = "+$" .. Formulas.curto(d.premio)
+	if d.buraco == 0 then
+		Interface.letreiro(d.metros .. " m", "Errou o buraco   " .. premio, Color3.fromRGB(235, 235, 235))
+	elseif d.perfeito then
+		Interface.letreiro("PERFEITO! x2", premio, Color3.fromRGB(255, 120, 230))
+	elseif d.buraco == 3 then
+		Interface.letreiro("BURACO DOURADO!", premio, Color3.fromRGB(255, 205, 50))
+	else
+		Interface.letreiro("ACERTOU!", premio, Color3.fromRGB(120, 255, 110))
+	end
+end
+
+---------------------------------------------------------------- controles
+UserInputService.InputBegan:Connect(function(entrada, usado)
+	if usado then
+		return
+	end
+	local mirando = Golfe.fase == "mira" or Golfe.fase == "forca"
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
+		if not mirando and Interface.livre() then
+			enviar("treinar")
+		end
+	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
+		if mirando then
+			Golfe.travar()
+		elseif estado and Interface.livre() then
+			Golfe.comecar(estado)
+		end
+	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
+		Golfe.cancelar()
+	end
+end)
+UserInputService.TouchTapInWorld:Connect(function(_, usado)
+	if not usado and Interface.livre() then
+		enviar("treinar")
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if Interface.auto() then
+		enviar("treinar")
+	end
+	Interface.quadro()
+end)
+Acao:FireServer("pronto")

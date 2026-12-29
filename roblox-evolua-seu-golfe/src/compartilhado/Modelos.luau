@@ -1,0 +1,196 @@
+-- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
+local Config = require(script.Parent.Config)
+local Modelos = {}
+local V, C = Vector3.new, CFrame.new
+local BRANCO = Color3.fromRGB(255, 255, 255)
+local function A(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+
+-- cria peças em volta de uma raiz. presa = soldada (na mão); senão, ancorada
+local function oficina(nome: string, s: number, presa: boolean)
+	local m = Instance.new("Model")
+	m.Name = nome
+	local raiz: BasePart
+	local function P(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
+		local p: any = Instance.new(if forma == "cunha" then "WedgePart" else "Part")
+		p.Size = tam * s
+		p.Color = cor
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
+		p.Anchored = not presa
+		p.CFrame = C(cf.Position * s) * cf.Rotation
+		if forma == "cilindro" then
+			p.Shape = Enum.PartType.Cylinder
+		elseif forma == "bolha" then
+			local malha = Instance.new("SpecialMesh")
+			malha.MeshType = Enum.MeshType.Sphere
+			malha.Parent = p
+		end
+		if raiz and presa then
+			local solda = Instance.new("Weld")
+			solda.Part0, solda.Part1, solda.C0 = raiz, p, p.CFrame
+			solda.Parent = p
+		end
+		if not raiz then
+			raiz = p
+			m.PrimaryPart = p
+		end
+		p.Parent = m
+		return p
+	end
+	return m, P
+end
+local function faiscas(p: BasePart, cor: Color3, tam: number, quantas: number)
+	local e = Instance.new("ParticleEmitter")
+	e.Color = ColorSequence.new(cor)
+	e.LightEmission = 0.8
+	e.Rate = quantas
+	e.Lifetime = NumberRange.new(0.4, 0.9)
+	e.Speed = NumberRange.new(0.5, 2)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, tam), NumberSequenceKeypoint.new(1, 0) })
+	e.Parent = p
+end
+
+local DEITADO = A(0, 0, 90)
+-- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
+function Modelos.taco(n: number, presa: boolean?): Model
+	local t = Config.tacos[n]
+	local s = 0.9 + n * 0.055
+	local m, P = oficina(t.nome, s, presa == true)
+	local neon = Enum.Material.Neon
+	P(V(0.8, 0.26, 0.26), Color3.fromRGB(35, 35, 45), C(0, 0, 0) * DEITADO, "cilindro") -- punho (raiz)
+	for k = 0, 2 do
+		P(V(0.08, 0.3, 0.3), t.brilho, C(0, 0.25 - k * 0.25, 0) * DEITADO, "cilindro")
+	end
+	P(V(3, 0.16, 0.16), t.cabo, C(0, -1.85, 0) * DEITADO, "cilindro")
+	local y = -3.4
+	local cabeca: BasePart
+	if t.estilo == "graveto" then
+		cabeca = P(V(0.3, 0.32, 1.1), t.cabeca, C(0, y, -0.35) * A(-14, 0, 0), "bolha", Enum.Material.Wood)
+		P(V(0.8, 0.1, 0.1), t.cabo, C(0.22, -2, 0) * A(0, 0, 42), "cilindro", Enum.Material.Wood)
+		P(V(0.4, 0.08, 0.28), t.brilho, C(0.55, -1.7, 0) * A(0, 0, 35), "bolha")
+		P(V(0.36, 0.08, 0.24), t.brilho, C(0.42, -1.5, 0.1) * A(0, 40, 60), "bolha")
+	elseif t.estilo == "madeira" then
+		cabeca = P(V(0.7, 0.6, 1.3), t.cabeca, C(0, y, -0.4), "bolha", Enum.Material.Wood)
+		P(V(0.74, 0.3, 0.5), t.brilho, C(0, y - 0.02, -0.75), "bolha")
+	elseif t.estilo == "ferro" then
+		cabeca = P(V(0.24, 0.75, 1.25), t.cabeca, C(0, y, -0.42) * A(-8, 0, 0), nil, Enum.Material.Metal)
+		P(V(0.36, 0.22, 1.3), t.cabeca:Lerp(Color3.new(), 0.2), C(0, y - 0.3, -0.42) * A(-8, 0, 0), nil, Enum.Material.Metal)
+		for k = 0, 2 do
+			P(V(0.28, 0.05, 0.85), t.brilho, C(0, y - 0.05 + k * 0.14, -0.45) * A(-8, 0, 0))
+		end
+	elseif t.estilo == "cristal" then
+		cabeca = P(V(0.5, 0.7, 1.2), t.cabeca, C(0, y, -0.4) * A(12, 0, 45), nil, Enum.Material.Glass)
+		for k = 0, 4 do
+			P(V(0.22, 0.75 - k * 0.07, 0.22), if k % 2 == 0 then t.brilho else t.cabeca, C((k % 2 - 0.5) * 0.4, y + 0.3, 0.1 - k * 0.26) * A(k * 14 - 25, 0, (k % 2 - 0.5) * -50), nil, if k % 2 == 0 then neon else Enum.Material.Glass)
+		end
+	elseif t.estilo == "martelo" then
+		cabeca = P(V(1, 1, 1.9), t.cabeca, C(0, y, -0.1), nil, Enum.Material.Basalt)
+		for _, z in { -1, 0.8 } do
+			P(V(1.15, 1.15, 0.25), t.cabeca:Lerp(Color3.new(), 0.3), C(0, y, z), nil, Enum.Material.Slate)
+		end
+		for k = 0, 3 do
+			P(V(1.05, 0.12, 0.55), t.brilho, C(0, y - 0.3 + k * 0.2, -0.6 + k * 0.35) * A(k * 50, 0, 0), nil, neon)
+		end
+	elseif t.estilo == "raio" then
+		cabeca = P(V(0.4, 0.5, 1), t.cabeca, C(0, y, -0.25) * A(-20, 0, 0), nil, neon)
+		P(V(0.36, 0.4, 0.9), t.cabeca, C(0, y + 0.22, -0.85) * A(28, 0, 0), nil, neon)
+		P(V(0.3, 0.3, 0.8), t.brilho, C(0, y + 0.05, -1.45) * A(-25, 0, 0), "cunha", neon)
+		for k = 0, 2 do
+			P(V(0.1, 0.5, 0.1), t.brilho, C((k % 2 - 0.5) * 0.24, -1 - k * 0.7, 0) * A(0, 0, (k % 2 - 0.5) * 70), nil, neon)
+		end
+	elseif t.estilo == "neon" then
+		cabeca = P(V(0.5, 0.75, 1.4), Color3.fromRGB(30, 28, 50), C(0, y, -0.45))
+		for _, q in { -1, 1 } do
+			P(V(0.56, 0.1, 1.46), if q > 0 then t.cabeca else t.brilho, C(0, y + q * 0.32, -0.45), nil, neon)
+		end
+		for k = 0, 4 do
+			P(V(0.1, 0.26, 0.26), if k % 2 == 0 then t.cabeca else t.brilho, C(0, -0.7 - k * 0.5, 0) * DEITADO, "cilindro", neon)
+		end
+	elseif t.estilo == "galaxia" then
+		cabeca = P(V(1.25, 1.25, 1.25), t.cabeca, C(0, y, -0.2), "bolha")
+		P(V(0.06, 2.1, 2.1), t.brilho, C(0, y, -0.2) * A(0, 0, 72), "cilindro", neon)
+		for k = 0, 7 do
+			local a = k * 0.8
+			P(V(0.13, 0.13, 0.13), BRANCO, C(math.cos(a) * 0.55, y + math.sin(a * 1.7) * 0.4, -0.2 + math.sin(a) * 0.55), "bolha", neon)
+		end
+	else -- dragão
+		cabeca = P(V(0.95, 0.85, 1.1), t.cabeca, C(0, y, -0.15), "bolha")
+		P(V(0.7, 0.45, 1), t.cabeca, C(0, y + 0.05, -0.85), "bolha")
+		P(V(0.55, 0.2, 0.9), t.brilho, C(0, y - 0.32, -0.7) * A(-14, 0, 0), "bolha")
+		for _, l in { -1, 1 } do
+			P(V(0.2, 0.26, 0.2), Color3.fromRGB(255, 240, 90), C(l * 0.34, y + 0.24, -0.5), "bolha", neon)
+			P(V(0.1, 0.16, 0.1), Color3.new(), C(l * 0.38, y + 0.24, -0.58), "bolha")
+			P(V(0.2, 0.2, 0.9), t.brilho, C(l * 0.3, y + 0.5, 0.35) * A(-35, l * 14, 0), "bolha")
+			for k = 0, 2 do
+				P(V(0.1, 0.24, 0.1), BRANCO, C(l * (0.2 + k * 0.03), y - 0.14, -1.2 + k * 0.22), "bolha")
+			end
+			P(V(1.3, 0.08, 0.7), t.brilho, C(l * 0.7, y + 1, 0.15) * A(0, l * 20, l * 35), "bolha")
+		end
+		for k = 0, 4 do
+			P(V(0.14, 0.3, 0.26), t.brilho, C(0, y + 0.9 + k * 0.42, 0.16) * A(-30, 0, 0), "bolha")
+		end
+	end
+	if n >= 4 then
+		faiscas(cabeca, t.brilho, 0.2 + n * 0.02, 4 + n)
+	end
+	return m
+end
+
+function Modelos.bola(n: number): Model
+	local b = Config.bolas[n]
+	local m, P = oficina(b.nome, b.raio, false)
+	local neon = Enum.Material.Neon
+	local corpo = P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" then neon else nil)
+	-- espalha detalhes pela superfície
+	local function espalhar(quantos: number, f: (CFrame, number) -> ())
+		for k = 0, quantos - 1 do
+			local y = 1 - (k + 0.5) / quantos * 2
+			local a = k * 2.39996
+			local r = math.sqrt(1 - y * y)
+			local d = V(math.cos(a) * r, y, math.sin(a) * r)
+			f(CFrame.lookAt(d, d * 2), k)
+		end
+	end
+	if b.estilo == "golfe" then
+		espalhar(34, function(cf)
+			P(V(0.27, 0.27, 0.06), b.detalhe, cf * C(0, 0, 0.012), "bolha")
+		end)
+	elseif b.estilo == "listras" then
+		for k = 0, 4 do
+			P(V(2.03, 2.03, 0.24), b.detalhe, A(0, k * 36, 0), "bolha")
+		end
+		P(V(0.16, 0.5, 0.16), Color3.fromRGB(120, 85, 50), C(0, 1.1, 0) * A(0, 0, 18), "bolha")
+	elseif b.estilo == "espinhos" then
+		espalhar(16, function(cf, k)
+			P(V(0.3, 0.3, 0.75), if k % 2 == 0 then b.detalhe else b.cor, cf * A(0, 0, 45), nil, Enum.Material.Glass)
+		end)
+	elseif b.estilo == "fogo" then
+		espalhar(20, function(cf, k)
+			P(V(0.42, 0.42, 0.4), if k % 2 == 0 then b.detalhe else b.cor:Lerp(b.detalhe, 0.4), cf * C(0, 0, 0.1), "bolha", neon)
+		end)
+	elseif b.estilo == "arcoiris" then
+		local cores = { Color3.fromRGB(255, 70, 80), Color3.fromRGB(255, 165, 50), Color3.fromRGB(255, 235, 70), Color3.fromRGB(80, 220, 100), Color3.fromRGB(70, 160, 255), Color3.fromRGB(175, 90, 255) }
+		for k = 0, 17 do -- fatias finas deixam a bola redonda
+			local y = (8.5 - k) * 0.106
+			local r = math.sqrt(1 - y * y) * 2.02
+			P(V(0.11, r, r), cores[math.floor(k / 3) + 1], C(0, y, 0) * DEITADO, "cilindro")
+		end
+	else -- planeta
+		P(V(0.08, 3.4, 3.4), b.detalhe, A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
+		P(V(0.1, 2.8, 2.8), b.cor:Lerp(b.detalhe, 0.5), A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
+		for k = -1, 1 do
+			local r = math.sqrt(1 - (k * 0.5) ^ 2) * 2.01
+			P(V(0.12, r, r), b.cor:Lerp(b.detalhe, 0.25), C(0, k * 0.5, 0) * DEITADO, "cilindro")
+		end
+	end
+	if n >= 4 then
+		faiscas(corpo, b.detalhe, 0.25 + b.raio * 0.2, 4 + n * 2)
+	end
+	return m
+end
+
+return Modelos
