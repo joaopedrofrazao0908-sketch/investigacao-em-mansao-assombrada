@@ -1080,6 +1080,9 @@ function Formulas.forcaPara(nivel: number): number
 	return 10 + 75 * (1.2 ^ (nivel - 1) - 1)
 end
 function Formulas.nivel(d: any): number
+	if d.forca >= 1e60 then
+		return 999
+	end
 	return math.max(1, math.floor(math.log((d.forca - 10) / 75 + 1) / math.log(1.2) + 1e-9) + 1)
 end
 function Formulas.premioBuraco(d: any, i: number, k: number): number
@@ -1162,6 +1165,9 @@ end
 
 local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc" }
 function Formulas.curto(n: number): string
+	if n >= 1e60 then
+		return "∞" -- só com os poderes do dono
+	end
 	local i = 1
 	while n >= 1000 and i < #SUFIXOS do
 		n /= 1000
@@ -2444,6 +2450,68 @@ return Padrao
       </Item>
       <Item class="ModuleScript" referent="17">
         <Properties>
+          <string name="Name">Poderes</string>
+          <string name="Source"><![CDATA[-- PODERES DO DONO: só funcionam para quem criou o jogo (o servidor confere em servidor/Dono.luau).
+-- Os poderes não são salvos: ao desligar, o dinheiro, a força e os itens de verdade voltam.
+-- Só fica o que foi comprado, ganho ou treinado enquanto eles estavam ligados.
+local Config = require(script.Parent.Config)
+local Loja = require(script.Parent.Loja)
+local Poderes = {}
+
+Poderes.INFINITO = 1e90 -- aparece como ∞ (veja Formulas.curto)
+Poderes.VELOCIDADE = 80
+Poderes.PULO = 30
+
+Poderes.lista = {
+	{ id = "voar", icone = "🕊️", nome = "VOAR", texto = "Ande para voar na direção da câmera. Espaço ou ▲ sobe, Ctrl ou ▼ desce." },
+	{ id = "dinheiro", icone = "💰", nome = "DINHEIRO INFINITO", texto = "Compre e evolua tudo sem gastar nada." },
+	{ id = "forca", icone = "💪", nome = "FORÇA INFINITA", texto = "Alcança qualquer buraco de qualquer bioma." },
+	{ id = "tudo", icone = "🔓", nome = "TUDO LIBERADO", texto = "Todos os itens, biomas, melhorias e a loja inteira." },
+	{ id = "mira", icone = "🎯", nome = "SEMPRE DOURADO", texto = "Toda tacada cai bem no meio do buraco dourado." },
+	{ id = "velocidade", icone = "⚡", nome = "SUPER VELOCIDADE", texto = "Corre e voa muito mais rápido." },
+	{ id = "pulo", icone = "🦘", nome = "PULO INFINITO", texto = "Pula alto e pode pular de novo no ar." },
+	{ id = "treino", icone = "🏋️", nome = "TREINO LIVRE", texto = "Puxa os halteres em qualquer lugar do mapa." },
+}
+local existe = {}
+for _, p in Poderes.lista do
+	existe[p.id] = true
+end
+function Poderes.existe(id: any): boolean
+	return type(id) == "string" and existe[id] == true
+end
+
+-- os dados como o jogo deve enxergar com os poderes ligados; "d" (o que é salvo) não muda
+function Poderes.aplicar(d: any, ligados: { [string]: boolean }): any
+	if not (ligados.dinheiro or ligados.forca or ligados.tudo) then
+		return d
+	end
+	local v = table.clone(d)
+	if ligados.dinheiro then
+		v.dinheiro = Poderes.INFINITO
+	end
+	if ligados.forca then
+		v.forca = Poderes.INFINITO
+	end
+	if ligados.tudo then
+		v.taco, v.bola, v.halter = #Config.tacos, #Config.bolas, #Config.halteres
+		v.liberado = math.max(d.liberado, #Config.biomas)
+		v.melhorias, v.passes = {}, {}
+		for id, m in Config.melhorias do
+			v.melhorias[id] = m.maximo
+		end
+		for id in Loja.IDS do
+			v.passes[id] = true
+		end
+	end
+	return v
+end
+
+return Poderes
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="18">
+        <Properties>
           <string name="Name">Relevo</string>
           <string name="Source"><![CDATA[-- RELEVO: a forma das montanhas, dunas e praias em volta de cada campo.
 -- O aparelho do jogador esculpe o terreno com isto (cliente/Terreno) e o servidor planta as árvores na altura certa.
@@ -2645,15 +2713,15 @@ return Relevo
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="18">
+  <Item class="ServerScriptService" referent="19">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Folder" referent="19">
+    <Item class="Folder" referent="20">
       <Properties>
         <string name="Name">Servidor</string>
       </Properties>
-      <Item class="ModuleScript" referent="20">
+      <Item class="ModuleScript" referent="21">
         <Properties>
           <string name="Name">Dados</string>
           <string name="Source"><![CDATA[-- DADOS: salva o progresso. Se o carregamento falhar, NÃO salva por cima (evita perder progresso).
@@ -2766,7 +2834,38 @@ return Dados
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="21">
+      <Item class="ModuleScript" referent="22">
+        <Properties>
+          <string name="Name">Dono</string>
+          <string name="Source"><![CDATA[-- DONO: diz se o jogador é quem criou o jogo. Só o servidor decide isso.
+local RunService = game:GetService("RunService")
+local GroupService = game:GetService("GroupService")
+local Dono = {}
+
+function Dono.conferir(jogador: Player): boolean
+	if RunService:IsStudio() then
+		return true -- no Studio só entra quem pode editar o jogo
+	end
+	if game.CreatorType == Enum.CreatorType.User then
+		return jogador.UserId == game.CreatorId
+	end
+	-- jogo de um grupo: só o dono do grupo (cargo 255)
+	local ok, cargo = pcall(function()
+		for _, g in GroupService:GetGroupsAsync(jogador.UserId) do
+			if g.Id == game.CreatorId then
+				return g.Rank
+			end
+		end
+		return 0
+	end)
+	return ok and cargo == 255
+end
+
+return Dono
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="23">
         <Properties>
           <string name="Name">Jogadores</string>
           <string name="Source"><![CDATA[-- JOGADORES: treino, tacadas, evolução do taco e da bola, biomas e renascimento.
@@ -2781,15 +2880,22 @@ local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
 local Loja = require(Compartilhado.Loja)
 local Vendas = require(script.Parent.Vendas)
+local Poderes = require(Compartilhado.Poderes)
+local Dono = require(script.Parent.Dono)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
+-- os dados como o jogo enxerga: iguais aos salvos, a não ser com os poderes do dono ligados
+local function ver(sessao: any): any
+	return Poderes.aplicar(sessao.dados, sessao.poderes)
+end
 -- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
 local function aparencia(sessao: any, campo: string): number
-	local n = sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local d = ver(sessao)
+	local n = sessao.teste[campo] or Formulas.visual(d, campo)
 	local skin = campo == "taco" and Loja.skin(n)
-	if skin and not sessao.teste.taco and not sessao.dados.passes[skin.id] then
-		return sessao.dados.taco -- a skin salva só aparece com a compra confirmada
+	if skin and not sessao.teste.taco and not d.passes[skin.id] then
+		return d.taco -- a skin salva só aparece com a compra confirmada
 	end
 	return n
 end
@@ -2799,12 +2905,15 @@ pastaBolas.Parent = workspace
 
 function Jogadores.enviarEstado(sessao: any)
 	sessao.sujo = false
-	local d = sessao.dados
+	local d = ver(sessao)
 	local j: Player = sessao.jogador
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
 	copia.visual = { taco = aparencia(sessao, "taco"), bola = aparencia(sessao, "bola"), halter = aparencia(sessao, "halter") }
 	copia.teste = table.clone(sessao.teste)
+	if sessao.dono then -- só o dono recebe o painel de poderes
+		copia.dono, copia.poderes = true, table.clone(sessao.poderes)
+	end
 	Remotos.Estado:FireClient(j, copia)
 	local corpo = j.Character
 	if corpo then
@@ -2842,7 +2951,7 @@ local function atualizarBola(sessao: any)
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1)
 	t.BackgroundTransparency = 1
-	t.Text = "$" .. Formulas.curto(Formulas.renda(d)) .. "/s"
+	t.Text = "$" .. Formulas.curto(Formulas.renda(ver(sessao))) .. "/s"
 	t.TextColor3 = Color3.fromRGB(120, 255, 90)
 	t.TextScaled = true
 	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
@@ -2945,7 +3054,7 @@ local function equipar(sessao: any)
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", aparencia(sessao, "halter"))
 	corpo:SetAttribute("Taco", aparencia(sessao, "taco"))
-	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
+	corpo:SetAttribute("Nivel", Formulas.nivel(ver(sessao)))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
@@ -2972,6 +3081,19 @@ local function equipar(sessao: any)
 	end
 end
 
+-- velocidade, pulo e treino livre ficam no avatar
+local function aplicarNoCorpo(sessao: any)
+	local corpo = sessao.jogador.Character
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if not corpo or not hum then
+		return
+	end
+	hum.WalkSpeed = if sessao.poderes.velocidade then Poderes.VELOCIDADE else Config.VELOCIDADE
+	hum.UseJumpPower = false
+	hum.JumpHeight = if sessao.poderes.pulo then Poderes.PULO else 7.2
+	corpo:SetAttribute("TreinoLivre", sessao.poderes.treino == true)
+end
+
 function Jogadores.criarCorpo(sessao: any)
 	local jogador: Player = sessao.jogador
 	local ok, erro = pcall(function()
@@ -2992,7 +3114,7 @@ function Jogadores.criarCorpo(sessao: any)
 		return
 	end
 	task.wait() -- espera o Roblox terminar de posicionar o avatar
-	hum.WalkSpeed = Config.VELOCIDADE
+	aplicarNoCorpo(sessao)
 	Jogadores.levarParaSaida(sessao)
 	equipar(sessao)
 	hum.Died:Connect(function()
@@ -3025,11 +3147,11 @@ function acoes.treinar(sessao)
 	end
 	local corpo = sessao.jogador.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga) then
+	if not corpo or not raiz or not (sessao.poderes.treino or Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga)) then
 		return -- fora da academia não dá para puxar o halter
 	end
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
-	sessao.dados.forca += Formulas.treino(sessao.dados)
+	sessao.dados.forca += Formulas.treino(ver(sessao))
 	sessao.sujo = true
 	corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
 end
@@ -3045,16 +3167,20 @@ function acoes.tacada(sessao, valor)
 		return
 	end
 	local i, vaga = d.bioma, sessao.vaga
-	local queda = Formulas.queda(d, i, vaga, graus, forca)
+	local v = ver(sessao)
+	local queda = Formulas.queda(v, i, vaga, graus, forca)
+	if sessao.poderes.mira then
+		queda = Config.buraco(i, vaga, 3)
+	end
 	local distancia = (queda - Config.tee(i, vaga)).Magnitude
-	local k, perfeito = Formulas.acerto(d, i, vaga, queda)
+	local k, perfeito = Formulas.acerto(v, i, vaga, queda)
 	local duracao = Formulas.duracaoVoo(distancia)
 	sessao.proximaTacada = agora + duracao + 0.6
 	local corpo = sessao.jogador.Character
 	if corpo then
 		corpo:SetAttribute("TacadaN", ((corpo:GetAttribute("TacadaN") or 0) :: number) + 1)
 	end
-	local premio = if k then Formulas.premioBuraco(d, i, k) * (if perfeito then 2 else 1) else Formulas.premioErro(d, i)
+	local premio = if k then Formulas.premioBuraco(v, i, k) * (if perfeito then 2 else 1) else Formulas.premioErro(v, i)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
@@ -3079,16 +3205,18 @@ function acoes.tacada(sessao, valor)
 end
 
 local function evoluir(sessao: any, campo: string, lista: { any })
-	local d = sessao.dados
-	local proximo = lista[d[campo] + 1]
+	local d, v = sessao.dados, ver(sessao)
+	local proximo = lista[v[campo] + 1]
 	if not proximo then
 		return
 	end
-	if d.dinheiro < proximo.preco then
+	if v.dinheiro < proximo.preco then
 		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(proximo.preco - d.dinheiro) .. " para evoluir.", "erro")
 		return
 	end
-	d.dinheiro -= proximo.preco
+	if not sessao.poderes.dinheiro then
+		d.dinheiro -= proximo.preco
+	end
 	d[campo] += 1
 	sessao.teste[campo] = nil
 	if not (d.visual[campo] and d.visual[campo] > Loja.PRIMEIRA) then -- a skin comprada continua na mão
@@ -3136,13 +3264,13 @@ function acoes.visual(sessao, valor)
 	if not item then
 		return
 	end
-	local d = sessao.dados
-	if (skin and d.passes[skin.id]) or (not skin and n <= d[campo]) then
+	local d, v = sessao.dados, ver(sessao)
+	if (skin and v.passes[skin.id]) or (not skin and n <= v[campo]) then
 		sessao.teste[campo] = nil
-		d.visual[campo] = if n ~= d[campo] then n else nil
+		d.visual[campo] = if n ~= v[campo] then n else nil
 	else
 		sessao.teste[campo] = n
-		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
+		local livre = sessao.dono
 		Remotos.avisar(sessao.jogador, "Testando: " .. item.nome .. (if livre then "!" else " por 2 minutos!"), "novo")
 		if not livre then
 			local ficha = {}
@@ -3163,19 +3291,21 @@ function acoes.visual(sessao, valor)
 end
 
 function acoes.melhorar(sessao, id)
-	local d = sessao.dados
+	local d, v = sessao.dados, ver(sessao)
 	if type(id) ~= "string" or not Config.melhorias[id] then
 		return
 	end
-	local preco = Formulas.precoMelhoria(d, id)
+	local preco = Formulas.precoMelhoria(v, id)
 	if not preco then
 		return
 	end
-	if d.dinheiro < preco then
+	if v.dinheiro < preco then
 		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(preco - d.dinheiro) .. " para melhorar.", "erro")
 		return
 	end
-	d.dinheiro -= preco
+	if not sessao.poderes.dinheiro then
+		d.dinheiro -= preco
+	end
 	d.melhorias[id] += 1
 	Jogadores.enviarEstado(sessao)
 end
@@ -3186,7 +3316,7 @@ function acoes.viajar(sessao, i)
 	if type(i) ~= "number" or not Config.biomas[i] or os.clock() < sessao.proximaTacada - 0.5 then
 		return
 	end
-	if i > d.liberado then
+	if i > ver(sessao).liberado then
 		Remotos.avisar(sessao.jogador, "Acerte o buraco DOURADO de " .. Config.biomas[i - 1].nome .. " para liberar.", "erro")
 		return
 	end
@@ -3243,7 +3373,7 @@ function acoes.tutorial(sessao, passo)
 end
 -- LOJA COM ROBUX
 function acoes.comprar(sessao, id)
-	if type(id) ~= "string" or not Loja.IDS[id] or sessao.dados.passes[id] or os.clock() < (sessao.proximaCompra or 0) then
+	if type(id) ~= "string" or not Loja.IDS[id] or ver(sessao).passes[id] or os.clock() < (sessao.proximaCompra or 0) then
 		return
 	end
 	sessao.proximaCompra = os.clock() + 1.5
@@ -3272,6 +3402,40 @@ function Vendas.aoGanhar(jogador: Player, id: string, agora: boolean)
 		Remotos.avisar(jogador, "Obrigado pela compra! Já está valendo!", "novo")
 	end
 end
+
+-- PAINEL DO DONO: liga e desliga os poderes. Pedido de qualquer outra pessoa é ignorado.
+function acoes.poder(sessao, valor)
+	if not sessao.dono or type(valor) ~= "table" or type(valor.ligar) ~= "boolean" or os.clock() < sessao.proximaTacada then
+		return
+	end
+	local antes = ver(sessao)
+	if valor.id == "todos" then
+		for _, p in Poderes.lista do
+			sessao.poderes[p.id] = valor.ligar or nil
+		end
+	elseif Poderes.existe(valor.id) then
+		sessao.poderes[valor.id] = valor.ligar or nil
+	else
+		return
+	end
+	local d, v = sessao.dados, ver(sessao)
+	aplicarNoCorpo(sessao)
+	if v.taco ~= antes.taco then -- mudou o "tudo liberado"
+		for _, campo in { "taco", "bola", "halter" } do
+			local n = d.visual[campo]
+			if n and n >= v[campo] and n <= Loja.PRIMEIRA then
+				d.visual[campo] = nil -- item que só existia com o poder
+			end
+		end
+		if d.bioma > v.liberado then
+			d.bioma = v.liberado
+			Jogadores.levarParaSaida(sessao)
+		end
+		atualizarBola(sessao)
+		equipar(sessao)
+	end
+	Jogadores.enviarEstado(sessao)
+end
 Jogadores.acoes = acoes
 
 ---------------------------------------------------------------- ENTRAR E SAIR
@@ -3296,12 +3460,18 @@ function Jogadores.entrar(jogador: Player)
 	while usadas[vaga] and vaga < Config.VAGAS do
 		vaga += 1
 	end
-	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {}, poderes = {}, dono = false }
 	Jogadores.sessoes[jogador] = sessao
 	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
 	Vendas.conferir(jogador)
+	task.spawn(function() -- pode demorar um pouco quando o jogo é de um grupo
+		if Dono.conferir(jogador) and Jogadores.sessoes[jogador] == sessao then
+			sessao.dono = true
+			Jogadores.enviarEstado(sessao)
+		end
+	end)
 	Jogadores.criarCorpo(sessao)
 	if not seguro then
 		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")
@@ -3326,7 +3496,7 @@ end
 -- 1x por segundo: a bola rende dinheiro sozinha
 function Jogadores.pagarRenda()
 	for _, sessao in Jogadores.sessoes do
-		sessao.dados.dinheiro += Formulas.renda(sessao.dados)
+		sessao.dados.dinheiro += Formulas.renda(ver(sessao))
 		sessao.sujo = true
 	end
 end
@@ -3340,7 +3510,7 @@ function Jogadores.atualizar()
 		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if raiz then
 			local p = raiz.Position - Config.centro(sessao.dados.bioma)
-			if p.Y < -15 or p.Y > 200 or math.abs(p.X) > Config.larguraBioma(sessao.dados.bioma) / 2 + 10 or p.Z > 75 or p.Z < -Config.biomas[sessao.dados.bioma].longe * 1.12 - 65 then
+			if p.Y < -15 or p.Y > (if sessao.poderes.voar then 600 else 200) or math.abs(p.X) > Config.larguraBioma(sessao.dados.bioma) / 2 + 10 or p.Z > 75 or p.Z < -Config.biomas[sessao.dados.bioma].longe * 1.12 - 65 then
 				Jogadores.levarParaSaida(sessao)
 			end
 		end
@@ -3351,7 +3521,7 @@ return Jogadores
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="22">
+      <Item class="ModuleScript" referent="24">
         <Properties>
           <string name="Name">Mundos</string>
           <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
@@ -4276,7 +4446,7 @@ return Mundos
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="23">
+      <Item class="Script" referent="25">
         <Properties>
           <string name="Name">Principal</string>
           <token name="RunContext">0</token>
@@ -4362,7 +4532,7 @@ end)
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="24">
+      <Item class="ModuleScript" referent="26">
         <Properties>
           <string name="Name">Remotos</string>
           <string name="Source"><![CDATA[-- Canais de comunicação servidor <-> cliente
@@ -4392,7 +4562,7 @@ return Remotos
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="25">
+      <Item class="ModuleScript" referent="27">
         <Properties>
           <string name="Name">Vendas</string>
           <string name="Source"><![CDATA[-- VENDAS: confere no Roblox quem comprou cada passe da loja. Só o servidor liga as vantagens.
@@ -4458,19 +4628,19 @@ return Vendas
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="26">
+  <Item class="StarterPlayer" referent="28">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="27">
+    <Item class="StarterPlayerScripts" referent="29">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="Folder" referent="28">
+      <Item class="Folder" referent="30">
         <Properties>
           <string name="Name">Cliente</string>
         </Properties>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Ambiente</string>
             <string name="Source"><![CDATA[-- AMBIENTE: céu, luz e cores vivas de cada bioma.
@@ -4632,7 +4802,7 @@ return Ambiente
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="30">
+        <Item class="ModuleScript" referent="32">
           <Properties>
             <string name="Name">Balanco</string>
             <string name="Source"><![CDATA[-- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
@@ -4814,7 +4984,7 @@ local function animar(corpo: Model, c: any)
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
 	local pe = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bioma = math.floor((if pe then pe.Position.X else 0) / 900 + 0.5) + 1
-	local naArea = pe ~= nil and Config.biomas[bioma] ~= nil and Config.naAcademia(bioma, pe.Position, 2)
+	local naArea = pe ~= nil and Config.biomas[bioma] ~= nil and (corpo:GetAttribute("TreinoLivre") or Config.naAcademia(bioma, pe.Position, 2))
 	local halteres = agora - c.treino < 1 and not mirando and naArea -- saiu da área, solta o halter
 	if c.sujo or halteres ~= c.halteres then
 		c.sujo, c.halteres = false, halteres
@@ -4908,7 +5078,7 @@ return Balanco
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="31">
+        <Item class="ModuleScript" referent="33">
           <Properties>
             <string name="Name">Encanto</string>
             <string name="Source"><![CDATA[-- ENCANTO: dá vida aos itens. Anéis giram, cristais respiram, olhos piscam, veias de luz correm...
@@ -5132,7 +5302,7 @@ return Encanto
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="32">
+        <Item class="ModuleScript" referent="34">
           <Properties>
             <string name="Name">Foto1</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5141,7 +5311,7 @@ return "&#4EH5B4M@Dc39Gi,#39JV02mrg<3ABg=39JWN2E;*`2^&Ha2mrgb2umfc2}eu%#39MGc2f'
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="33">
+        <Item class="ModuleScript" referent="35">
           <Properties>
             <string name="Name">Foto2</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5150,7 +5320,7 @@ return "7#5Ytt85jjr94Mi%:.t8o;,sK6<(I3,=(ix?A(ij7B(iX=E(yszH(ij6I)5UyJ'TYfK)-x3L
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="34">
+        <Item class="ModuleScript" referent="36">
           <Properties>
             <string name="Name">Foto3</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5159,7 +5329,7 @@ return "7#4E?_551c`:2TpVE0$jWG-7phH)6?*I+gb?J/8D0Q.ll@R.tdNT)wi?U'o:`V(R^#W*l%DX
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="35">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">Foto4</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5168,7 +5338,7 @@ return "%#1XcGc0m?f%#0m?gc0eGV%#0eGWc1Hs(%#1Hutc2-G5%#1a^Fc0}2v%#0}2vc0mBV%#0mBV
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="36">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">Foto5</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5177,7 +5347,7 @@ return "7#.SDf10$9g239+H3.[.`4##jV5&(},7$pMI9'M7N:%,U9</pIC=0KyuC.#fVH2$x'M5QNEQ
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">Foto6</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5186,7 +5356,7 @@ return ")#2the$2|fQ838VMF2[}FT17{)c17}s)#0[Gk50dBj617{)717{)80d?{c0SOZ(#0[Gk)17}
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">Foto7</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5195,7 +5365,7 @@ return ".#/mSM$/eXM0/]a=8.q@KA016~G/Ti.K0A*2L09,CU1==7]0q_cc1==7%#1=@'c1%Qu6#1-G
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">Foto8</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5204,7 +5374,7 @@ return "7#,8a/$,XFU%,q:D&-%0D'-5#U(-Drf)-Lmf*-Lmf+-Thf,-e^f-.)Ic..9?b/.I5`0.ys]=
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">Fotos</string>
             <string name="Source"><![CDATA[-- FOTOS: desenha a foto de cada bioma no menu.
@@ -5253,7 +5423,7 @@ return Fotos
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">Golfe</string>
             <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
@@ -5382,7 +5552,9 @@ end
 local function posicionar(raiz: BasePart, dir: Vector3)
 	local lado = dir:Cross(Vector3.yAxis)
 	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.7)
-	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
+	-- quem estava voando desce para o lado da bola
+	local alto = if raiz.Position.Y > pe.Y + 6 then pe.Y + 3.6 else raiz.Position.Y
+	local aqui = Vector3.new(pe.X, alto, pe.Z)
 	raiz.AssemblyLinearVelocity = Vector3.zero
 	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
 end
@@ -5630,7 +5802,7 @@ return Golfe
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">Interface</string>
             <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
@@ -5645,6 +5817,8 @@ local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Loja = require(Compartilhado:WaitForChild("Loja"))
+local Poderes = require(Compartilhado:WaitForChild("Poderes"))
+local Voo = require(script.Parent:WaitForChild("Voo"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
 local Som = require(script.Parent:WaitForChild("Som"))
@@ -6099,6 +6273,61 @@ local function montarLoja()
 	atualizarLoja()
 end
 
+-- PAINEL DO DONO: os poderes que só quem criou o jogo tem. Os outros jogadores nem recebem o botão.
+local botoesDono: { [string]: TextButton } = {}
+local function atualizarDono()
+	ui.dono.Visible = estado.dono == true
+	if estado.dono then
+		for id, b in botoesDono do
+			local sim = estado.poderes[id] == true
+			b.Text = if sim then "✅ LIGADO" else "LIGAR"
+			b.BackgroundColor3 = if sim then VERDE else CINZA
+		end
+	end
+	local voando = estado.dono == true and estado.poderes.voar == true
+	ui.sobe.Visible, ui.desce.Visible = voando, voando
+	if not voando then
+		Voo.subindo, Voo.descendo = false, false
+	end
+end
+local function montarDono()
+	local lista
+	ui.painelDono, lista = criarPainel("👑 Painel do Dono", 760, 570, rgb(255, 170, 30))
+	botao(lista, "LIGAR TUDO", UDim2.fromOffset(6, 6), UDim2.fromOffset(346, 44), VERDE, 20, function()
+		enviar("poder", { id = "todos", ligar = true })
+	end)
+	botao(lista, "DESLIGAR TUDO", UDim2.fromOffset(364, 6), UDim2.fromOffset(346, 44), VERMELHO, 20, function()
+		enviar("poder", { id = "todos", ligar = false })
+	end)
+	for k, p in Poderes.lista do
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) % 2 * 358, 62 + (k - 1) // 2 * 108), UDim2.fromOffset(350, 98), FUNDO2, 14)
+		contorno(f, OURO:Lerp(PRETO, 0.35), 3)
+		rotulo(f, p.icone, UDim2.fromOffset(6, 8), UDim2.fromOffset(58, 58), 40)
+		rotulo(f, p.nome, UDim2.fromOffset(68, 6), UDim2.new(1, -74, 0, 24), 17, OURO, ESQ)
+		rotulo(f, p.texto, UDim2.fromOffset(68, 30), UDim2.new(1, -76, 0, 32), 12, nil, ESQ)
+		botoesDono[p.id] = botao(f, "LIGAR", UDim2.new(0, 68, 1, -34), UDim2.new(1, -80, 0, 28), CINZA, 15, function()
+			if estado and estado.dono then
+				enviar("poder", { id = p.id, ligar = not estado.poderes[p.id] })
+			end
+		end)
+	end
+	-- subir e descer no voo: segurar o botão
+	for k, l in { { "sobe", "▲", "subindo" }, { "desce", "▼", "descendo" } } do
+		local b = botao(ui.escala, l[2], UDim2.new(1, -182 + (k - 1) * 88, 0, 404), UDim2.fromOffset(78, 58), AZUL, 28, function() end)
+		b.Visible = false
+		ui[l[1]] = b
+		local function apertar(sim: boolean)
+			return function(entrada: InputObject)
+				if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch then
+					(Voo :: any)[l[3]] = sim
+				end
+			end
+		end
+		b.InputBegan:Connect(apertar(true))
+		b.InputEnded:Connect(apertar(false))
+	end
+end
+
 local function linha(lista: Instance, y: number, alto: number): Frame
 	local f = quadro(lista, UDim2.fromOffset(3, y + 3), UDim2.new(1, -18, 0, alto), FUNDO2, 14)
 	contorno(f, rgb(28, 22, 72), 3)
@@ -6173,6 +6402,7 @@ local function montarPaineis()
 	end)
 	montarColecao()
 	montarLoja()
+	montarDono()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Taco Simples e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -6370,11 +6600,12 @@ function Interface.atualizar(novoEstado: any)
 	ui.contado = ui.contado or estado.dinheiro
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
 	ui.forca.Text = Formulas.curto(estado.forca)
-	ui.alcance.Text = "até " .. math.floor(Formulas.alcance(estado)) .. " m"
+	ui.alcance.Text = "até " .. (if estado.forca >= Poderes.INFINITO then "∞" else tostring(math.floor(Formulas.alcance(estado)))) .. " m"
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarColecao()
 	atualizarLoja()
+	atualizarDono()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -6451,7 +6682,7 @@ function Interface.quadro(naAcademia: boolean)
 	if estado and ui.contado then
 		-- o dinheiro sobe contando até o valor certo
 		local falta = estado.dinheiro - ui.contado
-		ui.contado = if math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
+		ui.contado = if math.max(ui.contado, estado.dinheiro) >= Poderes.INFINITO or math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
 		local texto = "$" .. Formulas.curto(math.floor(ui.contado))
 		if ui.dinheiro.Text ~= texto then
 			ui.dinheiro.Text = texto
@@ -6645,6 +6876,11 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		abrir(ui.painelLoja)
 		buscarPrecos()
 	end))
+	-- só aparece para quem criou o jogo
+	ui.dono = menu(10, "👑 Dono", rgb(255, 170, 30), function()
+		abrir(ui.painelDono)
+	end)
+	ui.dono.Position, ui.dono.Visible = UDim2.fromOffset(206, 84), false
 	ui.renascer = menu(9, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
@@ -6733,7 +6969,7 @@ return Interface
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">Magia</string>
             <string name="Source"><![CDATA[-- MAGIA: as animações grandes. Cada elemento tem a sua explosão (furacão de fogo, coroa de água, raios, galáxia...),
@@ -7454,7 +7690,7 @@ return Magia
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">Mato</string>
             <string name="Source"><![CDATA[-- MATO: capim e pedrinhas no chão, em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
@@ -7594,7 +7830,7 @@ return Mato
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="45">
+        <Item class="LocalScript" referent="47">
           <Properties>
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
@@ -7613,6 +7849,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Voo = require(script.Parent:WaitForChild("Voo"))
 local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
@@ -7628,7 +7865,7 @@ local proximoTreino, proximaDica = 0, 0
 local function naAcademia(): boolean
 	local corpo = Players.LocalPlayer.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
+	return estado ~= nil and raiz ~= nil and (estado.poderes and estado.poderes.treino or Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)) == true
 end
 local function meuCorpo(): BasePart?
 	local corpo = Players.LocalPlayer.Character
@@ -7670,6 +7907,7 @@ Golfe.aoAcertar = function(dono, bola)
 end
 Tutorial.iniciar(enviar)
 Ambiente.iniciar()
+Voo.iniciar()
 Som.iniciar()
 
 Mato.iniciar(function()
@@ -7787,6 +8025,7 @@ RunService.RenderStepped:Connect(function()
 		enviar("treinar", "automatico")
 	end
 	local dentro = naAcademia()
+	Voo.quadro(estado and estado.poderes, Golfe.fase == "livre")
 	Interface.quadro(dentro)
 	Tutorial.quadro(dentro)
 end)
@@ -7794,7 +8033,7 @@ Acao:FireServer("pronto")
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="48">
           <Properties>
             <string name="Name">Som</string>
             <string name="Source"><![CDATA[-- SOM: efeitos baixinhos e uma musiquinha calma, tocada nota por nota. Mude os volumes aqui!
@@ -7894,7 +8133,7 @@ return Som
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="47">
+        <Item class="ModuleScript" referent="49">
           <Properties>
             <string name="Name">Tacada</string>
             <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
@@ -8029,7 +8268,7 @@ return Tacada
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="48">
+        <Item class="ModuleScript" referent="50">
           <Properties>
             <string name="Name">Terreno</string>
             <string name="Source"><![CDATA[-- TERRENO: esculpe montanhas, dunas e mar de verdade em volta do bioma. Só neste aparelho, e aos poucos para não travar.
@@ -8151,7 +8390,7 @@ return Terreno
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="49">
+        <Item class="ModuleScript" referent="51">
           <Properties>
             <string name="Name">Tutorial</string>
             <string name="Source"><![CDATA[-- TUTORIAL: a abelhinha ensina a treinar, dar a tacada e evoluir. Cada passo só termina quando o jogador faz.
@@ -8368,7 +8607,7 @@ return Tutorial
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="50">
+        <Item class="ModuleScript" referent="52">
           <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
@@ -8572,16 +8811,112 @@ return Vida
 ]]></string>
           </Properties>
         </Item>
+        <Item class="ModuleScript" referent="53">
+          <Properties>
+            <string name="Name">Voo</string>
+            <string name="Source"><![CDATA[-- VOO e PULO INFINITO do dono do jogo (veja compartilhado/Poderes.luau).
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Voo = { subindo = false, descendo = false, voando = false } -- subindo e descendo: botões da tela
+
+local NORMAL = 55
+local motor: { raiz: BasePart, hum: Humanoid, ponto: Attachment, forca: LinearVelocity, giro: AlignOrientation }?
+local ligados: { [string]: boolean } = {}
+
+local function parar()
+	local m = motor
+	motor = nil
+	Voo.voando = false
+	if m then
+		m.forca:Destroy()
+		m.giro:Destroy()
+		m.ponto:Destroy()
+		m.hum.PlatformStand = false
+	end
+end
+
+local function comecar(raiz: BasePart, hum: Humanoid)
+	local ponto = Instance.new("Attachment")
+	ponto.Name = "PontoVoo"
+	ponto.Parent = raiz
+	local forca = Instance.new("LinearVelocity")
+	forca.Attachment0 = ponto
+	forca.RelativeTo = Enum.ActuatorRelativeTo.World
+	forca.MaxForce = math.huge
+	forca.VectorVelocity = Vector3.zero
+	forca.Parent = raiz
+	local giro = Instance.new("AlignOrientation")
+	giro.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	giro.Attachment0 = ponto
+	giro.MaxTorque = math.huge
+	giro.Responsiveness = 30
+	giro.CFrame = raiz.CFrame.Rotation
+	giro.Parent = raiz
+	hum.PlatformStand = true
+	motor = { raiz = raiz, hum = hum, ponto = ponto, forca = forca, giro = giro }
+	Voo.voando = true
+end
+
+local function tecla(k: Enum.KeyCode): boolean
+	return UserInputService:IsKeyDown(k)
+end
+
+-- a cada quadro; "pode" é falso durante a tacada
+function Voo.quadro(poderes: { [string]: boolean }?, pode: boolean)
+	ligados = poderes or {}
+	local corpo = Players.LocalPlayer.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if not ligados.voar or not pode or not raiz or not hum or hum.Health <= 0 then
+		parar()
+		return
+	end
+	if motor and motor.raiz ~= raiz then
+		parar() -- o avatar nasceu de novo
+	end
+	if not motor then
+		comecar(raiz, hum)
+	end
+	local m = motor :: any
+	local olhar = workspace.CurrentCamera.CFrame.LookVector
+	local reto = Vector3.new(olhar.X, 0, olhar.Z)
+	reto = if reto.Magnitude > 0.05 then reto.Unit else Vector3.new(0, 0, -1)
+	local andar = hum.MoveDirection -- teclado, controle ou o direcional do celular
+	local frente = andar:Dot(reto)
+	local escrevendo = UserInputService:GetFocusedTextBox() ~= nil
+	local sobe = if Voo.subindo or (not escrevendo and (tecla(Enum.KeyCode.Space) or tecla(Enum.KeyCode.ButtonA))) then 1 else 0
+	local desce = if Voo.descendo or (not escrevendo and tecla(Enum.KeyCode.LeftControl)) then 1 else 0
+	local rapido = if ligados.velocidade then NORMAL * 2.2 else NORMAL
+	-- olhar para cima e andar para a frente também sobe
+	m.forca.VectorVelocity = Vector3.new(andar.X, frente * olhar.Y + (sobe - desce) * 0.8, andar.Z) * rapido
+	m.giro.CFrame = CFrame.lookAt(Vector3.zero, reto) * CFrame.Angles(-0.7 * math.max(0, frente), 0, 0)
+end
+
+function Voo.iniciar()
+	UserInputService.JumpRequest:Connect(function()
+		local corpo = Players.LocalPlayer.Character
+		local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+		if ligados.pulo and hum and not Voo.voando then
+			hum:ChangeState(Enum.HumanoidStateType.Jumping)
+		end
+	end)
+end
+Voo.parar = parar
+
+return Voo
+]]></string>
+          </Properties>
+        </Item>
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="51">
+  <Item class="TextChatService" referent="54">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="52">
+  <Item class="Workspace" referent="55">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>
@@ -8593,7 +8928,7 @@ return Vida
       <bool name="NeedsPivotMigration">false</bool>
       <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Terrain" referent="53">
+    <Item class="Terrain" referent="56">
       <Properties>
         <string name="Name">Terrain</string>
         <bool name="Decoration">true</bool>

@@ -151,7 +151,7 @@ local function marcar(i, entrou)
 end
 local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PromptGamePassPurchaseFinished = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
-	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
+	Part = { Transparency = 0, Anchored = false }, Humanoid = { MoveDirection = v3(), Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
 	Camera = { FieldOfView = 70 },
 	ScrollingFrame = { CanvasPosition = v2(0, 0) },
 	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 }, StringValue = { Value = "" },
@@ -237,6 +237,11 @@ function metodos.GetMouseLocation() return v2(100, 100) end
 function metodos.GetGuiInset() return v2(0, 36) end
 function metodos.SetNetworkOwner(i) assert(noJogo(i), "SetNetworkOwner fora do workspace") end
 function metodos.SetStateEnabled() end
+function metodos.ChangeState(h, e) Sim.estadoCorpo = e.Name end
+Sim.teclas = {}
+function metodos.IsKeyDown(_, k) return Sim.teclas[k.Name] == true end
+function metodos.GetFocusedTextBox() return nil end
+function metodos.GetGroupsAsync(_, u) return Sim.grupos and Sim.grupos[u] or {} end
 function metodos.Play() end
 function metodos.MoveTo(i, p) dados[i].destino = p end
 function metodos.PivotTo(m, alvo)

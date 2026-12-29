@@ -40,3 +40,8 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - `src/compartilhado/Padrao.luau`: o desenho que todo taco, halter e bola segue (galáxias, constelações, anéis em órbita, fita de energia, runas e pingente de estrela). `Padrao.cores` escolhe as cores de cada tema.
 - `Elementos.luau`, `Lendarios.luau` e `Exclusivos.luau` só acrescentam os enfeites e as partículas do tema.
 - O tamanho da bola é `Config.RAIO_BOLA`.
+
+## Painel do Dono (👑)
+- Só quem criou o jogo vê o botão; `src/servidor/Dono.luau` confere a conta (num jogo de grupo, só o dono do grupo). No Studio aparece para quem estiver testando.
+- `src/compartilhado/Poderes.luau` tem a lista de poderes. Eles não são salvos; só fica o que for comprado, ganho ou treinado com eles ligados.
+- `src/cliente/Voo.luau` faz o voo e o pulo infinito.

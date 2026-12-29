@@ -124,7 +124,9 @@ end
 local function posicionar(raiz: BasePart, dir: Vector3)
 	local lado = dir:Cross(Vector3.yAxis)
 	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.7)
-	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
+	-- quem estava voando desce para o lado da bola
+	local alto = if raiz.Position.Y > pe.Y + 6 then pe.Y + 3.6 else raiz.Position.Y
+	local aqui = Vector3.new(pe.X, alto, pe.Z)
 	raiz.AssemblyLinearVelocity = Vector3.zero
 	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
 end

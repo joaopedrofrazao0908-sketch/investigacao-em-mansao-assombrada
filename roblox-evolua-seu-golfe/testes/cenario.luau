@@ -306,6 +306,85 @@ if PARTE == "loja" then
 	ok(true, "todas as skins têm modelo")
 end
 
+if PARTE == "dono" then
+	local Poderes, Loja, Voo = requerer("compartilhado/Poderes"), requerer("compartilhado/Loja"), requerer("cliente/Voo")
+	local Dono = requerer("servidor/Dono")
+	local function poder(id, ligar) pedir(ana, "poder", { id = id, ligar = ligar }) Sim.passar(0.5) end
+	local function meu() return Sim.ultimo[ana] end
+	local botao = achar("👑 Dono")
+	-- quem não é dono
+	poder("todos", true) poder("dinheiro", true)
+	ok(next(sa.poderes) == nil and meu().dono == nil and meu().poderes == nil and not botao.Visible, "quem não é dono não vê o painel nem liga nada")
+	-- quem é dono
+	local jogo = Sim.game
+	jogo.CreatorType, jogo.CreatorId = A.Enum.CreatorType.User, 77
+	ok(not Dono.conferir(ana), "outra conta não é dona")
+	jogo.CreatorId = 1 ok(Dono.conferir(ana), "quem criou o jogo é dono")
+	jogo.CreatorType = A.Enum.CreatorType.Group
+	ok(not Dono.conferir(ana), "jogo de grupo: o número igual não engana")
+	Sim.grupos = { [1] = { { Id = 1, Rank = 254 } } } ok(not Dono.conferir(ana), "jogo de grupo: administrador não é dono")
+	Sim.grupos = { [1] = { { Id = 1, Rank = 255 } } } ok(Dono.conferir(ana), "jogo de grupo: só o dono do grupo")
+	jogo.CreatorType = A.Enum.CreatorType.User
+	Players.PlayerRemoving:Fire(ana) Sim.passar(1)
+	A.task.spawn(Jogadores.entrar, ana) Sim.passar(2) sa = Jogadores.sessoes[ana]
+	ok(sa.dono and meu().dono and botao.Visible, "o dono vê o botão do painel")
+	local bia = novoJogador("Bia", 2) A.task.spawn(Jogadores.entrar, bia) Sim.passar(2)
+	pedir(bia, "poder", { id = "todos", ligar = true }) Sim.passar(1)
+	ok(next(Jogadores.sessoes[bia].poderes) == nil and Sim.ultimo[bia].dono == nil, "outro jogador no mesmo servidor continua normal")
+	for _, lixo in { 5, "voar", {}, { id = "voar" }, { id = "nada", ligar = true }, { id = 3, ligar = true }, { id = "voar", ligar = 1 } } do pedir(ana, "poder", lixo) end
+	ok(next(sa.poderes) == nil, "pedidos inválidos são ignorados")
+	-- dinheiro e força
+	local d = sa.dados d.dinheiro, d.forca = 50, 10
+	poder("dinheiro", true) pedir(ana, "evoluirBola") Sim.passar(5) pedir(ana, "melhorar", "alvo") Sim.passar(1)
+	ok(d.bola == 2 and d.melhorias.alvo == 1 and d.dinheiro >= 50 and d.dinheiro < 1e6, "dinheiro infinito: compra sem gastar o dinheiro de verdade")
+	ok(ana.leaderstats.Dinheiro.Value == "$∞", "a tela mostra ∞")
+	poder("dinheiro", false) ok(meu().dinheiro < 1e6, "desligou: volta o dinheiro de verdade")
+	poder("forca", true) ok(Formulas.nivel(meu()) == 999 and Formulas.alcanceNoBioma(meu(), 8) > 0 and d.forca == 10, "força infinita: nível 999, sem mudar a força salva")
+	-- sempre dourado
+	poder("mira", true) local b = d.buracos
+	pedir(ana, "tacada", { graus = -Config.ANGULO, forca = 0 }) Sim.passar(5)
+	ok(d.buracos == b + 1 and d.liberado == 2 and d.dinheiro < 1e12, "sempre dourado: tacada torta cai no buraco dourado")
+	-- tudo liberado
+	poder("tudo", true) pedir(ana, "viajar", 8) Sim.passar(2)
+	ok(d.bioma == 8 and meu().taco == #Config.tacos and ana.Character:GetAttribute("Taco") == #Config.tacos and meu().passes.dragao, "tudo liberado: itens, biomas e loja")
+	pedir(ana, "visual", { campo = "bola", n = 40 }) Sim.passar(1) ok(d.visual.bola == 40, "pode usar qualquer item")
+	Players.PlayerRemoving:Fire(ana) Sim.passar(1)
+	local salvo = Sim.salvos.jogador_1
+	ok(salvo.taco == 1 and salvo.forca < 1e27 and salvo.dinheiro < 1e60 and salvo.poderes == nil and not salvo.passes, "nada infinito é salvo")
+	A.task.spawn(Jogadores.entrar, ana) Sim.passar(2) sa = Jogadores.sessoes[ana] d = sa.dados
+	ok(next(sa.poderes) == nil and d.bioma == 2 and d.taco == 1 and ana.Character:GetAttribute("Taco") == 1, "ao voltar, está tudo como era de verdade")
+	poder("todos", true) pedir(ana, "viajar", 5) Sim.passar(1) poder("todos", false)
+	ok(d.bioma == 2 and next(sa.poderes) == nil and ana.Character:GetAttribute("Taco") == 1, "desligar tudo volta para o bioma e o taco de verdade")
+	-- treino livre, velocidade e pulo
+	pedir(ana, "saida") Sim.passar(1) local f = d.forca pedir(ana, "treinar") Sim.passar(1) ok(d.forca == f, "sem o poder, só treina na academia")
+	poder("treino", true) pedir(ana, "treinar") Sim.passar(1) ok(d.forca > f, "treino livre funciona fora dela")
+	poder("velocidade", true) poder("pulo", true)
+	local hum = ana.Character:FindFirstChildOfClass("Humanoid")
+	ok(hum.WalkSpeed == Poderes.VELOCIDADE and hum.JumpHeight == Poderes.PULO, "corre e pula mais")
+	Sim.estadoCorpo = nil uis.JumpRequest:Fire() ok(Sim.estadoCorpo == "Jumping", "pula de novo no ar")
+	-- voar
+	local raiz = ana.Character.HumanoidRootPart
+	hum.MoveDirection = A.Vector3.new(0, 0, -1)
+	poder("voar", true)
+	local lv = raiz:FindFirstChild("LinearVelocity")
+	ok(Voo.voando and lv and hum.PlatformStand and lv.VectorVelocity.Magnitude > 50, "voa para onde anda")
+	hum.MoveDirection = A.Vector3.zero Sim.teclas.Space = true Sim.passar(0.2)
+	ok(raiz.LinearVelocity.VectorVelocity.Y > 40, "espaço sobe") Sim.teclas.Space = nil
+	Sim.teclas.LeftControl = true Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Y < -40, "ctrl desce") Sim.teclas.LeftControl = nil
+	Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Magnitude < 0.01, "parado, fica flutuando")
+	raiz.CFrame = raiz.CFrame + A.Vector3.new(0, 300, 0) Sim.passar(0.6) ok(raiz.Position.Y > 250, "voando alto, o jogo não puxa de volta")
+	Golfe.comecar(meu()) Sim.passar(0.3)
+	ok(not Voo.voando and not raiz:FindFirstChild("LinearVelocity") and not hum.PlatformStand and raiz.Position.Y < 10, "na tacada, desce para o lado da bola")
+	Golfe.cancelar() Sim.passar(0.3) ok(Voo.voando, "e volta a voar depois")
+	hum.Health = 0 Sim.passar(4) ok(Voo.voando and ana.Character.HumanoidRootPart:FindFirstChild("LinearVelocity"), "morreu e nasceu de novo: continua voando")
+	poder("voar", false) ok(not Voo.voando and not ana.Character:FindFirstChildOfClass("Humanoid").PlatformStand, "desligou: volta a andar")
+	-- a tela
+	botao.Activated:Fire() Sim.passar(1) local lig = 0
+	for _, x in ana.PlayerGui:GetDescendants() do if x:IsA("TextButton") and x.Text == "LIGAR" then lig += 1 x.Activated:Fire() end end Sim.passar(1)
+	ok(lig == 5 and sa.poderes.voar and sa.poderes.dinheiro and sa.poderes.tudo, "os botões do painel ligam cada poder")
+	achar("DESLIGAR TUDO").Activated:Fire() Sim.passar(1) ok(next(sa.poderes) == nil, "e o botão desliga tudo")
+end
+
 if PARTE == "defesas" then
 	pedir(ana, "tacada", { graus = 0, forca = 1 })
 	local n = sa.proximaTacada

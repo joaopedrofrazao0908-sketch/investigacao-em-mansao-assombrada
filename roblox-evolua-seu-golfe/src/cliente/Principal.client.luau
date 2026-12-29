@@ -14,6 +14,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Voo = require(script.Parent:WaitForChild("Voo"))
 local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
@@ -29,7 +30,7 @@ local proximoTreino, proximaDica = 0, 0
 local function naAcademia(): boolean
 	local corpo = Players.LocalPlayer.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
+	return estado ~= nil and raiz ~= nil and (estado.poderes and estado.poderes.treino or Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)) == true
 end
 local function meuCorpo(): BasePart?
 	local corpo = Players.LocalPlayer.Character
@@ -71,6 +72,7 @@ Golfe.aoAcertar = function(dono, bola)
 end
 Tutorial.iniciar(enviar)
 Ambiente.iniciar()
+Voo.iniciar()
 Som.iniciar()
 
 Mato.iniciar(function()
@@ -188,6 +190,7 @@ RunService.RenderStepped:Connect(function()
 		enviar("treinar", "automatico")
 	end
 	local dentro = naAcademia()
+	Voo.quadro(estado and estado.poderes, Golfe.fase == "livre")
 	Interface.quadro(dentro)
 	Tutorial.quadro(dentro)
 end)

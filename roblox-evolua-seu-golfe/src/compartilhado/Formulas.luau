@@ -34,6 +34,9 @@ function Formulas.forcaPara(nivel: number): number
 	return 10 + 75 * (1.2 ^ (nivel - 1) - 1)
 end
 function Formulas.nivel(d: any): number
+	if d.forca >= 1e60 then
+		return 999
+	end
 	return math.max(1, math.floor(math.log((d.forca - 10) / 75 + 1) / math.log(1.2) + 1e-9) + 1)
 end
 function Formulas.premioBuraco(d: any, i: number, k: number): number
@@ -116,6 +119,9 @@ end
 
 local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc" }
 function Formulas.curto(n: number): string
+	if n >= 1e60 then
+		return "∞" -- só com os poderes do dono
+	end
 	local i = 1
 	while n >= 1000 and i < #SUFIXOS do
 		n /= 1000

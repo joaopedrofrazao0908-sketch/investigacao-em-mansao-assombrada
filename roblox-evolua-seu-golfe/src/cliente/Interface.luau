@@ -10,6 +10,8 @@ local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Loja = require(Compartilhado:WaitForChild("Loja"))
+local Poderes = require(Compartilhado:WaitForChild("Poderes"))
+local Voo = require(script.Parent:WaitForChild("Voo"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
 local Som = require(script.Parent:WaitForChild("Som"))
@@ -464,6 +466,61 @@ local function montarLoja()
 	atualizarLoja()
 end
 
+-- PAINEL DO DONO: os poderes que só quem criou o jogo tem. Os outros jogadores nem recebem o botão.
+local botoesDono: { [string]: TextButton } = {}
+local function atualizarDono()
+	ui.dono.Visible = estado.dono == true
+	if estado.dono then
+		for id, b in botoesDono do
+			local sim = estado.poderes[id] == true
+			b.Text = if sim then "✅ LIGADO" else "LIGAR"
+			b.BackgroundColor3 = if sim then VERDE else CINZA
+		end
+	end
+	local voando = estado.dono == true and estado.poderes.voar == true
+	ui.sobe.Visible, ui.desce.Visible = voando, voando
+	if not voando then
+		Voo.subindo, Voo.descendo = false, false
+	end
+end
+local function montarDono()
+	local lista
+	ui.painelDono, lista = criarPainel("👑 Painel do Dono", 760, 570, rgb(255, 170, 30))
+	botao(lista, "LIGAR TUDO", UDim2.fromOffset(6, 6), UDim2.fromOffset(346, 44), VERDE, 20, function()
+		enviar("poder", { id = "todos", ligar = true })
+	end)
+	botao(lista, "DESLIGAR TUDO", UDim2.fromOffset(364, 6), UDim2.fromOffset(346, 44), VERMELHO, 20, function()
+		enviar("poder", { id = "todos", ligar = false })
+	end)
+	for k, p in Poderes.lista do
+		local f = quadro(lista, UDim2.fromOffset(4 + (k - 1) % 2 * 358, 62 + (k - 1) // 2 * 108), UDim2.fromOffset(350, 98), FUNDO2, 14)
+		contorno(f, OURO:Lerp(PRETO, 0.35), 3)
+		rotulo(f, p.icone, UDim2.fromOffset(6, 8), UDim2.fromOffset(58, 58), 40)
+		rotulo(f, p.nome, UDim2.fromOffset(68, 6), UDim2.new(1, -74, 0, 24), 17, OURO, ESQ)
+		rotulo(f, p.texto, UDim2.fromOffset(68, 30), UDim2.new(1, -76, 0, 32), 12, nil, ESQ)
+		botoesDono[p.id] = botao(f, "LIGAR", UDim2.new(0, 68, 1, -34), UDim2.new(1, -80, 0, 28), CINZA, 15, function()
+			if estado and estado.dono then
+				enviar("poder", { id = p.id, ligar = not estado.poderes[p.id] })
+			end
+		end)
+	end
+	-- subir e descer no voo: segurar o botão
+	for k, l in { { "sobe", "▲", "subindo" }, { "desce", "▼", "descendo" } } do
+		local b = botao(ui.escala, l[2], UDim2.new(1, -182 + (k - 1) * 88, 0, 404), UDim2.fromOffset(78, 58), AZUL, 28, function() end)
+		b.Visible = false
+		ui[l[1]] = b
+		local function apertar(sim: boolean)
+			return function(entrada: InputObject)
+				if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch then
+					(Voo :: any)[l[3]] = sim
+				end
+			end
+		end
+		b.InputBegan:Connect(apertar(true))
+		b.InputEnded:Connect(apertar(false))
+	end
+end
+
 local function linha(lista: Instance, y: number, alto: number): Frame
 	local f = quadro(lista, UDim2.fromOffset(3, y + 3), UDim2.new(1, -18, 0, alto), FUNDO2, 14)
 	contorno(f, rgb(28, 22, 72), 3)
@@ -538,6 +595,7 @@ local function montarPaineis()
 	end)
 	montarColecao()
 	montarLoja()
+	montarDono()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Taco Simples e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -735,11 +793,12 @@ function Interface.atualizar(novoEstado: any)
 	ui.contado = ui.contado or estado.dinheiro
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
 	ui.forca.Text = Formulas.curto(estado.forca)
-	ui.alcance.Text = "até " .. math.floor(Formulas.alcance(estado)) .. " m"
+	ui.alcance.Text = "até " .. (if estado.forca >= Poderes.INFINITO then "∞" else tostring(math.floor(Formulas.alcance(estado)))) .. " m"
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarColecao()
 	atualizarLoja()
+	atualizarDono()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -816,7 +875,7 @@ function Interface.quadro(naAcademia: boolean)
 	if estado and ui.contado then
 		-- o dinheiro sobe contando até o valor certo
 		local falta = estado.dinheiro - ui.contado
-		ui.contado = if math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
+		ui.contado = if math.max(ui.contado, estado.dinheiro) >= Poderes.INFINITO or math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
 		local texto = "$" .. Formulas.curto(math.floor(ui.contado))
 		if ui.dinheiro.Text ~= texto then
 			ui.dinheiro.Text = texto
@@ -1010,6 +1069,11 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		abrir(ui.painelLoja)
 		buscarPrecos()
 	end))
+	-- só aparece para quem criou o jogo
+	ui.dono = menu(10, "👑 Dono", rgb(255, 170, 30), function()
+		abrir(ui.painelDono)
+	end)
+	ui.dono.Position, ui.dono.Visible = UDim2.fromOffset(206, 84), false
 	ui.renascer = menu(9, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)

@@ -10,15 +10,22 @@ local Mundos = require(script.Parent.Mundos)
 local Dados = require(script.Parent.Dados)
 local Loja = require(Compartilhado.Loja)
 local Vendas = require(script.Parent.Vendas)
+local Poderes = require(Compartilhado.Poderes)
+local Dono = require(script.Parent.Dono)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
+-- os dados como o jogo enxerga: iguais aos salvos, a não ser com os poderes do dono ligados
+local function ver(sessao: any): any
+	return Poderes.aplicar(sessao.dados, sessao.poderes)
+end
 -- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
 local function aparencia(sessao: any, campo: string): number
-	local n = sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+	local d = ver(sessao)
+	local n = sessao.teste[campo] or Formulas.visual(d, campo)
 	local skin = campo == "taco" and Loja.skin(n)
-	if skin and not sessao.teste.taco and not sessao.dados.passes[skin.id] then
-		return sessao.dados.taco -- a skin salva só aparece com a compra confirmada
+	if skin and not sessao.teste.taco and not d.passes[skin.id] then
+		return d.taco -- a skin salva só aparece com a compra confirmada
 	end
 	return n
 end
@@ -28,12 +35,15 @@ pastaBolas.Parent = workspace
 
 function Jogadores.enviarEstado(sessao: any)
 	sessao.sujo = false
-	local d = sessao.dados
+	local d = ver(sessao)
 	local j: Player = sessao.jogador
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
 	copia.visual = { taco = aparencia(sessao, "taco"), bola = aparencia(sessao, "bola"), halter = aparencia(sessao, "halter") }
 	copia.teste = table.clone(sessao.teste)
+	if sessao.dono then -- só o dono recebe o painel de poderes
+		copia.dono, copia.poderes = true, table.clone(sessao.poderes)
+	end
 	Remotos.Estado:FireClient(j, copia)
 	local corpo = j.Character
 	if corpo then
@@ -71,7 +81,7 @@ local function atualizarBola(sessao: any)
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1)
 	t.BackgroundTransparency = 1
-	t.Text = "$" .. Formulas.curto(Formulas.renda(d)) .. "/s"
+	t.Text = "$" .. Formulas.curto(Formulas.renda(ver(sessao))) .. "/s"
 	t.TextColor3 = Color3.fromRGB(120, 255, 90)
 	t.TextScaled = true
 	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
@@ -174,7 +184,7 @@ local function equipar(sessao: any)
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", aparencia(sessao, "halter"))
 	corpo:SetAttribute("Taco", aparencia(sessao, "taco"))
-	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
+	corpo:SetAttribute("Nivel", Formulas.nivel(ver(sessao)))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
@@ -201,6 +211,19 @@ local function equipar(sessao: any)
 	end
 end
 
+-- velocidade, pulo e treino livre ficam no avatar
+local function aplicarNoCorpo(sessao: any)
+	local corpo = sessao.jogador.Character
+	local hum = corpo and corpo:FindFirstChildOfClass("Humanoid")
+	if not corpo or not hum then
+		return
+	end
+	hum.WalkSpeed = if sessao.poderes.velocidade then Poderes.VELOCIDADE else Config.VELOCIDADE
+	hum.UseJumpPower = false
+	hum.JumpHeight = if sessao.poderes.pulo then Poderes.PULO else 7.2
+	corpo:SetAttribute("TreinoLivre", sessao.poderes.treino == true)
+end
+
 function Jogadores.criarCorpo(sessao: any)
 	local jogador: Player = sessao.jogador
 	local ok, erro = pcall(function()
@@ -221,7 +244,7 @@ function Jogadores.criarCorpo(sessao: any)
 		return
 	end
 	task.wait() -- espera o Roblox terminar de posicionar o avatar
-	hum.WalkSpeed = Config.VELOCIDADE
+	aplicarNoCorpo(sessao)
 	Jogadores.levarParaSaida(sessao)
 	equipar(sessao)
 	hum.Died:Connect(function()
@@ -254,11 +277,11 @@ function acoes.treinar(sessao)
 	end
 	local corpo = sessao.jogador.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga) then
+	if not corpo or not raiz or not (sessao.poderes.treino or Config.naAcademia(sessao.dados.bioma, raiz.Position, 4, sessao.vaga)) then
 		return -- fora da academia não dá para puxar o halter
 	end
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
-	sessao.dados.forca += Formulas.treino(sessao.dados)
+	sessao.dados.forca += Formulas.treino(ver(sessao))
 	sessao.sujo = true
 	corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
 end
@@ -274,16 +297,20 @@ function acoes.tacada(sessao, valor)
 		return
 	end
 	local i, vaga = d.bioma, sessao.vaga
-	local queda = Formulas.queda(d, i, vaga, graus, forca)
+	local v = ver(sessao)
+	local queda = Formulas.queda(v, i, vaga, graus, forca)
+	if sessao.poderes.mira then
+		queda = Config.buraco(i, vaga, 3)
+	end
 	local distancia = (queda - Config.tee(i, vaga)).Magnitude
-	local k, perfeito = Formulas.acerto(d, i, vaga, queda)
+	local k, perfeito = Formulas.acerto(v, i, vaga, queda)
 	local duracao = Formulas.duracaoVoo(distancia)
 	sessao.proximaTacada = agora + duracao + 0.6
 	local corpo = sessao.jogador.Character
 	if corpo then
 		corpo:SetAttribute("TacadaN", ((corpo:GetAttribute("TacadaN") or 0) :: number) + 1)
 	end
-	local premio = if k then Formulas.premioBuraco(d, i, k) * (if perfeito then 2 else 1) else Formulas.premioErro(d, i)
+	local premio = if k then Formulas.premioBuraco(v, i, k) * (if perfeito then 2 else 1) else Formulas.premioErro(v, i)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
@@ -308,16 +335,18 @@ function acoes.tacada(sessao, valor)
 end
 
 local function evoluir(sessao: any, campo: string, lista: { any })
-	local d = sessao.dados
-	local proximo = lista[d[campo] + 1]
+	local d, v = sessao.dados, ver(sessao)
+	local proximo = lista[v[campo] + 1]
 	if not proximo then
 		return
 	end
-	if d.dinheiro < proximo.preco then
+	if v.dinheiro < proximo.preco then
 		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(proximo.preco - d.dinheiro) .. " para evoluir.", "erro")
 		return
 	end
-	d.dinheiro -= proximo.preco
+	if not sessao.poderes.dinheiro then
+		d.dinheiro -= proximo.preco
+	end
 	d[campo] += 1
 	sessao.teste[campo] = nil
 	if not (d.visual[campo] and d.visual[campo] > Loja.PRIMEIRA) then -- a skin comprada continua na mão
@@ -365,13 +394,13 @@ function acoes.visual(sessao, valor)
 	if not item then
 		return
 	end
-	local d = sessao.dados
-	if (skin and d.passes[skin.id]) or (not skin and n <= d[campo]) then
+	local d, v = sessao.dados, ver(sessao)
+	if (skin and v.passes[skin.id]) or (not skin and n <= v[campo]) then
 		sessao.teste[campo] = nil
-		d.visual[campo] = if n ~= d[campo] then n else nil
+		d.visual[campo] = if n ~= v[campo] then n else nil
 	else
 		sessao.teste[campo] = n
-		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
+		local livre = sessao.dono
 		Remotos.avisar(sessao.jogador, "Testando: " .. item.nome .. (if livre then "!" else " por 2 minutos!"), "novo")
 		if not livre then
 			local ficha = {}
@@ -392,19 +421,21 @@ function acoes.visual(sessao, valor)
 end
 
 function acoes.melhorar(sessao, id)
-	local d = sessao.dados
+	local d, v = sessao.dados, ver(sessao)
 	if type(id) ~= "string" or not Config.melhorias[id] then
 		return
 	end
-	local preco = Formulas.precoMelhoria(d, id)
+	local preco = Formulas.precoMelhoria(v, id)
 	if not preco then
 		return
 	end
-	if d.dinheiro < preco then
+	if v.dinheiro < preco then
 		Remotos.avisar(sessao.jogador, "Faltam $" .. Formulas.curto(preco - d.dinheiro) .. " para melhorar.", "erro")
 		return
 	end
-	d.dinheiro -= preco
+	if not sessao.poderes.dinheiro then
+		d.dinheiro -= preco
+	end
 	d.melhorias[id] += 1
 	Jogadores.enviarEstado(sessao)
 end
@@ -415,7 +446,7 @@ function acoes.viajar(sessao, i)
 	if type(i) ~= "number" or not Config.biomas[i] or os.clock() < sessao.proximaTacada - 0.5 then
 		return
 	end
-	if i > d.liberado then
+	if i > ver(sessao).liberado then
 		Remotos.avisar(sessao.jogador, "Acerte o buraco DOURADO de " .. Config.biomas[i - 1].nome .. " para liberar.", "erro")
 		return
 	end
@@ -472,7 +503,7 @@ function acoes.tutorial(sessao, passo)
 end
 -- LOJA COM ROBUX
 function acoes.comprar(sessao, id)
-	if type(id) ~= "string" or not Loja.IDS[id] or sessao.dados.passes[id] or os.clock() < (sessao.proximaCompra or 0) then
+	if type(id) ~= "string" or not Loja.IDS[id] or ver(sessao).passes[id] or os.clock() < (sessao.proximaCompra or 0) then
 		return
 	end
 	sessao.proximaCompra = os.clock() + 1.5
@@ -501,6 +532,40 @@ function Vendas.aoGanhar(jogador: Player, id: string, agora: boolean)
 		Remotos.avisar(jogador, "Obrigado pela compra! Já está valendo!", "novo")
 	end
 end
+
+-- PAINEL DO DONO: liga e desliga os poderes. Pedido de qualquer outra pessoa é ignorado.
+function acoes.poder(sessao, valor)
+	if not sessao.dono or type(valor) ~= "table" or type(valor.ligar) ~= "boolean" or os.clock() < sessao.proximaTacada then
+		return
+	end
+	local antes = ver(sessao)
+	if valor.id == "todos" then
+		for _, p in Poderes.lista do
+			sessao.poderes[p.id] = valor.ligar or nil
+		end
+	elseif Poderes.existe(valor.id) then
+		sessao.poderes[valor.id] = valor.ligar or nil
+	else
+		return
+	end
+	local d, v = sessao.dados, ver(sessao)
+	aplicarNoCorpo(sessao)
+	if v.taco ~= antes.taco then -- mudou o "tudo liberado"
+		for _, campo in { "taco", "bola", "halter" } do
+			local n = d.visual[campo]
+			if n and n >= v[campo] and n <= Loja.PRIMEIRA then
+				d.visual[campo] = nil -- item que só existia com o poder
+			end
+		end
+		if d.bioma > v.liberado then
+			d.bioma = v.liberado
+			Jogadores.levarParaSaida(sessao)
+		end
+		atualizarBola(sessao)
+		equipar(sessao)
+	end
+	Jogadores.enviarEstado(sessao)
+end
 Jogadores.acoes = acoes
 
 ---------------------------------------------------------------- ENTRAR E SAIR
@@ -525,12 +590,18 @@ function Jogadores.entrar(jogador: Player)
 	while usadas[vaga] and vaga < Config.VAGAS do
 		vaga += 1
 	end
-	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {}, poderes = {}, dono = false }
 	Jogadores.sessoes[jogador] = sessao
 	Mundos.garantir(dados.bioma)
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
 	Vendas.conferir(jogador)
+	task.spawn(function() -- pode demorar um pouco quando o jogo é de um grupo
+		if Dono.conferir(jogador) and Jogadores.sessoes[jogador] == sessao then
+			sessao.dono = true
+			Jogadores.enviarEstado(sessao)
+		end
+	end)
 	Jogadores.criarCorpo(sessao)
 	if not seguro then
 		Remotos.avisar(jogador, "Seu progresso não será salvo nesta partida.", "erro")
@@ -555,7 +626,7 @@ end
 -- 1x por segundo: a bola rende dinheiro sozinha
 function Jogadores.pagarRenda()
 	for _, sessao in Jogadores.sessoes do
-		sessao.dados.dinheiro += Formulas.renda(sessao.dados)
+		sessao.dados.dinheiro += Formulas.renda(ver(sessao))
 		sessao.sujo = true
 	end
 end
@@ -569,7 +640,7 @@ function Jogadores.atualizar()
 		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if raiz then
 			local p = raiz.Position - Config.centro(sessao.dados.bioma)
-			if p.Y < -15 or p.Y > 200 or math.abs(p.X) > Config.larguraBioma(sessao.dados.bioma) / 2 + 10 or p.Z > 75 or p.Z < -Config.biomas[sessao.dados.bioma].longe * 1.12 - 65 then
+			if p.Y < -15 or p.Y > (if sessao.poderes.voar then 600 else 200) or math.abs(p.X) > Config.larguraBioma(sessao.dados.bioma) / 2 + 10 or p.Z > 75 or p.Z < -Config.biomas[sessao.dados.bioma].longe * 1.12 - 65 then
 				Jogadores.levarParaSaida(sessao)
 			end
 		end

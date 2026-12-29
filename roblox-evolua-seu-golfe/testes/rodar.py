@@ -49,7 +49,7 @@ end
 requerer = function(c) if prontos[c] == nil then prontos[c] = executar(c) end return prontos[c] end
 rawset(Sim.servico("ReplicatedStorage"), "Compartilhado", no("compartilhado"))
 """
-partes = ["mira", "jogar", "progresso", "defesas", "salvar", "tutorial", "animacao", "loja"] if len(sys.argv) <= 3 else ["x"]
+partes = ["mira", "jogar", "progresso", "defesas", "salvar", "tutorial", "animacao", "loja", "dono"] if len(sys.argv) <= 3 else ["x"]
 if os.environ.get("PARTES"): partes = os.environ["PARTES"].split() # roda só algumas partes
 codigo = cenario.read_text("utf8")
 def rodar(parte):
