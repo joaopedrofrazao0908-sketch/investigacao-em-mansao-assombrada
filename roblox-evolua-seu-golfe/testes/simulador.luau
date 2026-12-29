@@ -264,6 +264,7 @@ function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
 workspace = servico("Workspace")
 local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCamera = camera
 function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
+function metodos.GetPlayerByUserId(i, id) for _, j in dados[i].filhos do if j.UserId == id then return j end end return nil end
 function metodos.Emit() end
 function metodos.RegisterCollisionGroup() end
 function metodos.CollisionGroupSetCollidable() end

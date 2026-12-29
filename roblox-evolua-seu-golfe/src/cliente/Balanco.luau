@@ -12,7 +12,7 @@ Balanco.aoLevantar = nil :: any -- (posição do halter): avisa quando o MEU hal
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, contou = { true, true } }
+	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true } }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
 		-- bonecos antigos usam Motor6D; os novos, AnimationConstraint
@@ -33,6 +33,14 @@ local function acompanhar(corpo: Model)
 			Balanco.levantar(corpo)
 		end
 	end)
+end
+
+-- liga a aura de comemoração por alguns segundos
+function Balanco.festejar(corpo: Model?, bola: number)
+	local c = corpo and corpos[corpo]
+	if c then
+		c.festa, c.festaBola = os.clock() + 6, bola
+	end
 end
 
 -- começa uma levantada, um braço de cada vez
@@ -84,18 +92,16 @@ local function aparecer(m: Instance?, sim: boolean)
 	end
 end
 
--- aura em volta do corpo durante o treino: chamas, luz e um anel no chão
-local function auraCorpo(corpo: Model, c: any, ligar: boolean)
-	local n = (corpo:GetAttribute("Halter") or 1) :: number
-	if c.aura and (not ligar or c.auraN ~= n) then
+-- aura em volta do corpo no treino e ao acertar um buraco: chamas, luz e um anel no chão
+local function auraCorpo(corpo: Model, c: any, h: any, n: number)
+	if c.aura and c.auraInfo ~= h then
 		c.aura:Destroy()
 		c.aura = nil
 	end
 	local raiz = corpo:FindFirstChild("HumanoidRootPart")
-	if not ligar or c.aura or not raiz then
+	if not h or c.aura or not raiz then
 		return
 	end
-	local h = Config.halteres[n]
 	local anel = Instance.new("Part")
 	anel.Name = "AuraTreino"
 	anel.Shape = Enum.PartType.Cylinder
@@ -110,7 +116,7 @@ local function auraCorpo(corpo: Model, c: any, ligar: boolean)
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
 	luz.Parent = meio
 	anel.Parent = workspace
-	c.aura, c.auraN = anel, n
+	c.aura, c.auraN, c.auraInfo = anel, n, h
 end
 
 local function suave(t: number): number
@@ -135,7 +141,12 @@ local function animar(corpo: Model, c: any)
 		aparecer(corpo:FindFirstChild("Taco"), not halteres)
 		aparecer(corpo:FindFirstChild("HalterDireita"), halteres)
 		aparecer(corpo:FindFirstChild("HalterEsquerda"), halteres)
-		auraCorpo(corpo, c, halteres)
+	end
+	if agora < c.festa then -- acertou o buraco: aura da bola em volta do corpo
+		auraCorpo(corpo, c, Config.bolas[c.festaBola], c.festaBola + 6)
+	else
+		local n = (corpo:GetAttribute("Halter") or 1) :: number
+		auraCorpo(corpo, c, if halteres then Config.halteres[n] else nil, n)
 	end
 	local raiz = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if c.aura and raiz then

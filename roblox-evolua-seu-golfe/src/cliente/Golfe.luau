@@ -13,6 +13,7 @@ local Golfe = {}
 Golfe.fase = "livre" -- livre, mira, forca, voando
 Golfe.valor = 0
 Golfe.aoTerminar = nil :: any -- (dados do voo)
+Golfe.aoAcertar = nil :: any -- (dono, bola): alguém do bioma acertou um buraco
 local enviar: (string, any?) -> ()
 local eu = Players.LocalPlayer
 local estado: any
@@ -161,6 +162,39 @@ local function festa(pos: Vector3, cor: Color3, tam: number)
 end
 Golfe.festa = festa
 
+-- acertou: coluna de luz, ondas no chão e chamas saindo do buraco, na cor da aura da bola
+local function auraBuraco(pos: Vector3, info: any, tam: number, especial: boolean)
+	local suave = Enum.EasingStyle.Quad
+	for k = 1, 2 do
+		local largo = tam * (if k == 1 then 1.1 else 2.2)
+		local coluna = peca(Vector3.new(2, largo, largo), CFrame.new(pos) * DEITADO, if k == 1 then info.aura:Lerp(Color3.new(1, 1, 1), 0.6) else info.aura, Enum.PartType.Cylinder, if k == 1 then 0.25 else 0.6)
+		local alto = tam * 18
+		TweenService:Create(coluna, TweenInfo.new(0.35, suave, Enum.EasingDirection.Out), { Size = Vector3.new(alto, largo, largo), Position = pos + Vector3.new(0, alto / 2, 0) }):Play()
+		task.delay(1, function()
+			TweenService:Create(coluna, TweenInfo.new(0.7), { Size = Vector3.new(alto, 0.2, 0.2), Transparency = 1 }):Play()
+		end)
+		Debris:AddItem(coluna, 1.8)
+	end
+	for k = 0, if especial then 4 else 2 do
+		task.delay(k * 0.22, function()
+			local onda = peca(Vector3.new(0.3, 1, 1), CFrame.new(pos + Vector3.new(0, 0.5 + k * 0.1, 0)) * DEITADO, if k % 2 == 0 then info.aura else info.detalhe, Enum.PartType.Cylinder, 0.35)
+			TweenService:Create(onda, TweenInfo.new(0.9, suave, Enum.EasingDirection.Out), { Size = Vector3.new(0.3, tam * 11, tam * 11), Transparency = 1 }):Play()
+			Debris:AddItem(onda, 1)
+		end)
+	end
+	local fogo = peca(Vector3.new(tam * 1.5, 0.5, tam * 1.5), CFrame.new(pos + Vector3.new(0, 0.5, 0)), info.aura, Enum.PartType.Block, 1)
+	Modelos.chamas(fogo, info, tam, if especial then 60 else 35)
+	local luz = Instance.new("PointLight")
+	luz.Color, luz.Range, luz.Brightness, luz.Shadows = info.aura, math.min(60, tam * 8), 4, false
+	luz.Parent = fogo
+	task.delay(1.3, function()
+		for _, x in fogo:GetChildren() do
+			(x :: any).Enabled = false
+		end
+	end)
+	Debris:AddItem(fogo, 2.4)
+end
+
 local function esconderBola(dono: number, sumir: boolean)
 	local bolas = workspace:FindFirstChild("Bolas")
 	for _, m in if bolas then bolas:GetChildren() else {} do
@@ -232,15 +266,21 @@ function Golfe.voar(queda: Vector3, d: any)
 		if d.buraco > 0 then
 			local dourado = d.buraco == 3
 			festa(ate + Vector3.new(0, 1, 0), if dourado then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(100, 255, 110), 3 + dist * 0.02)
+			auraBuraco(ate, info, 3 + dist * 0.02, dourado or d.perfeito)
+			if Golfe.aoAcertar then
+				Golfe.aoAcertar(d.dono, d.bola)
+			end
 			TweenService:Create(m.PrimaryPart :: BasePart, TweenInfo.new(0.25), { Position = ate - Vector3.new(0, 3, 0) }):Play()
 			m:Destroy()
 		end
 		if minha then
-			Som.tocar(if d.buraco > 0 then "buraco" else "erro")
+			if d.buraco > 0 then -- errar não faz barulho
+				Som.tocar("buraco")
+			end
 			if Golfe.aoTerminar then
 				Golfe.aoTerminar(d)
 			end
-			task.wait(if d.buraco > 0 then 0.9 else 0.45)
+			task.wait(if d.buraco > 0 then 1.6 else 0.45)
 		end
 		m:Destroy()
 		esconderBola(d.dono, false)

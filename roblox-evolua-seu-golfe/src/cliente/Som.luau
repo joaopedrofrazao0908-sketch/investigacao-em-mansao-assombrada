@@ -7,7 +7,7 @@ Som.nomes = { "Som: LIGADO", "Sem música", "Som: MUDO" }
 
 local SINO = "rbxasset://sounds/electronicpingshort.wav"
 local ARQUIVOS = {
-	tacada = { "rbxasset://sounds/swordslash.wav", 0.4 }, erro = { "rbxasset://sounds/collide.wav", 0.25 },
+	tacada = { "rbxasset://sounds/swordslash.wav", 0.4 },
 	treino = { "rbxasset://sounds/swordlunge.wav", 0.07 }, trava = { SINO, 0.25 },
 }
 local pasta = Instance.new("Folder")

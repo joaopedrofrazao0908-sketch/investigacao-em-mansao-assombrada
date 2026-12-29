@@ -52,6 +52,10 @@ Balanco.aoLevantar = function(pos)
 	Som.tocar("treino")
 	Interface.treinou(pos)
 end
+Golfe.aoAcertar = function(dono, bola)
+	local jogador = Players:GetPlayerByUserId(dono)
+	Balanco.festejar(jogador and jogador.Character, bola)
+end
 Ambiente.iniciar()
 Som.iniciar()
 
