@@ -33,7 +33,7 @@ local Vector2 = { new = v2 }
 
 ---------------------------------------------------------------- CFrame (matriz 3x3 + posição)
 local CF = {}
-local function cf(p, r) return setmetatable({ p = p, r = r or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }, __t = "CFrame" }, CF) end
+local function cf(p, r) return setmetatable({ p = p or v3(), r = r or { 1, 0, 0, 0, 1, 0, 0, 0, 1 }, __t = "CFrame" }, CF) end
 local function mm(a, b)
 	local o = {}
 	for i = 0, 2 do for j = 0, 2 do o[i * 3 + j + 1] = a[i * 3 + 1] * b[j + 1] + a[i * 3 + 2] * b[j + 4] + a[i * 3 + 3] * b[j + 7] end end
@@ -47,7 +47,12 @@ CF.__index = function(s, k)
 	if k == "Rotation" then return cf(v3(), s.r) end
 	if k == "LookVector" then return v3(-s.r[3], -s.r[6], -s.r[9]) end
 	if k == "Inverse" then return function(a) local t = tr(a.r) return cf(-mv(t, a.p), t) end end
-	if k == "Lerp" then return function(_, b) return b end end
+	if k == "Lerp" then return function(a, b, t) -- mistura e endireita a matriz
+		if t >= 1 then return b elseif t <= 0 then return a end
+		local function col(n) return v3(a.r[n] + (b.r[n] - a.r[n]) * t, a.r[n + 3] + (b.r[n + 3] - a.r[n + 3]) * t, a.r[n + 6] + (b.r[n + 6] - a.r[n + 6]) * t) end
+		local x = col(1).Unit local z = x:Cross(col(2)).Unit local y = z:Cross(x)
+		return cf(a.p + (b.p - a.p) * t, { x.X, y.X, z.X, x.Y, y.Y, z.Y, x.Z, y.Z, z.Z })
+	end end
 	if k == "VectorToWorldSpace" then return function(a, v) return mv(a.r, v) end end
 	error("CFrame não tem " .. tostring(k), 2)
 end
@@ -60,6 +65,7 @@ local CFrame = {
 		local cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
 		return cf(v3(), mm(mm({ 1, 0, 0, 0, cx, -sx, 0, sx, cx }, { cy, 0, sy, 0, 1, 0, -sy, 0, cy }), { cz, -sz, 0, sz, cz, 0, 0, 0, 1 }))
 	end,
+	fromMatrix = function(p, x, y, z) z = z or x:Cross(y) return cf(p, { x.X, y.X, z.X, x.Y, y.Y, z.Y, x.Z, y.Z, z.Z }) end,
 	lookAt = function(a, b)
 		local f = (b - a).Unit
 		local m = math.sqrt(f.X * f.X + f.Z * f.Z)
@@ -209,7 +215,9 @@ function metodos.LoadCharacterAsync(j)
 	local raiz = criarInst("Part") raiz.Name = "HumanoidRootPart" raiz.Size = v3(2, 2, 1) raiz.Parent = m
 	local mao = criarInst("Part") mao.Name = "RightHand" mao.Parent = m local mao2 = criarInst("Part") mao2.Name = "LeftHand" mao2.Parent = m
 	local ombro = criarInst("Motor6D") ombro.Name = "RightShoulder" ombro.Parent = mao
-	local nova = criarInst("Folder") nova.Name = "JuntaNova" nova.Parent = m local jn = criarInst("AnimationConstraint") jn.Name = "LeftElbow" jn.Parent = nova
+	local ombro2 = criarInst("Motor6D") ombro2.Name = "LeftShoulder" ombro2.Parent = mao2
+	for _, o in { ombro, ombro2 } do o.C0, o.C1, o.Transform = cf(), cf(), cf() end
+	local nova = criarInst("Folder") nova.Name = "JuntaNova" nova.Parent = m local jn = criarInst("AnimationConstraint") jn.Name = "LeftElbow" jn.Transform = cf() jn.Parent = nova
 	local quadril = criarInst("Motor6D") quadril.Name = "LeftHip" quadril.Parent = raiz
 	local h = criarInst("Humanoid") h.Parent = m h.RigType = Enum.HumanoidRigType.R15
 	m.PrimaryPart = raiz

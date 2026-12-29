@@ -4,15 +4,16 @@ local RunService = game:GetService("RunService")
 local Modelos = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Modelos"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Balanco = {}
 
-local TACADA, LEVANTADA = 0.75, 0.8 -- segundos
+local LEVANTADA = 0.8 -- segundos
 local TOPO = 0.42 -- parte da levantada em que o halter chega ao ombro
 Balanco.aoLevantar = nil :: any -- (posição do halter): avisa quando o MEU halter chega ao topo
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true } }
+	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true }, peso = 0, volta = 0, de = 0, topo = 1, antes = os.clock() }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
 		-- bonecos antigos usam Motor6D; os novos, AnimationConstraint
@@ -27,6 +28,9 @@ local function acompanhar(corpo: Model)
 	corpo.DescendantAdded:Connect(guardar)
 	corpo:GetAttributeChangedSignal("TacadaN"):Connect(function()
 		c.tacada, c.treino = os.clock(), -9
+		c.de = if c.peso > 0.5 then c.volta else 0
+		-- quanto mais força na barra, maior o movimento
+		c.topo = if corpo == Players.LocalPlayer.Character then 0.55 + 0.45 * math.clamp(Golfe.valor, 0, 1) else 1
 	end)
 	corpo:GetAttributeChangedSignal("TreinoN"):Connect(function()
 		if corpo ~= Players.LocalPlayer.Character then -- o meu já começou na hora do toque
@@ -129,6 +133,44 @@ local function girar(c: any, junta: string, cf: CFrame)
 	end
 end
 
+-- pose de golfe: preparar, subir o taco com a barra de força, bater e terminar
+local function golpear(corpo: Model, c: any, agora: number, mirando: boolean)
+	local dt = math.min(0.1, agora - c.antes)
+	c.antes = agora
+	local taco = corpo:FindFirstChild("Taco") :: Model?
+	local cabo = taco and taco.PrimaryPart
+	local solda = cabo and cabo:FindFirstChild("Punho") :: any
+	if solda and c.solda ~= solda then
+		c.solda, c.normal = solda, solda.C0
+	end
+	local t = agora - c.tacada
+	local esperando = mirando and (Golfe.fase ~= "voando" or c.tacada < Golfe.travou)
+	local bracos, giro, tronco = c.volta, c.volta * 2, c.volta
+	local alvo = 0
+	if t < Tacada.TOTAL then
+		bracos, giro, tronco = Tacada.golpe(t, c.de, c.topo)
+		alvo = if t < Tacada.TOTAL - 0.3 then 1 else 0
+	elseif esperando then
+		alvo = 1
+		if Golfe.fase == "mira" then -- mexe o taco de leve, preparando
+			c.volta = 0
+			bracos, tronco = math.sin(agora * 3) * 0.05, 0
+			giro = math.sin(agora * 3) * 0.16
+		else -- a força da barra levanta o taco
+			c.volta += (Golfe.valor * Tacada.TOPO - c.volta) * math.min(1, dt * 16)
+			bracos, giro, tronco = c.volta, c.volta * 2, c.volta
+		end
+	end
+	c.peso = math.clamp(c.peso + (if alvo > c.peso then dt * 7 else -dt * 3.5), 0, 1)
+	c.peso = if alvo == 1 and c.peso > 0.98 then 1 else c.peso
+	if c.peso > 0 then
+		c.volta = bracos
+		Tacada.pose(c.juntas, c.solda, c.normal, (corpo:GetAttribute("Taco") or 1) :: number, bracos, giro, tronco, suave(c.peso))
+	elseif c.solda and c.solda.C0 ~= c.normal then
+		c.solda.C0 = c.normal
+	end
+end
+
 local function animar(corpo: Model, c: any)
 	local agora = os.clock()
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
@@ -179,6 +221,7 @@ local function animar(corpo: Model, c: any)
 	end
 	musculos(corpo, c, subida)
 	if halteres then
+		c.peso = 0
 		local d, e = subida[1], subida[2]
 		-- o cotovelo dobra e o halter vai da coxa até o ombro
 		girar(c, "RightElbow", CFrame.Angles(0.15 + d * 2.25, 0, 0))
@@ -195,18 +238,7 @@ local function animar(corpo: Model, c: any)
 		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -e * 2.1))
 		return
 	end
-	local t = (agora - c.tacada) / TACADA
-	if t < 1 then
-		-- sobe até 25%, desce forte até 45% e termina na frente
-		local sobe, desce, volta = suave(t / 0.25), suave((t - 0.25) / 0.2), suave((t - 0.7) / 0.3)
-		local giro = (sobe - desce * 1.9) * (1 - volta)
-		local braco = (sobe * 2.3 - desce * 1.7) * (1 - volta)
-		girar(c, "RightShoulder", CFrame.Angles(braco, 0, -0.25))
-		girar(c, "LeftShoulder", CFrame.Angles(braco * 0.9, 0, 0.45))
-		girar(c, "Waist", CFrame.Angles(0, -giro * 0.7, 0))
-		girar(c, "Right Shoulder", CFrame.Angles(0, 0, braco))
-		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -braco * 0.9))
-	end
+	golpear(corpo, c, agora, mirando)
 end
 
 function Balanco.iniciar()

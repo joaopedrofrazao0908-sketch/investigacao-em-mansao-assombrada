@@ -110,8 +110,8 @@ if PARTE == "jogar" then
 	Sim.passar(0.2)
 	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
 	ok(taco.Transparency == 1 and halter.Transparency == 0 and ana.Character.HalterEsquerda, "treinando: guarda o taco e segura os halteres")
-	ok((ana.Character.RightHand.RightShoulder.Transform or 0) ~= 0, "o braço se mexe com o halter")
-	ok(ana.Character.JuntaNova.LeftElbow.Transform ~= 0 and ana.Character.JuntaNova.LeftElbow.Transform, "bonecos novos (AnimationConstraint) também se mexem")
+	ok(ana.Character.RightHand.RightShoulder.Transform.r[5] < 0.9999, "o braço se mexe com o halter")
+	ok(ana.Character.JuntaNova.LeftElbow.Transform.r[5] < 0.9999, "bonecos novos (AnimationConstraint) também se mexem")
 	ok(Sim.workspace:FindFirstChild("AuraTreino"), "aura aparece em volta do corpo no treino")
 	Sim.passar(1.5)
 	ok(not Sim.workspace:FindFirstChild("AuraTreino"), "aura some quando para")
@@ -162,6 +162,21 @@ if PARTE == "jogar" then
 	ok(Golfe.fase == "livre", "depois do voo o controle volta")
 	local b = #Sim.workspace.Efeitos:GetChildren()
 	ok(b <= 22, "efeitos são limpos")
+	do -- o golpe mexe os dois braços e o taco, e depois volta ao normal
+		local corpo = ana.Character
+		local solda = corpo.Taco.PrimaryPart.Punho
+		local normal, dois = solda.C0, 0
+		local braco = corpo.LeftHand.LeftShoulder
+		Sim.passar(4)
+		pedir(ana, "tacada", { graus = 18, forca = 0.1 })
+		for _ = 1, 12 do
+			Sim.passar(0.1)
+			if solda.C0 ~= normal and braco.Transform.r[5] < 0.99 then dois += 1 end
+		end
+		ok(dois >= 10, "a tacada mexe os braços e o taco")
+		Sim.passar(3)
+		ok(solda.C0 == normal, "depois da tacada o taco volta ao normal")
+	end
 	-- evoluir
 	sa.dados.dinheiro = 1e14
 	for _ = 1, 16 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end

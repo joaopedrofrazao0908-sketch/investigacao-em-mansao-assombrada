@@ -79,6 +79,7 @@ local function equipar(sessao: any)
 	solda.Name = "Punho"
 	solda.Part0 = mao
 	solda.Part1 = m.PrimaryPart
+	solda.C1 = (m.PrimaryPart :: BasePart).CFrame:Inverse() -- o punho do modelo já nasce girado
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
@@ -87,6 +88,7 @@ local function equipar(sessao: any)
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", sessao.dados.halter)
+	corpo:SetAttribute("Taco", sessao.dados.taco)
 	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
@@ -97,6 +99,7 @@ local function equipar(sessao: any)
 			s.Name = "Punho"
 			s.Part0 = palma
 			s.Part1 = h.PrimaryPart
+			s.C1 = (h.PrimaryPart :: BasePart).CFrame:Inverse()
 			s.C0 = CFrame.new(0, if palma.Name == partes[1] then -0.15 else -0.95, 0)
 			s.Parent = h.PrimaryPart
 			for _, p in h:GetDescendants() do

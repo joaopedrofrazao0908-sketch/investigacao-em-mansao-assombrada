@@ -72,7 +72,7 @@ function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
 	return nil, false
 end
 function Formulas.duracaoVoo(distancia: number): number
-	return math.min(2.8, 0.9 + distancia / 320)
+	return math.min(3.1, 1.25 + distancia / 320) -- inclui o tempo do taco subir e descer
 end
 
 local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi" }

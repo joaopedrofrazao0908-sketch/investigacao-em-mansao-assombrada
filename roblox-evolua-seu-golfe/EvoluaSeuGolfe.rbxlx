@@ -231,7 +231,7 @@ function Formulas.acerto(d: any, i: number, queda: Vector3): (number?, boolean)
 	return nil, false
 end
 function Formulas.duracaoVoo(distancia: number): number
-	return math.min(2.8, 0.9 + distancia / 320)
+	return math.min(3.1, 1.25 + distancia / 320) -- inclui o tempo do taco subir e descer
 end
 
 local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi" }
@@ -283,7 +283,7 @@ local function oficina(nome: string, s: number, presa: boolean)
 		end
 		if raiz and presa then
 			local solda = Instance.new("Weld")
-			solda.Part0, solda.Part1, solda.C0 = raiz, p, p.CFrame
+			solda.Part0, solda.Part1, solda.C0 = raiz, p, raiz.CFrame:Inverse() * p.CFrame
 			solda.Parent = p
 		end
 		if not raiz then
@@ -1061,6 +1061,7 @@ local function equipar(sessao: any)
 	solda.Name = "Punho"
 	solda.Part0 = mao
 	solda.Part1 = m.PrimaryPart
+	solda.C1 = (m.PrimaryPart :: BasePart).CFrame:Inverse() -- o punho do modelo já nasce girado
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
@@ -1069,6 +1070,7 @@ local function equipar(sessao: any)
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", sessao.dados.halter)
+	corpo:SetAttribute("Taco", sessao.dados.taco)
 	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
@@ -1079,6 +1081,7 @@ local function equipar(sessao: any)
 			s.Name = "Punho"
 			s.Part0 = palma
 			s.Part1 = h.PrimaryPart
+			s.C1 = (h.PrimaryPart :: BasePart).CFrame:Inverse()
 			s.C0 = CFrame.new(0, if palma.Name == partes[1] then -0.15 else -0.95, 0)
 			s.Parent = h.PrimaryPart
 			for _, p in h:GetDescendants() do
@@ -2471,15 +2474,16 @@ local RunService = game:GetService("RunService")
 local Modelos = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Modelos"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Balanco = {}
 
-local TACADA, LEVANTADA = 0.75, 0.8 -- segundos
+local LEVANTADA = 0.8 -- segundos
 local TOPO = 0.42 -- parte da levantada em que o halter chega ao ombro
 Balanco.aoLevantar = nil :: any -- (posição do halter): avisa quando o MEU halter chega ao topo
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true } }
+	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true }, peso = 0, volta = 0, de = 0, topo = 1, antes = os.clock() }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
 		-- bonecos antigos usam Motor6D; os novos, AnimationConstraint
@@ -2494,6 +2498,9 @@ local function acompanhar(corpo: Model)
 	corpo.DescendantAdded:Connect(guardar)
 	corpo:GetAttributeChangedSignal("TacadaN"):Connect(function()
 		c.tacada, c.treino = os.clock(), -9
+		c.de = if c.peso > 0.5 then c.volta else 0
+		-- quanto mais força na barra, maior o movimento
+		c.topo = if corpo == Players.LocalPlayer.Character then 0.55 + 0.45 * math.clamp(Golfe.valor, 0, 1) else 1
 	end)
 	corpo:GetAttributeChangedSignal("TreinoN"):Connect(function()
 		if corpo ~= Players.LocalPlayer.Character then -- o meu já começou na hora do toque
@@ -2596,6 +2603,44 @@ local function girar(c: any, junta: string, cf: CFrame)
 	end
 end
 
+-- pose de golfe: preparar, subir o taco com a barra de força, bater e terminar
+local function golpear(corpo: Model, c: any, agora: number, mirando: boolean)
+	local dt = math.min(0.1, agora - c.antes)
+	c.antes = agora
+	local taco = corpo:FindFirstChild("Taco") :: Model?
+	local cabo = taco and taco.PrimaryPart
+	local solda = cabo and cabo:FindFirstChild("Punho") :: any
+	if solda and c.solda ~= solda then
+		c.solda, c.normal = solda, solda.C0
+	end
+	local t = agora - c.tacada
+	local esperando = mirando and (Golfe.fase ~= "voando" or c.tacada < Golfe.travou)
+	local bracos, giro, tronco = c.volta, c.volta * 2, c.volta
+	local alvo = 0
+	if t < Tacada.TOTAL then
+		bracos, giro, tronco = Tacada.golpe(t, c.de, c.topo)
+		alvo = if t < Tacada.TOTAL - 0.3 then 1 else 0
+	elseif esperando then
+		alvo = 1
+		if Golfe.fase == "mira" then -- mexe o taco de leve, preparando
+			c.volta = 0
+			bracos, tronco = math.sin(agora * 3) * 0.05, 0
+			giro = math.sin(agora * 3) * 0.16
+		else -- a força da barra levanta o taco
+			c.volta += (Golfe.valor * Tacada.TOPO - c.volta) * math.min(1, dt * 16)
+			bracos, giro, tronco = c.volta, c.volta * 2, c.volta
+		end
+	end
+	c.peso = math.clamp(c.peso + (if alvo > c.peso then dt * 7 else -dt * 3.5), 0, 1)
+	c.peso = if alvo == 1 and c.peso > 0.98 then 1 else c.peso
+	if c.peso > 0 then
+		c.volta = bracos
+		Tacada.pose(c.juntas, c.solda, c.normal, (corpo:GetAttribute("Taco") or 1) :: number, bracos, giro, tronco, suave(c.peso))
+	elseif c.solda and c.solda.C0 ~= c.normal then
+		c.solda.C0 = c.normal
+	end
+end
+
 local function animar(corpo: Model, c: any)
 	local agora = os.clock()
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
@@ -2646,6 +2691,7 @@ local function animar(corpo: Model, c: any)
 	end
 	musculos(corpo, c, subida)
 	if halteres then
+		c.peso = 0
 		local d, e = subida[1], subida[2]
 		-- o cotovelo dobra e o halter vai da coxa até o ombro
 		girar(c, "RightElbow", CFrame.Angles(0.15 + d * 2.25, 0, 0))
@@ -2662,18 +2708,7 @@ local function animar(corpo: Model, c: any)
 		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -e * 2.1))
 		return
 	end
-	local t = (agora - c.tacada) / TACADA
-	if t < 1 then
-		-- sobe até 25%, desce forte até 45% e termina na frente
-		local sobe, desce, volta = suave(t / 0.25), suave((t - 0.25) / 0.2), suave((t - 0.7) / 0.3)
-		local giro = (sobe - desce * 1.9) * (1 - volta)
-		local braco = (sobe * 2.3 - desce * 1.7) * (1 - volta)
-		girar(c, "RightShoulder", CFrame.Angles(braco, 0, -0.25))
-		girar(c, "LeftShoulder", CFrame.Angles(braco * 0.9, 0, 0.45))
-		girar(c, "Waist", CFrame.Angles(0, -giro * 0.7, 0))
-		girar(c, "Right Shoulder", CFrame.Angles(0, 0, braco))
-		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -braco * 0.9))
-	end
+	golpear(corpo, c, agora, mirando)
 end
 
 function Balanco.iniciar()
@@ -2718,16 +2753,19 @@ local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Som = require(script.Parent:WaitForChild("Som"))
+local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
 
 Golfe.fase = "livre" -- livre, mira, forca, voando
 Golfe.valor = 0
+Golfe.travou = 0 -- quando a força foi escolhida
 Golfe.aoTerminar = nil :: any -- (dados do voo)
 Golfe.aoAcertar = nil :: any -- (dono, bola): alguém do bioma acertou um buraco
 local enviar: (string, any?) -> ()
 local eu = Players.LocalPlayer
 local estado: any
 local inicio, graus = 0, 0
+local bateu = true -- a câmera mostra o golpe de perto até o taco acertar a bola
 local pasta = Instance.new("Folder")
 pasta.Name = "Efeitos"
 pasta.Parent = workspace
@@ -2798,6 +2836,8 @@ function Golfe.travar()
 		Som.tocar("trava")
 	elseif Golfe.fase == "forca" then
 		Golfe.fase, inicio = "voando", os.clock()
+		Golfe.travou = inicio
+		bateu = false
 		Som.tocar("trava")
 		enviar("tacada", { graus = graus, forca = Golfe.valor })
 	end
@@ -2815,6 +2855,28 @@ end
 local function vaivem(tempo: number, duracao: number): number
 	local t = (tempo / duracao) % 2
 	return if t > 1 then 2 - t else t
+end
+
+-- o jogador fica ao lado da bola, virado para ela, com o campo à esquerda, como no golfe de verdade
+local function posicionar(raiz: BasePart, dir: Vector3)
+	local lado = dir:Cross(Vector3.yAxis)
+	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(estado.taco) - dir * (Config.bolas[estado.bola].raio + 0.3)
+	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
+	raiz.AssemblyLinearVelocity = Vector3.zero
+	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
+end
+
+-- câmera de perto, de frente para o jogador, enquanto o golpe acontece
+local function verGolpe(dt: number)
+	local corpo = eu.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local dir = Formulas.direcao(estado.bioma, estado.vaga, graus)
+	local lado = dir:Cross(Vector3.yAxis)
+	local tee = Config.tee(estado.bioma, estado.vaga)
+	if raiz then
+		posicionar(raiz, dir)
+	end
+	camera(CFrame.lookAt(tee + lado * 7 - dir * 10 + Vector3.new(0, 6, 0), tee - lado * 2 + dir * 1.5 + Vector3.new(0, 3, 0)), dt)
 end
 
 local function mirando(dt: number)
@@ -2835,11 +2897,7 @@ local function mirando(dt: number)
 	local g = if Golfe.fase == "mira" then Golfe.valor else graus
 	local dir = Formulas.direcao(i, vaga, g)
 	local alcance = Formulas.alcanceNoBioma(estado, i)
-	-- o jogador fica ao lado da bola, de frente para o campo
-	local lado = dir:Cross(Vector3.yAxis)
-	local pe = tee - lado * 2.4 + dir * -1.4
-	raiz.AssemblyLinearVelocity = Vector3.zero
-	raiz.CFrame = CFrame.lookAt(Vector3.new(pe.X, raiz.Position.Y, pe.Z), Vector3.new(pe.X, raiz.Position.Y, pe.Z) + dir)
+	posicionar(raiz, dir)
 	-- linha de bolinhas até o alcance máximo
 	for k, p in linha do
 		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.5, 0))
@@ -2932,10 +2990,19 @@ function Golfe.voar(queda: Vector3, d: any)
 	if d.buraco > 0 then
 		ate = Config.centro(d.bioma) + Config.biomas[d.bioma].buracos[d.buraco].pos
 	end
-	local balanco = 0.28 -- tempo do taco descer até a bola
+	local balanco = Tacada.IMPACTO
 	task.spawn(function()
 		task.wait(balanco)
 		Som.tocar("tacada")
+		-- estalo de luz onde o taco pega na bola
+		local onde = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
+		local rumo = queda - d.inicio
+		local estalo = peca(Vector3.one * info.raio * 2.4, CFrame.new(onde), Color3.new(1, 1, 1), Enum.PartType.Ball, 0.2)
+		TweenService:Create(estalo, TweenInfo.new(0.22), { Size = Vector3.one * (info.raio * 2 + 5), Transparency = 1 }):Play()
+		Debris:AddItem(estalo, 0.3)
+		local onda = peca(Vector3.new(0.15, 1, 1), CFrame.lookAt(onde, onde + rumo) * CFrame.Angles(0, math.pi / 2, 0), info.aura, Enum.PartType.Cylinder, 0.25)
+		TweenService:Create(onda, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 10, 10), Transparency = 1 }):Play()
+		Debris:AddItem(onda, 0.5)
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
 		Modelos.contornar(m, info.aura)
@@ -2969,7 +3036,8 @@ function Golfe.voar(queda: Vector3, d: any)
 				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
 			end
 			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
-			if minha then
+			if minha and t > 0.22 then -- ainda mostra o taco passando antes de seguir a bola
+				bateu = true
 				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
 			end
 		end
@@ -3013,6 +3081,8 @@ function Golfe.iniciar(funcaoEnviar: (string, any?) -> ())
 	RunService.RenderStepped:Connect(function(dt)
 		if Golfe.fase == "mira" or Golfe.fase == "forca" then
 			mirando(dt)
+		elseif Golfe.fase == "voando" and not bateu and os.clock() - inicio < 2 then
+			verGolpe(dt)
 		elseif Golfe.fase == "voando" and os.clock() - inicio > 6 then
 			-- o servidor não respondeu: nunca deixa o jogador preso
 			Golfe.fase = "livre"
@@ -4079,6 +4149,141 @@ return Som
         </Item>
         <Item class="ModuleScript" referent="24">
           <Properties>
+            <string name="Name">Tacada</string>
+            <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
+-- desce acertando a bola e termina com o taco por cima do ombro.
+-- Medidas no referencial do corpo: X direita, Y cima, -Z frente (a bola fica na frente e o campo à esquerda).
+local Tacada = {}
+
+Tacada.IMPACTO = 0.55 -- segundos entre o começo do golpe e o taco tocar na bola
+Tacada.TOTAL = 1.75
+local TOPO, FIM = 2.05, 2.15 -- quanto os braços giram para trás e para a frente (radianos)
+local V = Vector3.new
+local LADO = V(1, 0, 0)
+local BRACOS = V(0, -0.88, -0.47) -- para onde os braços apontam na posição inicial
+
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+function Tacada.comprimento(taco: number): number
+	return 3.4 * (0.92 + taco * 0.028)
+end
+-- distância entre o jogador e a bola para a cabeça do taco chegar nela
+function Tacada.distancia(taco: number): number
+	local l = Tacada.comprimento(taco)
+	return 1.25 + math.sqrt(l * l - 2.05 * 2.05)
+end
+
+-- onde está o golpe: giro dos braços, giro do taco e giro do tronco
+function Tacada.golpe(t: number, de: number, topo: number): (number, number, number)
+	topo = topo * TOPO
+	if t < 0.3 then -- termina de subir e segura um instante
+		local f = de + (topo - de) * suave(t / 0.24)
+		return f, f * 2, f
+	elseif t < Tacada.IMPACTO then -- desce acelerando: o tronco vai antes e o taco chega por último
+		local u = (t - 0.3) / (Tacada.IMPACTO - 0.3)
+		return topo * (1 - u ^ 1.6), topo * 2 * (1 - u ^ 2.5), topo * (1 - u) - 0.5 * u
+	end
+	local v = 1 - (1 - math.clamp((t - Tacada.IMPACTO) / 0.42, 0, 1)) ^ 2.3
+	local fim = FIM * (0.6 + 0.4 * topo / TOPO)
+	return -fim * v, -fim * 1.9 * v, -0.5 - (fim - 0.5) * v
+end
+Tacada.TOPO = TOPO
+
+-- encaixes de uma junta, seja do boneco antigo ou do novo
+local function encaixes(j: any): (CFrame, CFrame)
+	if j:IsA("Motor6D") then
+		return j.C0, j.C1
+	end
+	return if j.Attachment0 then j.Attachment0.CFrame else CFrame.new(), if j.Attachment1 then j.Attachment1.CFrame else CFrame.new()
+end
+-- gira a junta até a peça ficar na rotação pedida; peso mistura com a animação normal
+local function posar(j: any, rotacao: CFrame, peso: number)
+	local c0, c1 = encaixes(j)
+	local alvo = c0.Rotation:Inverse() * rotacao * c1.Rotation
+	j.Transform = (j.Transform :: CFrame):Lerp(alvo, peso)
+end
+
+-- leva a mão até um ponto do tronco, dobrando o cotovelo; devolve a rotação final da mão
+local function braco(ombro: any, cotovelo: any, punho: any, ate: Vector3, polo: Vector3, peso: number): CFrame
+	local s0, s1 = encaixes(ombro)
+	local a, b = 1.45, 0
+	if cotovelo and punho then
+		local e0, e1 = encaixes(cotovelo)
+		local p0, p1 = encaixes(punho)
+		a = math.abs(s1.Y - e0.Y)
+		b = math.abs(e1.Y - p0.Y) + math.abs(p1.Y) + 0.15
+		if a < 0.2 or b < 0.2 then -- avatar com encaixes diferentes: usa as medidas comuns
+			a, b = 0.73, 1.04
+		end
+	end
+	local rot, dobra = CFrame.new(), 0
+	for _ = 1, 4 do -- o braço fica um pouco para fora do ombro: ajusta até a mão chegar
+		local de = s0.Position + rot * V(-s1.X, 0, -s1.Z)
+		local vai = ate - de
+		local d = math.clamp(vai.Magnitude, if b > 0 then math.abs(a - b) + 0.05 else 0.1, a + b - 0.01)
+		local dir = vai.Unit
+		local fora = polo - dir * polo:Dot(dir)
+		fora = if fora.Magnitude > 0.05 then fora.Unit else V(0, 0, 1)
+		local u = dir
+		if b > 0 then
+			local alfa = math.acos(math.clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1))
+			local beta = math.acos(math.clamp((b * b + d * d - a * a) / (2 * b * d), -1, 1))
+			u = dir * math.cos(alfa) + fora * math.sin(alfa)
+			dobra = alfa + beta
+		end
+		rot = CFrame.fromMatrix(Vector3.zero, fora:Cross(dir).Unit, -u)
+	end
+	posar(ombro, rot, peso)
+	if cotovelo and punho then
+		posar(cotovelo, CFrame.Angles(dobra, 0, 0), peso)
+		posar(punho, CFrame.new(), peso)
+	end
+	return rot * CFrame.Angles(dobra, 0, 0)
+end
+
+-- coloca o corpo na pose; juntas = nome -> junta, solda = encaixe do taco na mão, normal = encaixe original
+function Tacada.pose(juntas: { [string]: any }, solda: any, normal: CFrame, taco: number, bracos: number, giro: number, tronco: number, peso: number)
+	local d, e = juntas["RightShoulder"] or juntas["Right Shoulder"], juntas["LeftShoulder"] or juntas["Left Shoulder"]
+	if not d or not e then
+		return
+	end
+	-- tronco inclinado para a bola e girando com o golpe
+	local quadro = CFrame.new()
+	local cintura = juntas["Waist"]
+	if cintura then
+		local _, c1 = encaixes(cintura)
+		local w = CFrame.Angles(-0.3, 0, 0) * CFrame.Angles(0, -tronco * 0.42, 0)
+		quadro = CFrame.new(c1.Position) * w * CFrame.new(-c1.Position)
+		posar(cintura, w, peso)
+	end
+	if juntas["Neck"] then -- a cabeça fica olhando a bola e depois acompanha o voo
+		posar(juntas["Neck"], CFrame.Angles(0, if tronco > 0 then tronco * 0.42 else -tronco * 0.25, 0) * CFrame.Angles(if tronco > 0 then -0.12 else 0.15, 0, 0), peso)
+	end
+	local volta = quadro:Inverse()
+	local l = Tacada.comprimento(taco)
+	local desce = 2.05 / l
+	local eixo = V(0, -desce, -math.sqrt(1 - desce * desce)) -- cabo apontando para a bola
+	local ponta = V(0, eixo.Z, -eixo.Y) -- lado para onde a cabeça do taco aponta
+	ponta = if ponta.Z > 0 then -ponta else ponta
+	local cabo = eixo * math.cos(giro) + LADO * math.sin(giro)
+	local mao = V(0, 0.45, -0.25) + (BRACOS * math.cos(bracos) + LADO * math.sin(bracos)) * 1.42
+	local palma = braco(d, juntas["RightElbow"], juntas["RightWrist"], volta * mao, volta.Rotation * V(0.7, -1, 0.5), peso)
+	braco(e, juntas["LeftElbow"], juntas["LeftWrist"], volta * (mao - cabo * 0.32), volta.Rotation * V(-0.7, -1, 0.5), peso)
+	if solda then
+		local alvo = CFrame.new(normal.Position) * (palma:Inverse() * volta.Rotation * CFrame.fromMatrix(Vector3.zero, (-cabo):Cross(-ponta), -cabo, -ponta))
+		solda.C0 = normal:Lerp(alvo, peso)
+	end
+end
+
+return Tacada
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="25">
+          <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
 -- Tudo acontece só neste aparelho e só no bioma que está na tela.
@@ -4246,13 +4451,13 @@ return Vida
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="25">
+  <Item class="TextChatService" referent="26">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="26">
+  <Item class="Workspace" referent="27">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>

@@ -8,16 +8,19 @@ local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Som = require(script.Parent:WaitForChild("Som"))
+local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
 
 Golfe.fase = "livre" -- livre, mira, forca, voando
 Golfe.valor = 0
+Golfe.travou = 0 -- quando a força foi escolhida
 Golfe.aoTerminar = nil :: any -- (dados do voo)
 Golfe.aoAcertar = nil :: any -- (dono, bola): alguém do bioma acertou um buraco
 local enviar: (string, any?) -> ()
 local eu = Players.LocalPlayer
 local estado: any
 local inicio, graus = 0, 0
+local bateu = true -- a câmera mostra o golpe de perto até o taco acertar a bola
 local pasta = Instance.new("Folder")
 pasta.Name = "Efeitos"
 pasta.Parent = workspace
@@ -88,6 +91,8 @@ function Golfe.travar()
 		Som.tocar("trava")
 	elseif Golfe.fase == "forca" then
 		Golfe.fase, inicio = "voando", os.clock()
+		Golfe.travou = inicio
+		bateu = false
 		Som.tocar("trava")
 		enviar("tacada", { graus = graus, forca = Golfe.valor })
 	end
@@ -105,6 +110,28 @@ end
 local function vaivem(tempo: number, duracao: number): number
 	local t = (tempo / duracao) % 2
 	return if t > 1 then 2 - t else t
+end
+
+-- o jogador fica ao lado da bola, virado para ela, com o campo à esquerda, como no golfe de verdade
+local function posicionar(raiz: BasePart, dir: Vector3)
+	local lado = dir:Cross(Vector3.yAxis)
+	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(estado.taco) - dir * (Config.bolas[estado.bola].raio + 0.3)
+	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
+	raiz.AssemblyLinearVelocity = Vector3.zero
+	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
+end
+
+-- câmera de perto, de frente para o jogador, enquanto o golpe acontece
+local function verGolpe(dt: number)
+	local corpo = eu.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local dir = Formulas.direcao(estado.bioma, estado.vaga, graus)
+	local lado = dir:Cross(Vector3.yAxis)
+	local tee = Config.tee(estado.bioma, estado.vaga)
+	if raiz then
+		posicionar(raiz, dir)
+	end
+	camera(CFrame.lookAt(tee + lado * 7 - dir * 10 + Vector3.new(0, 6, 0), tee - lado * 2 + dir * 1.5 + Vector3.new(0, 3, 0)), dt)
 end
 
 local function mirando(dt: number)
@@ -125,11 +152,7 @@ local function mirando(dt: number)
 	local g = if Golfe.fase == "mira" then Golfe.valor else graus
 	local dir = Formulas.direcao(i, vaga, g)
 	local alcance = Formulas.alcanceNoBioma(estado, i)
-	-- o jogador fica ao lado da bola, de frente para o campo
-	local lado = dir:Cross(Vector3.yAxis)
-	local pe = tee - lado * 2.4 + dir * -1.4
-	raiz.AssemblyLinearVelocity = Vector3.zero
-	raiz.CFrame = CFrame.lookAt(Vector3.new(pe.X, raiz.Position.Y, pe.Z), Vector3.new(pe.X, raiz.Position.Y, pe.Z) + dir)
+	posicionar(raiz, dir)
 	-- linha de bolinhas até o alcance máximo
 	for k, p in linha do
 		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.5, 0))
@@ -222,10 +245,19 @@ function Golfe.voar(queda: Vector3, d: any)
 	if d.buraco > 0 then
 		ate = Config.centro(d.bioma) + Config.biomas[d.bioma].buracos[d.buraco].pos
 	end
-	local balanco = 0.28 -- tempo do taco descer até a bola
+	local balanco = Tacada.IMPACTO
 	task.spawn(function()
 		task.wait(balanco)
 		Som.tocar("tacada")
+		-- estalo de luz onde o taco pega na bola
+		local onde = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
+		local rumo = queda - d.inicio
+		local estalo = peca(Vector3.one * info.raio * 2.4, CFrame.new(onde), Color3.new(1, 1, 1), Enum.PartType.Ball, 0.2)
+		TweenService:Create(estalo, TweenInfo.new(0.22), { Size = Vector3.one * (info.raio * 2 + 5), Transparency = 1 }):Play()
+		Debris:AddItem(estalo, 0.3)
+		local onda = peca(Vector3.new(0.15, 1, 1), CFrame.lookAt(onde, onde + rumo) * CFrame.Angles(0, math.pi / 2, 0), info.aura, Enum.PartType.Cylinder, 0.25)
+		TweenService:Create(onda, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 10, 10), Transparency = 1 }):Play()
+		Debris:AddItem(onda, 0.5)
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
 		Modelos.contornar(m, info.aura)
@@ -259,7 +291,8 @@ function Golfe.voar(queda: Vector3, d: any)
 				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
 			end
 			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
-			if minha then
+			if minha and t > 0.22 then -- ainda mostra o taco passando antes de seguir a bola
+				bateu = true
 				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
 			end
 		end
@@ -303,6 +336,8 @@ function Golfe.iniciar(funcaoEnviar: (string, any?) -> ())
 	RunService.RenderStepped:Connect(function(dt)
 		if Golfe.fase == "mira" or Golfe.fase == "forca" then
 			mirando(dt)
+		elseif Golfe.fase == "voando" and not bateu and os.clock() - inicio < 2 then
+			verGolpe(dt)
 		elseif Golfe.fase == "voando" and os.clock() - inicio > 6 then
 			-- o servidor não respondeu: nunca deixa o jogador preso
 			Golfe.fase = "livre"

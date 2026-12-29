@@ -30,7 +30,7 @@ local function oficina(nome: string, s: number, presa: boolean)
 		end
 		if raiz and presa then
 			local solda = Instance.new("Weld")
-			solda.Part0, solda.Part1, solda.C0 = raiz, p, p.CFrame
+			solda.Part0, solda.Part1, solda.C0 = raiz, p, raiz.CFrame:Inverse() * p.CFrame
 			solda.Parent = p
 		end
 		if not raiz then
