@@ -348,4 +348,99 @@ if PARTE == "salvar" then
 	Sim.passar(1)
 	ok(Sim.salvos.jogador_1.forca == 555, "salva quando o servidor desliga")
 end
+
+if PARTE == "animacao" then
+	local Magia, Encanto = requerer("cliente/Magia"), requerer("cliente/Encanto")
+	local Modelos = requerer("compartilhado/Modelos")
+	local E = A.Enum
+	local magias = Sim.workspace.Magia
+	Encanto.PERTO = 1e9 -- o simulador não leva as peças soldadas junto com o corpo
+	-- todo item tem peças que se mexem
+	for _, l in { { Config.tacos, Modelos.taco }, { Config.halteres, Modelos.halter }, { Config.bolas, Modelos.bola } } do
+		for n, info in l[1] do
+			local vivas = 0
+			for _, p in l[2](n):GetChildren() do if p:GetAttribute("Anima") then vivas += 1 end end
+			assert(vivas > 0, info.nome .. " está parado")
+		end
+	end
+	ok(true, "os 210 itens têm partes que se mexem")
+	local function foto(m, solda)
+		local r = {}
+		for _, p in m:GetChildren() do
+			if p:GetAttribute("Anima") then
+				local w = p:FindFirstChildOfClass("Weld")
+				r[p] = if solda then w.C0 else p.CFrame
+			end
+		end
+		return r
+	end
+	local function mudou(a, b)
+		local n = 0
+		for p, cf in a do if b[p] and ((cf.Position - b[p].Position).Magnitude > 0.001 or (cf.LookVector - b[p].LookVector).Magnitude > 0.001 or (cf:VectorToWorldSpace(A.Vector3.xAxis) - b[p]:VectorToWorldSpace(A.Vector3.xAxis)).Magnitude > 0.001) then n += 1 end end
+		return n
+	end
+	pedir(ana, "visual", { campo = "taco", n = 48 }) pedir(ana, "visual", { campo = "bola", n = 48 }) pedir(ana, "visual", { campo = "halter", n = 48 })
+	Sim.passar(1.5)
+	Sim.workspace.CurrentCamera.CFrame = A.CFrame.new(sa.bola.PrimaryPart.Position + A.Vector3.new(0, 5, 10))
+	Sim.passar(0.6)
+	local taco, bola = ana.Character.Taco, sa.bola
+	local t1, b1 = foto(taco, true), foto(bola)
+	Sim.passar(0.4)
+	ok(mudou(t1, foto(taco, true)) > 5, "o taco na mão se mexe")
+	ok(mudou(b1, foto(bola)) > 5, "a bola na saída se mexe")
+	local maior = 0
+	for p in t1 do maior = math.max(maior, (p:FindFirstChildOfClass("Weld").C0.Position).Magnitude) end
+	Sim.passar(20)
+	local depois = 0
+	for p in t1 do depois = math.max(depois, (p:FindFirstChildOfClass("Weld").C0.Position).Magnitude) end
+	ok(math.abs(depois - maior) < 1.5, "as peças não escapam do taco com o tempo")
+	-- cada explosão roda até o fim e não deixa nada para trás
+	Golfe.cancelar()
+	Sim.passar(4)
+	assert(#magias:GetChildren() == 0, "sobrou magia antes")
+	local vistas, pico = {}, 0
+	for _, b in Config.bolas do
+		local nome = requerer("compartilhado/Elementos").de(b).magia
+		if not vistas[nome] then
+			vistas[nome] = true
+			Magia.explodir(b, A.Vector3.new(0, 0, 0), 3, true)
+			Sim.passar(0.6)
+			local n = 0
+			for _, p in magias:GetDescendants() do if p:IsA("BasePart") then n += 1 end end
+			pico = math.max(pico, n)
+			Sim.passar(4)
+			assert(#magias:GetChildren() == 0, "a explosão " .. nome .. " deixou peças")
+		end
+	end
+	local quantas = 0 for _ in vistas do quantas += 1 end
+	ok(quantas == 11 and pico < 260, "as 11 explosões funcionam e somem (no máximo " .. pico .. " peças)")
+	-- cerimônia de evolução
+	for _, l in { { "taco", "evoluirTaco" }, { "bola", "evoluirBola" }, { "halter", "evoluirHalter" } } do
+		sa.dados.dinheiro = 1e9
+		pedir(ana, l[2]) Sim.passar(0.5)
+		assert(magias:FindFirstChild("Evolucao"), "cerimônia " .. l[1])
+		Sim.passar(5)
+		assert(#magias:GetChildren() == 0, "a cerimônia de " .. l[1] .. " deixou peças")
+	end
+	ok(Sim.workspace.CurrentCamera.CameraType == E.CameraType.Custom and Sim.workspace.CurrentCamera.FieldOfView == 70, "evoluir mostra a cerimônia e devolve a câmera")
+	-- várias compras seguidas e uma tacada no meio
+	sa.dados.dinheiro = 1e9
+	pedir(ana, "evoluirTaco") Sim.passar(0.3) pedir(ana, "evoluirBola") Sim.passar(0.3)
+	ok(#(function() local r = {} for _, x in magias:GetChildren() do if x.Name == "Evolucao" then table.insert(r, x) end end return r end)() == 1, "compras seguidas mostram só a última")
+	Golfe.comecar(Sim.ultimo[ana]) Sim.passar(0.5)
+	ok(Golfe.fase ~= "livre", "dá para começar a tacada no meio da cerimônia")
+	Golfe.cancelar() Sim.passar(6)
+	ok(#magias:GetChildren() == 0 and Sim.workspace.CurrentCamera.CameraType == E.CameraType.Custom, "e a câmera volta para o jogador")
+	-- tacada inteira: carga, rastro, explosão e volta
+	Golfe.comecar(Sim.ultimo[ana]) Sim.passar(0.3) Golfe.cancelar() Sim.passar(1)
+	ok(#magias:GetChildren() == 0, "a energia da mira some quando cancela")
+	sa.dados.forca = 1e7
+	local g, f = mirar(sa.dados, 1, sa.vaga, 3)
+	pedir(ana, "tacada", { graus = g, forca = f }) Sim.passar(12)
+	ok(#magias:GetChildren() == 0 and Golfe.fase == "livre", "depois da tacada não sobra nada no campo")
+	-- treino e viagem
+	pedir(ana, "academia") Sim.passar(1.2) pedir(ana, "treinar") Sim.passar(4)
+	pedir(ana, "viajar", 2) Sim.passar(5)
+	ok(sa.dados.bioma == 2 and #magias:GetChildren() == 0, "treinar e viajar animam e limpam tudo")
+end
 print("PARTE " .. PARTE .. ": " .. total .. " testes passaram")

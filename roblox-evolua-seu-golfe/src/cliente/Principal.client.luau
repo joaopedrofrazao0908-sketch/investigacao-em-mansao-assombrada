@@ -8,6 +8,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Interface = require(script.Parent:WaitForChild("Interface"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
+local Encanto = require(script.Parent:WaitForChild("Encanto"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
@@ -29,6 +31,10 @@ local function naAcademia(): boolean
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
 end
+local function meuCorpo(): BasePart?
+	local corpo = Players.LocalPlayer.Character
+	return corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
 local function enviar(nome: string, valor: any?)
 	if nome == "treinar" then
 		if os.clock() < proximoTreino or Golfe.fase ~= "livre" then
@@ -46,12 +52,18 @@ local function enviar(nome: string, valor: any?)
 	end
 	Acao:FireServer(nome, valor)
 end
+Magia.iniciar()
+Encanto.iniciar()
 Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
 Balanco.aoLevantar = function(pos)
 	Som.tocar("treino")
 	Interface.treinou(pos)
+	local raiz = meuCorpo()
+	if raiz and estado then
+		Magia.levantou(raiz, Config.halteres[Formulas.visual(estado, "halter")])
+	end
 end
 Golfe.aoAcertar = function(dono, bola)
 	local jogador = Players:GetPlayerByUserId(dono)
@@ -67,7 +79,22 @@ end)
 ;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
 	if not estado or estado.bioma ~= novo.bioma then
 		Golfe.cancelar()
+		if estado then
+			Interface.viagem(novo.bioma)
+		end
 		Ambiente.mudar(novo.bioma, novo.vaga)
+		task.delay(0.6, function() -- chega no meio de uma coluna de luz
+			local raiz = meuCorpo()
+			if raiz then
+				local b = Config.biomas[novo.bioma]
+				Magia.coluna(raiz, b.enfeiteCor:Lerp(Color3.new(1, 1, 1), 0.3), Color3.new(1, 1, 1))
+			end
+		end)
+	elseif Formulas.nivel(novo) > Formulas.nivel(estado) and Golfe.fase == "livre" then
+		local raiz = meuCorpo()
+		if raiz then
+			Magia.coluna(raiz, Color3.fromRGB(255, 214, 70), Color3.fromRGB(190, 100, 255))
+		end
 	end
 	estado = novo
 	Interface.atualizar(novo)
@@ -79,9 +106,18 @@ end)
 	if tipo == "voo" then
 		Golfe.voar(pos, dados)
 	elseif tipo == "evoluiu" then
-		Interface.evoluiu(dados)
-		Som.tocar("buraco")
-		Golfe.festa(pos + Vector3.new(0, 2, 0), Color3.fromRGB(255, 215, 70), 3)
+		if Interface.livre() and Golfe.fase == "livre" then
+			local function livre(): boolean
+				return Golfe.fase == "livre" and Interface.livre()
+			end
+			Magia.evoluir(dados.campo, dados.n, pos, livre, Golfe.devolverCamera, function()
+				Interface.evoluiu(dados, true)
+				Som.tocar("buraco")
+			end)
+		else -- com uma tela aberta, o item aparece por cima dela
+			Interface.evoluiu(dados)
+			Som.tocar("buraco")
+		end
 	end
 end)
 Golfe.aoTerminar = function(d)

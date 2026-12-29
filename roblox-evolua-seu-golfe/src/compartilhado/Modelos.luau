@@ -1,4 +1,5 @@
 -- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
+local CollectionService = game:GetService("CollectionService")
 local Config = require(script.Parent.Config)
 local enfeitarMascote = require(script.Parent.Mascote)
 local Elementos = require(script.Parent.Elementos)
@@ -14,6 +15,15 @@ local function oficina(nome: string, s: number, presa: boolean)
 	local m = Instance.new("Model")
 	m.Name = nome
 	local raiz: BasePart
+	local tipoAgora: string?, eixoAgora: CFrame, forcaAgora = nil, C(), 0
+	-- as próximas peças se mexem deste jeito (veja MOVER em Encanto) em volta do eixo; sem tipo, ficam paradas
+	local function anima(tipo: string?, eixo: CFrame?, forca: number?)
+		tipoAgora = tipo
+		if tipo and eixo then
+			eixoAgora = raiz.CFrame:Inverse() * C(eixo.Position * s) * eixo.Rotation
+			forcaAgora = (forca or 1) * (if tipo == "gira" or tipo == "roda" or tipo == "orbita" or tipo == "balanca" then 1 else s)
+		end
+	end
 	local function P(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
 		local p: any = Instance.new(if forma == "cunha" then "WedgePart" else "Part")
 		p.Size = tam * s
@@ -42,10 +52,15 @@ local function oficina(nome: string, s: number, presa: boolean)
 			raiz = p
 			m.PrimaryPart = p
 		end
+		if tipoAgora then
+			p:SetAttribute("Anima", tipoAgora)
+			p:SetAttribute("Eixo", eixoAgora)
+			p:SetAttribute("Forca", forcaAgora)
+		end
 		p.Parent = m
 		return p
 	end
-	return m, P
+	return m, P, anima
 end
 local function contornar(m: Model, cor: Color3)
 	local h = Instance.new("Highlight")
@@ -75,6 +90,7 @@ local function pronto(m: Model): Model
 	for _, p in m:GetChildren() do
 		p:SetAttribute("Transparencia", (p :: BasePart).Transparency)
 	end
+	CollectionService:AddTag(m, "Item") -- o Encanto procura por esta marca
 	return m
 end
 -- partículas do elemento e uma luz da mesma cor
@@ -147,7 +163,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 	local e = Elementos.de(t)
 	local g = math.min(n, 15) -- a partir daqui não cresce mais
 	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055
-	local m, P = oficina(t.nome, s, presa == true)
+	local m, P, anima = oficina(t.nome, s, presa == true)
 	local cor, mat, metal = e.cor or t.cabeca, e.mat, e.metal
 	local y = -3.4
 	local cabeca: BasePart
@@ -160,9 +176,11 @@ function Modelos.taco(n: number, presa: boolean?): Model
 		end
 		P(V(0.8, 0.09, 0.09), t.cabo, C(0.24, -2, 0) * A(0, 0, 42), "cilindro", madeira)
 		P(V(0.5, 0.07, 0.07), t.cabo, C(-0.14, -1.2, 0.05) * A(0, 0, -40), "cilindro", madeira)
+		anima("balanca", C(0.24, -1.7, 0), 0.22) -- folhas ao vento
 		for k = 0, 5 do
 			P(V(0.34, 0.03, 0.18), Color3.fromRGB(104, 150, 66):Lerp(PRETO, k % 2 * 0.15), C(0.52 - k * 0.05, -1.72 + k * 0.05, (k % 2 - 0.5) * 0.3) * A(k * 20, k * 60, 30), "bolha", Enum.Material.Grass)
 		end
+		anima()
 		cabeca = P(V(0.4, 0.42, 1.2), t.cabeca, C(0, y, -0.36) * A(-14, 0, 0), "bolha", madeira)
 		P(V(0.3, 0.3, 0.34), t.cabeca:Lerp(PRETO, 0.2), C(0.1, y + 0.1, -0.1), "bolha", madeira)
 		aura(0.9, cabeca, t, 1, presa == true)
@@ -193,9 +211,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 			for k = 0, 4 do
 				P(V(0.255, 0.025, 0.72), if k == 2 then t.aura else COURO, base * C(0, -0.2 + k * 0.12, -0.28), nil, if k == 2 then NEON else nil)
 			end
-			if e.vestir then
-				e.vestir({ P = P, sup = faces(base * C(0, 0.08, -0.28), V(0.12, 0.42, 0.72)), u = 0.4, topo = base * C(0, 0, -0.25), q = 0.6 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = faces(base * C(0, 0.08, -0.28), V(0.12, 0.42, 0.72)), u = 0.4, topo = base * C(0, 0, -0.25), q = 0.6 }, t)
 		elseif forma == "putter" then -- martelo de precisão
 			local base = C(0, y - 0.05, -0.35)
 			cabeca = casca(P(V(0.95, 0.42, 1.5), cor, base, nil, mat), e)
@@ -206,9 +222,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				P(V(0.5, 0.42, 0.42), metal, base * C(0, 0, l * 0.62) * DEITADO, "cilindro", METAL)
 				P(V(0.53, 0.26, 0.26), t.aura, base * C(0, 0, l * 0.62) * DEITADO, "cilindro", NEON)
 			end
-			if e.vestir then
-				e.vestir({ P = P, sup = elipse(base * C(0, 0.03, 0), V(0.5, 0.24, 0.78)), u = 0.46, topo = base, q = 0.9 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = elipse(base * C(0, 0.03, 0), V(0.5, 0.24, 0.78)), u = 0.46, topo = base, q = 0.9 }, t)
 		else -- driver: cabeça grande e arredondada, sola de metal e placa de batida
 			local base = C(0, y, -0.42)
 			local meio = V(0.62, 0.42, 0.78)
@@ -225,9 +239,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				end
 			end
 			P(V(0.05, 0.03, 0.34), t.aura, base * C(0, 0.41, 0), nil, NEON) -- marca de mira
-			if e.vestir then
-				e.vestir({ P = P, sup = elipse(base, meio), u = 0.5, topo = base, q = 0.85 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = elipse(base, meio), u = 0.5, topo = base, q = 0.85 }, t)
 		end
 		aura(0.9 + g * 0.035, cabeca, t, 0.8 + g * 0.03, presa == true)
 	end
@@ -249,7 +261,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
 	local e = Elementos.de(h)
 	local g = math.min(n, 15)
-	local m, P = oficina(h.nome, if presa then 0.62 + g * 0.013 else 0.85 + g * 0.05, presa == true) -- menor na mão, para não tampar o boneco
+	local m, P, anima = oficina(h.nome, if presa then 0.62 + g * 0.013 else 0.85 + g * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	local cor, mat, metal = e.cor or h.cor, e.mat, e.metal
 	P(V(1.5, 0.22, 0.22), Color3.fromRGB(196, 202, 212), EM_Z, "cilindro", METAL) -- barra (raiz)
@@ -303,9 +315,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 		P(V(0.05, 0.56, 0.56), metal, C(0, 0, l * ponta) * EM_Z, "cilindro", METAL)
 		P(V(0.06, 0.42, 0.42), h.aura, C(0, 0, l * ponta) * EM_Z, "cilindro", NEON)
 		P(V(0.07, 0.3, 0.3), cor:Lerp(PRETO, 0.3), C(0, 0, l * ponta) * EM_Z, "cilindro", mat)
-		if e.vestir then
-			e.vestir({ P = P, sup = sup, u = 0.6, topo = C(0, 0, z), q = 1.1 }, h)
-		end
+		Elementos.vestir({ P = P, anima = anima, giro = if e.forma == "redondo" then C(0, 0, z) * A(90, 0, 0) else nil, sup = sup, u = 0.6, topo = C(0, 0, z), q = 1.1 }, h)
 		aura(if presa then 0.62 + g * 0.022 else 0.9 + g * 0.05, peso, h, if presa then 0.7 + g * 0.02 else 0.45, presa == true)
 	end
 	return pronto(m)
@@ -314,7 +324,7 @@ end
 function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local e = Elementos.de(b)
-	local m, P = oficina(b.nome, b.raio, false)
+	local m, P, anima = oficina(b.nome, b.raio, false)
 	local cor = e.cor or b.cor
 	local corpo = casca(P(V(2, 2, 2), cor, C(), "bolha", e.mat), e)
 	if e.nucleo then
@@ -324,9 +334,7 @@ function Modelos.bola(n: number): Model
 			P(V(0.23, 0.23, 0.045), cor:Lerp(PRETO, 0.13), cf, "bolha", if e.mat == METAL then METAL else nil)
 		end)
 	end
-	if e.vestir then
-		e.vestir({ P = P, sup = elipse(C(), V(1, 1, 1)), u = 0.9, topo = C(), q = 1.35 }, b)
-	end
+	Elementos.vestir({ P = P, anima = anima, giro = C(), sup = elipse(C(), V(1, 1, 1)), u = 0.9, topo = C(), q = 1.35 }, b)
 	aura(0.7 + b.raio * 0.5, corpo, b, 1, true)
 	return pronto(m)
 end

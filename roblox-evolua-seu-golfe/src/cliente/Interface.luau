@@ -121,6 +121,24 @@ local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: 
 	return b
 end
 
+-- os cartões de uma lista entram em cena um depois do outro
+local function cascata(lista: ScrollingFrame)
+	local k = 0
+	for _, f in lista:GetChildren() do
+		if f:IsA("Frame") then
+			k += 1
+			local lugar = (f:GetAttribute("Lugar") or f.Position) :: UDim2
+			f:SetAttribute("Lugar", lugar)
+			if k <= 14 then
+				f.Position = lugar + UDim2.fromOffset(0, 90)
+				TweenService:Create(f, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, k * 0.035), { Position = lugar }):Play()
+			else
+				f.Position = lugar
+			end
+		end
+	end
+end
+
 local function abrir(painel: Frame?)
 	if painelAberto then
 		painelAberto.Visible = false
@@ -132,6 +150,12 @@ local function abrir(painel: Frame?)
 		local e = p:FindFirstChildOfClass("UIScale") :: UIScale
 		e.Scale = 0.75
 		TweenService:Create(e, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	if p then
+		local lista = p:FindFirstChildOfClass("ScrollingFrame")
+		if lista then
+			cascata(lista)
+		end
 	end
 	ui.escuro.Visible = p ~= nil
 	TweenService:Create(ui.desfoque, TweenInfo.new(0.25), { Size = if p then 16 else 0 }):Play()
@@ -192,9 +216,7 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
 	v.CurrentCamera = camera
-	if campo == "bola" then
-		table.insert(girando, { v = v, m = m })
-	end
+	table.insert(girando, { v = v, camera = camera, base = camera.CFrame, meio = if campo == "taco" then Vector3.new(0, -2.8, -0.3) * (0.9 + math.min(n, 15) * 0.055) else Vector3.zero, inteira = campo ~= "taco", mascote = campo == "mascote" })
 end
 
 -- Numa lista comprida, só os modelos que aparecem na tela existem. "itens" tem { v, campo, n, y } e
@@ -331,6 +353,7 @@ local function abrirAba(campo: string)
 		end)
 	end
 	atualizarColecao()
+	cascata(ui.colecao)
 	sobDemanda(ui.colecao, ui.painelColecao, 440, cartoes, function()
 		return vez == vezAba
 	end)
@@ -411,6 +434,27 @@ local function montarPaineis()
 	end)
 end
 
+---------------------------------------------------------------- VIAGEM
+-- faixas coloridas cruzam a tela com o nome do bioma
+function Interface.viagem(i: number)
+	local b = Config.biomas[i]
+	local tapa = novo("Frame", ui.escala, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 20, ClipsDescendants = true })
+	for k = 0, 8 do
+		local lado = if k % 2 == 0 then 1 else -1
+		local f = novo("Frame", tapa, { ZIndex = 20, Position = UDim2.fromScale(0, k / 9), Size = UDim2.new(1.02, 0, 1 / 9, 2), BackgroundColor3 = b.chao:Lerp(b.enfeiteCor, k / 9):Lerp(PRETO, k % 2 * 0.12) })
+		brilho(f)
+		TweenService:Create(f, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.In, 0, false, 0.75 + k * 0.03), { Position = UDim2.fromScale(lado * 1.1, k / 9) }):Play()
+	end
+	local t = rotulo(tapa, b.nome:upper(), UDim2.fromScale(0, 0.38), UDim2.fromScale(1, 0.2), 92)
+	t.ZIndex = 21
+	local e = novo("UIScale", t, { Scale = 0.3 })
+	TweenService:Create(e, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(0.95, function()
+		TweenService:Create(e, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 }):Play()
+	end)
+	Debris:AddItem(tapa, 1.7)
+end
+
 ---------------------------------------------------------------- AVISOS
 local CORES_AVISO = { novo = OURO, erro = rgb(255, 135, 125), buraco = rgb(130, 255, 120) }
 local avisos: { TextLabel } = {}
@@ -455,9 +499,12 @@ function Interface.letreiro(texto: string, menor: string, corTexto: Color3, fest
 	end)
 end
 
-function Interface.evoluiu(d: any)
+function Interface.evoluiu(d: any, noMundo: boolean?)
 	local info = (if d.campo == "taco" then Config.tacos elseif d.campo == "halter" then Config.halteres else Config.bolas)[d.n]
 	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
+	if noMundo then
+		return -- a cerimônia no campo já mostra o item (veja Magia.evoluir)
+	end
 	-- mostra o item novo girando, bem grande
 	mostrar(ui.trofeu, d.campo, d.n)
 	for k = #girando, 1, -1 do
@@ -615,8 +662,10 @@ function Interface.quadro(naAcademia: boolean)
 		end
 		ui.naAcademia = naAcademia
 	end
-	for _, g in girando do
-		g.m:PivotTo(CFrame.Angles(0.25, os.clock() * 0.8, 0))
+	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
+		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
+		local centro = CFrame.new(g.meio)
+		g.camera.CFrame = centro * CFrame.Angles(0, a, 0) * centro:Inverse() * g.base
 	end
 	if ui.raios.Visible then
 		ui.raios.Rotation = os.clock() * 40 % 360
@@ -660,6 +709,11 @@ function Interface.quadro(naAcademia: boolean)
 		end
 	end
 	local t = os.clock()
+	for k, d in ui.desenhos do -- os desenhos do menu balançam, um de cada vez
+		local s = (t * 0.8 - k * 0.35) % 3.2
+		d.Rotation = if s < 0.6 then math.sin(s / 0.6 * math.pi * 4) * 14 * (1 - s / 0.6) else 0
+		d.Position = UDim2.fromOffset(0, 4 + math.sin(t * 2 + k) * 1.5)
+	end
 	for k, g in varreduras do
 		g.Offset = Vector2.new(((t + k * 0.8) % 3) * 1.6 - 1.2, 0)
 	end
@@ -777,12 +831,13 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	filete(ui.faixaDica, 17, 0.75)
 	ui.dica = rotulo(ui.faixaDica, "", UDim2.fromOffset(16, 0), UDim2.new(1, -32, 1, 0), 15, rgb(255, 245, 170))
 
+	ui.desenhos = {}
 	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
 		-- quadradinho com o desenho grande em cima e o nome embaixo
 		local icone, nome = string.match(texto, "^(%S+) (.+)$")
 		local b = botao(ui.escala, "", UDim2.fromOffset(16 + (i - 1) % 2 * 94, 152 + (i - 1) // 2 * 84), UDim2.fromOffset(84, 74), cor, 18, f)
 		b.Name = texto
-		rotulo(b, icone or "", UDim2.fromOffset(0, 4), UDim2.new(1, 0, 0, 42), 34)
+		table.insert(ui.desenhos, rotulo(b, icone or "", UDim2.fromOffset(0, 4), UDim2.new(1, 0, 0, 42), 34))
 		local t = rotulo(b, nome or "", UDim2.new(0, 2, 1, -28), UDim2.new(1, -4, 0, 24), 14)
 		t.Name = "Nome"
 		return b

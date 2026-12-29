@@ -427,8 +427,9 @@ Elementos.ARCO = ARCO
 local ACO, OURO, LATAO = rgb(196, 202, 212), rgb(232, 184, 78), rgb(190, 152, 82)
 
 -- x.P cria a peça; x.sup(n, f) espalha n pontos na superfície (o eixo Z do CFrame aponta para fora);
+-- x.anima(tipo, eixo, força) faz as próximas peças se mexerem e x.anima() para; x.giro é o eixo em que a forma é redonda;
 -- x.u é o tamanho dos detalhes; x.topo é o centro da peça com o eixo Y para cima
-export type Forma = { P: any, sup: (number, (CFrame, number) -> ()) -> (), u: number, topo: CFrame, q: number }
+export type Forma = { P: any, anima: (string?, CFrame?, number?) -> (), giro: CFrame?, sup: (number, (CFrame, number) -> ()) -> (), u: number, topo: CFrame, q: number }
 
 ---------------------------------------------------------------- DETALHES
 local function vidro(p: BasePart, transparencia: number, reflexo: number): BasePart
@@ -452,37 +453,51 @@ local function cristais(x: Forma, n: number, cores: { Color3 }, material: Enum.M
 		local c = cf * A(k * 31 % 26 - 13, k * 47 % 26 - 13, k * 40)
 		local cor = cores[k % #cores + 1]
 		local t = (0.26 + k % 3 * 0.04) * u
+		x.anima("respira", c, 0.07 * u)
 		vidro(x.P(V(t, t, h * 0.75), cor, c * C(0, 0, h * 0.15), nil, material), 0.08, 0.15)
 		for l = 0, 1 do -- ponta: duas cunhas juntas
 			vidro(x.P(V(t, t / 2, h * 0.55), cor:Lerp(BRANCO, 0.2 + l * 0.2), c * A(0, 0, l * 180) * C(0, t / 4, h * 0.8) * A(0, 180, 0), "cunha", material), 0.08, 0.2)
 		end
 	end)
+	x.anima()
 end
 -- gotas, bolhas, estrelas: bolinhas de vários tamanhos
 local function bolinhas(x: Forma, n: number, cores: { Color3 }, tam: number, material: Enum.Material, fundo: number)
 	local u = x.u
 	x.sup(n, function(cf, k)
 		local t = tam * (0.55 + k * 5 % 7 * 0.13) * u
+		if x.giro and fundo < 0 then -- por dentro do vidro, tudo gira devagar
+			x.anima("gira", x.giro, 0.45)
+		else
+			x.anima("respira", cf, 0.05 * u)
+		end
 		local p = x.P(V(t, t, t), cores[k % #cores + 1], cf * C(0, 0, fundo * u), "bolha", material)
 		if material == M.Glass then
 			vidro(p, 0.1, 0.25)
 		end
 	end)
+	x.anima()
 end
 -- manchas achatadas: nebulosas, brilho de aurora, placas de pedra
 local function manchas(x: Forma, n: number, cores: { Color3 }, tam: Vector3, material: Enum.Material?, fundo: number)
 	local u = x.u
+	if x.giro and (material == M.Neon or material == M.Glass) then -- nebulosas e correntes de água giram
+		x.anima("gira", x.giro, if fundo < 0 then -0.6 else 0.3)
+	end
 	x.sup(n, function(cf, k)
 		x.P(tam * u * (0.75 + k * 3 % 4 * 0.14), cores[k % #cores + 1], cf * C(0, 0, fundo * u) * A(0, 0, k * 53), "bolha", material)
 	end)
+	x.anima()
 end
 -- escamas sobrepostas, como pele de dragão
 local function escamas(x: Forma, n: number, cor: Color3, borda: Color3, material: Enum.Material)
 	local u = x.u
 	x.sup(n, function(cf, k)
+		x.anima("respira", cf, 0.035 * u) -- a pele do dragão respira
 		local p = x.P(V(0.52, 0.6, 0.14) * u, if k % 4 == 0 then borda else cor:Lerp(PRETO, k % 3 * 0.09), cf * A(-20, 0, 0), "bolha", material)
 		p.Reflectance = 0.12
 	end)
+	x.anima()
 end
 -- par de chifres curvos
 local function chifres(x: Forma, cor: Color3, ponta: Color3, acesa: boolean)
@@ -497,9 +512,11 @@ end
 -- órbita de luzinhas em volta
 local function orbita(x: Forma, n: number, raio: number, giro: CFrame, cores: { Color3 })
 	local u = x.u
+	x.anima("gira", x.topo * giro, 1.4)
 	for k = 0, n - 1 do
 		x.P(V(0.07, 0.07, 0.24) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C(raio * u, 0, 0), "bolha", M.Neon)
 	end
+	x.anima()
 end
 -- linhas de LED e parafusos
 local function circuito(x: Forma, n: number, cores: { Color3 })
@@ -601,7 +618,7 @@ local EFEITOS: { [string]: (number, Color3) -> { Emissor } } = {
 
 ---------------------------------------------------------------- LISTA
 -- mat/cor = casca; trans = transparência; nucleo = miolo que aparece por dentro do vidro; metal = cor das partes de metal
-export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, forma: string, efeito: any, vestir: ((Forma, any) -> ())? }
+export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, forma: string, efeito: any, magia: string?, vestir: ((Forma, any) -> ())? }
 local ROXOS = { rgb(214, 70, 190), rgb(60, 130, 235), rgb(128, 66, 226) }
 Elementos.lista = {
 	golfe = { reflexo = 0.06, metal = ACO, forma = "redondo", efeito = "brilho" },
@@ -712,11 +729,13 @@ Elementos.lista = {
 	sakura = { mat = M.Marble, cor = rgb(250, 222, 230), metal = rgb(214, 160, 150), forma = "redondo", efeito = "petalas", vestir = function(x)
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- florzinhas de cinco pétalas
+			x.anima("roda", cf, 0.9)
 			for p = 0, 4 do
 				x.P(V(0.17, 0.26, 0.07) * u, if k % 2 == 0 then rgb(250, 164, 196) else rgb(255, 206, 222), cf * A(0, 0, p * 72 + k * 20) * C(0, 0.15 * u, 0.02 * u) * A(14, 0, 0), "bolha")
 			end
 			x.P(V(0.11, 0.11, 0.08) * u, rgb(240, 196, 90), cf * C(0, 0, 0.04 * u), "bolha")
 		end)
+		x.anima()
 	end },
 	doce = { mat = M.Glass, cor = rgb(240, 120, 176), reflexo = 0.15, metal = rgb(236, 214, 190), forma = "redondo", efeito = "petalas", vestir = function(x)
 		local u = x.u
@@ -735,10 +754,12 @@ Elementos.lista = {
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- corações de rubi
 			local cor = if k % 2 == 0 then rgb(255, 90, 130) else rgb(255, 190, 206)
+			x.anima("bate", cf, 0.16 * u)
 			for _, l in { -1, 1 } do
 				x.P(V(0.2, 0.34, 0.1) * u, cor, cf * C(l * 0.065 * u, 0, 0.02 * u) * A(0, 0, l * 40), "bolha", if k % 2 == 0 then M.Neon else nil)
 			end
 		end)
+		x.anima()
 	end },
 	natal = { mat = M.Metal, cor = rgb(28, 102, 58), reflexo = 0.18, metal = OURO, forma = "redondo", efeito = "neve", vestir = function(x)
 		bolinhas(x, 11 * x.q, { rgb(206, 32, 42), OURO, rgb(236, 240, 246) }, 0.28, M.Metal, 0.02)
@@ -777,8 +798,65 @@ for nome, e in require(script.Parent.Lendarios)(FERRAMENTAS) do
 	Elementos.lista[nome] = e
 end
 
+-- a explosão que cada elemento faz quando acerta o buraco ou evolui (veja Magia)
+for magia, nomes in {
+	luz = "golfe ferro ouro divino celestia hyperion zenith eclipse",
+	natureza = "madeira melancia sakura doce mel amor elysium genesis dino",
+	terra = "pedra lava desolation cataclysm armageddon oblivion ruination extinction",
+	gelo = "gelo geada dragaogelo natal astralis esmeralda",
+	fogo = "fogo inferno sol dragao dragaosupremo blacksun revenant forsaken",
+	raio = "raio tempestade quasar nemesis",
+	digital = "neon robo doomsday",
+	agua = "agua abismo veneno stellarabyss",
+	sombra = "obsidiana fantasma void bloodmoon dread nether maledict eternalvoid",
+	arco = "arcoiris unicornio aurora omniverse infinity",
+	cosmico = "cosmico galaxia supernova planeta buraco cosmos nebulosa astral singularity andromeda eventhorizon nightfall",
+} do
+	for _, nome in nomes:split(" ") do
+		Elementos.lista[nome].magia = magia
+	end
+end
+
 function Elementos.de(info: any): Elemento
 	return Elementos.lista[info.elemento] or Elementos.lista.golfe
+end
+
+-- coloca os detalhes do elemento; se nada neles se mexe, ganha labaredas, raios ou uma órbita de luz
+function Elementos.vestir(x: Forma, info: any)
+	local e = Elementos.de(info)
+	local mexe = false
+	local anima = x.anima
+	x.anima = function(tipo, eixo, forca)
+		mexe = mexe or tipo ~= nil
+		anima(tipo, eixo, forca)
+	end
+	if e.vestir then
+		e.vestir(x, info)
+	end
+	if mexe then
+		return
+	end
+	local u, claro = x.u, info.aura:Lerp(BRANCO, 0.45)
+	if e.magia == "fogo" or e.magia == "terra" then -- labaredas que dançam
+		for k = 0, 5 do
+			local pe = x.topo * A(0, k * 60, 0) * C(0.72 * u, 0.72 * u, 0)
+			x.anima("balanca", pe, 0.3)
+			local fora = x.P(V(0.3, 0.8 + k % 3 * 0.2, 0.3) * u, info.aura, pe * C(0, 0.24 * u, 0), "bolha", M.Neon)
+			fora.Transparency = 0.25
+			x.P(V(0.16, 0.5 + k % 3 * 0.12, 0.16) * u, rgb(255, 225, 120), pe * C(0, 0.16 * u, 0), "bolha", M.Neon)
+		end
+	elseif e.magia == "raio" then -- dois raios correndo em volta
+		for l = 0, 1 do
+			x.anima("gira", x.topo * A(24 - l * 48, 0, 18), if l == 0 then 3 else -2.4)
+			for k = 0, 5 do
+				x.P(V(0.07, 0.34, 0.07) * u, claro, x.topo * A(24 - l * 48, 0, 18) * A(0, k * 15, 0) * C(1.34 * u, 0, 0) * A(if k % 2 == 0 then 52 else -52, 0, 0), nil, M.Neon)
+			end
+		end
+	else
+		orbita(x, 5, 1.32, A(24, 0, 16), { info.aura, claro })
+		orbita(x, 4, 1.44, A(-30, 0, -20), { claro, info.detalhe or info.aura })
+	end
+	x.anima()
 end
 
 -- solta as partículas do elemento em volta de uma peça. forca = 1 é o normal
@@ -961,39 +1039,50 @@ return function(F: any): { [string]: any }
 	local function anel(x, raio: number, grossura: number, giro: CFrame, cores: { Color3 }, n: number, material: Enum.Material?)
 		local u = x.u
 		local passo = 2 * math.pi * raio / n * 1.12
+		x.anima("gira", x.topo * giro, if n % 4 == 0 then -0.9 else 0.9)
 		for k = 0, n - 1 do
 			x.P(V(grossura, grossura * 0.4, passo) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C(raio * u, 0, 0), nil, material or M.Neon)
 		end
+		x.anima()
 	end
 	-- raios pontudos para fora, como os de uma coroa solar
 	local function raios(x, n: number, raio: number, alto: number, giro: CFrame, cores: { Color3 }, material: Enum.Material)
 		local u = x.u
+		x.anima("gira", x.topo * giro, 0.7)
 		for k = 0, n - 1 do
 			local h = alto * (if k % 2 == 0 then 1 else 0.6)
 			x.P(V(h, 0.1, 0.24) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C((raio + h * 0.3) * u, 0, 0), "bolha", material)
 		end
+		x.anima()
 	end
 	-- braços em espiral de uma galáxia
 	local function espiral(x, bracos: number, n: number, giro: CFrame, cores: { Color3 })
 		local u = x.u
+		x.anima("gira", x.topo * giro, -1.1)
 		for b = 0, bracos - 1 do
 			for k = 0, n - 1 do
 				local t = 0.3 - k / n * 0.19
 				x.P(V(t, t * 0.6, t * 1.7) * u, cores[(b + k // 3) % #cores + 1], x.topo * giro * A(0, b * 360 / bracos + k * 19, 0) * C((1.06 + k * 0.075) * u, 0, 0) * A(0, 14, 0), "bolha", M.Neon)
 			end
 		end
+		x.anima()
 	end
 	-- pedaços flutuando em volta
 	local function pedacos(x, n: number, raio: number, cores: { Color3 }, material: Enum.Material, tam: number)
 		local u = x.u
 		for k = 0, n - 1 do
 			local t = tam * (0.6 + k * 5 % 4 * 0.2) * u
+			x.anima("orbita", x.topo * A(0, k, 0), 0.5) -- cada pedaço no seu ritmo
 			x.P(V(t, t * 0.8, t * 1.1), cores[k % #cores + 1], x.topo * A(k * 40 % 70 - 35, k * 137, 0) * C((raio + k % 3 * 0.12) * u, 0, 0) * A(k * 50, k * 70, k * 30), nil, material)
 		end
+		x.anima()
 	end
 	-- constelação: estrelas ligadas por linhas de luz
 	local function constelacao(x, n: number, estrela: Color3, linha: Color3)
 		local u = x.u
+		if x.giro then
+			x.anima("gira", x.giro, 0.35)
+		end
 		x.sup(n, function(cf, k)
 			local c = cf * A(0, 0, k * 51)
 			x.P(V(0.2, 0.2, 0.09) * u, estrela, c, "bolha", M.Neon)
@@ -1001,17 +1090,20 @@ return function(F: any): { [string]: any }
 			x.P(V(0.035, 0.5, 0.05) * u, linha, c * C(0.08 * u, 0.25 * u, 0) * A(0, 0, -18), nil, M.Neon)
 			x.P(V(0.035, 0.36, 0.05) * u, linha, c * C(-0.13 * u, -0.13 * u, 0) * A(0, 0, -46), nil, M.Neon)
 		end)
+		x.anima()
 	end
 	-- runas antigas: letras de luz com traços diferentes
 	local function runas(x, n: number, cor: Color3)
 		local u = x.u
 		x.sup(n, function(cf, k)
+			x.anima("respira", cf, 0.08 * u)
 			x.P(V(0.055, 0.46, 0.07) * u, cor, cf, nil, M.Neon)
 			x.P(V(0.05, 0.26, 0.07) * u, cor, cf * C(0.09 * u, 0.13 * u, 0) * A(0, 0, if k % 2 == 0 then 48 else -48), nil, M.Neon)
 			if k % 3 ~= 0 then
 				x.P(V(0.05, 0.24, 0.07) * u, cor, cf * C(-0.08 * u, -0.1 * u, 0) * A(0, 0, if k % 3 == 1 then 48 else -48), nil, M.Neon)
 			end
 		end)
+		x.anima()
 	end
 	-- olhos que brilham no escuro
 	local function olhos(x, n: number, cor: Color3, fundo: Color3)
@@ -1020,8 +1112,10 @@ return function(F: any): { [string]: any }
 			local t = (0.75 + k * 3 % 4 * 0.16) * u
 			local c = cf * A(0, 0, k % 5 * 12 - 24)
 			x.P(V(0.52, 0.3, 0.1) * t, fundo, c, "bolha")
+			x.anima("pisca", c, 0.13 * u)
 			x.P(V(0.42, 0.2, 0.14) * t, cor, c, "bolha", M.Neon)
 			x.P(V(0.07, 0.19, 0.19) * t, rgb(20, 8, 12), c, "bolha")
+			x.anima()
 		end)
 	end
 	-- crateras de lua
@@ -1036,23 +1130,29 @@ return function(F: any): { [string]: any }
 	-- lua crescente em cima
 	local function lua(x, cor: Color3)
 		local u = x.u
+		x.anima("flutua", x.topo * C(0, 1.42 * u, 0), 0.08 * u)
 		for k = -3, 3 do
 			x.P(V(0.28 - math.abs(k) * 0.07, 0.24, 0.12) * u, cor, x.topo * C(0, 1.42 * u, 0) * A(0, 45, 0) * A(0, 0, k * 27) * C(0.32 * u, 0, 0), "bolha", M.Neon)
 		end
+		x.anima()
 	end
 	-- estrela de quatro pontas
 	local function estrela(x, cf: CFrame, t: number, cor: Color3)
 		local u = x.u
+		x.anima("flutua", cf, 0.07 * u)
 		x.P(V(0.13, 0.95, 0.13) * t * u, cor, cf, "bolha", M.Neon)
 		x.P(V(0.7, 0.12, 0.13) * t * u, cor, cf, "bolha", M.Neon)
 		x.P(V(0.13, 0.12, 0.7) * t * u, cor, cf, "bolha", M.Neon)
+		x.anima()
 	end
 	-- corrente enrolada
 	local function corrente(x, cor: Color3, giro: CFrame, n: number)
 		local u = x.u
+		x.anima("gira", x.topo * giro, 0.6)
 		for k = 0, n - 1 do
 			x.P(V(0.1, if k % 2 == 0 then 0.2 else 0.08, 0.34) * u, cor, x.topo * giro * A(0, k * 360 / n, 0) * C(1.06 * u, 0, 0), "bolha", M.Metal)
 		end
+		x.anima()
 	end
 	-- espinhos ou lâminas afiadas
 	local function laminas(x, n: number, cor: Color3, fio: Color3, alto: number)
@@ -1060,9 +1160,11 @@ return function(F: any): { [string]: any }
 		x.sup(n, function(cf, k)
 			local c = cf * A(k * 23 % 30 - 15, 0, k * 60)
 			local h = alto * (0.75 + k % 3 * 0.18) * u
+			x.anima("respira", c, 0.12 * u)
 			x.P(V(0.09 * u, 0.34 * u, h), cor, c * C(0, 0, h * 0.3), "bolha", M.Metal)
 			x.P(V(0.04 * u, 0.1 * u, h * 1.06), fio, c * C(0, 0.1 * u, h * 0.32), "bolha", M.Neon)
 		end)
+		x.anima()
 	end
 	-- costelas de osso abraçando a peça
 	local function ossos(x, cor: Color3)
@@ -1095,8 +1197,10 @@ return function(F: any): { [string]: any }
 				anel(x, 1.42, 0.035, A(20, 0, 14), { rgb(150, 190, 255) }, 24)
 				for k, cor in { rgb(255, 196, 80), rgb(236, 110, 70), rgb(90, 200, 160), rgb(200, 150, 240) } do
 					local t = (0.16 + k % 3 * 0.06) * u
+					x.anima("gira", x.topo * A(20, 0, 14), 1.9 - k * 0.35) -- cada planeta na sua velocidade
 					x.P(V(t, t, t), cor, x.topo * A(20, 0, 14) * A(0, k * 90, 0) * C(1.42 * u, 0, 0), "bolha", M.Sandstone)
 				end
+				x.anima()
 			end,
 		}),
 		nebulosa = vidro(rgb(236, 120, 210), rgb(74, 24, 92), rgb(190, 150, 200), { -- nuvens de gás coloridas
@@ -1148,6 +1252,7 @@ return function(F: any): { [string]: any }
 			vestir = function(x)
 				local u = x.u
 				local n = 24
+				x.anima("gira", x.topo, 0.8)
 				for lado = 0, 1 do
 					for k = 0, n - 1 do
 						local function ponto(q: number): Vector3
@@ -1158,6 +1263,7 @@ return function(F: any): { [string]: any }
 						x.P(V(0.13, 0.13, 0.36) * u, cor, x.topo * A(0, 45 + lado * 180, 0) * CFrame.lookAt(ponto(a), ponto(a + 0.1)), "bolha", M.Neon)
 					end
 				end
+				x.anima()
 				manchas(x, 10 * x.q, { rgb(70, 170, 240), rgb(170, 90, 240) }, V(0.9, 0.2, 0.1), M.Neon, -0.17)
 			end,
 		}),
@@ -1167,7 +1273,9 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(10 * x.q, function(cf, k) -- fendas abertas
 					local c = cf * A(0, 0, k * 47)
+					x.anima("respira", c, 0.06 * u)
 					x.P(V(0.26, 0.8, 0.07) * u, rgb(190, 90, 255), c, "bolha", M.Neon)
+					x.anima()
 					x.P(V(0.15, 0.6, 0.1) * u, rgb(26, 10, 50), c, "bolha")
 				end)
 				pedacos(x, 10, 1.3, { rgb(110, 80, 170), rgb(70, 50, 116) }, M.Slate, 0.2)
@@ -1197,9 +1305,11 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				for _, l in { -1, 1 } do
 					for k = 0, 3 do
+						x.anima("jorra", x.topo * C(0, k * 0.01, 0), l * (0.05 + k * 0.05) * u)
 						x.P(V(0.36 - k * 0.075, 0.62, 0.36 - k * 0.075) * u, rgb(230, 244, 255):Lerp(rgb(80, 130, 255), k / 3), x.topo * C(0, l * (1.1 + k * 0.32) * u, 0), "bolha", M.Neon)
 					end
 				end
+				x.anima()
 				anel(x, 1.2, 0.2, A(0, 0, 12), { rgb(255, 230, 190), rgb(255, 180, 110) }, 22)
 				anel(x, 1.44, 0.12, A(0, 0, 12), { rgb(110, 150, 255), rgb(150, 110, 255) }, 26)
 				manchas(x, 8 * x.q, { rgb(70, 110, 240) }, V(0.8, 0.24, 0.1), M.Neon, -0.1)
@@ -1224,11 +1334,13 @@ return function(F: any): { [string]: any }
 					end
 				end
 				x.sup(7 * x.q, function(cf, k) -- lírios
+					x.anima("roda", cf, 0.8)
 					for p = 0, 3 do
 						x.P(V(0.14, 0.26, 0.07) * u, if k % 2 == 0 then rgb(255, 200, 216) else BRANCO, cf * A(0, 0, p * 90 + k * 25) * C(0, 0.13 * u, 0.03 * u) * A(20, 0, 0), "bolha")
 					end
 					x.P(V(0.1, 0.1, 0.12) * u, rgb(255, 210, 90), cf, "bolha", M.Neon)
 				end)
+				x.anima()
 			end,
 		},
 		astralis = { mat = M.Glass, cor = rgb(60, 180, 200), reflexo = 0.2, trans = 0.35, nucleo = rgb(190, 255, 246), aceso = true, metal = PRATA, forma = "hex", -- cristais de luz de estrela
@@ -1246,10 +1358,12 @@ return function(F: any): { [string]: any }
 				x.sup(15 * x.q, function(cf, k)
 					local t = (0.26 + k * 5 % 4 * 0.08) * u
 					local cor = ARCO[k % 6 + 1]
+					x.anima("respira", cf, 0.16 * u)
 					x.P(V(t, t, t) * 0.62, cor, cf * C(0, 0, 0.02 * u), "bolha", M.Neon)
 					local fora = x.P(V(t, t, t), cor:Lerp(BRANCO, 0.5), cf * C(0, 0, 0.02 * u), "bolha", M.Glass)
 					fora.Transparency, fora.Reflectance = 0.55, 0.2
 				end)
+				x.anima()
 				anel(x, 1.45, 0.05, A(24, 0, 0), ARCO, 24)
 				anel(x, 1.45, 0.05, A(-24, 0, 60), ARCO, 24)
 			end,
@@ -1260,10 +1374,12 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				manchas(x, 10 * x.q, { rgb(88, 160, 76), rgb(122, 178, 90), rgb(190, 170, 110) }, V(0.72, 0.52, 0.1), M.Grass, 0)
 				manchas(x, 8 * x.q, { BRANCO }, V(0.7, 0.2, 0.12), M.Snow, 0.05)
+				x.anima("balanca", x.topo * C(0, 0.95 * u, 0), 0.13)
 				x.P(V(0.09, 0.6, 0.09) * u, rgb(110, 84, 54), x.topo * C(0, 1.2 * u, 0), "bolha", M.Wood) -- a primeira árvore
 				for k = 0, 5 do
 					x.P(V(0.4, 0.3, 0.4) * u, rgb(100, 190, 86):Lerp(rgb(200, 240, 130), k % 3 * 0.25), x.topo * C(0, 1.52 * u, 0) * A(0, k * 60, 0) * C(0.19 * u, k % 2 * 0.12 * u, 0), "bolha", M.LeafyGrass)
 				end
+				x.anima()
 			end,
 		},
 		oblivion = { mat = M.Slate, cor = rgb(128, 122, 150), metal = rgb(160, 156, 180), forma = "hex", -- se desfazendo em pedaços
@@ -1272,8 +1388,10 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(20 * x.q, function(cf, k) -- cubos se soltando
 					local t = (0.3 - k % 4 * 0.05) * u
+					x.anima("solta", cf, 0.6 * u)
 					x.P(V(t, t, t), rgb(150, 142, 176):Lerp(rgb(84, 76, 110), k % 3 * 0.4), cf * C(0, 0, k % 4 * 0.16 * u) * A(0, 0, k * 15), nil, M.Slate)
 				end)
+				x.anima()
 				bolinhas(x, 9 * x.q, { rgb(220, 190, 255) }, 0.2, M.Neon, 0)
 			end,
 		},
@@ -1294,6 +1412,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 16 * x.q, { BRANCO, rgb(130, 236, 255) }, 0.13, M.Neon, 0)
 				for k = 0, 5 do -- tentáculos com luzinhas
 					for q = 0, 3 do
+						x.anima("balanca", x.topo * A(0, k * 60, 0) * C(0, -0.6 * u, 0), 0.1 + q * 0.05)
 						local p = x.topo * A(0, k * 60 + q * 13, 0) * C((0.72 + math.sin(q * 0.9) * 0.4) * u, (-0.72 - q * 0.17) * u, 0)
 						local t = (0.32 - q * 0.05) * u
 						x.P(V(t, t * 1.1, t), rgb(40, 130, 180):Lerp(rgb(130, 90, 230), q / 5), p, "bolha", M.Marble)
@@ -1302,6 +1421,7 @@ return function(F: any): { [string]: any }
 						end
 					end
 				end
+				x.anima()
 			end,
 		}),
 		eternalvoid = { mat = M.Glass, cor = rgb(86, 74, 156), reflexo = 0.25, metal = PRATA, forma = "redondo", -- anéis de runas girando no vazio
@@ -1362,8 +1482,10 @@ return function(F: any): { [string]: any }
 					x.P(V(0.04, 0.4, 0.06) * u, rgb(90, 62, 44), c * C(0.13 * u, 0.12 * u, 0) * A(0, 0, -60))
 				end)
 				for k = 0, 4 do
+					x.anima("balanca", x.topo * A(0, k * 72, 0) * C(0, 0.85 * u, 0), 0.1)
 					x.P(V(0.08, 0.85 - k * 0.1, 0.08) * u, rgb(112, 84, 62), x.topo * A(0, k * 72, 0) * C(0.12 * u, 1.25 * u, 0) * A(0, 0, -12 - k * 13), "bolha", M.Wood)
 				end
+				x.anima()
 				bolinhas(x, 6 * x.q, { rgb(255, 176, 80) }, 0.16, M.Neon, 0)
 			end,
 		},
@@ -1382,10 +1504,12 @@ return function(F: any): { [string]: any }
 				lascas(x, 9 * x.q, rgb(110, 90, 86), rgb(74, 58, 58), M.Basalt, 0)
 				x.sup(7 * x.q, function(cf, k) -- meteoros com cauda de fogo
 					local c = cf * A(35, 0, k * 60) * C(0, 0, 0.24 * u)
+					x.anima("respira", c, 0.14 * u)
 					x.P(V(0.28, 0.28, 0.28) * u, rgb(92, 72, 66), c, nil, M.Basalt)
 					x.P(V(0.24, 0.24, 0.6) * u, rgb(255, 140, 40), c * C(0, 0, 0.26 * u), "bolha", M.Neon)
 					x.P(V(0.12, 0.12, 0.5) * u, rgb(255, 232, 140), c * C(0, 0, 0.44 * u), "bolha", M.Neon)
 				end)
+				x.anima()
 			end,
 		},
 		nether = { mat = M.Rock, cor = rgb(146, 44, 56), metal = rgb(120, 90, 130), forma = "hex", -- rocha do submundo com portais roxos
@@ -1395,9 +1519,11 @@ return function(F: any): { [string]: any }
 				x.sup(7 * x.q, function(cf, k) -- portais em redemoinho
 					for q = 0, 2 do
 						local d = (0.56 - q * 0.17) * u
+						x.anima("roda", cf * C(0, 0, q * 0.001), 1.5 + q)
 						x.P(V(d, d * 1.25, (0.08 + q * 0.03) * u), if q == 1 then rgb(90, 24, 160) else rgb(200, 80, 255):Lerp(BRANCO, q * 0.25), cf * A(0, 0, k * 40 + q * 25), "bolha", M.Neon)
 					end
 				end)
+				x.anima()
 				cristais(x, 8 * x.q, { rgb(210, 66, 70), rgb(120, 30, 50) }, M.Rock, 0.5)
 			end,
 		},
@@ -1423,10 +1549,12 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(8 * x.q, function(cf, k) -- sinal de radiação
 					x.P(V(0.54, 0.54, 0.07) * u, rgb(56, 58, 62), cf, "bolha", M.Metal)
+					x.anima("roda", cf, 2.2)
 					for p = 0, 2 do
 						x.P(V(0.15, 0.2, 0.11) * u, rgb(170, 255, 60), cf * A(0, 0, p * 120) * C(0, 0.14 * u, 0), "bolha", M.Neon)
 					end
 					x.P(V(0.1, 0.1, 0.13) * u, rgb(240, 255, 180), cf, "bolha", M.Neon)
+					x.anima()
 				end)
 				anel(x, 1.05, 0.2, A(0, 0, 0), { rgb(50, 52, 56), rgb(246, 200, 40) }, 20, M.Metal)
 			end,
@@ -1537,6 +1665,7 @@ end
         <Properties>
           <string name="Name">Modelos</string>
           <string name="Source"><![CDATA[-- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
+local CollectionService = game:GetService("CollectionService")
 local Config = require(script.Parent.Config)
 local enfeitarMascote = require(script.Parent.Mascote)
 local Elementos = require(script.Parent.Elementos)
@@ -1552,6 +1681,15 @@ local function oficina(nome: string, s: number, presa: boolean)
 	local m = Instance.new("Model")
 	m.Name = nome
 	local raiz: BasePart
+	local tipoAgora: string?, eixoAgora: CFrame, forcaAgora = nil, C(), 0
+	-- as próximas peças se mexem deste jeito (veja MOVER em Encanto) em volta do eixo; sem tipo, ficam paradas
+	local function anima(tipo: string?, eixo: CFrame?, forca: number?)
+		tipoAgora = tipo
+		if tipo and eixo then
+			eixoAgora = raiz.CFrame:Inverse() * C(eixo.Position * s) * eixo.Rotation
+			forcaAgora = (forca or 1) * (if tipo == "gira" or tipo == "roda" or tipo == "orbita" or tipo == "balanca" then 1 else s)
+		end
+	end
 	local function P(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
 		local p: any = Instance.new(if forma == "cunha" then "WedgePart" else "Part")
 		p.Size = tam * s
@@ -1580,10 +1718,15 @@ local function oficina(nome: string, s: number, presa: boolean)
 			raiz = p
 			m.PrimaryPart = p
 		end
+		if tipoAgora then
+			p:SetAttribute("Anima", tipoAgora)
+			p:SetAttribute("Eixo", eixoAgora)
+			p:SetAttribute("Forca", forcaAgora)
+		end
 		p.Parent = m
 		return p
 	end
-	return m, P
+	return m, P, anima
 end
 local function contornar(m: Model, cor: Color3)
 	local h = Instance.new("Highlight")
@@ -1613,6 +1756,7 @@ local function pronto(m: Model): Model
 	for _, p in m:GetChildren() do
 		p:SetAttribute("Transparencia", (p :: BasePart).Transparency)
 	end
+	CollectionService:AddTag(m, "Item") -- o Encanto procura por esta marca
 	return m
 end
 -- partículas do elemento e uma luz da mesma cor
@@ -1685,7 +1829,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 	local e = Elementos.de(t)
 	local g = math.min(n, 15) -- a partir daqui não cresce mais
 	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055
-	local m, P = oficina(t.nome, s, presa == true)
+	local m, P, anima = oficina(t.nome, s, presa == true)
 	local cor, mat, metal = e.cor or t.cabeca, e.mat, e.metal
 	local y = -3.4
 	local cabeca: BasePart
@@ -1698,9 +1842,11 @@ function Modelos.taco(n: number, presa: boolean?): Model
 		end
 		P(V(0.8, 0.09, 0.09), t.cabo, C(0.24, -2, 0) * A(0, 0, 42), "cilindro", madeira)
 		P(V(0.5, 0.07, 0.07), t.cabo, C(-0.14, -1.2, 0.05) * A(0, 0, -40), "cilindro", madeira)
+		anima("balanca", C(0.24, -1.7, 0), 0.22) -- folhas ao vento
 		for k = 0, 5 do
 			P(V(0.34, 0.03, 0.18), Color3.fromRGB(104, 150, 66):Lerp(PRETO, k % 2 * 0.15), C(0.52 - k * 0.05, -1.72 + k * 0.05, (k % 2 - 0.5) * 0.3) * A(k * 20, k * 60, 30), "bolha", Enum.Material.Grass)
 		end
+		anima()
 		cabeca = P(V(0.4, 0.42, 1.2), t.cabeca, C(0, y, -0.36) * A(-14, 0, 0), "bolha", madeira)
 		P(V(0.3, 0.3, 0.34), t.cabeca:Lerp(PRETO, 0.2), C(0.1, y + 0.1, -0.1), "bolha", madeira)
 		aura(0.9, cabeca, t, 1, presa == true)
@@ -1731,9 +1877,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 			for k = 0, 4 do
 				P(V(0.255, 0.025, 0.72), if k == 2 then t.aura else COURO, base * C(0, -0.2 + k * 0.12, -0.28), nil, if k == 2 then NEON else nil)
 			end
-			if e.vestir then
-				e.vestir({ P = P, sup = faces(base * C(0, 0.08, -0.28), V(0.12, 0.42, 0.72)), u = 0.4, topo = base * C(0, 0, -0.25), q = 0.6 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = faces(base * C(0, 0.08, -0.28), V(0.12, 0.42, 0.72)), u = 0.4, topo = base * C(0, 0, -0.25), q = 0.6 }, t)
 		elseif forma == "putter" then -- martelo de precisão
 			local base = C(0, y - 0.05, -0.35)
 			cabeca = casca(P(V(0.95, 0.42, 1.5), cor, base, nil, mat), e)
@@ -1744,9 +1888,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				P(V(0.5, 0.42, 0.42), metal, base * C(0, 0, l * 0.62) * DEITADO, "cilindro", METAL)
 				P(V(0.53, 0.26, 0.26), t.aura, base * C(0, 0, l * 0.62) * DEITADO, "cilindro", NEON)
 			end
-			if e.vestir then
-				e.vestir({ P = P, sup = elipse(base * C(0, 0.03, 0), V(0.5, 0.24, 0.78)), u = 0.46, topo = base, q = 0.9 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = elipse(base * C(0, 0.03, 0), V(0.5, 0.24, 0.78)), u = 0.46, topo = base, q = 0.9 }, t)
 		else -- driver: cabeça grande e arredondada, sola de metal e placa de batida
 			local base = C(0, y, -0.42)
 			local meio = V(0.62, 0.42, 0.78)
@@ -1763,9 +1905,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				end
 			end
 			P(V(0.05, 0.03, 0.34), t.aura, base * C(0, 0.41, 0), nil, NEON) -- marca de mira
-			if e.vestir then
-				e.vestir({ P = P, sup = elipse(base, meio), u = 0.5, topo = base, q = 0.85 }, t)
-			end
+			Elementos.vestir({ P = P, anima = anima, sup = elipse(base, meio), u = 0.5, topo = base, q = 0.85 }, t)
 		end
 		aura(0.9 + g * 0.035, cabeca, t, 0.8 + g * 0.03, presa == true)
 	end
@@ -1787,7 +1927,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
 	local e = Elementos.de(h)
 	local g = math.min(n, 15)
-	local m, P = oficina(h.nome, if presa then 0.62 + g * 0.013 else 0.85 + g * 0.05, presa == true) -- menor na mão, para não tampar o boneco
+	local m, P, anima = oficina(h.nome, if presa then 0.62 + g * 0.013 else 0.85 + g * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	local cor, mat, metal = e.cor or h.cor, e.mat, e.metal
 	P(V(1.5, 0.22, 0.22), Color3.fromRGB(196, 202, 212), EM_Z, "cilindro", METAL) -- barra (raiz)
@@ -1841,9 +1981,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 		P(V(0.05, 0.56, 0.56), metal, C(0, 0, l * ponta) * EM_Z, "cilindro", METAL)
 		P(V(0.06, 0.42, 0.42), h.aura, C(0, 0, l * ponta) * EM_Z, "cilindro", NEON)
 		P(V(0.07, 0.3, 0.3), cor:Lerp(PRETO, 0.3), C(0, 0, l * ponta) * EM_Z, "cilindro", mat)
-		if e.vestir then
-			e.vestir({ P = P, sup = sup, u = 0.6, topo = C(0, 0, z), q = 1.1 }, h)
-		end
+		Elementos.vestir({ P = P, anima = anima, giro = if e.forma == "redondo" then C(0, 0, z) * A(90, 0, 0) else nil, sup = sup, u = 0.6, topo = C(0, 0, z), q = 1.1 }, h)
 		aura(if presa then 0.62 + g * 0.022 else 0.9 + g * 0.05, peso, h, if presa then 0.7 + g * 0.02 else 0.45, presa == true)
 	end
 	return pronto(m)
@@ -1852,7 +1990,7 @@ end
 function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local e = Elementos.de(b)
-	local m, P = oficina(b.nome, b.raio, false)
+	local m, P, anima = oficina(b.nome, b.raio, false)
 	local cor = e.cor or b.cor
 	local corpo = casca(P(V(2, 2, 2), cor, C(), "bolha", e.mat), e)
 	if e.nucleo then
@@ -1862,9 +2000,7 @@ function Modelos.bola(n: number): Model
 			P(V(0.23, 0.23, 0.045), cor:Lerp(PRETO, 0.13), cf, "bolha", if e.mat == METAL then METAL else nil)
 		end)
 	end
-	if e.vestir then
-		e.vestir({ P = P, sup = elipse(C(), V(1, 1, 1)), u = 0.9, topo = C(), q = 1.35 }, b)
-	end
+	Elementos.vestir({ P = P, anima = anima, giro = C(), sup = elipse(C(), V(1, 1, 1)), u = 0.9, topo = C(), q = 1.35 }, b)
 	aura(0.7 + b.raio * 0.5, corpo, b, 1, true)
 	return pronto(m)
 end
@@ -2270,6 +2406,7 @@ local function montarPlaca(sessao: any)
 			modelo = Modelos.halter(n)
 			modelo:PivotTo(base * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0.9, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
 		end
+		modelo:SetAttribute("Palco", base * CFrame.new(0, 5.2, 0)) -- gira e flutua (veja Encanto)
 		modelo.Parent = m
 	end
 	m.Parent = pastaPlacas
@@ -4142,6 +4279,230 @@ return Balanco
         </Item>
         <Item class="ModuleScript" referent="27">
           <Properties>
+            <string name="Name">Encanto</string>
+            <string name="Source"><![CDATA[-- ENCANTO: dá vida aos itens. Anéis giram, cristais respiram, olhos piscam, veias de luz correm...
+-- Funciona na mão, na bola, na vitrine e dentro das telas. Cada peça diz como se mexe (veja "anima" em Modelos).
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local Encanto = {}
+Encanto.PERTO = if game:GetService("UserInputService").TouchEnabled then 45 else 75 -- itens mais longe que isso ficam parados, para não pesar
+
+type Grupo = { mover: (number, number, number) -> CFrame, eixo: CFrame, forca: number, fase: number, partes: { BasePart }, soldas: { any }, soltas: { CFrame } }
+type Item = { m: Model, raiz: BasePart, grupos: { Grupo }, neons: { any }, palco: CFrame?, base: CFrame?, fixas: { BasePart }, soltas: { CFrame }, total: number, preso: boolean }
+
+local seno = math.sin
+-- quanto a peça sai do lugar: t = tempo, f = força, a = fase (cada grupo começa num momento diferente)
+local MOVER: { [string]: (number, number, number) -> CFrame } = {
+	gira = function(t, f)
+		return CFrame.Angles(0, t * f, 0)
+	end,
+	roda = function(t, f, a)
+		return CFrame.Angles(0, 0, t * f + a)
+	end,
+	orbita = function(t, f, a)
+		return CFrame.new(0, seno(t * 1.7 + a) * 0.12, 0) * CFrame.Angles(0, t * f, 0)
+	end,
+	respira = function(t, f, a)
+		return CFrame.new(0, 0, seno(t * 2.2 + a) * f)
+	end,
+	bate = function(t, f, a) -- tum-tum, como um coração
+		local s = (t * 1.1 + a * 0.05) % 1
+		return CFrame.new(0, 0, f * (math.max(0, 1 - math.abs(s - 0.12) * 9) + 0.6 * math.max(0, 1 - math.abs(s - 0.36) * 9)))
+	end,
+	solta = function(t, f, a) -- vai se soltando e volta
+		local s = 0.5 - 0.5 * math.cos(t * 1.1 + a)
+		return CFrame.new(0, 0, f * s * s) * CFrame.Angles(s * 0.8, s * 1.2, 0)
+	end,
+	pisca = function(t, f, a) -- olho que fecha de vez em quando
+		return CFrame.new(0, 0, if (t + a * 1.3) % 3.4 < 0.16 then -f else 0)
+	end,
+	balanca = function(t, f, a)
+		return CFrame.Angles(seno(t * 1.9 + a) * f, 0, seno(t * 1.4 + a * 2) * f)
+	end,
+	jorra = function(t, f, a)
+		return CFrame.new(0, seno(t * 9 - a) * f, 0)
+	end,
+	flutua = function(t, f)
+		return CFrame.new(0, seno(t * 2) * f, 0) * CFrame.Angles(0, t * 1.6, 0)
+	end,
+}
+
+-- lugar e cor de nascença de cada peça: se o item for lido de novo, não parte da pose em que estava
+local origens: { [Instance]: { rel: CFrame, cor: Color3 } } = setmetatable({}, { __mode = "k" }) :: any
+local bases: { [Instance]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
+local function reunir(m: Model): Item?
+	local raiz = m.PrimaryPart
+	if not raiz then
+		return nil
+	end
+	local filhos = m:GetChildren()
+	local item: Item = { m = m, raiz = raiz, grupos = {}, neons = {}, palco = m:GetAttribute("Palco") :: CFrame?, base = nil, fixas = {}, soltas = {}, total = #filhos, preso = false }
+	local volta = raiz.CFrame:Inverse()
+	local ultimo: Grupo?, tipoAntes = nil, ""
+	for _, p in filhos do
+		if not p:IsA("BasePart") then
+			continue
+		end
+		local solda = p:FindFirstChildOfClass("Weld") :: any
+		local presa = solda and solda.Part0 == raiz
+		local o = origens[p]
+		if not o then
+			o = { rel = if presa then solda.C0 else volta * p.CFrame, cor = p.Color }
+			origens[p] = o
+		end
+		local rel = o.rel
+		if presa then
+			item.preso = true
+		end
+		local tipo = p:GetAttribute("Anima") :: string?
+		if tipo and p ~= raiz then
+			local eixo = p:GetAttribute("Eixo") :: CFrame
+			local g = ultimo
+			if not g or tipo ~= tipoAntes or g.eixo ~= eixo then
+				g = { mover = MOVER[tipo], eixo = eixo, forca = p:GetAttribute("Forca") :: number, fase = #item.grupos * 1.7, partes = {}, soldas = {}, soltas = {} } :: Grupo
+				table.insert(item.grupos, g :: Grupo)
+				ultimo, tipoAntes = g, tipo
+			end
+			local gg = g :: Grupo
+			table.insert(gg.partes, p)
+			table.insert(gg.soldas, if presa then solda else false)
+			table.insert(gg.soltas, eixo:Inverse() * rel)
+		else
+			table.insert(item.fixas, p)
+			table.insert(item.soltas, rel)
+		end
+		if p.Material == Enum.Material.Neon then -- a luz corre pelas partes acesas
+			table.insert(item.neons, { p = p, cor = o.cor, claro = o.cor:Lerp(Color3.new(1, 1, 1), 0.65), fase = (rel.Y + rel.Z) * 3.5 + rel.X * 2 })
+		end
+	end
+	if item.palco then
+		bases[m] = bases[m] or item.palco:Inverse() * raiz.CFrame
+		item.base = bases[m]
+	end
+	return item
+end
+
+local itens: { [Model]: Item } = {}
+local ativos: { Item } = {}
+
+local function naTela(m: Instance): boolean -- só anima telas que estão abertas
+	local i = m.Parent
+	while i do
+		if i:IsA("GuiObject") and i.Visible == false then
+			return false
+		end
+		i = i.Parent
+	end
+	return true
+end
+-- de tempos em tempos escolhe quem está perto o bastante para se mexer
+local function escolher()
+	table.clear(ativos)
+	local camera = workspace.CurrentCamera
+	local olho = if camera then camera.CFrame.Position else Vector3.zero
+	for m in itens do
+		if not m.Parent then
+			itens[m] = nil
+		end
+	end
+	for _, inst in CollectionService:GetTagged("Item") do
+		local m = inst :: Model
+		local raiz = m.PrimaryPart
+		if not raiz then
+			continue
+		end
+		local vale
+		if m:IsDescendantOf(workspace) then
+			vale = raiz.Transparency < 1 and (raiz.Position - olho).Magnitude < Encanto.PERTO
+		else
+			vale = naTela(m)
+		end
+		if vale then
+			local item = itens[m]
+			if not item or item.total ~= #m:GetChildren() then -- as peças podem chegar aos poucos pela internet
+				item = reunir(m)
+				if item then
+					itens[m] = item
+				end
+			end
+			if item then
+				table.insert(ativos, item)
+			end
+		end
+	end
+end
+
+local partes: { BasePart }, lugares: { CFrame } = {}, {}
+local passo = 0
+local function quadro(t: number)
+	passo += 1
+	table.clear(partes)
+	table.clear(lugares)
+	for n, item in ativos do
+		local raiz = item.raiz
+		if not item.m.Parent then
+			continue
+		end
+		local mundo = item.preso or item.m:IsDescendantOf(workspace)
+		if not mundo and (passo + n) % 2 == 0 then
+			continue -- as telas podem ir na metade do ritmo
+		end
+		local aqui = raiz.CFrame
+		if item.palco and item.base then -- vitrine: o item inteiro gira e flutua
+			aqui = item.palco * CFrame.new(0, 0.25 + seno(t * 1.5) * 0.3, 0) * CFrame.Angles(0, t * 0.7, 0) * item.base
+			for k, p in item.fixas do
+				table.insert(partes, p)
+				table.insert(lugares, aqui * item.soltas[k])
+			end
+		end
+		for _, g in item.grupos do
+			local cf = g.eixo * g.mover(t, g.forca, g.fase)
+			for k, p in g.partes do
+				local novo = cf * g.soltas[k]
+				if g.soldas[k] then
+					g.soldas[k].C0 = novo
+				elseif mundo then
+					table.insert(partes, p)
+					table.insert(lugares, aqui * novo)
+				else
+					p.CFrame = aqui * novo
+				end
+			end
+		end
+		if (passo + n) % 3 == 0 then
+			for _, z in item.neons do
+				local v = 0.5 + 0.5 * seno(t * 4 - z.fase)
+				z.p.Color = z.cor:Lerp(z.claro, v * v)
+			end
+		end
+	end
+	if #partes > 0 then
+		workspace:BulkMoveTo(partes, lugares, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+function Encanto.iniciar()
+	local resto, busca = 0, 0
+	RunService.RenderStepped:Connect(function(dt)
+		busca -= dt
+		if busca <= 0 then
+			busca = 0.3
+			escolher()
+		end
+		resto += dt
+		if resto >= 1 / 31 then
+			resto = 0
+			quadro(os.clock())
+		end
+	end)
+end
+
+return Encanto
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="28">
+          <Properties>
             <string name="Name">Golfe</string>
             <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
 local Players = game:GetService("Players")
@@ -4152,8 +4513,8 @@ local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compart
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
-local Elementos = require(Compartilhado:WaitForChild("Elementos"))
 local Som = require(script.Parent:WaitForChild("Som"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
 
@@ -4198,12 +4559,13 @@ local function esconder()
 		p.Transparency = 1
 	end
 	alvo.Transparency = 1
+	Magia.carga(nil, nil, 0)
 end
 
 local function camera(cf: CFrame, dt: number)
 	local c = workspace.CurrentCamera
 	c.CameraType = Enum.CameraType.Scriptable
-	c.CFrame = c.CFrame:Lerp(cf, 1 - math.exp(-7 * dt))
+	c.CFrame = c.CFrame:Lerp(cf, 1 - math.exp(-7 * dt)) * Magia.balanco()
 end
 local function devolverCamera()
 	local c = workspace.CurrentCamera
@@ -4214,6 +4576,8 @@ local function devolverCamera()
 		c.CameraSubject = hum
 	end
 end
+
+Golfe.devolverCamera = devolverCamera
 
 function Golfe.comecar(e: any)
 	local corpo = eu.Character
@@ -4331,6 +4695,9 @@ local function mirando(dt: number)
 	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
 	alvo.Transparency = 0.1
 	alvo.Color = if Formulas.acerto(estado, i, vaga, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
+	if Golfe.fase == "forca" then
+		Magia.carga(tee, Config.bolas[Formulas.visual(estado, "bola")], Golfe.valor)
+	end
 	-- câmera alta, atrás do jogador, enquadrando o campo
 	local centro = Formulas.direcao(i, vaga, g * 0.35)
 	local h = 9 + alcance * 0.2
@@ -4350,39 +4717,6 @@ local function festa(pos: Vector3, cor: Color3, tam: number)
 	Debris:AddItem(anel, 0.8)
 end
 Golfe.festa = festa
-
--- acertou: coluna de luz, ondas no chão e chamas saindo do buraco, na cor da aura da bola
-local function auraBuraco(pos: Vector3, info: any, tam: number, especial: boolean)
-	local suave = Enum.EasingStyle.Quad
-	for k = 1, 2 do
-		local largo = tam * (if k == 1 then 1.1 else 2.2)
-		local coluna = peca(Vector3.new(2, largo, largo), CFrame.new(pos) * DEITADO, if k == 1 then info.aura:Lerp(Color3.new(1, 1, 1), 0.6) else info.aura, Enum.PartType.Cylinder, if k == 1 then 0.25 else 0.6)
-		local alto = tam * 18
-		TweenService:Create(coluna, TweenInfo.new(0.35, suave, Enum.EasingDirection.Out), { Size = Vector3.new(alto, largo, largo), Position = pos + Vector3.new(0, alto / 2, 0) }):Play()
-		task.delay(1, function()
-			TweenService:Create(coluna, TweenInfo.new(0.7), { Size = Vector3.new(alto, 0.2, 0.2), Transparency = 1 }):Play()
-		end)
-		Debris:AddItem(coluna, 1.8)
-	end
-	for k = 0, if especial then 4 else 2 do
-		task.delay(k * 0.22, function()
-			local onda = peca(Vector3.new(0.3, 1, 1), CFrame.new(pos + Vector3.new(0, 0.5 + k * 0.1, 0)) * DEITADO, if k % 2 == 0 then info.aura else info.detalhe, Enum.PartType.Cylinder, 0.35)
-			TweenService:Create(onda, TweenInfo.new(0.9, suave, Enum.EasingDirection.Out), { Size = Vector3.new(0.3, tam * 11, tam * 11), Transparency = 1 }):Play()
-			Debris:AddItem(onda, 1)
-		end)
-	end
-	local fogo = peca(Vector3.new(tam * 1.5, 0.5, tam * 1.5), CFrame.new(pos + Vector3.new(0, 0.5, 0)), info.aura, Enum.PartType.Block, 1)
-	Elementos.soltar(fogo, info, tam, if especial then 3.5 else 2.2)
-	local luz = Instance.new("PointLight")
-	luz.Color, luz.Range, luz.Brightness, luz.Shadows = info.aura, math.min(60, tam * 8), 4, false
-	luz.Parent = fogo
-	task.delay(1.3, function()
-		for _, x in fogo:GetChildren() do
-			(x :: any).Enabled = false
-		end
-	end)
-	Debris:AddItem(fogo, 2.4)
-end
 
 local function esconderBola(dono: number, sumir: boolean)
 	local bolas = workspace:FindFirstChild("Bolas")
@@ -4424,6 +4758,11 @@ function Golfe.voar(queda: Vector3, d: any)
 		local onda = peca(Vector3.new(0.15, 1, 1), CFrame.lookAt(onde, onde + rumo) * CFrame.Angles(0, math.pi / 2, 0), info.aura, Enum.PartType.Cylinder, 0.25)
 		TweenService:Create(onda, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 10, 10), Transparency = 1 }):Play()
 		Debris:AddItem(onda, 0.5)
+		Magia.onda(d.inicio + Vector3.new(0, 0.5, 0), info.aura, 6 + info.raio * 2, 0.6)
+		if minha then
+			Magia.tremer(0.6)
+			Magia.zunido(16, 0.8)
+		end
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
 		Modelos.contornar(m, info.aura)
@@ -4440,6 +4779,8 @@ function Golfe.voar(queda: Vector3, d: any)
 		rastro.Color = Modelos.corAura(info)
 		rastro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		rastro.Parent = m.PrimaryPart
+		local seguir = Magia.rastro(info, m)
+		local quicou = 0
 		local total = d.duracao - balanco
 		local noAr = total * 0.8
 		local dir = (queda - d.inicio).Unit
@@ -4454,9 +4795,14 @@ function Golfe.voar(queda: Vector3, d: any)
 			else -- quica e rola até parar ou cair no buraco
 				local f = math.min(1, (t - noAr) / (total - noAr))
 				local fim = if d.buraco > 0 then ate else queda + dir * math.min(8, dist * 0.04)
+				if quicou < 2 and f >= quicou * 0.5 then -- a cada quique, uma argola no chão
+					Magia.onda(queda:Lerp(fim, f) + Vector3.new(0, 0.4, 0), info.aura, 5 - quicou * 2 + info.raio, 0.5)
+					quicou += 1
+				end
 				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
 			end
 			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
+			seguir(pos, dir, t)
 			if minha and t > 0.22 then -- ainda mostra o taco passando antes de seguir a bola
 				bateu = true
 				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
@@ -4465,7 +4811,7 @@ function Golfe.voar(queda: Vector3, d: any)
 		if d.buraco > 0 then
 			local dourado = d.buraco == 3
 			festa(ate + Vector3.new(0, 1, 0), if dourado then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(100, 255, 110), 3 + dist * 0.02)
-			auraBuraco(ate, info, 3 + dist * 0.02, dourado or d.perfeito)
+			Magia.explodir(info, ate, 3 + dist * 0.012, dourado or d.perfeito)
 			if Golfe.aoAcertar then
 				Golfe.aoAcertar(d.dono, d.bola)
 			end
@@ -4479,7 +4825,18 @@ function Golfe.voar(queda: Vector3, d: any)
 			if Golfe.aoTerminar then
 				Golfe.aoTerminar(d)
 			end
-			task.wait(if d.buraco > 0 then 1.6 else 0.45)
+			local espera = if d.buraco > 0 then 2.4 else 0.45
+			local comeco = os.clock()
+			while os.clock() - comeco < espera do -- a câmera sobe e dá a volta na explosão
+				local dt = RunService.RenderStepped:Wait()
+				if d.buraco > 0 then
+					local q = os.clock() - comeco
+					local a = q * 0.45
+					local tam = 3 + dist * 0.012
+					local atras = CFrame.Angles(0, a, 0):VectorToWorldSpace(-dir) * tam * 6.5
+					camera(CFrame.lookAt(ate + atras + Vector3.new(0, tam * 3, 0), ate + Vector3.new(0, tam * 2.1, 0)), dt * 0.7)
+				end
+			end
 		end
 		m:Destroy()
 		esconderBola(d.dono, false)
@@ -4521,7 +4878,7 @@ return Golfe
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="28">
+        <Item class="ModuleScript" referent="29">
           <Properties>
             <string name="Name">Interface</string>
             <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
@@ -4647,6 +5004,24 @@ local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: 
 	return b
 end
 
+-- os cartões de uma lista entram em cena um depois do outro
+local function cascata(lista: ScrollingFrame)
+	local k = 0
+	for _, f in lista:GetChildren() do
+		if f:IsA("Frame") then
+			k += 1
+			local lugar = (f:GetAttribute("Lugar") or f.Position) :: UDim2
+			f:SetAttribute("Lugar", lugar)
+			if k <= 14 then
+				f.Position = lugar + UDim2.fromOffset(0, 90)
+				TweenService:Create(f, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, k * 0.035), { Position = lugar }):Play()
+			else
+				f.Position = lugar
+			end
+		end
+	end
+end
+
 local function abrir(painel: Frame?)
 	if painelAberto then
 		painelAberto.Visible = false
@@ -4658,6 +5033,12 @@ local function abrir(painel: Frame?)
 		local e = p:FindFirstChildOfClass("UIScale") :: UIScale
 		e.Scale = 0.75
 		TweenService:Create(e, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	end
+	if p then
+		local lista = p:FindFirstChildOfClass("ScrollingFrame")
+		if lista then
+			cascata(lista)
+		end
 	end
 	ui.escuro.Visible = p ~= nil
 	TweenService:Create(ui.desfoque, TweenInfo.new(0.25), { Size = if p then 16 else 0 }):Play()
@@ -4718,9 +5099,7 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
 	v.CurrentCamera = camera
-	if campo == "bola" then
-		table.insert(girando, { v = v, m = m })
-	end
+	table.insert(girando, { v = v, camera = camera, base = camera.CFrame, meio = if campo == "taco" then Vector3.new(0, -2.8, -0.3) * (0.9 + math.min(n, 15) * 0.055) else Vector3.zero, inteira = campo ~= "taco", mascote = campo == "mascote" })
 end
 
 -- Numa lista comprida, só os modelos que aparecem na tela existem. "itens" tem { v, campo, n, y } e
@@ -4857,6 +5236,7 @@ local function abrirAba(campo: string)
 		end)
 	end
 	atualizarColecao()
+	cascata(ui.colecao)
 	sobDemanda(ui.colecao, ui.painelColecao, 440, cartoes, function()
 		return vez == vezAba
 	end)
@@ -4937,6 +5317,27 @@ local function montarPaineis()
 	end)
 end
 
+---------------------------------------------------------------- VIAGEM
+-- faixas coloridas cruzam a tela com o nome do bioma
+function Interface.viagem(i: number)
+	local b = Config.biomas[i]
+	local tapa = novo("Frame", ui.escala, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 20, ClipsDescendants = true })
+	for k = 0, 8 do
+		local lado = if k % 2 == 0 then 1 else -1
+		local f = novo("Frame", tapa, { ZIndex = 20, Position = UDim2.fromScale(0, k / 9), Size = UDim2.new(1.02, 0, 1 / 9, 2), BackgroundColor3 = b.chao:Lerp(b.enfeiteCor, k / 9):Lerp(PRETO, k % 2 * 0.12) })
+		brilho(f)
+		TweenService:Create(f, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.In, 0, false, 0.75 + k * 0.03), { Position = UDim2.fromScale(lado * 1.1, k / 9) }):Play()
+	end
+	local t = rotulo(tapa, b.nome:upper(), UDim2.fromScale(0, 0.38), UDim2.fromScale(1, 0.2), 92)
+	t.ZIndex = 21
+	local e = novo("UIScale", t, { Scale = 0.3 })
+	TweenService:Create(e, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(0.95, function()
+		TweenService:Create(e, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 }):Play()
+	end)
+	Debris:AddItem(tapa, 1.7)
+end
+
 ---------------------------------------------------------------- AVISOS
 local CORES_AVISO = { novo = OURO, erro = rgb(255, 135, 125), buraco = rgb(130, 255, 120) }
 local avisos: { TextLabel } = {}
@@ -4981,9 +5382,12 @@ function Interface.letreiro(texto: string, menor: string, corTexto: Color3, fest
 	end)
 end
 
-function Interface.evoluiu(d: any)
+function Interface.evoluiu(d: any, noMundo: boolean?)
 	local info = (if d.campo == "taco" then Config.tacos elseif d.campo == "halter" then Config.halteres else Config.bolas)[d.n]
 	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
+	if noMundo then
+		return -- a cerimônia no campo já mostra o item (veja Magia.evoluir)
+	end
 	-- mostra o item novo girando, bem grande
 	mostrar(ui.trofeu, d.campo, d.n)
 	for k = #girando, 1, -1 do
@@ -5141,8 +5545,10 @@ function Interface.quadro(naAcademia: boolean)
 		end
 		ui.naAcademia = naAcademia
 	end
-	for _, g in girando do
-		g.m:PivotTo(CFrame.Angles(0.25, os.clock() * 0.8, 0))
+	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
+		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
+		local centro = CFrame.new(g.meio)
+		g.camera.CFrame = centro * CFrame.Angles(0, a, 0) * centro:Inverse() * g.base
 	end
 	if ui.raios.Visible then
 		ui.raios.Rotation = os.clock() * 40 % 360
@@ -5186,6 +5592,11 @@ function Interface.quadro(naAcademia: boolean)
 		end
 	end
 	local t = os.clock()
+	for k, d in ui.desenhos do -- os desenhos do menu balançam, um de cada vez
+		local s = (t * 0.8 - k * 0.35) % 3.2
+		d.Rotation = if s < 0.6 then math.sin(s / 0.6 * math.pi * 4) * 14 * (1 - s / 0.6) else 0
+		d.Position = UDim2.fromOffset(0, 4 + math.sin(t * 2 + k) * 1.5)
+	end
 	for k, g in varreduras do
 		g.Offset = Vector2.new(((t + k * 0.8) % 3) * 1.6 - 1.2, 0)
 	end
@@ -5303,12 +5714,13 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	filete(ui.faixaDica, 17, 0.75)
 	ui.dica = rotulo(ui.faixaDica, "", UDim2.fromOffset(16, 0), UDim2.new(1, -32, 1, 0), 15, rgb(255, 245, 170))
 
+	ui.desenhos = {}
 	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
 		-- quadradinho com o desenho grande em cima e o nome embaixo
 		local icone, nome = string.match(texto, "^(%S+) (.+)$")
 		local b = botao(ui.escala, "", UDim2.fromOffset(16 + (i - 1) % 2 * 94, 152 + (i - 1) // 2 * 84), UDim2.fromOffset(84, 74), cor, 18, f)
 		b.Name = texto
-		rotulo(b, icone or "", UDim2.fromOffset(0, 4), UDim2.new(1, 0, 0, 42), 34)
+		table.insert(ui.desenhos, rotulo(b, icone or "", UDim2.fromOffset(0, 4), UDim2.new(1, 0, 0, 42), 34))
 		local t = rotulo(b, nome or "", UDim2.new(0, 2, 1, -28), UDim2.new(1, -4, 0, 24), 14)
 		t.Name = "Nome"
 		return b
@@ -5450,7 +5862,725 @@ return Interface
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="29">
+        <Item class="ModuleScript" referent="30">
+          <Properties>
+            <string name="Name">Magia</string>
+            <string name="Source"><![CDATA[-- MAGIA: as animações grandes. Cada elemento tem a sua explosão (furacão de fogo, coroa de água, raios, galáxia...),
+-- e aqui também ficam a cerimônia de evolução, a carga da tacada, a subida de nível e a chegada num bioma.
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado")
+local Config = require(Compartilhado:WaitForChild("Config"))
+local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Elementos = require(Compartilhado:WaitForChild("Elementos"))
+local Magia = {}
+Magia.tremor = 0 -- quanto a câmera treme agora (a câmera do Golfe usa)
+
+local V, C = Vector3.new, CFrame.new
+local M = Enum.Material
+local BRANCO, PRETO, OURO = Color3.new(1, 1, 1), Color3.new(), Color3.fromRGB(255, 205, 60)
+local ARCO = Elementos.ARCO
+local seno, cosseno, PI = math.sin, math.cos, math.pi
+local pasta = Instance.new("Folder")
+pasta.Name = "Magia"
+pasta.Parent = workspace
+
+---------------------------------------------------------------- ferramentas
+-- roda f(t de 0 a 1, segundos) a cada quadro e apaga o grupo no fim
+type Cena = { inicio: number, dura: number, f: (number, number) -> (), grupo: Instance }
+local cenas: { Cena } = {}
+local function cena(dura: number, montar: (Instance) -> (number, number) -> ()): Cena
+	local grupo = Instance.new("Folder")
+	local f = montar(grupo)
+	f(0, 0)
+	grupo.Parent = pasta
+	local c = { inicio = os.clock(), dura = dura, f = f, grupo = grupo }
+	table.insert(cenas, c)
+	return c
+end
+local function peca(pai: Instance, forma: string, tam: Vector3, cor: Color3, transparencia: number?, material: Enum.Material?): Part
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+	p.Material, p.Color, p.Transparency, p.Size = material or M.Neon, cor, transparencia or 0, tam
+	if forma == "gota" then
+		Instance.new("SpecialMesh", p).MeshType = Enum.MeshType.Sphere
+	elseif forma == "cilindro" then
+		p.Shape = Enum.PartType.Cylinder
+	end
+	p.Parent = pai
+	return p
+end
+local function trecho(t: number, de: number, ate: number): number -- parte de t, de 0 a 1
+	return math.clamp((t - de) / (ate - de), 0, 1)
+end
+local function solta(t: number): number -- começa rápido e termina devagar
+	return 1 - (1 - t) ^ 3
+end
+local function mola(t: number): number -- passa um pouco do ponto e volta
+	local u = t - 1
+	return 1 + 2.7 * u * u * u + 1.7 * u * u
+end
+-- some no fim da cena
+local function fim(t: number, base: number): number
+	return base + (1 - base) * trecho(t, 0.72, 1)
+end
+local function onda(pos: Vector3, cor: Color3, tam: number, dura: number, espera: number?)
+	task.delay(espera or 0, function()
+		cena(dura, function(g)
+			local ps = {}
+			for k = 1, 20 do
+				ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then cor else cor:Lerp(BRANCO, 0.5))
+			end
+			return function(t)
+				local r = tam * solta(t)
+				for k, p in ps do
+					local a = k / 20 * 2 * PI
+					p.Size = V(math.max(0.05, tam * 0.08 * (1 - t)), math.max(0.05, tam * 0.1 * (1 - t)), r * 0.33 + 0.1)
+					p.CFrame = C(pos) * CFrame.Angles(0, a, 0) * C(r, 0, 0)
+					p.Transparency = t * t
+				end
+			end
+		end)
+	end)
+end
+Magia.onda = onda
+-- luz que acende e apaga
+local function clarao(pos: Vector3, cor: Color3, alcance: number, dura: number)
+	cena(dura, function(g)
+		local p = peca(g, "gota", Vector3.one * 0.1, cor, 1)
+		p.CFrame = C(pos)
+		local l = Instance.new("PointLight")
+		l.Color, l.Range, l.Shadows = cor, math.min(60, alcance), false
+		l.Parent = p
+		return function(t)
+			l.Brightness = 6 * (1 - t)
+		end
+	end)
+end
+-- furacão: peças subindo em espiral
+local function furacao(pos: Vector3, T: number, cores: { Color3 }, n: number, dura: number, forma: string, material: Enum.Material?, trans: number?, grosso: number?)
+	cena(dura, function(g)
+		local ps = {}
+		for k = 1, n do
+			ps[k] = peca(g, forma, Vector3.one, cores[k % #cores + 1], trans, material)
+		end
+		return function(t, s)
+			local cresce = solta(trecho(t, 0, 0.35))
+			for k, p in ps do
+				local h = (k / n + s * 0.35) % 1
+				local a = k * 2.4 + s * (9 - h * 3)
+				local r = T * (0.35 + h * 1.5) * cresce
+				local tam = T * (0.75 - h * 0.35) * seno(math.max(0.06, h) * PI) * cresce * (grosso or 1) + 0.05
+				p.Size = V(tam * 0.4, tam * 0.75, tam * 1.35)
+				p.CFrame = C(pos + V(cosseno(a) * r, h * T * 6 * cresce, seno(a) * r)) * CFrame.Angles(0, -a, 0) * CFrame.Angles(-0.45, 0, 0)
+				p.Transparency = fim(t, trans or 0.08)
+			end
+		end
+	end)
+end
+-- pedaços lançados para cima que caem com o peso
+local function chafariz(pos: Vector3, T: number, cores: { Color3 }, n: number, dura: number, forma: string, tam: Vector3, material: Enum.Material?)
+	cena(dura, function(g)
+		local ps, vs = {}, {}
+		for k = 1, n do
+			ps[k] = peca(g, forma, tam * T * (0.7 + k % 4 * 0.15), cores[k % #cores + 1], 0, material)
+			local a = k * 2.4
+			vs[k] = V(cosseno(a) * (1.6 + k % 3 * 0.9), 7.5 + k % 5 * 0.9, seno(a) * (1.6 + k % 3 * 0.9)) * T
+		end
+		return function(t, s)
+			for k, p in ps do
+				local v = vs[k]
+				p.CFrame = C(pos + V(v.X * s, math.max(0, v.Y * s - 6.5 * T * s * s), v.Z * s)) * CFrame.Angles(s * (3 + k % 4), s * (5 - k % 3), k)
+				p.Transparency = fim(t, 0)
+			end
+		end
+	end)
+end
+
+---------------------------------------------------------------- uma explosão para cada elemento
+-- pos = chão, T = tamanho, a = cor da aura, b = cor dos detalhes
+local EXPLOSOES: { [string]: (Vector3, number, Color3, Color3) -> () } = {
+	fogo = function(pos, T, a, b) -- furacão de fogo
+		furacao(pos, T, { a, Color3.fromRGB(255, 214, 90), Color3.fromRGB(255, 120, 30), b }, 64, 2.3, "gota", nil, 0.12, 1.75)
+		cena(2.1, function(g) -- labaredas em roda
+			local ps = {}
+			for k = 1, 24 do
+				ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then a else Color3.fromRGB(255, 200, 70), 0.1)
+			end
+			return function(t, s)
+				for k, p in ps do
+					local ang = k / 24 * 2 * PI + s * 0.8
+					local alto = T * (2.5 + k % 3 * 0.7 + seno(s * 13 + k * 2) * 0.55) * solta(trecho(t, 0, 0.2)) * (1 - trecho(t, 0.75, 1)) + 0.05
+					p.Size = V(T * 0.8, alto, T * 0.8)
+					p.CFrame = C(pos + V(cosseno(ang) * T * 2.3, alto * 0.42, seno(ang) * T * 2.3)) * CFrame.Angles(seno(s * 9 + k) * 0.14, 0, cosseno(s * 8 + k) * 0.14)
+					p.Transparency = fim(t, 0.1)
+				end
+			end
+		end)
+	end,
+	agua = function(pos, T, a, b) -- coroa de água e respingos
+		cena(2.2, function(g)
+			local ps = {}
+			for k = 1, 28 do
+				ps[k] = peca(g, "gota", Vector3.one, a:Lerp(BRANCO, k % 4 * 0.2), 0.3, M.Glass)
+			end
+			return function(t, s)
+				for k, p in ps do
+					local volta = if k <= 16 then 1 else 0
+					local n = if volta == 1 then 16 else 12
+					local ang = k / n * 2 * PI + s * (if volta == 1 then 0.7 else -1.1)
+					local alto = T * (if volta == 1 then 4.2 else 6.4) * seno(PI * trecho(t, volta * 0.05, 0.85 + volta * 0.1)) * (0.85 + seno(k * 3 + s * 5) * 0.15) + 0.05
+					local r = T * (if volta == 1 then 1.9 + t * 1.6 else 0.8 + t * 0.6)
+					p.Size = V(T * 0.7, alto, T * 0.5)
+					p.CFrame = C(pos + V(cosseno(ang) * r, alto * 0.42, seno(ang) * r)) * CFrame.Angles(0, -ang, 0) * CFrame.Angles(0, 0, -0.3 * volta)
+					p.Transparency = fim(t, 0.3)
+				end
+			end
+		end)
+		chafariz(pos, T, { BRANCO, a, b }, 22, 1.9, "gota", V(0.3, 0.45, 0.3))
+	end,
+	gelo = function(pos, T, a, b) -- cristais rompendo o chão
+		cena(2.3, function(g)
+			local ps = {}
+			for k = 1, 26 do
+				local cor = if k % 3 == 0 then b:Lerp(BRANCO, 0.4) else a:Lerp(BRANCO, k % 4 * 0.2)
+				ps[k] = peca(g, "bloco", Vector3.one, cor, 0.1, if k % 5 == 0 then M.Neon else M.Glass)
+			end
+			return function(t)
+				for k, p in ps do
+					local dentro = k <= 9
+					local ang = k * 2.4
+					local r = T * (if dentro then 0.5 + k * 0.07 else 1.5 + k % 4 * 0.45)
+					local sobe = mola(trecho(t, r / T * 0.05, r / T * 0.05 + 0.16)) * (1 - trecho(t, 0.8, 1))
+					local alto = T * (if dentro then 5.2 - k * 0.3 else 2.6 - k % 4 * 0.4)
+					p.Size = V(T * 0.55, alto, T * 0.55)
+					p.CFrame = C(pos + V(cosseno(ang) * r, alto * (sobe - 0.55), seno(ang) * r)) * CFrame.Angles(0, -ang, 0) * CFrame.Angles(0, 0, -r / T * 0.24) * CFrame.Angles(0, k, 0)
+					p.Transparency = fim(t, 0.1)
+				end
+			end
+		end)
+		furacao(pos, T * 0.9, { BRANCO, a }, 18, 2.3, "gota")
+	end,
+	raio = function(pos, T, a, b) -- raios caindo do céu
+		cena(2, function(g)
+			local ps = {}
+			for k = 1, 48 do
+				ps[k] = peca(g, "bloco", Vector3.one, if k % 8 < 4 then a:Lerp(BRANCO, 0.55) else b:Lerp(BRANCO, 0.3), 1)
+			end
+			local sorteio = 0
+			return function(t, s)
+				local vez = math.floor(s * 14)
+				if vez == sorteio and s > 0 then
+					return
+				end
+				sorteio = vez -- cada estalo desenha raios novos
+				for r = 0, 5 do
+					local aceso = t < 0.85 and (vez + r * 2) % 5 < 2
+					local ang, longe = r * 1.05 + vez, if r == 0 then 0 else T * 2.4
+					local de = pos + V(cosseno(ang) * longe * 1.6, T * 11, seno(ang) * longe * 1.6)
+					local ate = pos + V(cosseno(ang) * longe, 0, seno(ang) * longe)
+					local antes = de
+					for q = 1, 8 do
+						local p = ps[r * 8 + q]
+						local ponto = de:Lerp(ate, q / 8) + (if q < 8 then V(math.random() - 0.5, 0, math.random() - 0.5) * T * 1.7 else Vector3.zero)
+						p.Transparency = if aceso then 0 else 1
+						p.Size = V(T * 0.2, T * 0.2, (ponto - antes).Magnitude + 0.1)
+						p.CFrame = CFrame.lookAt((antes + ponto) / 2, ponto + V(0.01, 0, 0))
+						antes = ponto
+					end
+				end
+			end
+		end)
+		for k = 0, 3 do
+			task.delay(k * 0.35, function()
+				clarao(pos + V(0, T * 2, 0), a, T * 12, 0.25)
+				onda(pos + V(0, 0.4, 0), a, T * 3.6, 0.5)
+			end)
+		end
+	end,
+	cosmico = function(pos, T, a, b) -- galáxia que é engolida e explode
+		local meio = pos + V(0, T * 2.6, 0)
+		cena(2.6, function(g)
+			local ps = {}
+			for k = 1, 54 do
+				ps[k] = peca(g, "gota", Vector3.one, if k % 5 == 0 then BRANCO elseif k % 2 == 0 then a else b)
+			end
+			local nucleo = peca(g, "gota", Vector3.one, Color3.fromRGB(24, 12, 40), 0, M.Glass)
+			local disco = peca(g, "gota", Vector3.one, b:Lerp(BRANCO, 0.4), 0.2)
+			return function(t, s)
+				local puxa, estoura = trecho(t, 0, 0.55), trecho(t, 0.55, 1)
+				for k, p in ps do
+					local f = k / 54
+					if estoura == 0 then -- três braços girando para dentro
+						local r = T * (0.8 + f * 3.6) * (1 - puxa * puxa * 0.86)
+						local ang = k % 3 * 2.094 + f * 3 + s * (2 + 7 * puxa)
+						p.CFrame = C(meio) * CFrame.Angles(0.42, 0, 0.2) * C(cosseno(ang) * r, 0, seno(ang) * r) * CFrame.Angles(0, -ang, 0)
+						p.Size = V(0.2, 0.2, 0.5 + puxa) * T * (0.5 + 0.4 * trecho(t, 0, 0.1))
+					else
+						local y = 1 - f * 2
+						local w = math.sqrt(1 - y * y)
+						local dir = V(cosseno(k * 2.4) * w, y, seno(k * 2.4) * w)
+						p.CFrame = CFrame.lookAt(meio + dir * T * 6.5 * solta(estoura), meio + dir * T * 20)
+						p.Size = V(0.24, 0.24, 1.5) * T * (1 - estoura * 0.8)
+					end
+					p.Transparency = trecho(t, 0.8, 1)
+				end
+				local n = if estoura == 0 then T * 1.7 * solta(puxa) else T * (1.7 + 5 * solta(estoura))
+				nucleo.Size, nucleo.CFrame = Vector3.one * (n + 0.05), C(meio)
+				nucleo.Color = if estoura > 0 then BRANCO:Lerp(a, estoura) else nucleo.Color
+				nucleo.Material = if estoura > 0 then M.Neon else M.Glass
+				nucleo.Transparency = if estoura > 0 then 0.3 + 0.7 * trecho(estoura, 0, 0.6) else 0
+				disco.Size = V(n * 2.1 + 0.05, T * 0.12, n * 2.1 + 0.05)
+				disco.CFrame = C(meio) * CFrame.Angles(0.42, 0, 0.2)
+				disco.Transparency = if estoura > 0 then 1 else 0.25
+			end
+		end)
+		task.delay(1.43, function()
+			Magia.tremer(0.5)
+			onda(meio, a, T * 7, 0.8)
+			onda(meio, BRANCO, T * 5, 0.6, 0.12)
+			clarao(meio, a, T * 14, 0.7)
+		end)
+	end,
+	natureza = function(pos, T, a, b) -- flor gigante que se abre
+		cena(2.5, function(g)
+			local ps = {}
+			for k = 1, 17 do
+				local folha = k > 12
+				ps[k] = peca(g, "gota", Vector3.one, if folha then Color3.fromRGB(90, 190, 80) elseif k % 2 == 0 then a else b:Lerp(BRANCO, 0.25), 0, if folha then M.Grass else M.SmoothPlastic)
+			end
+			local miolo = peca(g, "gota", Vector3.one, Color3.fromRGB(255, 214, 80))
+			return function(t, s)
+				local nasce, abre = solta(trecho(t, 0, 0.25)), mola(trecho(t, 0.18, 0.55))
+				local some = 1 - trecho(t, 0.85, 1)
+				local base = pos + V(0, T * 1.1 * nasce, 0)
+				for k, p in ps do
+					local folha, fora = k > 12, k <= 7
+					local n = if folha then 5 elseif fora then 7 else 5
+					local ang = k / n * 2 * PI + s * 0.5 + (if fora then 0 else 0.4)
+					local abrir = if folha then 1.45 else (if fora then 1.15 else 0.7) * abre
+					local alto = T * (if folha then 3 elseif fora then 3.1 else 2.3) * nasce * some + 0.05
+					p.Size = V(T * (if folha then 0.7 else 1.35) * nasce * some + 0.05, alto, T * 0.24)
+					p.CFrame = C(if folha then pos + V(0, T * 0.3, 0) else base) * CFrame.Angles(0, ang, 0) * CFrame.Angles(abrir, 0, 0) * C(0, alto * 0.48, 0)
+				end
+				miolo.Size = Vector3.one * (T * 1.2 * nasce * some * (1 + seno(s * 8) * 0.06) + 0.05)
+				miolo.CFrame = C(base + V(0, T * 0.35, 0))
+			end
+		end)
+		furacao(pos, T, { a, b, Color3.fromRGB(150, 220, 100), a:Lerp(BRANCO, 0.5) }, 26, 2.5, "gota", M.SmoothPlastic)
+	end,
+	sombra = function(pos, T, a, b) -- tentáculos de sombra e um olho de energia
+		cena(2.5, function(g)
+			local ps = {}
+			for k = 1, 63 do
+				local q = (k - 1) % 9
+				ps[k] = peca(g, "gota", Vector3.one, if q >= 7 then a else a:Lerp(Color3.fromRGB(44, 26, 62), 0.8 - q * 0.06), 0, if q >= 7 then M.Neon else M.SmoothPlastic)
+			end
+			local orbe = peca(g, "gota", Vector3.one, a)
+			return function(t, s)
+				local sobe = solta(trecho(t, 0, 0.35)) * (1 - trecho(t, 0.78, 1))
+				local function ponto(braco: number, h: number): Vector3
+					local ang = braco / 7 * 2 * PI + s * 0.5 + seno(s * 3 + h * 5.6 + braco) * 0.35 * h
+					local r = T * (2.4 - h * 1.5 + seno(s * 2.6 + h * 6.4 + braco * 2) * 0.35 * h)
+					return pos + V(cosseno(ang) * r, (h * 5.4 + 0.2) * T * sobe - T * 0.5 * (1 - sobe), seno(ang) * r)
+				end
+				for k, p in ps do -- cada pedaço aponta para o seguinte: vira um tentáculo contínuo
+					local braco, h = math.floor((k - 1) / 9), (k - 1) % 9 / 8
+					local de, ate = ponto(braco, h), ponto(braco, h + 0.125)
+					local tam = T * (0.85 - h * 0.68) * (0.1 + 0.9 * sobe)
+					p.Size = V(tam, tam, (ate - de).Magnitude * 1.7 + tam * 0.6)
+					p.CFrame = CFrame.lookAt((de + ate) / 2, ate + V(0.01, 0, 0))
+				end
+				local o = T * (1.3 + seno(s * 11) * 0.14) * sobe + 0.05
+				orbe.Size = V(o, o, o)
+				orbe.CFrame = C(pos + V(0, T * 3.6 * sobe, 0))
+			end
+		end)
+		furacao(pos, T * 0.8, { a:Lerp(PRETO, 0.35), b }, 16, 2.4, "gota", nil, 0.35)
+	end,
+	luz = function(pos, T, a, b) -- raios de luz girando e chuva de moedas
+		cena(2.4, function(g)
+			local ps = {}
+			for k = 1, 12 do
+				ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then a else OURO:Lerp(BRANCO, 0.4), 0.45)
+			end
+			local pontas = {}
+			for k = 1, 4 do
+				pontas[k] = peca(g, "gota", Vector3.one, if k <= 2 then BRANCO else OURO)
+			end
+			return function(t, s)
+				local abre = solta(trecho(t, 0, 0.4)) * (1 - trecho(t, 0.8, 1))
+				for k, p in ps do
+					local alto = T * (9 + k % 3 * 2) * abre + 0.05
+					p.Size = V(T * 0.5, alto, T * 0.5)
+					p.CFrame = C(pos) * CFrame.Angles(0, k / 12 * 2 * PI + s * 1.3, 0) * CFrame.Angles(0.32 + k % 2 * 0.28, 0, 0) * C(0, alto * 0.5, 0)
+					p.Transparency = fim(t, 0.5)
+				end
+				for k, p in pontas do -- estrela
+					local tam = T * (if k <= 2 then 4 else 2.6) * abre * (1 + seno(s * 9) * 0.08) + 0.05
+					p.Size = V(T * 0.42, tam, T * 0.42)
+					p.CFrame = C(pos + V(0, T * 3, 0)) * CFrame.Angles(0, s * 2.4, 0) * CFrame.Angles(0, 0, k * PI / 2 + (if k > 2 then PI / 4 else 0))
+				end
+			end
+		end)
+		chafariz(pos, T, { OURO, OURO:Lerp(BRANCO, 0.35) }, 24, 2, "cilindro", V(0.12, 0.62, 0.62), M.Metal)
+	end,
+	terra = function(pos, T, a, b) -- meteoro
+		cena(0.45, function(g)
+			local rocha = peca(g, "gota", V(2, 1.8, 2) * T, Color3.fromRGB(96, 80, 74), 0, M.Rock)
+			local cauda = {}
+			for k = 1, 9 do
+				cauda[k] = peca(g, "gota", Vector3.one * T * (2.1 - k * 0.2), Color3.fromRGB(255, 220, 110):Lerp(a, k / 9), k * 0.08)
+			end
+			return function(t, s)
+				local vem = V(6, 13, 3) * T
+				local p = pos + vem * (1 - t)
+				rocha.CFrame = C(p) * CFrame.Angles(s * 9, s * 7, 0)
+				for k, x in cauda do
+					x.CFrame = C(p + vem.Unit * k * T * 0.75)
+				end
+			end
+		end)
+		task.delay(0.45, function()
+			Magia.tremer(1)
+			clarao(pos + V(0, T, 0), a, T * 13, 0.6)
+			onda(pos + V(0, 0.4, 0), a, T * 5.5, 0.8)
+			onda(pos + V(0, 0.4, 0), BRANCO, T * 3.5, 0.5, 0.1)
+			chafariz(pos, T, { Color3.fromRGB(120, 104, 94), Color3.fromRGB(84, 72, 68), a }, 26, 1.9, "bloco", V(0.6, 0.5, 0.55), M.Rock)
+			cena(2, function(g) -- chão rachado em brasa
+				local ps = {}
+				for k = 1, 27 do
+					ps[k] = peca(g, "bloco", Vector3.one, a:Lerp(BRANCO, k % 3 * 0.18))
+				end
+				return function(t, s)
+					local abre = solta(trecho(t, 0, 0.2))
+					for k, p in ps do
+						local ramo, q = math.floor((k - 1) / 3), (k - 1) % 3
+						local ang = ramo / 9 * 2 * PI + (q - 1) * 0.16 * (if ramo % 2 == 0 then 1 else -1)
+						p.Size = V(T * (0.34 - q * 0.09), 0.12, T * 1.4 * abre + 0.05)
+						p.CFrame = C(pos + V(0, 0.3, 0)) * CFrame.Angles(0, ang, 0) * C(0, 0, (0.8 + q * 1.25) * T * abre) * CFrame.Angles(0, (q - 1) * 0.5, 0)
+						p.Transparency = fim(t, 0.05 + 0.15 * seno(s * 10 + k))
+					end
+				end
+			end)
+		end)
+	end,
+	digital = function(pos, T, a, b) -- cubos que montam uma torre e viram pixels
+		cena(2.4, function(g)
+			local ps = {}
+			for k = 1, 60 do
+				ps[k] = peca(g, "bloco", Vector3.one, if k % 4 == 0 then BRANCO elseif k % 2 == 0 then a else b)
+			end
+			return function(t, s)
+				for k, p in ps do
+					local andar, q = math.floor((k - 1) / 10), (k - 1) % 10
+					local chega = mola(trecho(t, andar * 0.06, andar * 0.06 + 0.2))
+					local vai = trecho(t, 0.66, 1)
+					local ang = q / 10 * 2 * PI + s * (if andar % 2 == 0 then 1.7 else -1.7)
+					local r = T * (1.7 + (1 - chega) * 4 + vai * vai * 5)
+					local tam = T * 0.6 * chega * (1 - vai) * (0.8 + 0.2 * seno(s * 12 + q * 2 + andar)) + 0.05
+					p.Size = V(tam, tam, tam)
+					p.CFrame = C(pos + V(cosseno(ang) * r, T * (0.5 + andar * 1.0) + vai * T * 2 * (k % 3), seno(ang) * r)) * CFrame.Angles(vai * k, -ang + vai * 4, 0)
+				end
+			end
+		end)
+	end,
+	arco = function(pos, T, a, b) -- arco-íris nascendo e estrelas de todas as cores
+		cena(2.5, function(g)
+			local ps = {}
+			for k = 1, 72 do
+				ps[k] = peca(g, "bloco", Vector3.one, ARCO[(k - 1) % 6 + 1], 0.1)
+			end
+			return function(t, s)
+				local cresce = solta(trecho(t, 0, 0.45))
+				for k, p in ps do
+					local faixa, q = (k - 1) % 6, math.floor((k - 1) / 6)
+					local f = (q + 0.5) / 12
+					local r = T * (5.2 - faixa * 0.42)
+					local ang = f * PI * cresce
+					p.Size = V(T * 0.42, r * PI / 12 * 1.1 * cresce + 0.05, T * 0.7)
+					p.CFrame = C(pos) * CFrame.Angles(0, 0.35 + s * 0.35, 0) * CFrame.Angles(0, 0, ang) * C(r, 0, 0)
+					p.Transparency = fim(t, 0.12)
+				end
+			end
+		end)
+		furacao(pos, T * 0.85, ARCO, 30, 2.5, "gota")
+	end,
+}
+
+function Magia.explodir(info: any, pos: Vector3, tam: number, especial: boolean)
+	local a, b = info.aura, info.detalhe or info.brilho or BRANCO
+	EXPLOSOES[Elementos.de(info).magia or "luz"](pos, tam, a, b)
+	for k = 0, if especial then 3 else 1 do
+		onda(pos + V(0, 0.5 + k * 0.1, 0), if k % 2 == 0 then a else b, tam * (4 + k), 0.9, k * 0.2)
+	end
+	clarao(pos + V(0, tam, 0), a, tam * 10, 0.8)
+	Magia.tremer(if especial then 0.7 else 0.4)
+end
+
+---------------------------------------------------------------- câmera
+function Magia.tremer(forca: number)
+	Magia.tremor = math.max(Magia.tremor, forca)
+end
+function Magia.balanco(): CFrame -- pequeno desvio para a câmera
+	local f = Magia.tremor * 0.022
+	return CFrame.Angles((math.random() - 0.5) * f, (math.random() - 0.5) * f, (math.random() - 0.5) * f)
+end
+-- a lente abre e volta: dá sensação de velocidade
+function Magia.zunido(quanto: number, volta: number)
+	local c = workspace.CurrentCamera
+	c.FieldOfView = 70 + quanto
+	TweenService:Create(c, TweenInfo.new(volta, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { FieldOfView = 70 }):Play()
+end
+
+---------------------------------------------------------------- tacada
+-- anel de energia em volta da bola enquanto escolhe a força; valor nil apaga
+local carga: { grupo: Instance, ps: { Part } }?
+function Magia.carga(pos: Vector3?, info: any, valor: number)
+	if not pos then
+		if carga then
+			carga.grupo:Destroy()
+			carga = nil
+		end
+		return
+	end
+	if not carga then
+		local g = Instance.new("Folder")
+		local ps = {}
+		for k = 1, 30 do
+			ps[k] = peca(g, "gota", Vector3.one, info.aura)
+		end
+		g.Parent = pasta
+		carga = { grupo = g, ps = ps }
+	end
+	local t = os.clock()
+	local quente = info.aura:Lerp(Color3.fromRGB(255, 70, 40), valor * 0.6)
+	for k, p in (carga :: any).ps do
+		if k <= 18 then -- anel no chão, mais rápido com mais força
+			local a = k / 18 * 2 * PI + t * (1 + valor * 7)
+			local r = 2.6 + valor * 1.6
+			p.Size = V(0.14 + valor * 0.2, 0.12, 0.7)
+			p.CFrame = C(pos + V(cosseno(a) * r, 0.3, seno(a) * r)) * CFrame.Angles(0, -a, 0)
+		else -- energia subindo e sendo puxada para a bola
+			local h = (t * (0.8 + valor * 1.6) + k * 0.37) % 1
+			local a = k * 2.4 + t * 3
+			local r = (1 - h) * (3.6 + valor * 2)
+			p.Size = V(0.12, 0.12, 0.5 + valor * 0.8) * (0.4 + h)
+			p.CFrame = CFrame.lookAt(pos + V(cosseno(a) * r, 0.4 + (1 - h) * 3 + 0.8, seno(a) * r), pos + V(0, 1.2, 0))
+		end
+		p.Color = quente
+		p.Transparency = 0.15 + (1 - valor) * 0.35
+	end
+end
+-- luzes em espiral e argolas que a bola vai deixando no caminho; devolve a função para chamar a cada quadro
+function Magia.rastro(info: any, pai: Instance): (Vector3, Vector3, number) -> ()
+	local luzes = {}
+	for k = 1, 4 do
+		luzes[k] = peca(pai, "gota", Vector3.one * info.raio * 0.5, if k % 2 == 0 then info.aura else (info.detalhe or BRANCO))
+	end
+	local proxima = 0.12
+	return function(pos, dir, t)
+		local olhar = CFrame.lookAt(pos, pos + dir)
+		for k, p in luzes do
+			local a = t * 15 + k * PI / 2
+			p.CFrame = olhar * C(cosseno(a) * info.raio * 1.9, seno(a) * info.raio * 1.9, 0)
+		end
+		if t > proxima and t < 1.6 then
+			proxima += 0.16
+			local cor = info.aura
+			cena(0.55, function(g)
+				local ps = {}
+				for k = 1, 12 do
+					ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then cor else cor:Lerp(BRANCO, 0.5))
+				end
+				return function(q)
+					local r = info.raio * (1.2 + 3.4 * solta(q))
+					for k, p in ps do
+						p.Size = V(0.16, 0.16, r * 0.55) * (1 - q * 0.6)
+						p.CFrame = olhar * CFrame.Angles(0, 0, k / 12 * 2 * PI) * C(r, 0, 0) * CFrame.Angles(PI / 2, 0, 0)
+						p.Transparency = q
+					end
+				end
+			end)
+		end
+	end
+end
+
+---------------------------------------------------------------- treino, nível e chegada
+-- no alto da levantada: argola no chão e energia entrando no corpo
+function Magia.levantou(raiz: BasePart, info: any)
+	local pe = raiz.Position - V(0, 2.7, 0)
+	onda(pe, info.aura, 6, 0.55)
+	cena(0.5, function(g)
+		local ps = {}
+		for k = 1, 12 do
+			ps[k] = peca(g, "gota", Vector3.one, if k % 3 == 0 then BRANCO else info.aura)
+		end
+		return function(t)
+			local meio = raiz.Position
+			for k, p in ps do
+				local a = k * 2.4 + t * 4
+				local r = 5 * (1 - t) + 0.4
+				p.Size = V(0.16, 0.16, 0.9) * (1 - t * 0.5)
+				p.CFrame = CFrame.lookAt(meio + V(cosseno(a) * r, (k % 5 - 2) * (1 - t), seno(a) * r), meio)
+				p.Transparency = t * 0.5
+			end
+		end
+	end)
+end
+-- colunas e argolas subindo em volta do corpo
+function Magia.coluna(raiz: BasePart, cor: Color3, cor2: Color3)
+	cena(1.6, function(g)
+		local ps = {}
+		for k = 1, 42 do
+			ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then cor else cor2)
+		end
+		local luz = peca(g, "cilindro", Vector3.one, cor:Lerp(BRANCO, 0.4), 0.6)
+		return function(t, s)
+			local pe = raiz.Position - V(0, 2.8, 0)
+			for k, p in ps do
+				if k <= 24 then -- duas fitas em espiral
+					local f = (k - 1) // 2 / 12
+					local h = f * 9 * solta(trecho(t, 0, 0.5))
+					local a = (k % 2) * PI + f * 7 + s * 8
+					local r = 2.6 - f * 1.2
+					p.Size = V(0.2, 0.35, 1.1) * (1 - trecho(t, 0.7, 1) * 0.9)
+					p.CFrame = C(pe + V(cosseno(a) * r, h, seno(a) * r)) * CFrame.Angles(0, -a, 0) * CFrame.Angles(-0.5, 0, 0)
+				else -- argola que sobe
+					local a = k / 18 * 2 * PI
+					p.Size = V(0.16, 0.16, 1.1)
+					p.CFrame = C(pe + V(cosseno(a) * 3, solta(t) * 9, seno(a) * 3)) * CFrame.Angles(0, -a, 0)
+				end
+				p.Transparency = fim(t, 0.05)
+			end
+			luz.Size = V(22 * solta(trecho(t, 0, 0.3)) + 0.1, 4.6 * (1 - t) + 0.05, 4.6 * (1 - t) + 0.05)
+			luz.CFrame = C(pe + V(0, luz.Size.X / 2, 0)) * CFrame.Angles(0, 0, PI / 2)
+			luz.Transparency = 0.6 + 0.4 * t
+		end
+	end)
+	onda(raiz.Position - V(0, 2.7, 0), cor, 9, 0.8)
+end
+
+---------------------------------------------------------------- cerimônia de evolução
+-- o item antigo sobe girando, puxa energia, explode e vira o novo. "livre" diz se ainda pode mexer na câmera
+local vezEvolucao = 0
+function Magia.evoluir(campo: string, n: number, pos: Vector3, livre: () -> boolean, devolver: () -> (), aoNascer: () -> ())
+	vezEvolucao += 1
+	local vez = vezEvolucao
+	local lista = if campo == "taco" then Config.tacos elseif campo == "halter" then Config.halteres else Config.bolas
+	local info = lista[n]
+	local criar = (if campo == "taco" then Modelos.taco elseif campo == "halter" then Modelos.halter else Modelos.bola) :: (number) -> Model
+	local palco = pos + V(0, 8, -17)
+	local chao = pos + V(0, 0.3, -17)
+	local function lugar(giro: number, sobe: number): CFrame
+		local cf = C(palco + V(0, sobe, 0)) * CFrame.Angles(0, giro, 0)
+		return if campo == "taco" then cf * CFrame.Angles(0, 0, 0.5) * C(0, 1.9 * (0.9 + math.min(n, 15) * 0.055), 0) else cf * CFrame.Angles(0.2, 0, 0)
+	end
+	local grupo = Instance.new("Folder")
+	grupo.Name = "Evolucao"
+	local velho, novo = criar(math.max(1, n - 1)), nil :: Model?
+	local vr = (velho.PrimaryPart :: BasePart).CFrame.Rotation
+	velho.Parent = grupo
+	local fios = {}
+	for k = 1, 26 do
+		fios[k] = peca(grupo, "gota", Vector3.one, if k % 3 == 0 then BRANCO else info.aura)
+	end
+	local casulo = peca(grupo, "gota", Vector3.one * 0.05, BRANCO, 0.2)
+	casulo.CFrame = C(palco)
+	grupo.Parent = pasta
+	task.spawn(function()
+		local ini = os.clock()
+		local minhaCamera = livre()
+		local NASCE, TOTAL = 1.05, 3.1
+		while true do
+			RunService.RenderStepped:Wait()
+			local s = os.clock() - ini
+			if s > TOTAL or vez ~= vezEvolucao then
+				break
+			end
+			if s < NASCE then
+				local t = s / NASCE
+				velho:PivotTo(lugar(s * s * 13, (1 - solta(math.min(1, t * 2))) * -6) * vr)
+				casulo.Size = Vector3.one * (0.05 + 7.5 * t ^ 4)
+				casulo.Transparency = 0.75 - 0.75 * t
+				for k, p in fios do
+					local h = (s * 1.7 + k * 0.37) % 1
+					local y = 1 - (k % 13) / 6
+					local w = math.sqrt(math.max(0, 1 - y * y))
+					local a = k * 2.4 + s * 2
+					local dir = V(cosseno(a) * w, y, seno(a) * w)
+					p.Size = V(0.13, 0.13, 1.6) * (0.3 + t)
+					p.CFrame = CFrame.lookAt(palco + dir * (11 * (1 - h) + 1), palco)
+					p.Transparency = 1 - h * t
+				end
+			else
+				if not novo then
+					velho:Destroy()
+					local m = criar(n)
+					vr = (m.PrimaryPart :: BasePart).CFrame.Rotation
+					Modelos.contornar(m, info.aura)
+					m:PivotTo(lugar(0, 0) * vr)
+					m.Parent = grupo
+					novo = m
+					for _, p in fios do
+						p:Destroy()
+					end
+					table.clear(fios)
+					Magia.explodir(info, chao - V(0, 0, 8), 1.7, true) -- atrás do item, para não tampar
+					onda(palco, info.aura, 11, 0.8)
+					onda(palco, BRANCO, 8, 0.6, 0.1)
+					if minhaCamera and livre() then
+						Magia.zunido(18, 0.7)
+					end
+					aoNascer()
+				end
+				local q = trecho(s, NASCE, NASCE + 0.5)
+				casulo.Size = Vector3.one * (7.5 + 9 * solta(q))
+				casulo.Transparency = math.min(1, 0.1 + q)
+				local sai = trecho(s, TOTAL - 0.35, TOTAL);
+				(novo :: Model):PivotTo(lugar((s - NASCE) * 1.5 + (1 - q) ^ 2 * 9, seno(s * 2.4) * 0.3 + sai * sai * 22) * vr)
+			end
+			if minhaCamera then
+				if livre() then -- a câmera dá uma volta em torno do item
+					local c = workspace.CurrentCamera
+					c.CameraType = Enum.CameraType.Scriptable
+					local a = 0.75 - s * 0.42
+					local longe = 13.5 - 2.5 * trecho(s, 0, NASCE)
+					c.CFrame = c.CFrame:Lerp(CFrame.lookAt(palco + V(seno(a) * longe, 2.4, cosseno(a) * longe), palco - V(0, 0.6, 0)), if s < 0.3 then 0.14 else 0.3) * Magia.balanco()
+				else
+					minhaCamera = false -- começou uma tacada: solta a câmera
+				end
+			end
+		end
+		grupo:Destroy()
+		if minhaCamera and vez == vezEvolucao and livre() then
+			devolver()
+		end
+	end)
+end
+
+function Magia.iniciar()
+	RunService.RenderStepped:Connect(function(dt)
+		Magia.tremor = math.max(0, Magia.tremor - dt * 1.3)
+		local agora = os.clock()
+		for k = #cenas, 1, -1 do
+			local c = cenas[k]
+			local s = agora - c.inicio
+			if s >= c.dura then
+				table.remove(cenas, k)
+				c.grupo:Destroy()
+			else
+				c.f(s / c.dura, s)
+			end
+		end
+	end)
+end
+
+return Magia
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="31">
           <Properties>
             <string name="Name">Mato</string>
             <string name="Source"><![CDATA[-- MATO: capim e pedrinhas no chão, em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
@@ -5545,7 +6675,7 @@ return Mato
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="30">
+        <Item class="LocalScript" referent="32">
           <Properties>
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
@@ -5558,6 +6688,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Interface = require(script.Parent:WaitForChild("Interface"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
+local Encanto = require(script.Parent:WaitForChild("Encanto"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
@@ -5579,6 +6711,10 @@ local function naAcademia(): boolean
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1, estado.vaga)
 end
+local function meuCorpo(): BasePart?
+	local corpo = Players.LocalPlayer.Character
+	return corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
 local function enviar(nome: string, valor: any?)
 	if nome == "treinar" then
 		if os.clock() < proximoTreino or Golfe.fase ~= "livre" then
@@ -5596,12 +6732,18 @@ local function enviar(nome: string, valor: any?)
 	end
 	Acao:FireServer(nome, valor)
 end
+Magia.iniciar()
+Encanto.iniciar()
 Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
 Balanco.aoLevantar = function(pos)
 	Som.tocar("treino")
 	Interface.treinou(pos)
+	local raiz = meuCorpo()
+	if raiz and estado then
+		Magia.levantou(raiz, Config.halteres[Formulas.visual(estado, "halter")])
+	end
 end
 Golfe.aoAcertar = function(dono, bola)
 	local jogador = Players:GetPlayerByUserId(dono)
@@ -5617,7 +6759,22 @@ end)
 ;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
 	if not estado or estado.bioma ~= novo.bioma then
 		Golfe.cancelar()
+		if estado then
+			Interface.viagem(novo.bioma)
+		end
 		Ambiente.mudar(novo.bioma, novo.vaga)
+		task.delay(0.6, function() -- chega no meio de uma coluna de luz
+			local raiz = meuCorpo()
+			if raiz then
+				local b = Config.biomas[novo.bioma]
+				Magia.coluna(raiz, b.enfeiteCor:Lerp(Color3.new(1, 1, 1), 0.3), Color3.new(1, 1, 1))
+			end
+		end)
+	elseif Formulas.nivel(novo) > Formulas.nivel(estado) and Golfe.fase == "livre" then
+		local raiz = meuCorpo()
+		if raiz then
+			Magia.coluna(raiz, Color3.fromRGB(255, 214, 70), Color3.fromRGB(190, 100, 255))
+		end
 	end
 	estado = novo
 	Interface.atualizar(novo)
@@ -5629,9 +6786,18 @@ end)
 	if tipo == "voo" then
 		Golfe.voar(pos, dados)
 	elseif tipo == "evoluiu" then
-		Interface.evoluiu(dados)
-		Som.tocar("buraco")
-		Golfe.festa(pos + Vector3.new(0, 2, 0), Color3.fromRGB(255, 215, 70), 3)
+		if Interface.livre() and Golfe.fase == "livre" then
+			local function livre(): boolean
+				return Golfe.fase == "livre" and Interface.livre()
+			end
+			Magia.evoluir(dados.campo, dados.n, pos, livre, Golfe.devolverCamera, function()
+				Interface.evoluiu(dados, true)
+				Som.tocar("buraco")
+			end)
+		else -- com uma tela aberta, o item aparece por cima dela
+			Interface.evoluiu(dados)
+			Som.tocar("buraco")
+		end
 	end
 end)
 Golfe.aoTerminar = function(d)
@@ -5709,7 +6875,7 @@ Acao:FireServer("pronto")
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="31">
+        <Item class="ModuleScript" referent="33">
           <Properties>
             <string name="Name">Som</string>
             <string name="Source"><![CDATA[-- SOM: efeitos baixinhos e uma musiquinha calma, tocada nota por nota. Mude os volumes aqui!
@@ -5809,7 +6975,7 @@ return Som
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="32">
+        <Item class="ModuleScript" referent="34">
           <Properties>
             <string name="Name">Tacada</string>
             <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
@@ -5944,7 +7110,7 @@ return Tacada
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="33">
+        <Item class="ModuleScript" referent="35">
           <Properties>
             <string name="Name">Terreno</string>
             <string name="Source"><![CDATA[-- TERRENO: esculpe montanhas, dunas e mar de verdade em volta do bioma. Só neste aparelho, e aos poucos para não travar.
@@ -6049,7 +7215,7 @@ return Terreno
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="34">
+        <Item class="ModuleScript" referent="36">
           <Properties>
             <string name="Name">Tutorial</string>
             <string name="Source"><![CDATA[-- TUTORIAL: a abelhinha ensina a treinar, dar a tacada e evoluir. Cada passo só termina quando o jogador faz.
@@ -6266,7 +7432,7 @@ return Tutorial
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="35">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
@@ -6436,20 +7602,20 @@ return Vida
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="36">
+  <Item class="TextChatService" referent="38">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="37">
+  <Item class="Workspace" referent="39">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>
       <bool name="NeedsPivotMigration">false</bool>
       <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Terrain" referent="38">
+    <Item class="Terrain" referent="40">
       <Properties>
         <string name="Name">Terrain</string>
         <bool name="Decoration">true</bool>

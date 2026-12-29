@@ -84,10 +84,13 @@ C3.__index = function(_, k)
 end
 local Color3 = { new = c3, fromRGB = function(r, g, b) return c3(r / 255, g / 255, b / 255) end }
 local function simples(nome) return { new = function(...) return { __t = nome, ... } end } end
+local U2 = {}
+local function u2(a, b, c, d) return setmetatable({ __t = "UDim2", a or 0, b or 0, c or 0, d or 0 }, U2) end
+U2.__add = function(x, y) return u2(x[1] + y[1], x[2] + y[2], x[3] + y[3], x[4] + y[4]) end
 local UDim2 = {
-	new = function(a, b, c, d) return { __t = "UDim2", a or 0, b or 0, c or 0, d or 0 } end,
-	fromScale = function(a, b) return { __t = "UDim2", a, 0, b, 0 } end,
-	fromOffset = function(a, b) return { __t = "UDim2", 0, a, 0, b } end,
+	new = u2,
+	fromScale = function(a, b) return u2(a, 0, b, 0) end,
+	fromOffset = function(a, b) return u2(0, a, 0, b) end,
 }
 local itens = {}
 local Enum = setmetatable({}, { __index = function(_, tipo)
@@ -149,6 +152,7 @@ end
 local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
 	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
+	Camera = { FieldOfView = 70 },
 	ScrollingFrame = { CanvasPosition = v2(0, 0) },
 	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 }, StringValue = { Value = "" },
 }
@@ -199,6 +203,7 @@ Inst.__newindex = function(i, k, v)
 	elseif k == "Character" and v then i.CharacterAdded:Fire(v) end
 end
 Inst.__tostring = function(i) return dados[i].Name end
+function metodos.IsDescendantOf(i, a) while i do i = dados[i].Parent if i == a then return true end end return false end
 function metodos.IsA(i, c) return c == "Instance" or eh(dados[i].classe, c) end
 function metodos.FindFirstChild(i, n) for _, c in dados[i].filhos do if dados[c].Name == n then return c end end return nil end
 function metodos.FindFirstChildOfClass(i, n) for _, c in dados[i].filhos do if dados[c].classe == n then return c end end return nil end
@@ -237,6 +242,7 @@ function metodos.PivotTo(m, alvo)
 	local raiz = m.PrimaryPart
 	local delta = alvo * raiz.CFrame:Inverse()
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.CFrame = delta * p.CFrame end end
+	raiz.CFrame = alvo -- sem isto o erro de conta cresce até virar "nan" (o Roblox já cuida disso)
 end
 -- remotos: entrega direta, só com dados que o Roblox consegue transmitir
 local function transmissivel(v)

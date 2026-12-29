@@ -22,3 +22,7 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - `src/compartilhado/Elementos.luau`: os elementos básicos e as partículas (`EFEITOS`).
 - `src/compartilhado/Lendarios.luau`: os temas cósmicos e sombrios (Cosmos, Quasar, Bloodmoon, Nether...). A lista com nomes e cores fica em `LENDARIOS`, no `Config`.
 - `src/compartilhado/Modelos.luau`: a forma real do halter, do taco (driver, ferro e putter) e da bola.
+
+## Animações
+- `src/cliente/Encanto.luau`: faz as partes de cada halter, taco e bola se mexerem. Em `Modelos`/`Elementos`/`Lendarios`, `anima(tipo, eixo, força)` diz como as próximas peças se movem (tipos na tabela `MOVER`). Só anima o que está perto (`Encanto.PERTO`).
+- `src/cliente/Magia.luau`: explosão de cada elemento (`EXPLOSOES`), cerimônia de evolução, carga e rastro da tacada, treino, nível e viagem.

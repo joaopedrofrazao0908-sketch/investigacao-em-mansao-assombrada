@@ -134,6 +134,7 @@ local function montarPlaca(sessao: any)
 			modelo = Modelos.halter(n)
 			modelo:PivotTo(base * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0.9, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
 		end
+		modelo:SetAttribute("Palco", base * CFrame.new(0, 5.2, 0)) -- gira e flutua (veja Encanto)
 		modelo.Parent = m
 	end
 	m.Parent = pastaPlacas

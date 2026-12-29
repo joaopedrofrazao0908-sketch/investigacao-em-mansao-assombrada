@@ -21,39 +21,50 @@ return function(F: any): { [string]: any }
 	local function anel(x, raio: number, grossura: number, giro: CFrame, cores: { Color3 }, n: number, material: Enum.Material?)
 		local u = x.u
 		local passo = 2 * math.pi * raio / n * 1.12
+		x.anima("gira", x.topo * giro, if n % 4 == 0 then -0.9 else 0.9)
 		for k = 0, n - 1 do
 			x.P(V(grossura, grossura * 0.4, passo) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C(raio * u, 0, 0), nil, material or M.Neon)
 		end
+		x.anima()
 	end
 	-- raios pontudos para fora, como os de uma coroa solar
 	local function raios(x, n: number, raio: number, alto: number, giro: CFrame, cores: { Color3 }, material: Enum.Material)
 		local u = x.u
+		x.anima("gira", x.topo * giro, 0.7)
 		for k = 0, n - 1 do
 			local h = alto * (if k % 2 == 0 then 1 else 0.6)
 			x.P(V(h, 0.1, 0.24) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C((raio + h * 0.3) * u, 0, 0), "bolha", material)
 		end
+		x.anima()
 	end
 	-- braços em espiral de uma galáxia
 	local function espiral(x, bracos: number, n: number, giro: CFrame, cores: { Color3 })
 		local u = x.u
+		x.anima("gira", x.topo * giro, -1.1)
 		for b = 0, bracos - 1 do
 			for k = 0, n - 1 do
 				local t = 0.3 - k / n * 0.19
 				x.P(V(t, t * 0.6, t * 1.7) * u, cores[(b + k // 3) % #cores + 1], x.topo * giro * A(0, b * 360 / bracos + k * 19, 0) * C((1.06 + k * 0.075) * u, 0, 0) * A(0, 14, 0), "bolha", M.Neon)
 			end
 		end
+		x.anima()
 	end
 	-- pedaços flutuando em volta
 	local function pedacos(x, n: number, raio: number, cores: { Color3 }, material: Enum.Material, tam: number)
 		local u = x.u
 		for k = 0, n - 1 do
 			local t = tam * (0.6 + k * 5 % 4 * 0.2) * u
+			x.anima("orbita", x.topo * A(0, k, 0), 0.5) -- cada pedaço no seu ritmo
 			x.P(V(t, t * 0.8, t * 1.1), cores[k % #cores + 1], x.topo * A(k * 40 % 70 - 35, k * 137, 0) * C((raio + k % 3 * 0.12) * u, 0, 0) * A(k * 50, k * 70, k * 30), nil, material)
 		end
+		x.anima()
 	end
 	-- constelação: estrelas ligadas por linhas de luz
 	local function constelacao(x, n: number, estrela: Color3, linha: Color3)
 		local u = x.u
+		if x.giro then
+			x.anima("gira", x.giro, 0.35)
+		end
 		x.sup(n, function(cf, k)
 			local c = cf * A(0, 0, k * 51)
 			x.P(V(0.2, 0.2, 0.09) * u, estrela, c, "bolha", M.Neon)
@@ -61,17 +72,20 @@ return function(F: any): { [string]: any }
 			x.P(V(0.035, 0.5, 0.05) * u, linha, c * C(0.08 * u, 0.25 * u, 0) * A(0, 0, -18), nil, M.Neon)
 			x.P(V(0.035, 0.36, 0.05) * u, linha, c * C(-0.13 * u, -0.13 * u, 0) * A(0, 0, -46), nil, M.Neon)
 		end)
+		x.anima()
 	end
 	-- runas antigas: letras de luz com traços diferentes
 	local function runas(x, n: number, cor: Color3)
 		local u = x.u
 		x.sup(n, function(cf, k)
+			x.anima("respira", cf, 0.08 * u)
 			x.P(V(0.055, 0.46, 0.07) * u, cor, cf, nil, M.Neon)
 			x.P(V(0.05, 0.26, 0.07) * u, cor, cf * C(0.09 * u, 0.13 * u, 0) * A(0, 0, if k % 2 == 0 then 48 else -48), nil, M.Neon)
 			if k % 3 ~= 0 then
 				x.P(V(0.05, 0.24, 0.07) * u, cor, cf * C(-0.08 * u, -0.1 * u, 0) * A(0, 0, if k % 3 == 1 then 48 else -48), nil, M.Neon)
 			end
 		end)
+		x.anima()
 	end
 	-- olhos que brilham no escuro
 	local function olhos(x, n: number, cor: Color3, fundo: Color3)
@@ -80,8 +94,10 @@ return function(F: any): { [string]: any }
 			local t = (0.75 + k * 3 % 4 * 0.16) * u
 			local c = cf * A(0, 0, k % 5 * 12 - 24)
 			x.P(V(0.52, 0.3, 0.1) * t, fundo, c, "bolha")
+			x.anima("pisca", c, 0.13 * u)
 			x.P(V(0.42, 0.2, 0.14) * t, cor, c, "bolha", M.Neon)
 			x.P(V(0.07, 0.19, 0.19) * t, rgb(20, 8, 12), c, "bolha")
+			x.anima()
 		end)
 	end
 	-- crateras de lua
@@ -96,23 +112,29 @@ return function(F: any): { [string]: any }
 	-- lua crescente em cima
 	local function lua(x, cor: Color3)
 		local u = x.u
+		x.anima("flutua", x.topo * C(0, 1.42 * u, 0), 0.08 * u)
 		for k = -3, 3 do
 			x.P(V(0.28 - math.abs(k) * 0.07, 0.24, 0.12) * u, cor, x.topo * C(0, 1.42 * u, 0) * A(0, 45, 0) * A(0, 0, k * 27) * C(0.32 * u, 0, 0), "bolha", M.Neon)
 		end
+		x.anima()
 	end
 	-- estrela de quatro pontas
 	local function estrela(x, cf: CFrame, t: number, cor: Color3)
 		local u = x.u
+		x.anima("flutua", cf, 0.07 * u)
 		x.P(V(0.13, 0.95, 0.13) * t * u, cor, cf, "bolha", M.Neon)
 		x.P(V(0.7, 0.12, 0.13) * t * u, cor, cf, "bolha", M.Neon)
 		x.P(V(0.13, 0.12, 0.7) * t * u, cor, cf, "bolha", M.Neon)
+		x.anima()
 	end
 	-- corrente enrolada
 	local function corrente(x, cor: Color3, giro: CFrame, n: number)
 		local u = x.u
+		x.anima("gira", x.topo * giro, 0.6)
 		for k = 0, n - 1 do
 			x.P(V(0.1, if k % 2 == 0 then 0.2 else 0.08, 0.34) * u, cor, x.topo * giro * A(0, k * 360 / n, 0) * C(1.06 * u, 0, 0), "bolha", M.Metal)
 		end
+		x.anima()
 	end
 	-- espinhos ou lâminas afiadas
 	local function laminas(x, n: number, cor: Color3, fio: Color3, alto: number)
@@ -120,9 +142,11 @@ return function(F: any): { [string]: any }
 		x.sup(n, function(cf, k)
 			local c = cf * A(k * 23 % 30 - 15, 0, k * 60)
 			local h = alto * (0.75 + k % 3 * 0.18) * u
+			x.anima("respira", c, 0.12 * u)
 			x.P(V(0.09 * u, 0.34 * u, h), cor, c * C(0, 0, h * 0.3), "bolha", M.Metal)
 			x.P(V(0.04 * u, 0.1 * u, h * 1.06), fio, c * C(0, 0.1 * u, h * 0.32), "bolha", M.Neon)
 		end)
+		x.anima()
 	end
 	-- costelas de osso abraçando a peça
 	local function ossos(x, cor: Color3)
@@ -155,8 +179,10 @@ return function(F: any): { [string]: any }
 				anel(x, 1.42, 0.035, A(20, 0, 14), { rgb(150, 190, 255) }, 24)
 				for k, cor in { rgb(255, 196, 80), rgb(236, 110, 70), rgb(90, 200, 160), rgb(200, 150, 240) } do
 					local t = (0.16 + k % 3 * 0.06) * u
+					x.anima("gira", x.topo * A(20, 0, 14), 1.9 - k * 0.35) -- cada planeta na sua velocidade
 					x.P(V(t, t, t), cor, x.topo * A(20, 0, 14) * A(0, k * 90, 0) * C(1.42 * u, 0, 0), "bolha", M.Sandstone)
 				end
+				x.anima()
 			end,
 		}),
 		nebulosa = vidro(rgb(236, 120, 210), rgb(74, 24, 92), rgb(190, 150, 200), { -- nuvens de gás coloridas
@@ -208,6 +234,7 @@ return function(F: any): { [string]: any }
 			vestir = function(x)
 				local u = x.u
 				local n = 24
+				x.anima("gira", x.topo, 0.8)
 				for lado = 0, 1 do
 					for k = 0, n - 1 do
 						local function ponto(q: number): Vector3
@@ -218,6 +245,7 @@ return function(F: any): { [string]: any }
 						x.P(V(0.13, 0.13, 0.36) * u, cor, x.topo * A(0, 45 + lado * 180, 0) * CFrame.lookAt(ponto(a), ponto(a + 0.1)), "bolha", M.Neon)
 					end
 				end
+				x.anima()
 				manchas(x, 10 * x.q, { rgb(70, 170, 240), rgb(170, 90, 240) }, V(0.9, 0.2, 0.1), M.Neon, -0.17)
 			end,
 		}),
@@ -227,7 +255,9 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(10 * x.q, function(cf, k) -- fendas abertas
 					local c = cf * A(0, 0, k * 47)
+					x.anima("respira", c, 0.06 * u)
 					x.P(V(0.26, 0.8, 0.07) * u, rgb(190, 90, 255), c, "bolha", M.Neon)
+					x.anima()
 					x.P(V(0.15, 0.6, 0.1) * u, rgb(26, 10, 50), c, "bolha")
 				end)
 				pedacos(x, 10, 1.3, { rgb(110, 80, 170), rgb(70, 50, 116) }, M.Slate, 0.2)
@@ -257,9 +287,11 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				for _, l in { -1, 1 } do
 					for k = 0, 3 do
+						x.anima("jorra", x.topo * C(0, k * 0.01, 0), l * (0.05 + k * 0.05) * u)
 						x.P(V(0.36 - k * 0.075, 0.62, 0.36 - k * 0.075) * u, rgb(230, 244, 255):Lerp(rgb(80, 130, 255), k / 3), x.topo * C(0, l * (1.1 + k * 0.32) * u, 0), "bolha", M.Neon)
 					end
 				end
+				x.anima()
 				anel(x, 1.2, 0.2, A(0, 0, 12), { rgb(255, 230, 190), rgb(255, 180, 110) }, 22)
 				anel(x, 1.44, 0.12, A(0, 0, 12), { rgb(110, 150, 255), rgb(150, 110, 255) }, 26)
 				manchas(x, 8 * x.q, { rgb(70, 110, 240) }, V(0.8, 0.24, 0.1), M.Neon, -0.1)
@@ -284,11 +316,13 @@ return function(F: any): { [string]: any }
 					end
 				end
 				x.sup(7 * x.q, function(cf, k) -- lírios
+					x.anima("roda", cf, 0.8)
 					for p = 0, 3 do
 						x.P(V(0.14, 0.26, 0.07) * u, if k % 2 == 0 then rgb(255, 200, 216) else BRANCO, cf * A(0, 0, p * 90 + k * 25) * C(0, 0.13 * u, 0.03 * u) * A(20, 0, 0), "bolha")
 					end
 					x.P(V(0.1, 0.1, 0.12) * u, rgb(255, 210, 90), cf, "bolha", M.Neon)
 				end)
+				x.anima()
 			end,
 		},
 		astralis = { mat = M.Glass, cor = rgb(60, 180, 200), reflexo = 0.2, trans = 0.35, nucleo = rgb(190, 255, 246), aceso = true, metal = PRATA, forma = "hex", -- cristais de luz de estrela
@@ -306,10 +340,12 @@ return function(F: any): { [string]: any }
 				x.sup(15 * x.q, function(cf, k)
 					local t = (0.26 + k * 5 % 4 * 0.08) * u
 					local cor = ARCO[k % 6 + 1]
+					x.anima("respira", cf, 0.16 * u)
 					x.P(V(t, t, t) * 0.62, cor, cf * C(0, 0, 0.02 * u), "bolha", M.Neon)
 					local fora = x.P(V(t, t, t), cor:Lerp(BRANCO, 0.5), cf * C(0, 0, 0.02 * u), "bolha", M.Glass)
 					fora.Transparency, fora.Reflectance = 0.55, 0.2
 				end)
+				x.anima()
 				anel(x, 1.45, 0.05, A(24, 0, 0), ARCO, 24)
 				anel(x, 1.45, 0.05, A(-24, 0, 60), ARCO, 24)
 			end,
@@ -320,10 +356,12 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				manchas(x, 10 * x.q, { rgb(88, 160, 76), rgb(122, 178, 90), rgb(190, 170, 110) }, V(0.72, 0.52, 0.1), M.Grass, 0)
 				manchas(x, 8 * x.q, { BRANCO }, V(0.7, 0.2, 0.12), M.Snow, 0.05)
+				x.anima("balanca", x.topo * C(0, 0.95 * u, 0), 0.13)
 				x.P(V(0.09, 0.6, 0.09) * u, rgb(110, 84, 54), x.topo * C(0, 1.2 * u, 0), "bolha", M.Wood) -- a primeira árvore
 				for k = 0, 5 do
 					x.P(V(0.4, 0.3, 0.4) * u, rgb(100, 190, 86):Lerp(rgb(200, 240, 130), k % 3 * 0.25), x.topo * C(0, 1.52 * u, 0) * A(0, k * 60, 0) * C(0.19 * u, k % 2 * 0.12 * u, 0), "bolha", M.LeafyGrass)
 				end
+				x.anima()
 			end,
 		},
 		oblivion = { mat = M.Slate, cor = rgb(128, 122, 150), metal = rgb(160, 156, 180), forma = "hex", -- se desfazendo em pedaços
@@ -332,8 +370,10 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(20 * x.q, function(cf, k) -- cubos se soltando
 					local t = (0.3 - k % 4 * 0.05) * u
+					x.anima("solta", cf, 0.6 * u)
 					x.P(V(t, t, t), rgb(150, 142, 176):Lerp(rgb(84, 76, 110), k % 3 * 0.4), cf * C(0, 0, k % 4 * 0.16 * u) * A(0, 0, k * 15), nil, M.Slate)
 				end)
+				x.anima()
 				bolinhas(x, 9 * x.q, { rgb(220, 190, 255) }, 0.2, M.Neon, 0)
 			end,
 		},
@@ -354,6 +394,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 16 * x.q, { BRANCO, rgb(130, 236, 255) }, 0.13, M.Neon, 0)
 				for k = 0, 5 do -- tentáculos com luzinhas
 					for q = 0, 3 do
+						x.anima("balanca", x.topo * A(0, k * 60, 0) * C(0, -0.6 * u, 0), 0.1 + q * 0.05)
 						local p = x.topo * A(0, k * 60 + q * 13, 0) * C((0.72 + math.sin(q * 0.9) * 0.4) * u, (-0.72 - q * 0.17) * u, 0)
 						local t = (0.32 - q * 0.05) * u
 						x.P(V(t, t * 1.1, t), rgb(40, 130, 180):Lerp(rgb(130, 90, 230), q / 5), p, "bolha", M.Marble)
@@ -362,6 +403,7 @@ return function(F: any): { [string]: any }
 						end
 					end
 				end
+				x.anima()
 			end,
 		}),
 		eternalvoid = { mat = M.Glass, cor = rgb(86, 74, 156), reflexo = 0.25, metal = PRATA, forma = "redondo", -- anéis de runas girando no vazio
@@ -422,8 +464,10 @@ return function(F: any): { [string]: any }
 					x.P(V(0.04, 0.4, 0.06) * u, rgb(90, 62, 44), c * C(0.13 * u, 0.12 * u, 0) * A(0, 0, -60))
 				end)
 				for k = 0, 4 do
+					x.anima("balanca", x.topo * A(0, k * 72, 0) * C(0, 0.85 * u, 0), 0.1)
 					x.P(V(0.08, 0.85 - k * 0.1, 0.08) * u, rgb(112, 84, 62), x.topo * A(0, k * 72, 0) * C(0.12 * u, 1.25 * u, 0) * A(0, 0, -12 - k * 13), "bolha", M.Wood)
 				end
+				x.anima()
 				bolinhas(x, 6 * x.q, { rgb(255, 176, 80) }, 0.16, M.Neon, 0)
 			end,
 		},
@@ -442,10 +486,12 @@ return function(F: any): { [string]: any }
 				lascas(x, 9 * x.q, rgb(110, 90, 86), rgb(74, 58, 58), M.Basalt, 0)
 				x.sup(7 * x.q, function(cf, k) -- meteoros com cauda de fogo
 					local c = cf * A(35, 0, k * 60) * C(0, 0, 0.24 * u)
+					x.anima("respira", c, 0.14 * u)
 					x.P(V(0.28, 0.28, 0.28) * u, rgb(92, 72, 66), c, nil, M.Basalt)
 					x.P(V(0.24, 0.24, 0.6) * u, rgb(255, 140, 40), c * C(0, 0, 0.26 * u), "bolha", M.Neon)
 					x.P(V(0.12, 0.12, 0.5) * u, rgb(255, 232, 140), c * C(0, 0, 0.44 * u), "bolha", M.Neon)
 				end)
+				x.anima()
 			end,
 		},
 		nether = { mat = M.Rock, cor = rgb(146, 44, 56), metal = rgb(120, 90, 130), forma = "hex", -- rocha do submundo com portais roxos
@@ -455,9 +501,11 @@ return function(F: any): { [string]: any }
 				x.sup(7 * x.q, function(cf, k) -- portais em redemoinho
 					for q = 0, 2 do
 						local d = (0.56 - q * 0.17) * u
+						x.anima("roda", cf * C(0, 0, q * 0.001), 1.5 + q)
 						x.P(V(d, d * 1.25, (0.08 + q * 0.03) * u), if q == 1 then rgb(90, 24, 160) else rgb(200, 80, 255):Lerp(BRANCO, q * 0.25), cf * A(0, 0, k * 40 + q * 25), "bolha", M.Neon)
 					end
 				end)
+				x.anima()
 				cristais(x, 8 * x.q, { rgb(210, 66, 70), rgb(120, 30, 50) }, M.Rock, 0.5)
 			end,
 		},
@@ -483,10 +531,12 @@ return function(F: any): { [string]: any }
 				local u = x.u
 				x.sup(8 * x.q, function(cf, k) -- sinal de radiação
 					x.P(V(0.54, 0.54, 0.07) * u, rgb(56, 58, 62), cf, "bolha", M.Metal)
+					x.anima("roda", cf, 2.2)
 					for p = 0, 2 do
 						x.P(V(0.15, 0.2, 0.11) * u, rgb(170, 255, 60), cf * A(0, 0, p * 120) * C(0, 0.14 * u, 0), "bolha", M.Neon)
 					end
 					x.P(V(0.1, 0.1, 0.13) * u, rgb(240, 255, 180), cf, "bolha", M.Neon)
+					x.anima()
 				end)
 				anel(x, 1.05, 0.2, A(0, 0, 0), { rgb(50, 52, 56), rgb(246, 200, 40) }, 20, M.Metal)
 			end,

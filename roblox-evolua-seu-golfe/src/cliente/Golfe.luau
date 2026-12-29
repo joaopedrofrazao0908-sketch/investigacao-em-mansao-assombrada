@@ -7,8 +7,8 @@ local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compart
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
-local Elementos = require(Compartilhado:WaitForChild("Elementos"))
 local Som = require(script.Parent:WaitForChild("Som"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
 
@@ -53,12 +53,13 @@ local function esconder()
 		p.Transparency = 1
 	end
 	alvo.Transparency = 1
+	Magia.carga(nil, nil, 0)
 end
 
 local function camera(cf: CFrame, dt: number)
 	local c = workspace.CurrentCamera
 	c.CameraType = Enum.CameraType.Scriptable
-	c.CFrame = c.CFrame:Lerp(cf, 1 - math.exp(-7 * dt))
+	c.CFrame = c.CFrame:Lerp(cf, 1 - math.exp(-7 * dt)) * Magia.balanco()
 end
 local function devolverCamera()
 	local c = workspace.CurrentCamera
@@ -69,6 +70,8 @@ local function devolverCamera()
 		c.CameraSubject = hum
 	end
 end
+
+Golfe.devolverCamera = devolverCamera
 
 function Golfe.comecar(e: any)
 	local corpo = eu.Character
@@ -186,6 +189,9 @@ local function mirando(dt: number)
 	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
 	alvo.Transparency = 0.1
 	alvo.Color = if Formulas.acerto(estado, i, vaga, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
+	if Golfe.fase == "forca" then
+		Magia.carga(tee, Config.bolas[Formulas.visual(estado, "bola")], Golfe.valor)
+	end
 	-- câmera alta, atrás do jogador, enquadrando o campo
 	local centro = Formulas.direcao(i, vaga, g * 0.35)
 	local h = 9 + alcance * 0.2
@@ -205,39 +211,6 @@ local function festa(pos: Vector3, cor: Color3, tam: number)
 	Debris:AddItem(anel, 0.8)
 end
 Golfe.festa = festa
-
--- acertou: coluna de luz, ondas no chão e chamas saindo do buraco, na cor da aura da bola
-local function auraBuraco(pos: Vector3, info: any, tam: number, especial: boolean)
-	local suave = Enum.EasingStyle.Quad
-	for k = 1, 2 do
-		local largo = tam * (if k == 1 then 1.1 else 2.2)
-		local coluna = peca(Vector3.new(2, largo, largo), CFrame.new(pos) * DEITADO, if k == 1 then info.aura:Lerp(Color3.new(1, 1, 1), 0.6) else info.aura, Enum.PartType.Cylinder, if k == 1 then 0.25 else 0.6)
-		local alto = tam * 18
-		TweenService:Create(coluna, TweenInfo.new(0.35, suave, Enum.EasingDirection.Out), { Size = Vector3.new(alto, largo, largo), Position = pos + Vector3.new(0, alto / 2, 0) }):Play()
-		task.delay(1, function()
-			TweenService:Create(coluna, TweenInfo.new(0.7), { Size = Vector3.new(alto, 0.2, 0.2), Transparency = 1 }):Play()
-		end)
-		Debris:AddItem(coluna, 1.8)
-	end
-	for k = 0, if especial then 4 else 2 do
-		task.delay(k * 0.22, function()
-			local onda = peca(Vector3.new(0.3, 1, 1), CFrame.new(pos + Vector3.new(0, 0.5 + k * 0.1, 0)) * DEITADO, if k % 2 == 0 then info.aura else info.detalhe, Enum.PartType.Cylinder, 0.35)
-			TweenService:Create(onda, TweenInfo.new(0.9, suave, Enum.EasingDirection.Out), { Size = Vector3.new(0.3, tam * 11, tam * 11), Transparency = 1 }):Play()
-			Debris:AddItem(onda, 1)
-		end)
-	end
-	local fogo = peca(Vector3.new(tam * 1.5, 0.5, tam * 1.5), CFrame.new(pos + Vector3.new(0, 0.5, 0)), info.aura, Enum.PartType.Block, 1)
-	Elementos.soltar(fogo, info, tam, if especial then 3.5 else 2.2)
-	local luz = Instance.new("PointLight")
-	luz.Color, luz.Range, luz.Brightness, luz.Shadows = info.aura, math.min(60, tam * 8), 4, false
-	luz.Parent = fogo
-	task.delay(1.3, function()
-		for _, x in fogo:GetChildren() do
-			(x :: any).Enabled = false
-		end
-	end)
-	Debris:AddItem(fogo, 2.4)
-end
 
 local function esconderBola(dono: number, sumir: boolean)
 	local bolas = workspace:FindFirstChild("Bolas")
@@ -279,6 +252,11 @@ function Golfe.voar(queda: Vector3, d: any)
 		local onda = peca(Vector3.new(0.15, 1, 1), CFrame.lookAt(onde, onde + rumo) * CFrame.Angles(0, math.pi / 2, 0), info.aura, Enum.PartType.Cylinder, 0.25)
 		TweenService:Create(onda, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 10, 10), Transparency = 1 }):Play()
 		Debris:AddItem(onda, 0.5)
+		Magia.onda(d.inicio + Vector3.new(0, 0.5, 0), info.aura, 6 + info.raio * 2, 0.6)
+		if minha then
+			Magia.tremer(0.6)
+			Magia.zunido(16, 0.8)
+		end
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
 		Modelos.contornar(m, info.aura)
@@ -295,6 +273,8 @@ function Golfe.voar(queda: Vector3, d: any)
 		rastro.Color = Modelos.corAura(info)
 		rastro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		rastro.Parent = m.PrimaryPart
+		local seguir = Magia.rastro(info, m)
+		local quicou = 0
 		local total = d.duracao - balanco
 		local noAr = total * 0.8
 		local dir = (queda - d.inicio).Unit
@@ -309,9 +289,14 @@ function Golfe.voar(queda: Vector3, d: any)
 			else -- quica e rola até parar ou cair no buraco
 				local f = math.min(1, (t - noAr) / (total - noAr))
 				local fim = if d.buraco > 0 then ate else queda + dir * math.min(8, dist * 0.04)
+				if quicou < 2 and f >= quicou * 0.5 then -- a cada quique, uma argola no chão
+					Magia.onda(queda:Lerp(fim, f) + Vector3.new(0, 0.4, 0), info.aura, 5 - quicou * 2 + info.raio, 0.5)
+					quicou += 1
+				end
 				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
 			end
 			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
+			seguir(pos, dir, t)
 			if minha and t > 0.22 then -- ainda mostra o taco passando antes de seguir a bola
 				bateu = true
 				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
@@ -320,7 +305,7 @@ function Golfe.voar(queda: Vector3, d: any)
 		if d.buraco > 0 then
 			local dourado = d.buraco == 3
 			festa(ate + Vector3.new(0, 1, 0), if dourado then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(100, 255, 110), 3 + dist * 0.02)
-			auraBuraco(ate, info, 3 + dist * 0.02, dourado or d.perfeito)
+			Magia.explodir(info, ate, 3 + dist * 0.012, dourado or d.perfeito)
 			if Golfe.aoAcertar then
 				Golfe.aoAcertar(d.dono, d.bola)
 			end
@@ -334,7 +319,18 @@ function Golfe.voar(queda: Vector3, d: any)
 			if Golfe.aoTerminar then
 				Golfe.aoTerminar(d)
 			end
-			task.wait(if d.buraco > 0 then 1.6 else 0.45)
+			local espera = if d.buraco > 0 then 2.4 else 0.45
+			local comeco = os.clock()
+			while os.clock() - comeco < espera do -- a câmera sobe e dá a volta na explosão
+				local dt = RunService.RenderStepped:Wait()
+				if d.buraco > 0 then
+					local q = os.clock() - comeco
+					local a = q * 0.45
+					local tam = 3 + dist * 0.012
+					local atras = CFrame.Angles(0, a, 0):VectorToWorldSpace(-dir) * tam * 6.5
+					camera(CFrame.lookAt(ate + atras + Vector3.new(0, tam * 3, 0), ate + Vector3.new(0, tam * 2.1, 0)), dt * 0.7)
+				end
+			end
 		end
 		m:Destroy()
 		esconderBola(d.dono, false)

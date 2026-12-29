@@ -15,8 +15,9 @@ Elementos.ARCO = ARCO
 local ACO, OURO, LATAO = rgb(196, 202, 212), rgb(232, 184, 78), rgb(190, 152, 82)
 
 -- x.P cria a peça; x.sup(n, f) espalha n pontos na superfície (o eixo Z do CFrame aponta para fora);
+-- x.anima(tipo, eixo, força) faz as próximas peças se mexerem e x.anima() para; x.giro é o eixo em que a forma é redonda;
 -- x.u é o tamanho dos detalhes; x.topo é o centro da peça com o eixo Y para cima
-export type Forma = { P: any, sup: (number, (CFrame, number) -> ()) -> (), u: number, topo: CFrame, q: number }
+export type Forma = { P: any, anima: (string?, CFrame?, number?) -> (), giro: CFrame?, sup: (number, (CFrame, number) -> ()) -> (), u: number, topo: CFrame, q: number }
 
 ---------------------------------------------------------------- DETALHES
 local function vidro(p: BasePart, transparencia: number, reflexo: number): BasePart
@@ -40,37 +41,51 @@ local function cristais(x: Forma, n: number, cores: { Color3 }, material: Enum.M
 		local c = cf * A(k * 31 % 26 - 13, k * 47 % 26 - 13, k * 40)
 		local cor = cores[k % #cores + 1]
 		local t = (0.26 + k % 3 * 0.04) * u
+		x.anima("respira", c, 0.07 * u)
 		vidro(x.P(V(t, t, h * 0.75), cor, c * C(0, 0, h * 0.15), nil, material), 0.08, 0.15)
 		for l = 0, 1 do -- ponta: duas cunhas juntas
 			vidro(x.P(V(t, t / 2, h * 0.55), cor:Lerp(BRANCO, 0.2 + l * 0.2), c * A(0, 0, l * 180) * C(0, t / 4, h * 0.8) * A(0, 180, 0), "cunha", material), 0.08, 0.2)
 		end
 	end)
+	x.anima()
 end
 -- gotas, bolhas, estrelas: bolinhas de vários tamanhos
 local function bolinhas(x: Forma, n: number, cores: { Color3 }, tam: number, material: Enum.Material, fundo: number)
 	local u = x.u
 	x.sup(n, function(cf, k)
 		local t = tam * (0.55 + k * 5 % 7 * 0.13) * u
+		if x.giro and fundo < 0 then -- por dentro do vidro, tudo gira devagar
+			x.anima("gira", x.giro, 0.45)
+		else
+			x.anima("respira", cf, 0.05 * u)
+		end
 		local p = x.P(V(t, t, t), cores[k % #cores + 1], cf * C(0, 0, fundo * u), "bolha", material)
 		if material == M.Glass then
 			vidro(p, 0.1, 0.25)
 		end
 	end)
+	x.anima()
 end
 -- manchas achatadas: nebulosas, brilho de aurora, placas de pedra
 local function manchas(x: Forma, n: number, cores: { Color3 }, tam: Vector3, material: Enum.Material?, fundo: number)
 	local u = x.u
+	if x.giro and (material == M.Neon or material == M.Glass) then -- nebulosas e correntes de água giram
+		x.anima("gira", x.giro, if fundo < 0 then -0.6 else 0.3)
+	end
 	x.sup(n, function(cf, k)
 		x.P(tam * u * (0.75 + k * 3 % 4 * 0.14), cores[k % #cores + 1], cf * C(0, 0, fundo * u) * A(0, 0, k * 53), "bolha", material)
 	end)
+	x.anima()
 end
 -- escamas sobrepostas, como pele de dragão
 local function escamas(x: Forma, n: number, cor: Color3, borda: Color3, material: Enum.Material)
 	local u = x.u
 	x.sup(n, function(cf, k)
+		x.anima("respira", cf, 0.035 * u) -- a pele do dragão respira
 		local p = x.P(V(0.52, 0.6, 0.14) * u, if k % 4 == 0 then borda else cor:Lerp(PRETO, k % 3 * 0.09), cf * A(-20, 0, 0), "bolha", material)
 		p.Reflectance = 0.12
 	end)
+	x.anima()
 end
 -- par de chifres curvos
 local function chifres(x: Forma, cor: Color3, ponta: Color3, acesa: boolean)
@@ -85,9 +100,11 @@ end
 -- órbita de luzinhas em volta
 local function orbita(x: Forma, n: number, raio: number, giro: CFrame, cores: { Color3 })
 	local u = x.u
+	x.anima("gira", x.topo * giro, 1.4)
 	for k = 0, n - 1 do
 		x.P(V(0.07, 0.07, 0.24) * u, cores[k % #cores + 1], x.topo * giro * A(0, k * 360 / n, 0) * C(raio * u, 0, 0), "bolha", M.Neon)
 	end
+	x.anima()
 end
 -- linhas de LED e parafusos
 local function circuito(x: Forma, n: number, cores: { Color3 })
@@ -189,7 +206,7 @@ local EFEITOS: { [string]: (number, Color3) -> { Emissor } } = {
 
 ---------------------------------------------------------------- LISTA
 -- mat/cor = casca; trans = transparência; nucleo = miolo que aparece por dentro do vidro; metal = cor das partes de metal
-export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, forma: string, efeito: any, vestir: ((Forma, any) -> ())? }
+export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, forma: string, efeito: any, magia: string?, vestir: ((Forma, any) -> ())? }
 local ROXOS = { rgb(214, 70, 190), rgb(60, 130, 235), rgb(128, 66, 226) }
 Elementos.lista = {
 	golfe = { reflexo = 0.06, metal = ACO, forma = "redondo", efeito = "brilho" },
@@ -300,11 +317,13 @@ Elementos.lista = {
 	sakura = { mat = M.Marble, cor = rgb(250, 222, 230), metal = rgb(214, 160, 150), forma = "redondo", efeito = "petalas", vestir = function(x)
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- florzinhas de cinco pétalas
+			x.anima("roda", cf, 0.9)
 			for p = 0, 4 do
 				x.P(V(0.17, 0.26, 0.07) * u, if k % 2 == 0 then rgb(250, 164, 196) else rgb(255, 206, 222), cf * A(0, 0, p * 72 + k * 20) * C(0, 0.15 * u, 0.02 * u) * A(14, 0, 0), "bolha")
 			end
 			x.P(V(0.11, 0.11, 0.08) * u, rgb(240, 196, 90), cf * C(0, 0, 0.04 * u), "bolha")
 		end)
+		x.anima()
 	end },
 	doce = { mat = M.Glass, cor = rgb(240, 120, 176), reflexo = 0.15, metal = rgb(236, 214, 190), forma = "redondo", efeito = "petalas", vestir = function(x)
 		local u = x.u
@@ -323,10 +342,12 @@ Elementos.lista = {
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- corações de rubi
 			local cor = if k % 2 == 0 then rgb(255, 90, 130) else rgb(255, 190, 206)
+			x.anima("bate", cf, 0.16 * u)
 			for _, l in { -1, 1 } do
 				x.P(V(0.2, 0.34, 0.1) * u, cor, cf * C(l * 0.065 * u, 0, 0.02 * u) * A(0, 0, l * 40), "bolha", if k % 2 == 0 then M.Neon else nil)
 			end
 		end)
+		x.anima()
 	end },
 	natal = { mat = M.Metal, cor = rgb(28, 102, 58), reflexo = 0.18, metal = OURO, forma = "redondo", efeito = "neve", vestir = function(x)
 		bolinhas(x, 11 * x.q, { rgb(206, 32, 42), OURO, rgb(236, 240, 246) }, 0.28, M.Metal, 0.02)
@@ -365,8 +386,65 @@ for nome, e in require(script.Parent.Lendarios)(FERRAMENTAS) do
 	Elementos.lista[nome] = e
 end
 
+-- a explosão que cada elemento faz quando acerta o buraco ou evolui (veja Magia)
+for magia, nomes in {
+	luz = "golfe ferro ouro divino celestia hyperion zenith eclipse",
+	natureza = "madeira melancia sakura doce mel amor elysium genesis dino",
+	terra = "pedra lava desolation cataclysm armageddon oblivion ruination extinction",
+	gelo = "gelo geada dragaogelo natal astralis esmeralda",
+	fogo = "fogo inferno sol dragao dragaosupremo blacksun revenant forsaken",
+	raio = "raio tempestade quasar nemesis",
+	digital = "neon robo doomsday",
+	agua = "agua abismo veneno stellarabyss",
+	sombra = "obsidiana fantasma void bloodmoon dread nether maledict eternalvoid",
+	arco = "arcoiris unicornio aurora omniverse infinity",
+	cosmico = "cosmico galaxia supernova planeta buraco cosmos nebulosa astral singularity andromeda eventhorizon nightfall",
+} do
+	for _, nome in nomes:split(" ") do
+		Elementos.lista[nome].magia = magia
+	end
+end
+
 function Elementos.de(info: any): Elemento
 	return Elementos.lista[info.elemento] or Elementos.lista.golfe
+end
+
+-- coloca os detalhes do elemento; se nada neles se mexe, ganha labaredas, raios ou uma órbita de luz
+function Elementos.vestir(x: Forma, info: any)
+	local e = Elementos.de(info)
+	local mexe = false
+	local anima = x.anima
+	x.anima = function(tipo, eixo, forca)
+		mexe = mexe or tipo ~= nil
+		anima(tipo, eixo, forca)
+	end
+	if e.vestir then
+		e.vestir(x, info)
+	end
+	if mexe then
+		return
+	end
+	local u, claro = x.u, info.aura:Lerp(BRANCO, 0.45)
+	if e.magia == "fogo" or e.magia == "terra" then -- labaredas que dançam
+		for k = 0, 5 do
+			local pe = x.topo * A(0, k * 60, 0) * C(0.72 * u, 0.72 * u, 0)
+			x.anima("balanca", pe, 0.3)
+			local fora = x.P(V(0.3, 0.8 + k % 3 * 0.2, 0.3) * u, info.aura, pe * C(0, 0.24 * u, 0), "bolha", M.Neon)
+			fora.Transparency = 0.25
+			x.P(V(0.16, 0.5 + k % 3 * 0.12, 0.16) * u, rgb(255, 225, 120), pe * C(0, 0.16 * u, 0), "bolha", M.Neon)
+		end
+	elseif e.magia == "raio" then -- dois raios correndo em volta
+		for l = 0, 1 do
+			x.anima("gira", x.topo * A(24 - l * 48, 0, 18), if l == 0 then 3 else -2.4)
+			for k = 0, 5 do
+				x.P(V(0.07, 0.34, 0.07) * u, claro, x.topo * A(24 - l * 48, 0, 18) * A(0, k * 15, 0) * C(1.34 * u, 0, 0) * A(if k % 2 == 0 then 52 else -52, 0, 0), nil, M.Neon)
+			end
+		end
+	else
+		orbita(x, 5, 1.32, A(24, 0, 16), { info.aura, claro })
+		orbita(x, 4, 1.44, A(-30, 0, -20), { claro, info.detalhe or info.aura })
+	end
+	x.anima()
 end
 
 -- solta as partículas do elemento em volta de uma peça. forca = 1 é o normal
