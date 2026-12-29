@@ -29,3 +29,4 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - `src/cliente/Fotos.luau`: pinta a foto de cada bioma no menu com faixas de degradê (dados em `Foto1` a `Foto8`), sem precisar enviar imagem ao Roblox.
 - Chão: as camadas (faixas, caminho, alvos) ficam sempre com pelo menos 0.1 de diferença de altura; menos que isso elas piscam de longe.
 - `ferramentas/fotos/`: como refazer as fotos no Blender (`pip install bpy pillow`): dentro da pasta, `python cenas.py <1 a 8>` cria `b<n>.png`, e `python codificar.py . ../../src/cliente` atualiza os arquivos `Foto<n>`.
+- Modelos `Marcas` (seta, facho e placar de cada buraco): o `Vida` só mostra os da pista do próprio jogador. Bandeiras do tipo `pano` ondulam em tiras.

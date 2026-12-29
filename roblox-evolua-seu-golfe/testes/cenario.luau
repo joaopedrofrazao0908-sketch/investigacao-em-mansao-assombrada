@@ -98,6 +98,13 @@ if PARTE == "jogar" then
 	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") then partes += 1 end end
 	print("  peças no mapa: " .. partes)
 	ok(partes < 4300, "mapa leve: cada jogador carrega só o seu bioma")
+	local marcas, panos = 0, 0
+	for _, x in Sim.workspace.Biomas:GetDescendants() do
+		if x.Name == "Marcas" then marcas += if x:GetAttribute("Vaga") == sa.vaga then 1 else 100 end
+		if x:GetAttribute("Vida") == "pano" then panos += 1 end
+	end
+	ok(marcas == 1, "setas e fachos aparecem só na minha pista")
+	ok(panos == 18, "todas as bandeiras são de pano: " .. panos)
 	do -- cada jogador tem a sua pista
 		local zeca = novoJogador("Zeca", 7)
 		A.task.spawn(function() Players.PlayerAdded:Fire(zeca) end) Sim.passar(1)

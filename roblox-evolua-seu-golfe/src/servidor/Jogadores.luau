@@ -123,7 +123,7 @@ local function montarPlaca(sessao: any)
 		local n = aparencia(sessao, campo)
 		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
 		for q = 0, 2 do
-			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then cor:Lerp(Color3.fromRGB(150, 140, 130), 0.3) else Color3.fromRGB(244, 242, 238), Enum.Material.Marble, Enum.PartType.Cylinder)
+			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then Color3.fromRGB(112, 80, 54) else Color3.fromRGB(206, 200, 190), if q == 1 then Enum.Material.Wood else Enum.Material.Limestone, Enum.PartType.Cylinder)
 		end
 		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
 		local modelo: Model

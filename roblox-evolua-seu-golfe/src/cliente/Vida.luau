@@ -6,9 +6,10 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compar
 local Vida = {}
 Vida.vaga = 1
 
-type Grupo = { tipo: string, pivo: CFrame, forca: number, fase: number, partes: { BasePart }, soltas: { CFrame } }
+type Grupo = { tipo: string, pivo: CFrame, forca: number, fase: number, partes: { BasePart }, soltas: { CFrame }, vaga: number? }
 local prontos: { [Instance]: { Grupo } } = {} -- guardado por bioma, para não procurar de novo
 local grupos: { Grupo } = {}
+local marcas: { [Instance]: { Instance } } = {}
 local pasta = Instance.new("Folder")
 pasta.Name = "Bichos"
 
@@ -38,7 +39,13 @@ local function reunir(m: Instance): { Grupo }
 		if tipo then
 			local pivo = g:GetAttribute("Pivo") :: CFrame
 			local novo: Grupo = { tipo = tipo, pivo = pivo, forca = (g:GetAttribute("Forca") or 1) :: number, fase = #lista * 1.7, partes = {}, soltas = {} }
-			for _, p in g:GetChildren() do
+			local marcas = g:FindFirstAncestor("Marcas")
+			novo.vaga = marcas and marcas:GetAttribute("Vaga") :: number?
+			local filhos = g:GetChildren()
+			table.sort(filhos, function(p, q) -- as tiras da bandeira precisam estar em ordem
+				return p.Name < q.Name
+			end)
+			for _, p in filhos do
 				if p:IsA("BasePart") then
 					table.insert(novo.partes, p)
 					table.insert(novo.soltas, pivo:Inverse() * p.CFrame)
@@ -85,8 +92,25 @@ local function criarBichos(zona: number)
 end
 
 function Vida.mostrar(m: Instance, zona: number)
-	prontos[m] = prontos[m] or reunir(m)
-	grupos = prontos[m]
+	if not prontos[m] then
+		prontos[m] = reunir(m)
+		marcas[m] = {}
+		for _, g in m:GetChildren() do
+			if g.Name == "Marcas" then
+				table.insert(marcas[m], g)
+			end
+		end
+	end
+	-- setas, fachos e placares só da sua pista: o campo dos outros fica limpo
+	for _, g in marcas[m] do
+		g.Parent = if g:GetAttribute("Vaga") == Vida.vaga then m else nil
+	end
+	grupos = {}
+	for _, g in prontos[m] do
+		if g.vaga == nil or g.vaga == Vida.vaga then
+			table.insert(grupos, g)
+		end
+	end
 	criarBichos(zona)
 end
 
@@ -107,6 +131,19 @@ local function quadro(t: number)
 	table.clear(partes)
 	table.clear(lugares)
 	for _, g in grupos do
+		if g.tipo == "pano" then
+			-- cada tira começa onde a outra termina, e a onda corre do mastro para a ponta
+			local ponta = g.pivo * CFrame.Angles(0, math.sin(t * 0.35 + g.fase) * 0.3, 0)
+			for k, p in g.partes do
+				local largo = p.Size.X * 0.955
+				local a = math.sin(t * 4.4 + g.fase - k * 1.05) * (0.1 + k * 0.085)
+				local virada = ponta * CFrame.Angles(0, a, 0)
+				table.insert(partes, p)
+				table.insert(lugares, virada * CFrame.new(largo / 2, 0, 0))
+				ponta = virada * CFrame.new(largo, 0, 0) * CFrame.Angles(0, -a, 0)
+			end
+			continue
+		end
 		local cf = g.pivo * MOVER[g.tipo](t + g.fase, g.forca)
 		for k, p in g.partes do
 			table.insert(partes, p)

@@ -70,12 +70,12 @@ function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
-	efeito("BloomEffect", { Intensity = 0.35, Size = 26, Threshold = 1.7 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.1, Brightness = 0.03 })
-	sol = efeito("SunRaysEffect", { Intensity = 0.1, Spread = 0.8 })
+	efeito("BloomEffect", { Intensity = 0.22, Size = 30, Threshold = 2 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.02, Contrast = 0.14, Brightness = 0.02 })
+	sol = efeito("SunRaysEffect", { Intensity = 0.07, Spread = 0.9 })
 	-- o fundo fica levemente desfocado, como numa foto
 	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
-	efeito("Sky", { StarCount = 5000, SunAngularSize = 14, MoonAngularSize = 16 })
+	efeito("Sky", { StarCount = 5000, SunAngularSize = 9, MoonAngularSize = 16 })
 	-- nuvens de verdade no céu
 	local terreno = workspace:FindFirstChildOfClass("Terrain")
 	if terreno then
@@ -83,7 +83,7 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	-- reflexos e sombras mais bonitos
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.2
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.12
 	Vida.iniciar()
 	task.spawn(function()
 		vigiar()
@@ -148,9 +148,9 @@ function Ambiente.mudar(zona: number, vaga: number)
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
-	local ambiente = Color3.fromRGB(132, 134, 142):Lerp(b.ceu, 0.25)
+	local ambiente = Color3.fromRGB(112, 116, 126):Lerp(b.ceu, 0.22)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
-	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.8, Haze = 1.3, Glare = 0.25, Offset = 0.1 }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.9, Haze = 1.7, Glare = 0.3, Offset = 0.15 }):Play()
 end
 
 return Ambiente

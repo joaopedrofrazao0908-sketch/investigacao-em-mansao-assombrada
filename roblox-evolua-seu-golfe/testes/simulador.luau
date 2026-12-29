@@ -203,6 +203,7 @@ Inst.__newindex = function(i, k, v)
 	elseif k == "Character" and v then i.CharacterAdded:Fire(v) end
 end
 Inst.__tostring = function(i) return dados[i].Name end
+function metodos.FindFirstAncestor(i, nome) local p = i.Parent while p do if p.Name == nome then return p end p = p.Parent end return nil end
 function metodos.IsDescendantOf(i, a) while i do i = dados[i].Parent if i == a then return true end end return false end
 function metodos.IsA(i, c) return c == "Instance" or eh(dados[i].classe, c) end
 function metodos.FindFirstChild(i, n) for _, c in dados[i].filhos do if dados[c].Name == n then return c end end return nil end

@@ -9,7 +9,7 @@ end
 
 -- morro = colinas perto do campo; serra = montanhas ao fundo; cores = tinta de cada material do terreno
 Relevo.biomas = {
-	{ morro = 24, serra = 135, cores = { [M.Grass] = cor(104, 158, 66), [M.LeafyGrass] = cor(104, 158, 66), [M.Rock] = cor(128, 124, 118), [M.Snow] = cor(240, 244, 250) } },
+	{ morro = 24, serra = 135, cores = { [M.Grass] = cor(93, 139, 62), [M.LeafyGrass] = cor(93, 139, 62), [M.Rock] = cor(128, 124, 118), [M.Snow] = cor(240, 244, 250) } },
 	{ morro = 30, serra = 120, cores = { [M.Grass] = cor(74, 124, 58), [M.LeafyGrass] = cor(70, 116, 54), [M.Rock] = cor(112, 112, 106) } },
 	{ morro = 7, serra = 70, mar = -5, cores = { [M.Sand] = cor(232, 210, 162), [M.Grass] = cor(104, 156, 70), [M.LeafyGrass] = cor(104, 156, 70), [M.Rock] = cor(136, 124, 110) } },
 	{ morro = 17, serra = 125, cores = { [M.Sand] = cor(220, 172, 108), [M.Sandstone] = cor(190, 120, 78) } },

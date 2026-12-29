@@ -44,8 +44,11 @@ local function posicionar(q: any, i: number)
 	for _, h in b.buracos do
 		livre = livre and (h.pos - Vector3.new(px, 0, z)).Magnitude > h.raio * 1.05 + 2
 	end
+	for _, l in b.areias do
+		livre = livre and (l.pos - Vector3.new(px, 0, z)).Magnitude > l.raio * 2
+	end
 	for _, l in b.lagos do
-		livre = livre and (l.pos - Vector3.new(px, 0, z)).Magnitude > l.raio + 3
+		livre = livre and (l.pos - Vector3.new(px, 0, z)).Magnitude > l.raio * 1.5 + 2
 	end
 	-- sorteio fixo por lugar: o mesmo canto tem sempre o mesmo mato
 	local a, c = math.noise(x * 0.37, z * 0.37, 1.7), math.noise(x * 0.41, z * 0.41, 8.3)

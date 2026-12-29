@@ -32,6 +32,7 @@
     "Workspace": {
       "$properties": {
         "StreamingEnabled": false,
+        "GlobalWind": [7, 0, 3],
         "FallenPartsDestroyHeight": -200
       },
       "Terrain": {
@@ -51,6 +52,7 @@
       "$properties": {
         "Technology": "Future",
         "GlobalShadows": true,
+        "LightingStyle": "Realistic",
         "Brightness": 2.2
       }
     },

@@ -118,26 +118,31 @@ end
 -- árvore simples para as encostas: poucas peças
 local function arvoreLonge(pai: Instance, cf: CFrame, s: number, tipo: number, cor: Color3)
 	if tipo == 1 then -- pinheiro
-		for k = 0, 3 do
-			coluna(pai, "Folhas", 5 * s, (10 - k * 2.5) * s, cf * CFrame.new(0, (4.5 + k * 3.7) * s, 0), cor:Lerp(BRANCO, k * 0.03))
+		for k = 0, 4 do
+			coluna(pai, "Folhas", 3.6 * s, (10.5 - k * 2.2) * s, cf * CFrame.new(0, (4 + k * 3) * s, 0) * CFrame.Angles(math.sin(k * 2.3) * 0.08, 0, math.cos(k * 2.3) * 0.08), cor:Lerp(BRANCO, k * 0.025))
 		end
-	else
+	else -- copa irregular: uma bola grande e três menores em volta
+		bola(pai, "Copa", 9.4 * s, cf * CFrame.new(0, 10 * s, 0), cor)
 		for k = 0, 2 do
-			bola(pai, "Copa", (11 - k * 2) * s, cf * CFrame.new(math.cos(k * 2.4) * k * 2.2 * s, (8 + k * 2.4) * s, math.sin(k * 2.4) * k * 2.2 * s), cor:Lerp(BRANCO, k * 0.04))
+			local a = k * 2.1 + s * 5
+			bola(pai, "Copa", (6.6 - k * 0.7) * s, cf * CFrame.new(math.cos(a) * 3.7 * s, (8 + k * 2.6) * s, math.sin(a) * 3.7 * s), cor:Lerp(if k == 0 then PRETO else BRANCO, 0.06 + k * 0.02))
 		end
 	end
 	coluna(pai, "Tronco", 7 * s, 1.5 * s, cf * CFrame.new(0, 2 * s, 0), Color3.fromRGB(104, 78, 56))
 end
 
 local MADEIRA = Color3.fromRGB(112, 82, 58)
+local rgbSol = Color3.fromRGB(176, 196, 92) -- folha com sol batendo
 -- pinheiro de verdade: saias de galhos cada vez menores
 local function pinheiro(pai: Instance, cf: CFrame, s: number, cor: Color3, neve: boolean)
 	coluna(pai, "Tronco", 9 * s, 1.7 * s, cf * CFrame.new(0, 4 * s, 0), MADEIRA)
-	for k = 0, 6 do
-		local d = (13.5 - k * 1.85) * s
-		local saia = cf * CFrame.new(math.sin(k * 2) * 0.3 * s, (5 + k * 2.5) * s, math.cos(k * 2) * 0.3 * s) * CFrame.Angles(math.sin(k * 1.7) * 0.05, 0, math.cos(k * 1.7) * 0.05)
-		coluna(pai, "Folhas", 1.9 * s, d, saia, cor:Lerp(PRETO, 0.12 - k * 0.02))
-		coluna(pai, if neve then "Neve" else "Folhas", 1.3 * s, d * 0.74, saia * CFrame.new(0, 1.3 * s, 0), if neve then Color3.fromRGB(240, 246, 252) else cor:Lerp(BRANCO, 0.05 + k * 0.015))
+	-- muitas camadas finas e um pouco tortas formam um cone cheio, sem degraus grandes
+	for k = 0, 11 do
+		local t = k / 11
+		local d = (13.4 * (1 - t) ^ 0.9 + 0.9) * (if k % 2 == 0 then 1 else 0.86) * s
+		local saia = cf * CFrame.new(math.sin(k * 2) * 0.25 * s, (3.9 + k * 1.52) * s, math.cos(k * 2) * 0.25 * s) * CFrame.Angles(math.sin(k * 1.7) * 0.1, 0, math.cos(k * 1.7) * 0.1)
+		local branca = neve and k % 2 == 1
+		coluna(pai, if branca then "Neve" else "Folhas", 1.7 * s, d, saia, if branca then Color3.fromRGB(236, 242, 250) else cor:Lerp(PRETO, 0.2 - t * 0.2))
 	end
 end
 local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
@@ -156,11 +161,15 @@ local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
 			local a = k * 2.1 + 0.4
 			coluna(pai, "Tronco", 5.4 * s, 0.9 * s, cf * CFrame.new(math.cos(a) * 1.8 * s, 8.2 * s, math.sin(a) * 1.8 * s) * CFrame.Angles(math.sin(a) * 0.75, 0, -math.cos(a) * 0.75), MADEIRA)
 		end
-		for k = 0, 5 do
-			local a = k * 1.05
-			bola(pai, "Copa", (7.4 + k % 3 * 0.9) * s, cf * CFrame.new(math.cos(a) * 4.2 * s, (10.6 + k % 2 * 1.9) * s, math.sin(a) * 4.2 * s), cor:Lerp(if k % 2 == 0 then PRETO else BRANCO, 0.05 + k * 0.01))
+		-- copa cheia e irregular: bolas de vários tamanhos, mais escuras embaixo e mais claras onde bate sol
+		for k = 0, 10 do
+			local a = k * 2.4
+			local y = k / 10
+			local r = 4.9 * math.sqrt(math.max(0.06, 1 - (y * 1.7 - 0.72) ^ 2))
+			local d = (6.9 - y * 1.6 + math.sin(k * 3.3) * 1.1) * s
+			bola(pai, "Copa", d, cf * CFrame.new(math.cos(a) * r * s, (9.2 + y * 7.4) * s, math.sin(a) * r * s), cor:Lerp(if y < 0.45 then PRETO else rgbSol, if y < 0.45 then 0.2 - y * 0.35 else (y - 0.45) * 0.5))
 		end
-		bola(pai, "Copa", 9.6 * s, cf * CFrame.new(0, 14.4 * s, 0), cor:Lerp(Color3.fromRGB(190, 210, 100), 0.18))
+		bola(pai, "Copa", 8.6 * s, cf * CFrame.new(0, 12.4 * s, 0), cor:Lerp(PRETO, 0.08))
 	end,
 	arvore = function(pai, cf, s, cor)
 		pinheiro(pai, cf, s * 1.1, cor, false)
@@ -591,15 +600,18 @@ local NUMEROS = { "010110010010111", "111001111100111", "111001111001111", "1011
 local function numero(pai: Instance, cf: CFrame, n: number, t: number, cor: Color3)
 	for q = 0, 14 do
 		if NUMEROS[n]:sub(q + 1, q + 1) == "1" then
-			parte(pai, "Numero", Vector3.new(t, 0.12, t), cf * CFrame.new((q % 3 - 1) * t, 0, (q // 3 - 2) * t), cor, M.Neon).CastShadow = false
+			parte(pai, "Numero", Vector3.new(t, 0.12, t), cf * CFrame.new((q % 3 - 1) * t, 0, (q // 3 - 2) * t), cor, M.SmoothPlastic).CastShadow = false
 		end
 	end
 end
 
 -- cor do gramado aparado de cada bioma (caminho, greens e saída)
-local GRAMADO = { rgb(122, 186, 82), rgb(104, 166, 78), rgb(128, 182, 90), rgb(136, 178, 88), rgb(198, 220, 236), rgb(255, 214, 232), rgb(142, 122, 112), rgb(158, 148, 200) }
+local GRAMADO = { rgb(104, 150, 68), rgb(92, 142, 66), rgb(112, 156, 76), rgb(122, 156, 76), rgb(198, 220, 236), rgb(255, 214, 232), rgb(142, 122, 112), rgb(158, 148, 200) }
 local FLORES = { rgb(250, 250, 244), rgb(246, 206, 92), rgb(226, 96, 108), rgb(178, 130, 206), rgb(244, 170, 190) }
 -- a pista de um jogador: saída, caminho, 3 buracos, laguinhos, cerca e academia
+local function k0(x: number): number
+	return x * 0.37
+end
 local function pista(m: Instance, i: number, v: number)
 	local info = Config.biomas[i]
 	local longe = info.longe
@@ -621,33 +633,47 @@ local function pista(m: Instance, i: number, v: number)
 				for q = 0, 1 do
 					parte(m, "Cerca", Vector3.new(0.3, 0.6, passo), e * CFrame.new(0, 1.5 + q * 1.8, -passo / 2), rgb(236, 230, 220), LISO).CastShadow = false
 				end
-				for q = 0, 1 do -- canteiro de flores no pé da cerca
-					local fl = e * CFrame.new(1.8 - q * 3.6, 0, -passo * (0.3 + q * 0.4))
-					local verde = if lava then rgb(98, 78, 72) elseif i == 5 then rgb(214, 226, 234) elseif i == 8 then rgb(112, 92, 170) elseif i == 6 then rgb(150, 190, 120) else rgb(84, 134, 62)
-					for r = 0, 1 do
-						bola(m, "Folhagem", 2.7 - r * 0.6, fl * CFrame.new(r * 0.3, 0.6, (r - 0.5) * 2.2), verde:Lerp(BRANCO, r * 0.05), if i == 5 then M.Snow elseif lava then M.Rock else nil)
-					end
-					bola(m, "Flor", 0.8, fl * CFrame.new(0.2, 1.8, 0.4), FLORES[(k + q + v) % #FLORES + 1]).CastShadow = false
+				-- moita com flores no pé da cerca, uma de cada lado
+				local q = k % 2
+				local fl = e * CFrame.new(1.7 - q * 3.4, 0, -passo * (0.3 + q * 0.4)) * CFrame.Angles(0, k * 2 + v, 0)
+				local verde = if lava then rgb(98, 78, 72) elseif i == 5 then rgb(214, 226, 234) elseif i == 8 then rgb(112, 92, 170) elseif i == 6 then rgb(150, 190, 120) elseif i == 4 then rgb(126, 132, 78) else rgb(78, 122, 56)
+				for r = 0, 2 do
+					bola(m, "Folhagem", 3 - r * 0.65, fl * CFrame.new(math.cos(r * 2.3) * r * 0.85, 0.75 - r * 0.12, math.sin(r * 2.3) * r * 0.85), verde:Lerp(if r == 1 then PRETO else BRANCO, r * 0.05), if i == 5 then M.Snow elseif lava then M.Rock else nil)
 				end
+				bola(m, "Flor", 0.5, fl * CFrame.new(-0.4, 2, 0.5), FLORES[(k + v) % #FLORES + 1]).CastShadow = false
 			end
 		end
 	end
 	-- lagos com margem de pedra
 	for k, l in info.lagos do
 		local p = tee + l.pos
-		parte(m, "Margem", Vector3.new(0.6, l.raio * 2.2, l.raio * 2.2), CFrame.new(p) * DEITADO, info.chao:Lerp(rgb(255, 240, 205), 0.6), LISO, CIL)
-		parte(m, "Fundo", Vector3.new(0.84, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua:Lerp(PRETO, 0.45), if lava then M.CrackedLava else M.Slate, CIL)
-		local a = parte(m, "Agua", Vector3.new(1.12, l.raio * 1.95, l.raio * 1.95), CFrame.new(p) * DEITADO, agua, if lava then M.CrackedLava elseif i == 5 then M.Ice else M.Glass, CIL)
-		a.Transparency, a.Reflectance = if lava or i == 6 then 0 elseif i == 5 then 0.1 else 0.35, if lava then 0 else 0.35
-		for q = 0, 4 do
-			local g = q / 5 * math.pi * 2 + k
-			local t = 1.5 + q % 3 * 0.7
-			parte(m, "Pedra", Vector3.new(t, t * 0.7, t), CFrame.new(p + Vector3.new(math.cos(g), 0, math.sin(g)) * l.raio * 1.05) * CFrame.Angles(g, g * 2, 0.3), rgb(158, 154, 150):Lerp(info.chao, 0.2):Lerp(PRETO, q % 3 * 0.08), LISO)
+		-- dois círculos juntos dão uma margem irregular, de pedrinhas molhadas
+		local giro = k * 1.9 + v
+		local p2 = p + Vector3.new(math.cos(giro), 0, math.sin(giro)) * l.raio * 0.62
+		local beira = info.chao:Lerp(rgb(126, 112, 92), 0.55)
+		for q, c in { { p2, 0.68, 0.36 }, { p, 1, 0.6 } } :: { any } do
+			parte(m, "Margem", Vector3.new(c[3], l.raio * 2.25 * c[2], l.raio * 2.25 * c[2]), CFrame.new(c[1]) * DEITADO, beira, LISO, CIL).CastShadow = false
+			local a = parte(m, "Agua", Vector3.new(if q == 1 and (lava or i == 5) then 0.9 else 1.12, l.raio * 1.98 * c[2], l.raio * 1.98 * c[2]), CFrame.new(c[1]) * DEITADO, if lava then agua else agua:Lerp(rgb(22, 52, 60), if i == 5 or i == 6 then 0 else 0.35), if lava then M.CrackedLava elseif i == 5 then M.Ice else M.SmoothPlastic, CIL)
+			a.Reflectance = if lava then 0 elseif i == 6 then 0.12 else 0.42
+			a.CastShadow = false
+		end
+		for q = 0, 5 do
+			local g = q / 6 * math.pi * 2 + k
+			local t = 0.8 + (q * 5 % 6) * 0.22
+			parte(m, "Pedra", Vector3.new(t * 1.3, t, t * 1.1), CFrame.new(p + Vector3.new(math.cos(g), 0.15, math.sin(g)) * l.raio * 1.06) * CFrame.Angles(g, g * 2, 0.3), rgb(140, 136, 130):Lerp(info.chao, 0.15):Lerp(PRETO, q % 3 * 0.1), LISO)
+		end
+		if i <= 3 then -- taboas na beira da água
+			for q = 0, 3 do
+				local n = CFrame.new(p - (p2 - p).Unit * l.raio * 0.98 + Vector3.new(q % 2 * 0.9, 0, q * 0.8 - 1.2)) * CFrame.Angles(math.sin(q * 2) * 0.1, q, math.cos(q * 3) * 0.1)
+				local h = 3.4 + q % 3 * 0.8
+				parte(m, "Taboa", Vector3.new(0.12, h, 0.3), n * CFrame.new(0, h / 2, 0), rgb(104, 136, 62), LISO, Enum.PartType.Wedge).CastShadow = false
+				coluna(m, "Taboa", 0.9, 0.3, n * CFrame.new(0.25, h - 0.2, 0), rgb(98, 64, 40), M.Fabric)
+			end
 		end
 		for q = 0, 1 do -- vitórias-régias com flor
 			local n = CFrame.new(p + Vector3.new(math.cos(q * 2.6 + k), 0, math.sin(q * 2.6 + k)) * l.raio * 0.55)
-			parte(m, "Folha", Vector3.new(1.32, 2, 2), n * DEITADO, if lava then rgb(70, 35, 45) else rgb(88, 146, 74), LISO, CIL)
-			bola(m, "Flor", 0.8, n * CFrame.new(0, 0.7, 0), FLORES[(q + k) % #FLORES + 1])
+			parte(m, "Folha", Vector3.new(1.32, 2, 2), n * DEITADO, if lava then rgb(70, 35, 45) else rgb(76, 122, 62), LISO, CIL)
+			bola(m, "Flor", 0.6, n * CFrame.new(0, 0.7, 0), FLORES[(q + k) % #FLORES + 1])
 		end
 	end
 	-- caminho da saída até o buraco dourado, com lanternas dos dois lados
@@ -661,8 +687,8 @@ local function pista(m: Instance, i: number, v: number)
 		local passo = (fim - comeco) / 9
 		parte(m, "Caminho", Vector3.new(16, 0.1, passo), reto * CFrame.new(0, 0.19, passo * (k - 5)), GRAMADO[i]:Lerp(BRANCO, if k % 2 == 0 then 0.12 else 0), LISO).CastShadow = false
 	end
-	for k = 0, 4 do
-		local z = (fim - comeco) * (k / 4.6 - 0.45)
+	for k = 0, 2 do
+		local z = (fim - comeco) * (k / 2.4 - 0.42)
 		for _, l in { -1, 1 } do
 			local pe = reto * CFrame.new(l * 10, 0, z)
 			local livre = true
@@ -676,59 +702,71 @@ local function pista(m: Instance, i: number, v: number)
 			end
 		end
 	end
-	-- buracos: green, copo, bandeira e facho de luz
+	-- bancas de areia ao lado dos buracos (só enfeite)
+	for _, b in info.areias do
+		local p = tee + b.pos
+		local areia = if lava then rgb(74, 66, 66) elseif i == 5 then rgb(196, 222, 240) elseif i == 6 then rgb(255, 240, 200) elseif i == 8 then rgb(206, 198, 226) elseif i == 3 or i == 4 then rgb(248, 232, 196) else rgb(232, 216, 172)
+		for q = 0, 2 do -- três círculos juntos: contorno curvo, como nos campos de verdade
+			local a = q * 2.1 + k0(b.pos.X)
+			local d = b.raio * (2 - q * 0.35)
+			local lugar = CFrame.new(p + Vector3.new(math.cos(a), 0, math.sin(a)) * b.raio * (0.25 + q * 0.25)) * DEITADO
+			parte(m, "Beira", Vector3.new(0.22 + q * 0.02, d * 1.16, d * 1.16), lugar, GRAMADO[i]:Lerp(PRETO, 0.22), LISO, CIL).CastShadow = false
+			parte(m, "Areia", Vector3.new(0.46 + q * 0.2, d, d), lugar, areia, if i == 5 or i == 6 then M.Snow else M.Sand, CIL).CastShadow = false
+		end
+	end
+	-- buracos: green, copo, bandeira e, só na tela do dono da pista, a seta e o facho de luz
+	local marcas = Instance.new("Model")
+	marcas.Name = "Marcas"
+	marcas:SetAttribute("Vaga", v)
+	marcas.Parent = m
 	for k, b in info.buracos do
 		local p = tee + b.pos
 		local corB = if b.dourado then rgb(255, 200, 40) else ({ rgb(70, 170, 255), rgb(255, 80, 90) })[k]
 		local t = 1 + longe / 260
 		-- alvo colorido: o tamanho é exatamente onde a bola entra
-		for q, a in { { 2.06, corB }, { 1.82, BRANCO }, { 1.6, GRAMADO[i]:Lerp(BRANCO, 0.08) } } do
-			parte(m, "Green", Vector3.new(0.1, b.raio * a[1], b.raio * a[1]), CFrame.new(p + Vector3.new(0, 0.19 + q * 0.12, 0)) * DEITADO, a[2] :: Color3, LISO, CIL).CastShadow = false
+		for q, a in { { 2.3, GRAMADO[i]:Lerp(PRETO, 0.16) }, { 2.04, corB:Lerp(BRANCO, 0.12) }, { 1.93, GRAMADO[i]:Lerp(BRANCO, 0.14) } } do
+			parte(m, "Green", Vector3.new(0.1, b.raio * a[1], b.raio * a[1]), CFrame.new(p + Vector3.new(0, 0.19 + q * 0.12, 0)) * DEITADO, a[2] :: Color3, if q == 2 then M.Carpet else LISO, CIL).CastShadow = false
 		end
 		-- seta que flutua em cima do buraco
-		local seta = vivo(m, "flutua", CFrame.new(p + Vector3.new(0, 25 * t, 0)), 1.6)
+		local seta = vivo(marcas, "flutua", CFrame.new(p + Vector3.new(0, 25 * t, 0)), 1.6)
 		for _, l in { -1, 1 } do -- ponta para baixo, de duas cunhas
-			parte(seta, "Seta", Vector3.new(0.7 * t, 3.4 * t, 2.7 * t), CFrame.new(p + Vector3.new(l * 1.35 * t, 24 * t, 0)) * CFrame.Angles(0, l * math.pi / 2, 0) * CFrame.Angles(math.pi, 0, 0), corB:Lerp(BRANCO, 0.15), M.Neon, Enum.PartType.Wedge)
+			parte(seta, "Seta", Vector3.new(0.5 * t, 2.6 * t, 2 * t), CFrame.new(p + Vector3.new(l * t, 24.4 * t, 0)) * CFrame.Angles(0, l * math.pi / 2, 0) * CFrame.Angles(math.pi, 0, 0), corB:Lerp(BRANCO, 0.15), M.Neon, Enum.PartType.Wedge)
 		end
-		parte(seta, "Seta", Vector3.new(2 * t, 2.6 * t, 0.7 * t), CFrame.new(p + Vector3.new(0, 27 * t, 0)), corB:Lerp(BRANCO, 0.15), M.Neon)
-		for q = 0, 3 do
-			local a = q * math.pi / 2 + 0.8
-			lampada(m, 1.1, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.08, 0.8, math.sin(a) * b.raio * 1.08)), q)
-		end
+		parte(seta, "Seta", Vector3.new(1.5 * t, 2 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 26.6 * t, 0)), corB:Lerp(BRANCO, 0.15), M.Neon)
 		parte(m, "Copo", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.64, 0)) * DEITADO, BRANCO, LISO, CIL)
 		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.74, 0)) * DEITADO, rgb(15, 15, 20), LISO, CIL)
-		parte(m, "Mastro", Vector3.new(16 * t, 0.5 * t, 0.5 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, BRANCO, LISO, CIL)
-		local bandeira = Instance.new("WedgePart")
-		bandeira.Name, bandeira.Anchored, bandeira.CanCollide, bandeira.CanTouch, bandeira.CanQuery = "Bandeira", true, false, false, false
-		bandeira.Size, bandeira.Color = Vector3.new(0.3, 4.5 * t, 7 * t), corB
-		bandeira.CFrame = CFrame.new(p + Vector3.new(3.6 * t, 13.6 * t, 0)) * CFrame.Angles(0, -math.pi / 2, 0)
-		bandeira.Parent = vivo(m, "balanca", CFrame.new(p + Vector3.new(0, 13.6 * t, 0)), 0.22)
-		if b.dourado then
-			soltar(m, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(corB:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = 12, Speed = NumberRange.new(4, 9), LightEmission = 1, LightInfluence = 0 })
+		parte(m, "Mastro", Vector3.new(16 * t, 0.32 * t, 0.32 * t), CFrame.new(p + Vector3.new(0, 8 * t, 0)) * DEITADO, BRANCO, LISO, CIL)
+		-- bandeira de pano: quatro tiras que ondulam com o vento (veja cliente/Vida)
+		local pano = vivo(m, "pano", CFrame.new(p + Vector3.new(0.16 * t, 13.7 * t, 0)), 1)
+		for q = 1, 4 do
+			parte(pano, "Tira" .. q, Vector3.new(1.62 * t, 4.1 * t, 0.12), CFrame.new(p + Vector3.new((0.16 + (q - 0.5) * 1.55) * t, 13.7 * t, 0)), corB:Lerp(PRETO, 0.04), M.Fabric)
 		end
-		local facho = parte(m, "Facho", Vector3.new(90, 2.2 * t, 2.2 * t), CFrame.new(p + Vector3.new(0, 45, 0)) * DEITADO, corB, M.Neon, CIL)
-		facho.Transparency = 0.86
+		if b.dourado then
+			soltar(marcas, Vector3.new(b.raio * 1.6, 0.4, b.raio * 1.6), CFrame.new(p + Vector3.new(0, 0.6, 0)), { Texture = ESTRELA, Color = ColorSequence.new(corB:Lerp(BRANCO, 0.35)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1.2, 2.6), Rate = 12, Speed = NumberRange.new(4, 9), LightEmission = 1, LightInfluence = 0 })
+		end
+		local facho = parte(marcas, "Facho", Vector3.new(90, 1.5 * t, 1.5 * t), CFrame.new(p + Vector3.new(0, 45, 0)) * DEITADO, corB, M.Neon, CIL)
+		facho.Transparency = 0.9
 		facho.CastShadow = false
-		placa(m, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), corB, 240)
+		placa(marcas, (if b.dourado then "DOURADO  " else "") .. "x" .. b.premio, CFrame.new(p + Vector3.new(0, 19 * t, 0)), corB, 240)
 	end
-	-- saída: tapete da cor da pista, com o número no chão
-	parte(m, "Saida", Vector3.new(14.5, 0.3, 26), CFrame.new(tee + Vector3.new(0, 0.05, 1)), rgb(238, 234, 226), M.Concrete)
-	parte(m, "Saida", Vector3.new(13, 0.3, 24.5), CFrame.new(tee + Vector3.new(0, 0.15, 1)), cor:Lerp(rgb(130, 120, 112), 0.25), M.Carpet)
-	parte(m, "Saida", Vector3.new(11, 0.3, 11), CFrame.new(tee + Vector3.new(0, 0.25, 1)), rgb(104, 168, 78), LISO)
-	numero(m, CFrame.new(tee + Vector3.new(0, 0.36, -8.2)), v, 1.1, BRANCO)
+	-- saída: grama bem baixa, com uma linha pintada na cor da pista
+	parte(m, "Saida", Vector3.new(15.4, 0.3, 27), CFrame.new(tee + Vector3.new(0, 0.05, 1)), GRAMADO[i]:Lerp(PRETO, 0.16), LISO)
+	parte(m, "Pintura", Vector3.new(13, 0.3, 24.6), CFrame.new(tee + Vector3.new(0, 0.15, 1)), cor:Lerp(BRANCO, 0.15), M.SmoothPlastic)
+	parte(m, "Saida", Vector3.new(12.3, 0.3, 23.9), CFrame.new(tee + Vector3.new(0, 0.25, 1)), GRAMADO[i]:Lerp(BRANCO, 0.1), LISO)
+	parte(m, "Tapete", Vector3.new(6, 0.3, 6), CFrame.new(tee + Vector3.new(0, 0.35, 0.6)), rgb(74, 112, 66), M.Carpet)
+	numero(m, CFrame.new(tee + Vector3.new(0, 0.47, -7.4)), v, 0.75, BRANCO)
 	carrinho(m, CFrame.new(tee + Vector3.new(29, 0, 40)) * CFrame.Angles(0, 0.5, 0), cor:Lerp(rgb(120, 112, 108), 0.2))
 	parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(tee + Vector3.new(0, 0.6, 0)) * DEITADO, rgb(255, 110, 60), LISO, CIL)
 	academia(m, CFrame.new(tee + Config.ACADEMIA), cor)
-	-- arco de balões na largada
-	for q = 0, 12 do
-		local a = q / 12 * math.pi
-		local tam = 2.6 + q % 2 * 0.7
-		parte(m, "Bexiga", Vector3.one * tam, CFrame.new(tee + Vector3.new(math.cos(a) * 11, 0.8 + math.sin(a) * 10.5, -13)), if q % 3 == 0 then BRANCO elseif q % 3 == 1 then cor else cor:Lerp(BRANCO, 0.4), LISO, Enum.PartType.Ball).Reflectance = 0.06
+	-- marcadores de saída, um de cada lado da bola
+	for _, l in { -1, 1 } do
+		coluna(m, "Metal", 0.9, 0.22, CFrame.new(tee + Vector3.new(l * 5.2, 0.7, -2.4)), rgb(190, 192, 198))
+		bola(m, "Marcador", 1.15, CFrame.new(tee + Vector3.new(l * 5.2, 1.45, -2.4)), cor, M.SmoothPlastic).Reflectance = 0.12
 	end
 end
 
 -- árvores das encostas: { 1 = pinheiro / 2 = copa redonda, cor, quantas }
-local MATA = { { 2, rgb(88, 136, 62), 70 }, { 1, rgb(62, 104, 60), 95 }, { 2, rgb(96, 142, 66), 26 }, nil :: any, { 1, rgb(74, 108, 94), 80 } } :: { any }
+local MATA = { { 2, rgb(78, 120, 56), 70 }, { 1, rgb(62, 104, 60), 95 }, { 2, rgb(96, 142, 66), 26 }, nil :: any, { 1, rgb(74, 108, 94), 80 } } :: { any }
 
 local function construirBioma(i: number)
 	local info = Config.biomas[i]
@@ -758,8 +796,13 @@ local function construirBioma(i: number)
 				return false
 			end
 		end
+		for _, l in info.areias do
+			if (l.pos - q).Magnitude < l.raio * 2 then
+				return false
+			end
+		end
 		for _, l in info.lagos do
-			if (l.pos - q).Magnitude < l.raio * 1.3 then
+			if (l.pos - q).Magnitude < l.raio * 1.75 then
 				return false
 			end
 		end
@@ -772,9 +815,9 @@ local function construirBioma(i: number)
 			local t = sorte:NextNumber(1.1, 1.9)
 			local cf = CFrame.new(centro + p) * CFrame.Angles(0, k, 0)
 			if k % 3 == 0 then
-				parte(m, "Flor", Vector3.new(0.3, 1.8, 0.3) * t, cf * CFrame.new(0, 0.9 * t, 0), rgb(60, 170, 70), LISO)
-				parte(m, "Petala", Vector3.new(1.4, 0.18, 1.4) * t, cf * CFrame.new(0, 1.9 * t, 0) * CFrame.Angles(0.25, 0, 0.15), FLORES[k // 3 % #FLORES + 1], LISO)
-				bola(m, "Miolo", 0.55 * t, cf * CFrame.new(0, 2.1 * t, 0), rgb(236, 190, 70))
+				parte(m, "Caule", Vector3.new(0.12, 1.3, 0.12) * t, cf * CFrame.new(0, 0.6 * t, 0), rgb(84, 128, 62), M.Grass).CastShadow = false
+				parte(m, "Petala", Vector3.new(0.1, 0.75, 0.75) * t, cf * CFrame.new(0, 1.28 * t, 0) * CFrame.Angles(0.3, 0, 0.2) * DEITADO, FLORES[k // 3 % #FLORES + 1], LISO, Enum.PartType.Cylinder)
+				bola(m, "Miolo", 0.26 * t, cf * CFrame.new(0, 1.36 * t, 0), rgb(236, 190, 70))
 			else
 				for l = 1, 2 do -- folhas finas em leque
 					parte(m, "Tufo", Vector3.new(0.13, 1.35 - l * 0.2, 0.45) * t, cf * CFrame.Angles(0, l * 2.6, 0) * CFrame.Angles(0.24, 0, 0) * CFrame.new(0, (0.6 - l * 0.1) * t, 0.12), info.chao:Lerp(if k % 2 == 0 then BRANCO else PRETO, 0.12), M.SmoothPlastic, Enum.PartType.Wedge).CastShadow = false
@@ -806,7 +849,7 @@ local function construirBioma(i: number)
 		if i == 6 or i == 8 then -- ilhas voadoras só nos mundos de fantasia
 			ilha(m, CFrame.new(centro + Vector3.new(l * (larg / 2 + sorte:NextNumber(5, 45)), sorte:NextNumber(62, 95) + longe * 0.06, -longe * (0.18 + k * 0.16))) * CFrame.Angles(0, -l * 0.7, 0), t, info, agua)
 		end
-		if k < 4 and i < 7 then
+		if k < 2 and i < 7 then
 			balao(m, CFrame.new(centro + Vector3.new(-l * (larg * 0.4 + k * 6), 80 + k * 14 + longe * 0.1, -longe * (0.35 + k * 0.17))), 0.9 + longe / 700, k + i)
 		end
 	end
@@ -814,8 +857,9 @@ local function construirBioma(i: number)
 	local comecoZ, fimZ = 63, 57 - comp
 	local quantas = math.ceil((comecoZ - fimZ) / (longe / 13))
 	local passo = (comecoZ - fimZ) / quantas
+	local corte = info.chao:Lerp(info.chao2, 0.45) -- listras suaves, como grama cortada de verdade
 	for k = 0, quantas - 1 do
-		parte(m, "Gramado", Vector3.new(larg + 6, 1, passo), CFrame.new(centro + Vector3.new(0, -0.5, comecoZ - (k + 0.5) * passo)), if k % 2 == 0 then info.chao2 else info.chao, info.material).CastShadow = false
+		parte(m, "Gramado", Vector3.new(larg + 6, 1, passo), CFrame.new(centro + Vector3.new(0, -0.5, comecoZ - (k + 0.5) * passo)), if k % 2 == 0 then corte else info.chao, info.material).CastShadow = false
 	end
 	-- enfeites: nas beiradas, no fundo e uns pequenos dentro das pistas
 	for k = 1, 46 do
@@ -850,7 +894,7 @@ local function construirBioma(i: number)
 		local x = (v - Config.VAGAS / 2) * Config.LARGURA_PISTA
 		poste(m, p3(x, 0, 47), 20, 2)
 		if v > 0 then
-			varal(m, p3(x - Config.LARGURA_PISTA, 20, 47), p3(x, 20, 47), 9, 1.7)
+			varal(m, p3(x - Config.LARGURA_PISTA, 20, 47), p3(x, 20, 47), 7, 1.5)
 		end
 	end
 	-- portal com o nome do bioma

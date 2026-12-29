@@ -223,17 +223,37 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 	for k, l in { { 1, 0.32 }, { -1, 0.6 } } do
 		lagos[k] = { pos = Vector3.new(l[1] * 28, 0, -longe * l[2]), raio = 6.5 }
 	end
-	return { lagos = lagos, nome = nome, longe = longe, metros = metros, escala = longe / metros, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
+	-- bancas de areia: do lado de cada buraco que fica longe do caminho, dos lagos e da cerca
+	local areias = {}
+	local ouro: Vector3 = buracos[3].pos
+	for k, b in buracos do
+		for _, a in { 0.4, 2.7, -0.4, 3.5, 0, math.pi, 1, 2.1, -0.9, 4 } do
+			local r = b.raio * 0.3 + 1.6
+			local p = b.pos + Vector3.new(math.cos(a), 0, math.sin(a)) * (b.raio * 1.2 + r * 1.7)
+			local livre = math.abs(p.X) + r * 1.6 < Config.LARGURA_PISTA / 2 - 3 and (k == 3 or math.abs(p.X - ouro.X * p.Z / ouro.Z) > r * 1.6 + 9)
+			for _, o in buracos do
+				livre = livre and (o.pos - p).Magnitude > o.raio * 1.15 + r * 1.6
+			end
+			for _, l in lagos do
+				livre = livre and (l.pos - p).Magnitude > l.raio * 1.4 + r * 1.6
+			end
+			if livre then
+				table.insert(areias, { pos = p, raio = r })
+				break
+			end
+		end
+	end
+	return { areias = areias, lagos = lagos, nome = nome, longe = longe, metros = metros, escala = longe / metros, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
 end
 local M = Enum.Material
 -- cor do mar (ou da lava, do chocolate...) em volta de cada bioma
 Config.mares = { cor(70, 140, 170), cor(66, 120, 118), cor(38, 160, 186), cor(64, 146, 150), cor(176, 216, 236), cor(112, 66, 44), cor(255, 106, 32), cor(96, 110, 210) }
 Config.biomas = {
-	bioma("Campo Verde", 130, 10, "cogumelo", cor(110, 166, 70), cor(97, 151, 61), M.Grass, cor(96, 144, 64), cor(150, 215, 255), 11, 0.24, { -2, 4, -3 }),
-	bioma("Floresta Gigante", 190, 45, "arvore", cor(84, 138, 64), cor(74, 124, 56), M.Grass, cor(66, 108, 62), cor(150, 200, 190), 14, 0.32, { 3, -5, 4 }),
-	bioma("Praia Tropical", 260, 200, "palmeira", cor(234, 212, 164), cor(224, 200, 150), M.Sand, cor(98, 150, 70), cor(130, 225, 255), 12, 0.22, { -5, 3, -7 }),
+	bioma("Campo Verde", 130, 10, "cogumelo", cor(99, 146, 66), cor(86, 131, 57), M.Grass, cor(84, 126, 58), cor(150, 215, 255), 9.3, 0.24, { -2, 4, -3 }),
+	bioma("Floresta Gigante", 190, 45, "arvore", cor(84, 138, 64), cor(74, 124, 56), M.Grass, cor(66, 108, 62), cor(150, 200, 190), 15.2, 0.32, { 3, -5, 4 }),
+	bioma("Praia Tropical", 260, 200, "palmeira", cor(234, 212, 164), cor(224, 200, 150), M.Sand, cor(98, 150, 70), cor(130, 225, 255), 9.6, 0.22, { -5, 3, -7 }),
 	bioma("Deserto Dourado", 340, 900, "cacto", cor(220, 172, 108), cor(210, 160, 96), M.Sand, cor(92, 134, 82), cor(255, 215, 160), 15.5, 0.28, { 5, -7, 2 }),
-	bioma("Montanha de Neve", 430, 4200, "cristal", cor(238, 243, 250), cor(224, 233, 243), M.Snow, cor(160, 212, 240), cor(205, 232, 252), 10, 0.36, { -7, 6, -3 }),
+	bioma("Montanha de Neve", 430, 4200, "cristal", cor(238, 243, 250), cor(224, 233, 243), M.Snow, cor(160, 212, 240), cor(205, 232, 252), 9.4, 0.36, { -7, 6, -3 }),
 	bioma("Reino dos Doces", 530, 20000, "doce", cor(250, 184, 218), cor(244, 168, 206), M.Snow, cor(240, 110, 160), cor(255, 215, 240), 13, 0.28, { 6, -4, 7 }),
 	bioma("Vulcão Furioso", 650, 100000, "lava", cor(130, 112, 108), cor(117, 100, 97), M.Basalt, cor(255, 110, 36), cor(165, 75, 50), 17.8, 0.38, { -4, 7, -5 }),
 	bioma("Espaço Sideral", 800, 550000, "obelisco", cor(126, 114, 164), cor(112, 100, 150), M.Slate, cor(190, 120, 255), cor(50, 30, 95), 0, 0.28, { 4, -7, 1 }),
