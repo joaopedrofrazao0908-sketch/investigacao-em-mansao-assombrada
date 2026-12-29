@@ -12,7 +12,7 @@ end
 return function(F: any): { [string]: any }
 	local OURO = F.OURO
 	return {
-		imperador = { mat = M.Marble, cor = rgb(34, 128, 96), reflexo = 0.12, metal = OURO, forma = "redondo", magia = "fogo", -- dragão de jade e ouro
+		imperador = { mat = M.Marble, cor = rgb(34, 128, 96), reflexo = 0.12, metal = OURO, magia = "fogo", -- dragão de jade e ouro
 			efeito = function(t) return { F.chama(t, rgb(210, 255, 190), rgb(20, 200, 130), 13), F.brasas(t * 1.1, rgb(255, 236, 150), rgb(255, 180, 50), 13), F.estrelas(t, BRANCO, rgb(120, 255, 190), 6) } end,
 			vestir = function(x)
 				local u = x.u
@@ -48,7 +48,7 @@ return function(F: any): { [string]: any }
 				end
 			end,
 		},
-		diamanterosa = { mat = M.Glass, cor = rgb(255, 176, 218), trans = 0.3, reflexo = 0.35, nucleo = rgb(255, 90, 170), aceso = true, metal = rgb(236, 196, 178), forma = "redondo", magia = "gelo", -- ouro rosé
+		diamanterosa = { mat = M.Glass, cor = rgb(255, 176, 218), trans = 0.3, reflexo = 0.35, nucleo = rgb(255, 90, 170), aceso = true, metal = rgb(236, 196, 178), magia = "gelo", -- ouro rosé
 			efeito = function(t) return { F.estrelas(t * 1.4, BRANCO, rgb(255, 150, 215), 18), F.flocos(t * 0.9, rgb(255, 220, 240), rgb(255, 120, 200), 8), F.nevoa(t, rgb(255, 170, 220), 3, 0.3, 0.78) } end,
 			vestir = function(x)
 				local u = x.u
@@ -64,7 +64,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		},
-		samurai = { mat = M.Metal, cor = rgb(176, 28, 34), reflexo = 0.15, metal = rgb(36, 34, 40), forma = "hex", magia = "fogo", -- laca vermelha, preto e ouro
+		samurai = { mat = M.Metal, cor = rgb(176, 28, 34), reflexo = 0.15, metal = rgb(36, 34, 40), magia = "fogo", -- laca vermelha, preto e ouro
 			efeito = function(t) return { F.flocos(t * 1.2, rgb(255, 190, 205), rgb(255, 90, 110), 12), F.brasas(t, rgb(255, 210, 120), rgb(255, 50, 30), 11), F.faiscas(t * 0.7, BRANCO, rgb(255, 120, 90), 5) } end,
 			vestir = function(x)
 				local u = x.u
@@ -90,7 +90,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		},
-		cyber = { mat = M.DiamondPlate, cor = rgb(52, 56, 78), metal = rgb(150, 156, 176), forma = "anilha", magia = "digital", -- máquina do futuro
+		cyber = { mat = M.DiamondPlate, cor = rgb(52, 56, 78), metal = rgb(150, 156, 176), magia = "digital", -- máquina do futuro
 			efeito = function(t) return { F.faiscas(t * 0.9, BRANCO, rgb(60, 240, 255), 14), F.bolhas(t * 0.8, rgb(255, 90, 230), rgb(60, 240, 255), 13), F.estrelas(t * 0.8, BRANCO, rgb(255, 80, 220), 5) } end,
 			vestir = function(x)
 				local u = x.u

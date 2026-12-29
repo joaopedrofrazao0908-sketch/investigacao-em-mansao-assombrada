@@ -508,15 +508,16 @@ end
 -- luzes em espiral e argolas que a bola vai deixando no caminho; devolve a função para chamar a cada quadro
 function Magia.rastro(info: any, pai: Instance): (Vector3, Vector3, number) -> ()
 	local luzes = {}
+	local tam = math.max(0.9, info.raio) -- a bola é pequena: o rastro ajuda a ver onde ela está
 	for k = 1, 4 do
-		luzes[k] = peca(pai, "gota", Vector3.one * info.raio * 0.5, if k % 2 == 0 then info.aura else (info.detalhe or BRANCO))
+		luzes[k] = peca(pai, "gota", Vector3.one * tam * 0.32, if k % 2 == 0 then info.aura else (info.detalhe or BRANCO))
 	end
 	local proxima = 0.12
 	return function(pos, dir, t)
 		local olhar = CFrame.lookAt(pos, pos + dir)
 		for k, p in luzes do
 			local a = t * 15 + k * PI / 2
-			p.CFrame = olhar * C(cosseno(a) * info.raio * 1.9, seno(a) * info.raio * 1.9, 0)
+			p.CFrame = olhar * C(cosseno(a) * tam * 0.95, seno(a) * tam * 0.95, 0)
 		end
 		if t > proxima and t < 1.6 then
 			proxima += 0.16
@@ -527,7 +528,7 @@ function Magia.rastro(info: any, pai: Instance): (Vector3, Vector3, number) -> (
 					ps[k] = peca(g, "gota", Vector3.one, if k % 2 == 0 then cor else cor:Lerp(BRANCO, 0.5))
 				end
 				return function(q)
-					local r = info.raio * (1.2 + 3.4 * solta(q))
+					local r = tam * (0.8 + 2.2 * solta(q))
 					for k, p in ps do
 						p.Size = V(0.16, 0.16, r * 0.55) * (1 - q * 0.6)
 						p.CFrame = olhar * CFrame.Angles(0, 0, k / 12 * 2 * PI) * C(r, 0, 0) * CFrame.Angles(PI / 2, 0, 0)
@@ -602,7 +603,9 @@ function Magia.evoluir(campo: string, n: number, pos: Vector3, livre: () -> bool
 	local vez = vezEvolucao
 	local lista = if campo == "taco" then Config.tacos elseif campo == "halter" then Config.halteres else Config.bolas
 	local info = lista[n]
-	local criar = (if campo == "taco" then Modelos.taco elseif campo == "halter" then Modelos.halter else Modelos.bola) :: (number) -> Model
+	local criar = (if campo == "taco" then Modelos.taco elseif campo == "halter" then Modelos.halter else function(k: number): Model
+		return Modelos.bola(k, 2.2) -- grande, para ver de perto
+	end) :: (number) -> Model
 	local palco = pos + V(0, 8, -17)
 	local chao = pos + V(0, 0.3, -17)
 	local function lugar(giro: number, sobe: number): CFrame

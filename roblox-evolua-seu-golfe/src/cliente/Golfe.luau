@@ -123,7 +123,7 @@ end
 -- o jogador fica ao lado da bola, virado para ela, com o campo à esquerda, como no golfe de verdade
 local function posicionar(raiz: BasePart, dir: Vector3)
 	local lado = dir:Cross(Vector3.yAxis)
-	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.3)
+	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.7)
 	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
 	raiz.AssemblyLinearVelocity = Vector3.zero
 	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
@@ -299,7 +299,7 @@ function Golfe.voar(queda: Vector3, d: any)
 			seguir(pos, dir, t)
 			if minha and t > 0.22 then -- ainda mostra o taco passando antes de seguir a bola
 				bateu = true
-				camera(CFrame.lookAt(pos - dir * (15 + info.raio * 5 + dist * 0.03) + Vector3.new(0, 9 + info.raio * 2, 0), pos + dir * 8), dt)
+				camera(CFrame.lookAt(pos - dir * (8.5 + dist * 0.025) + Vector3.new(0, 4.6, 0), pos + dir * 6), dt)
 			end
 		end
 		if d.buraco > 0 then

@@ -26,10 +26,10 @@ Loja.vantagens = {
 -- skins mudam só a aparência do taco; no jogo o número delas é PRIMEIRA + a posição na lista
 Loja.PRIMEIRA = 100
 Loja.skins = {
-	{ id = "dragao", nome = "Imperador Dragão", preco = 199, elemento = "imperador", forma = "driver", cor = cor(40, 150, 110), aura = cor(90, 255, 180) },
-	{ id = "diamante", nome = "Diamante Rosa", preco = 149, elemento = "diamanterosa", forma = "driver", cor = cor(255, 150, 205), aura = cor(255, 140, 215) },
-	{ id = "samurai", nome = "Samurai", preco = 149, elemento = "samurai", forma = "ferro", cor = cor(176, 28, 34), aura = cor(255, 70, 60) },
-	{ id = "cyber", nome = "Cyber Neon", preco = 99, elemento = "cyber", forma = "putter", cor = cor(46, 50, 70), aura = cor(60, 240, 255) },
+	{ id = "dragao", nome = "Imperador Dragão", preco = 199, elemento = "imperador", cor = cor(40, 150, 110), aura = cor(90, 255, 180) },
+	{ id = "diamante", nome = "Diamante Rosa", preco = 149, elemento = "diamanterosa", cor = cor(255, 150, 205), aura = cor(255, 140, 215) },
+	{ id = "samurai", nome = "Samurai", preco = 149, elemento = "samurai", cor = cor(176, 28, 34), aura = cor(255, 70, 60) },
+	{ id = "cyber", nome = "Cyber Neon", preco = 99, elemento = "cyber", cor = cor(46, 50, 70), aura = cor(60, 240, 255) },
 } :: { any }
 for _, s in Loja.skins do
 	s.cabeca, s.cabo, s.detalhe, s.brilho = s.cor, s.cor, s.aura, s.aura

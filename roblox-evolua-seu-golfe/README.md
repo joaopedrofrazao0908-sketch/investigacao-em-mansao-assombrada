@@ -35,3 +35,8 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - `src/compartilhado/Loja.luau`: itens à venda (Força x2, Taco Forte x2 e 4 skins de taco) e o **ID do passe** de cada um. Com ID 0 o item fica "EM BREVE"; no Studio dá para testar de graça.
 - `src/servidor/Vendas.luau`: confere no Roblox quem comprou. As compras nunca vão para o jogo salvo. `Exclusivos.luau` tem o visual das skins.
 - As skins usam números a partir de `Loja.PRIMEIRA`; pegue qualquer taco com `Config.taco(n)`.
+
+## Visual dos itens
+- `src/compartilhado/Padrao.luau`: o desenho que todo taco, halter e bola segue (galáxias, constelações, anéis em órbita, fita de energia, runas e pingente de estrela). `Padrao.cores` escolhe as cores de cada tema.
+- `Elementos.luau`, `Lendarios.luau` e `Exclusivos.luau` só acrescentam os enfeites e as partículas do tema.
+- O tamanho da bola é `Config.RAIO_BOLA`.

@@ -211,7 +211,7 @@ local function mostrar(v: any, campo: string, n: number)
 		Fotos.montar(v, n)
 		return
 	end
-	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) elseif campo == "mascote" then Modelos.mascote() else Modelos.bola(n)
+	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) elseif campo == "mascote" then Modelos.mascote() else Modelos.bola(n, 1)
 	m.Parent = v
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
@@ -221,7 +221,7 @@ local function mostrar(v: any, campo: string, n: number)
 	elseif campo == "halter" then
 		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + math.min(n, 15) * 0.05), Vector3.zero)
 	else
-		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6) * Config.bolas[n].raio, Vector3.zero)
+		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6), Vector3.zero)
 	end
 	v.CurrentCamera = camera
 	table.insert(girando, { v = v, camera = camera, base = camera.CFrame, meio = if campo == "taco" then Vector3.new(0, -2.8, -0.3) * (0.9 + math.min(n, 15) * 0.055) else Vector3.zero, inteira = campo ~= "taco", mascote = campo == "mascote" })
@@ -539,7 +539,7 @@ local function montarPaineis()
 	montarColecao()
 	montarLoja()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
-	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
+	rotulo(lista, "Você volta ao começo com o Taco Simples e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
 		enviar("renascer")
 		abrir(nil)

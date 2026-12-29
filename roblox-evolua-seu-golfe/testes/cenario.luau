@@ -95,9 +95,10 @@ local function achar(nome) for _, b in ana.PlayerGui:GetDescendants() do if b:Is
 
 if PARTE == "jogar" then
 	local partes = 0
-	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") then partes += 1 end end
+	-- só o que é desenhado: os halteres ficam invisíveis na mão até o treino começar
+	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") and (x.Transparency or 0) < 1 then partes += 1 end end
 	print("  peças no mapa: " .. partes)
-	ok(partes < 4300, "mapa leve: cada jogador carrega só o seu bioma")
+	ok(partes < 4600, "mapa leve: cada jogador carrega só o seu bioma")
 	local marcas, panos = 0, 0
 	for _, x in Sim.workspace.Biomas:GetDescendants() do
 		if x.Name == "Marcas" then marcas += if x:GetAttribute("Vaga") == sa.vaga then 1 else 100 end

@@ -64,7 +64,7 @@ local function atualizarBola(sessao: any)
 	m:SetAttribute("Dono", sessao.jogador.UserId)
 	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
 	local g = Instance.new("BillboardGui")
-	g.Size = UDim2.fromScale(6, 1.6)
+	g.Size = UDim2.fromScale(4.5, 1.2)
 	g.StudsOffsetWorldSpace = Vector3.new(0, info.raio + 1.4, 0)
 	g.MaxDistance = 90
 	g.LightInfluence = 0
@@ -135,10 +135,10 @@ local function montarPlaca(sessao: any)
 		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
 		local modelo: Model
 		if campo == "taco" then
-			modelo = Modelos.taco(n)
+			modelo = Modelos.taco(n, false, true)
 			modelo:PivotTo(base * CFrame.new(0, 5.4, 0) * CFrame.Angles(0, -0.9, 0) * CFrame.Angles(math.pi, 0, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
 		else
-			modelo = Modelos.halter(n)
+			modelo = Modelos.halter(n, false, true)
 			modelo:PivotTo(base * CFrame.new(0, 5, 0) * CFrame.Angles(0, 0.9, 0) * (modelo.PrimaryPart :: BasePart).CFrame.Rotation)
 		end
 		modelo:SetAttribute("Palco", base * CFrame.new(0, 5.2, 0)) -- gira e flutua (veja Encanto)

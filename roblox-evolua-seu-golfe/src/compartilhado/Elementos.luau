@@ -206,115 +206,115 @@ local EFEITOS: { [string]: (number, Color3) -> { Emissor } } = {
 
 ---------------------------------------------------------------- LISTA
 -- mat/cor = casca; trans = transparência; nucleo = miolo que aparece por dentro do vidro; metal = cor das partes de metal
-export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, forma: string, efeito: any, magia: string?, vestir: ((Forma, any) -> ())? }
+export type Elemento = { mat: Enum.Material?, cor: Color3?, trans: number?, reflexo: number?, nucleo: Color3?, aceso: boolean?, metal: Color3, efeito: any, magia: string?, vestir: ((Forma, any) -> ())? }
 local ROXOS = { rgb(214, 70, 190), rgb(60, 130, 235), rgb(128, 66, 226) }
 Elementos.lista = {
-	golfe = { reflexo = 0.06, metal = ACO, forma = "redondo", efeito = "brilho" },
-	madeira = { mat = M.Wood, cor = rgb(146, 98, 58), metal = LATAO, forma = "hex", efeito = "folhas" },
-	pedra = { mat = M.Slate, cor = rgb(134, 132, 128), metal = ACO, forma = "hex", efeito = "poeira", vestir = function(x)
+	golfe = { reflexo = 0.06, metal = ACO, efeito = "brilho" },
+	madeira = { mat = M.Wood, cor = rgb(146, 98, 58), metal = LATAO, efeito = "folhas" },
+	pedra = { mat = M.Slate, cor = rgb(134, 132, 128), metal = ACO, efeito = "poeira", vestir = function(x)
 		lascas(x, 8 * x.q, rgb(142, 140, 136), rgb(98, 96, 94), M.Rock, 0)
 	end },
-	ferro = { mat = M.Metal, cor = rgb(96, 100, 110), metal = ACO, forma = "anilha", efeito = "metal" },
-	ouro = { mat = M.Metal, cor = rgb(236, 186, 76), reflexo = 0.3, metal = rgb(255, 222, 140), forma = "anilha", efeito = "brilho" },
-	melancia = { mat = M.Glass, cor = rgb(66, 150, 66), reflexo = 0.08, metal = ACO, forma = "redondo", efeito = "folhas", vestir = function(x)
+	ferro = { mat = M.Metal, cor = rgb(96, 100, 110), metal = ACO, efeito = "metal" },
+	ouro = { mat = M.Metal, cor = rgb(236, 186, 76), reflexo = 0.3, metal = rgb(255, 222, 140), efeito = "brilho" },
+	melancia = { mat = M.Glass, cor = rgb(66, 150, 66), reflexo = 0.08, metal = ACO, efeito = "folhas", vestir = function(x)
 		manchas(x, 14 * x.q, { rgb(28, 88, 42), rgb(44, 116, 52) }, V(0.3, 1, 0.1), nil, 0)
 	end },
-	gelo = { mat = M.Ice, cor = rgb(160, 214, 242), trans = 0.25, reflexo = 0.15, nucleo = rgb(214, 246, 255), aceso = true, metal = rgb(180, 206, 226), forma = "redondo", efeito = "neve", vestir = function(x)
+	gelo = { mat = M.Ice, cor = rgb(160, 214, 242), trans = 0.25, reflexo = 0.15, nucleo = rgb(214, 246, 255), aceso = true, metal = rgb(180, 206, 226), efeito = "neve", vestir = function(x)
 		cristais(x, 11 * x.q, { rgb(168, 220, 246), rgb(212, 240, 252) }, M.Ice, 0.62)
 	end },
-	geada = { mat = M.Glacier, cor = rgb(206, 230, 246), metal = rgb(188, 212, 234), forma = "hex", efeito = "neve", vestir = function(x)
+	geada = { mat = M.Glacier, cor = rgb(206, 230, 246), metal = rgb(188, 212, 234), efeito = "neve", vestir = function(x)
 		cristais(x, 9 * x.q, { rgb(150, 210, 246), rgb(224, 244, 254) }, M.Glass, 0.8)
 		manchas(x, 8 * x.q, { rgb(246, 250, 255) }, V(0.7, 0.5, 0.16), M.Snow, 0)
 	end },
-	lava = { mat = M.Basalt, cor = rgb(74, 62, 62), metal = rgb(84, 76, 78), forma = "hex", efeito = "lava", vestir = function(x)
+	lava = { mat = M.Basalt, cor = rgb(74, 62, 62), metal = rgb(84, 76, 78), efeito = "lava", vestir = function(x)
 		veias(x, 13 * x.q, rgb(255, 112, 24), rgb(255, 190, 60))
 		lascas(x, 6 * x.q, rgb(84, 72, 72), rgb(52, 44, 46), M.Basalt, 0)
 	end },
-	fogo = { mat = M.CrackedLava, cor = rgb(255, 120, 40), metal = rgb(92, 66, 58), forma = "redondo", efeito = "fogo", vestir = function(x)
+	fogo = { mat = M.CrackedLava, cor = rgb(255, 120, 40), metal = rgb(92, 66, 58), efeito = "fogo", vestir = function(x)
 		lascas(x, 13 * x.q, rgb(76, 54, 48), rgb(52, 40, 38), M.Basalt, 0)
 		veias(x, 8 * x.q, rgb(255, 176, 50), rgb(255, 90, 20))
 	end },
-	inferno = { mat = M.Basalt, cor = rgb(146, 44, 38), metal = rgb(70, 48, 50), forma = "redondo", efeito = "inferno", vestir = function(x)
+	inferno = { mat = M.Basalt, cor = rgb(146, 44, 38), metal = rgb(70, 48, 50), efeito = "inferno", vestir = function(x)
 		veias(x, 14 * x.q, rgb(255, 44, 16), rgb(255, 120, 30))
 		chifres(x, rgb(70, 46, 42), rgb(255, 96, 30), true)
 	end },
-	sol = { mat = M.CrackedLava, cor = rgb(255, 196, 70), metal = OURO, forma = "redondo", efeito = "sol", vestir = function(x)
+	sol = { mat = M.CrackedLava, cor = rgb(255, 196, 70), metal = OURO, efeito = "sol", vestir = function(x)
 		veias(x, 12 * x.q, rgb(255, 250, 190), rgb(255, 214, 90))
 		manchas(x, 9 * x.q, { rgb(255, 150, 30), rgb(255, 120, 20) }, V(0.5, 0.34, 0.08), M.Neon, 0)
 	end },
-	raio = { mat = M.Metal, cor = rgb(62, 74, 116), reflexo = 0.2, metal = rgb(230, 200, 90), forma = "redondo", efeito = "raio", vestir = function(x)
+	raio = { mat = M.Metal, cor = rgb(62, 74, 116), reflexo = 0.2, metal = rgb(230, 200, 90), efeito = "raio", vestir = function(x)
 		veias(x, 14 * x.q, rgb(170, 214, 255), rgb(255, 236, 110))
 	end },
-	tempestade = { mat = M.Slate, cor = rgb(84, 98, 126), metal = rgb(150, 164, 190), forma = "redondo", efeito = "tempestade", vestir = function(x)
+	tempestade = { mat = M.Slate, cor = rgb(84, 98, 126), metal = rgb(150, 164, 190), efeito = "tempestade", vestir = function(x)
 		manchas(x, 11 * x.q, { rgb(128, 142, 168), rgb(98, 112, 140), rgb(160, 172, 194) }, V(0.72, 0.6, 0.34), M.Snow, 0)
 		veias(x, 8 * x.q, rgb(190, 226, 255), rgb(110, 190, 255))
 	end },
-	neon = { mat = M.Metal, cor = rgb(46, 46, 58), metal = rgb(110, 116, 132), forma = "anilha", efeito = "digital", vestir = function(x)
+	neon = { mat = M.Metal, cor = rgb(46, 46, 58), metal = rgb(110, 116, 132), efeito = "digital", vestir = function(x)
 		circuito(x, 10 * x.q, { rgb(255, 60, 200), rgb(70, 255, 240) })
 	end },
-	robo = { mat = M.DiamondPlate, cor = rgb(178, 186, 200), metal = rgb(120, 128, 144), forma = "anilha", efeito = "digital", vestir = function(x)
+	robo = { mat = M.DiamondPlate, cor = rgb(178, 186, 200), metal = rgb(120, 128, 144), efeito = "digital", vestir = function(x)
 		circuito(x, 9 * x.q, { rgb(80, 240, 255), rgb(255, 150, 50) })
 	end },
 	-- vidro com uma nebulosa e estrelas por dentro
-	cosmico = { mat = M.Glass, cor = rgb(70, 90, 220), trans = 0.55, reflexo = 0.15, nucleo = rgb(26, 18, 74), metal = rgb(120, 124, 170), forma = "redondo", efeito = "cosmico", vestir = function(x)
+	cosmico = { mat = M.Glass, cor = rgb(70, 90, 220), trans = 0.55, reflexo = 0.15, nucleo = rgb(26, 18, 74), metal = rgb(120, 124, 170), efeito = "cosmico", vestir = function(x)
 		manchas(x, 12 * x.q, ROXOS, V(0.72, 0.44, 0.1), M.Neon, -0.17)
 		bolinhas(x, 18 * x.q, { BRANCO, rgb(190, 220, 255), rgb(255, 230, 180) }, 0.1, M.Neon, -0.08)
 		orbita(x, 14, 1.4, A(25, 0, 20), { rgb(120, 200, 255), rgb(190, 110, 255), BRANCO })
 	end },
-	galaxia = { mat = M.Glass, cor = rgb(150, 80, 220), trans = 0.5, reflexo = 0.15, nucleo = rgb(48, 22, 92), metal = rgb(150, 120, 190), forma = "redondo", efeito = "cosmico", vestir = function(x)
+	galaxia = { mat = M.Glass, cor = rgb(150, 80, 220), trans = 0.5, reflexo = 0.15, nucleo = rgb(48, 22, 92), metal = rgb(150, 120, 190), efeito = "cosmico", vestir = function(x)
 		manchas(x, 14 * x.q, { rgb(255, 120, 220), rgb(110, 200, 255), rgb(170, 90, 255), rgb(255, 214, 150) }, V(0.95, 0.24, 0.1), M.Neon, -0.17)
 		bolinhas(x, 13 * x.q, { BRANCO }, 0.1, M.Neon, -0.08)
 	end },
-	supernova = { mat = M.Glass, cor = rgb(200, 110, 255), trans = 0.6, reflexo = 0.1, nucleo = rgb(255, 214, 246), aceso = true, metal = rgb(170, 130, 210), forma = "redondo", efeito = "cosmico", vestir = function(x)
+	supernova = { mat = M.Glass, cor = rgb(200, 110, 255), trans = 0.6, reflexo = 0.1, nucleo = rgb(255, 214, 246), aceso = true, metal = rgb(170, 130, 210), efeito = "cosmico", vestir = function(x)
 		manchas(x, 11 * x.q, { rgb(150, 50, 230), rgb(236, 70, 180), rgb(90, 40, 190) }, V(0.8, 0.36, 0.12), M.Neon, -0.15)
 		orbita(x, 16, 1.38, A(60, 0, 20), { rgb(255, 170, 235), rgb(255, 230, 170) })
 		orbita(x, 16, 1.38, A(-30, 0, 50), { rgb(170, 130, 255), BRANCO })
 	end },
-	planeta = { mat = M.Sandstone, cor = rgb(214, 164, 112), metal = rgb(206, 180, 140), forma = "redondo", efeito = "poeira", vestir = function(x)
+	planeta = { mat = M.Sandstone, cor = rgb(214, 164, 112), metal = rgb(206, 180, 140), efeito = "poeira", vestir = function(x)
 		manchas(x, 14 * x.q, { rgb(236, 200, 150), rgb(182, 122, 80), rgb(226, 184, 134) }, V(0.95, 0.2, 0.08), M.Sandstone, 0)
 		orbita(x, 40, 1.45, A(18, 0, 14), { rgb(236, 210, 166), rgb(200, 164, 120) })
 	end },
-	buraco = { mat = M.Glass, cor = rgb(46, 30, 72), reflexo = 0.12, metal = rgb(110, 90, 130), forma = "redondo", efeito = "buraco", vestir = function(x)
+	buraco = { mat = M.Glass, cor = rgb(46, 30, 72), reflexo = 0.12, metal = rgb(110, 90, 130), efeito = "buraco", vestir = function(x)
 		orbita(x, 34, 1.3, A(18, 0, 14), { rgb(255, 236, 190), rgb(255, 180, 90) })
 		orbita(x, 34, 1.52, A(18, 0, 14), { rgb(255, 140, 50), rgb(220, 70, 40) })
 	end },
-	obsidiana = { mat = M.Glass, cor = rgb(70, 52, 100), reflexo = 0.3, metal = rgb(120, 104, 150), forma = "hex", efeito = "sombra", vestir = function(x)
+	obsidiana = { mat = M.Glass, cor = rgb(70, 52, 100), reflexo = 0.3, metal = rgb(120, 104, 150), efeito = "sombra", vestir = function(x)
 		lascas(x, 15 * x.q, rgb(78, 58, 112), rgb(136, 98, 190), M.Glass, 0.3)
 		veias(x, 9 * x.q, rgb(172, 80, 255))
 	end },
-	dragao = { mat = M.Slate, cor = rgb(116, 26, 28), metal = OURO, forma = "redondo", efeito = "fogo", vestir = function(x)
+	dragao = { mat = M.Slate, cor = rgb(116, 26, 28), metal = OURO, efeito = "fogo", vestir = function(x)
 		escamas(x, 30 * x.q, rgb(172, 36, 34), rgb(228, 160, 60), M.Metal)
 		chifres(x, rgb(224, 206, 170), rgb(110, 80, 60), false)
 	end },
-	dragaogelo = { mat = M.Glacier, cor = rgb(92, 150, 210), metal = rgb(186, 210, 234), forma = "redondo", efeito = "neve", vestir = function(x)
+	dragaogelo = { mat = M.Glacier, cor = rgb(92, 150, 210), metal = rgb(186, 210, 234), efeito = "neve", vestir = function(x)
 		escamas(x, 30 * x.q, rgb(116, 180, 232), rgb(224, 244, 255), M.Ice)
 		chifres(x, rgb(196, 226, 246), rgb(150, 236, 255), true)
 	end },
-	dragaosupremo = { mat = M.CrackedLava, cor = rgb(255, 130, 40), metal = OURO, forma = "redondo", efeito = "sol", vestir = function(x)
+	dragaosupremo = { mat = M.CrackedLava, cor = rgb(255, 130, 40), metal = OURO, efeito = "sol", vestir = function(x)
 		escamas(x, 30 * x.q, rgb(236, 180, 64), rgb(200, 44, 36), M.Metal)
 		chifres(x, rgb(150, 30, 30), rgb(255, 200, 70), true)
 	end },
-	veneno = { mat = M.Glass, cor = rgb(90, 190, 50), trans = 0.4, reflexo = 0.15, nucleo = rgb(40, 110, 24), metal = rgb(96, 100, 92), forma = "redondo", efeito = "veneno", vestir = function(x)
+	veneno = { mat = M.Glass, cor = rgb(90, 190, 50), trans = 0.4, reflexo = 0.15, nucleo = rgb(40, 110, 24), metal = rgb(96, 100, 92), efeito = "veneno", vestir = function(x)
 		bolinhas(x, 13 * x.q, { rgb(190, 255, 80), rgb(130, 236, 50) }, 0.24, M.Neon, -0.12)
 		bolinhas(x, 9 * x.q, { rgb(120, 214, 60) }, 0.3, M.Glass, 0.02)
 	end },
-	agua = { mat = M.Glass, cor = rgb(70, 170, 235), trans = 0.5, reflexo = 0.25, nucleo = rgb(18, 92, 170), metal = rgb(184, 206, 222), forma = "redondo", efeito = "agua", vestir = function(x)
+	agua = { mat = M.Glass, cor = rgb(70, 170, 235), trans = 0.5, reflexo = 0.25, nucleo = rgb(18, 92, 170), metal = rgb(184, 206, 222), efeito = "agua", vestir = function(x)
 		manchas(x, 10 * x.q, { rgb(60, 160, 226), rgb(130, 214, 250), rgb(34, 122, 204) }, V(1, 0.26, 0.1), M.Glass, -0.15)
 		bolinhas(x, 13 * x.q, { rgb(224, 246, 255), rgb(160, 220, 250) }, 0.2, M.Glass, 0.03)
 		bolinhas(x, 10 * x.q, { rgb(236, 252, 255) }, 0.09, M.Neon, -0.1)
 	end },
-	abismo = { mat = M.Glass, cor = rgb(104, 60, 180), trans = 0.45, reflexo = 0.2, nucleo = rgb(32, 18, 74), metal = rgb(130, 120, 170), forma = "redondo", efeito = "abismo", vestir = function(x)
+	abismo = { mat = M.Glass, cor = rgb(104, 60, 180), trans = 0.45, reflexo = 0.2, nucleo = rgb(32, 18, 74), metal = rgb(130, 120, 170), efeito = "abismo", vestir = function(x)
 		manchas(x, 12 * x.q, { rgb(150, 80, 214), rgb(96, 52, 170) }, V(0.46, 0.46, 0.12), M.Marble, 0)
 		bolinhas(x, 12 * x.q, { rgb(110, 255, 236) }, 0.2, M.Neon, 0.03)
 	end },
-	esmeralda = { mat = M.Glass, cor = rgb(20, 132, 82), reflexo = 0.2, metal = OURO, forma = "hex", efeito = "brilho", vestir = function(x)
+	esmeralda = { mat = M.Glass, cor = rgb(20, 132, 82), reflexo = 0.2, metal = OURO, efeito = "brilho", vestir = function(x)
 		cristais(x, 13 * x.q, { rgb(34, 174, 106), rgb(96, 222, 156), rgb(16, 128, 78) }, M.Glass, 0.52)
 	end },
-	aurora = { mat = M.Glass, cor = rgb(60, 110, 190), trans = 0.5, reflexo = 0.15, nucleo = rgb(16, 30, 76), metal = rgb(150, 170, 200), forma = "redondo", efeito = "aurora", vestir = function(x)
+	aurora = { mat = M.Glass, cor = rgb(60, 110, 190), trans = 0.5, reflexo = 0.15, nucleo = rgb(16, 30, 76), metal = rgb(150, 170, 200), efeito = "aurora", vestir = function(x)
 		manchas(x, 16 * x.q, { rgb(70, 246, 170), rgb(60, 200, 210), rgb(150, 90, 246) }, V(0.2, 1.1, 0.09), M.Neon, -0.16)
 		bolinhas(x, 9 * x.q, { BRANCO }, 0.08, M.Neon, -0.07)
 	end },
-	sakura = { mat = M.Marble, cor = rgb(250, 222, 230), metal = rgb(214, 160, 150), forma = "redondo", efeito = "petalas", vestir = function(x)
+	sakura = { mat = M.Marble, cor = rgb(250, 222, 230), metal = rgb(214, 160, 150), efeito = "petalas", vestir = function(x)
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- florzinhas de cinco pétalas
 			x.anima("roda", cf, 0.9)
@@ -325,20 +325,20 @@ Elementos.lista = {
 		end)
 		x.anima()
 	end },
-	doce = { mat = M.Glass, cor = rgb(240, 120, 176), reflexo = 0.15, metal = rgb(236, 214, 190), forma = "redondo", efeito = "petalas", vestir = function(x)
+	doce = { mat = M.Glass, cor = rgb(240, 120, 176), reflexo = 0.15, metal = rgb(236, 214, 190), efeito = "petalas", vestir = function(x)
 		local u = x.u
 		x.sup(24 * x.q, function(cf, k) -- granulado
 			x.P(V(0.08, 0.26, 0.08) * u, if k % 6 == 5 then BRANCO else ARCO[k % 6 + 1], cf * A(0, 0, k * 71), "bolha")
 		end)
 	end },
-	mel = { mat = M.Glass, cor = rgb(244, 168, 36), trans = 0.3, reflexo = 0.2, nucleo = rgb(150, 82, 14), metal = OURO, forma = "hex", efeito = "mel", vestir = function(x)
+	mel = { mat = M.Glass, cor = rgb(244, 168, 36), trans = 0.3, reflexo = 0.2, nucleo = rgb(150, 82, 14), metal = OURO, efeito = "mel", vestir = function(x)
 		local u = x.u
 		x.sup(13 * x.q, function(cf, k) -- favos
 			x.P(V(0.08, 0.46, 0.46) * u, rgb(120, 70, 20), cf * A(0, 90, 0), "cilindro", M.Wood)
 			x.P(V(0.1, 0.34, 0.34) * u, if k % 3 == 0 then rgb(255, 214, 90) else rgb(250, 176, 40), cf * A(0, 90, 0), "cilindro", if k % 3 == 0 then M.Neon else M.Glass)
 		end)
 	end },
-	amor = { mat = M.Glass, cor = rgb(196, 20, 62), reflexo = 0.22, metal = rgb(236, 178, 160), forma = "redondo", efeito = "petalas", vestir = function(x)
+	amor = { mat = M.Glass, cor = rgb(196, 20, 62), reflexo = 0.22, metal = rgb(236, 178, 160), efeito = "petalas", vestir = function(x)
 		local u = x.u
 		x.sup(9 * x.q, function(cf, k) -- corações de rubi
 			local cor = if k % 2 == 0 then rgb(255, 90, 130) else rgb(255, 190, 206)
@@ -349,29 +349,29 @@ Elementos.lista = {
 		end)
 		x.anima()
 	end },
-	natal = { mat = M.Metal, cor = rgb(28, 102, 58), reflexo = 0.18, metal = OURO, forma = "redondo", efeito = "neve", vestir = function(x)
+	natal = { mat = M.Metal, cor = rgb(28, 102, 58), reflexo = 0.18, metal = OURO, efeito = "neve", vestir = function(x)
 		bolinhas(x, 11 * x.q, { rgb(206, 32, 42), OURO, rgb(236, 240, 246) }, 0.28, M.Metal, 0.02)
 		manchas(x, 8 * x.q, { rgb(246, 250, 255) }, V(0.62, 0.44, 0.16), M.Snow, 0)
 	end },
-	fantasma = { mat = M.Glass, cor = rgb(214, 218, 250), trans = 0.55, reflexo = 0.08, nucleo = rgb(196, 176, 255), aceso = true, metal = rgb(120, 116, 146), forma = "redondo", efeito = "espectro", vestir = function(x)
+	fantasma = { mat = M.Glass, cor = rgb(214, 218, 250), trans = 0.55, reflexo = 0.08, nucleo = rgb(196, 176, 255), aceso = true, metal = rgb(120, 116, 146), efeito = "espectro", vestir = function(x)
 		manchas(x, 12 * x.q, { rgb(236, 238, 255), rgb(170, 130, 240) }, V(0.24, 0.86, 0.1), M.Glass, 0)
 	end },
-	dino = { mat = M.Rock, cor = rgb(98, 116, 76), metal = LATAO, forma = "redondo", efeito = "folhas", vestir = function(x)
+	dino = { mat = M.Rock, cor = rgb(98, 116, 76), metal = LATAO, efeito = "folhas", vestir = function(x)
 		escamas(x, 24 * x.q, rgb(104, 128, 78), rgb(150, 160, 96), M.Slate)
 		chifres(x, rgb(224, 212, 184), rgb(244, 236, 214), false)
 	end },
-	unicornio = { mat = M.Marble, cor = rgb(250, 242, 252), reflexo = 0.12, metal = OURO, forma = "redondo", efeito = "arcoiris", vestir = function(x)
+	unicornio = { mat = M.Marble, cor = rgb(250, 242, 252), reflexo = 0.12, metal = OURO, efeito = "arcoiris", vestir = function(x)
 		local u = x.u
 		for k = 0, 4 do -- chifre em espiral
 			x.P(V(0.24, 0.4 - k * 0.075, 0.4 - k * 0.075) * u, if k % 2 == 0 then rgb(250, 210, 110) else rgb(255, 238, 190), x.topo * C(0, (1.02 + k * 0.2) * u, 0) * A(0, 0, 96), "cilindro", M.Metal)
 		end
 		manchas(x, 16 * x.q, ARCO, V(0.14, 0.7, 0.07), M.Neon, 0)
 	end },
-	divino = { mat = M.Marble, cor = rgb(250, 246, 238), reflexo = 0.1, metal = OURO, forma = "anilha", efeito = "divino", vestir = function(x)
+	divino = { mat = M.Marble, cor = rgb(250, 246, 238), reflexo = 0.1, metal = OURO, efeito = "divino", vestir = function(x)
 		bolinhas(x, 8 * x.q, { rgb(110, 206, 255), rgb(255, 226, 120) }, 0.24, M.Neon, 0.02)
 		orbita(x, 18, 1.36, A(12, 0, 10), { rgb(255, 224, 120), BRANCO })
 	end },
-	arcoiris = { mat = M.Glass, cor = rgb(240, 246, 255), trans = 0.25, reflexo = 0.2, nucleo = BRANCO, aceso = true, metal = ACO, forma = "redondo", efeito = "arcoiris", vestir = function(x)
+	arcoiris = { mat = M.Glass, cor = rgb(240, 246, 255), trans = 0.25, reflexo = 0.2, nucleo = BRANCO, aceso = true, metal = ACO, efeito = "arcoiris", vestir = function(x)
 		cristais(x, 18 * x.q, ARCO, M.Glass, 0.6)
 		orbita(x, 18, 1.42, A(20, 0, 16), ARCO)
 	end },

@@ -161,7 +161,7 @@ return function(F: any): { [string]: any }
 	end
 	-- vidro com um miolo por dentro, mais o que é próprio do tema
 	local function vidro(cor: Color3, nucleo: Color3, metal: Color3, extra: any): any
-		local e: any = { mat = M.Glass, cor = cor, trans = 0.5, reflexo = 0.15, nucleo = nucleo, metal = metal, forma = "redondo" }
+		local e: any = { mat = M.Glass, cor = cor, trans = 0.5, reflexo = 0.15, nucleo = nucleo, metal = metal }
 		for k, v in extra do
 			e[k] = v
 		end
@@ -194,7 +194,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 10 * x.q, { BRANCO }, 0.09, M.Neon, -0.06)
 			end,
 		}),
-		hyperion = { mat = M.Metal, cor = rgb(232, 150, 60), reflexo = 0.25, metal = rgb(255, 224, 150), forma = "anilha", -- o titã da luz
+		hyperion = { mat = M.Metal, cor = rgb(232, 150, 60), reflexo = 0.25, metal = rgb(255, 224, 150), -- o titã da luz
 			efeito = function(t) return { brasas(t * 1.2, rgb(255, 246, 190), rgb(255, 160, 40), 16), estrelas(t * 1.2, BRANCO, rgb(255, 210, 110), 8) } end,
 			vestir = function(x)
 				raios(x, 14, 1.05, 0.7, DE_FRENTE, { rgb(255, 220, 110), rgb(255, 170, 60) }, M.Neon)
@@ -202,7 +202,7 @@ return function(F: any): { [string]: any }
 				lascas(x, 7 * x.q, rgb(246, 180, 84), rgb(190, 110, 40), M.Metal, 0.3)
 			end,
 		},
-		celestia = { mat = M.Marble, cor = rgb(214, 232, 252), reflexo = 0.1, metal = OURO, forma = "redondo", -- céu de dia, com nuvens e estrelas de ouro
+		celestia = { mat = M.Marble, cor = rgb(214, 232, 252), reflexo = 0.1, metal = OURO, -- céu de dia, com nuvens e estrelas de ouro
 			efeito = function(t) return { nevoa(t * 1.1, BRANCO, 7, 0.2, 0.62), estrelas(t * 1.2, rgb(255, 250, 220), rgb(255, 214, 110), 11) } end,
 			vestir = function(x)
 				manchas(x, 10 * x.q, { BRANCO, rgb(236, 244, 255) }, V(0.62, 0.42, 0.34), M.Snow, 0)
@@ -218,7 +218,7 @@ return function(F: any): { [string]: any }
 				orbita(x, 12, 1.4, A(-24, 0, 18), { rgb(200, 200, 255) })
 			end,
 		}),
-		singularity = { mat = M.Glass, cor = rgb(76, 72, 124), reflexo = 0.25, metal = rgb(150, 150, 176), forma = "redondo", -- um ponto de luz que puxa tudo
+		singularity = { mat = M.Glass, cor = rgb(76, 72, 124), reflexo = 0.25, metal = rgb(150, 150, 176), -- um ponto de luz que puxa tudo
 			efeito = function(t) return { estrelas(t * 1.1, BRANCO, rgb(180, 220, 255), 16), nevoa(t * 1.1, rgb(80, 90, 160), 6, 0, 0.6), faiscas(t * 0.8, BRANCO, rgb(170, 210, 255), 8) } end,
 			vestir = function(x)
 				local u = x.u
@@ -249,7 +249,7 @@ return function(F: any): { [string]: any }
 				manchas(x, 10 * x.q, { rgb(70, 170, 240), rgb(170, 90, 240) }, V(0.9, 0.2, 0.1), M.Neon, -0.17)
 			end,
 		}),
-		void = { mat = M.Slate, cor = rgb(84, 62, 130), metal = rgb(140, 124, 180), forma = "hex", -- rasgos no nada
+		void = { mat = M.Slate, cor = rgb(84, 62, 130), metal = rgb(140, 124, 180), -- rasgos no nada
 			efeito = function(t) return { nevoa(t * 1.2, rgb(90, 40, 170), 8, 0.3, 0.52), brasas(t, rgb(224, 160, 255), rgb(140, 50, 255), 12) } end,
 			vestir = function(x)
 				local u = x.u
@@ -263,7 +263,7 @@ return function(F: any): { [string]: any }
 				pedacos(x, 10, 1.3, { rgb(110, 80, 170), rgb(70, 50, 116) }, M.Slate, 0.2)
 			end,
 		},
-		eclipse = { mat = M.Slate, cor = rgb(88, 78, 112), metal = OURO, forma = "redondo", -- a lua na frente do sol
+		eclipse = { mat = M.Slate, cor = rgb(88, 78, 112), metal = OURO, -- a lua na frente do sol
 			efeito = function(t) return { chama(t, rgb(255, 250, 210), rgb(255, 170, 50), 14), brasas(t, rgb(255, 240, 180), rgb(255, 150, 40), 10), nevoa(t, rgb(70, 56, 90), 3, 0.4, 0.72) } end,
 			vestir = function(x)
 				crateras(x, 12 * x.q, rgb(124, 112, 146), rgb(66, 58, 84))
@@ -271,7 +271,7 @@ return function(F: any): { [string]: any }
 				raios(x, 16, 1.18, 0.42, DE_FRENTE, { rgb(255, 200, 80), rgb(255, 150, 40) }, M.Neon)
 			end,
 		},
-		zenith = { mat = M.Marble, cor = rgb(246, 248, 255), reflexo = 0.15, metal = OURO, forma = "anilha", -- a estrela do ponto mais alto do céu
+		zenith = { mat = M.Marble, cor = rgb(246, 248, 255), reflexo = 0.15, metal = OURO, -- a estrela do ponto mais alto do céu
 			efeito = function(t) return { estrelas(t * 1.5, BRANCO, rgb(150, 214, 255), 13), brasas(t, rgb(255, 250, 220), rgb(255, 210, 90), 9) } end,
 			vestir = function(x)
 				estrela(x, x.topo * C(0, 1.45 * x.u, 0), 1.3, rgb(255, 240, 170))
@@ -306,7 +306,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 10 * x.q, { BRANCO }, 0.09, M.Neon, 0.01)
 			end,
 		}),
-		elysium = { mat = M.Marble, cor = rgb(248, 244, 232), metal = OURO, forma = "redondo", -- jardim do paraíso
+		elysium = { mat = M.Marble, cor = rgb(248, 244, 232), metal = OURO, -- jardim do paraíso
 			efeito = function(t) return { flocos(t, rgb(255, 246, 214), rgb(255, 190, 210), 10), flocos(t * 0.9, rgb(200, 240, 140), rgb(120, 200, 110), 6), estrelas(t, BRANCO, rgb(255, 224, 130), 6) } end,
 			vestir = function(x)
 				local u = x.u
@@ -325,7 +325,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		},
-		astralis = { mat = M.Glass, cor = rgb(60, 180, 200), reflexo = 0.2, trans = 0.35, nucleo = rgb(190, 255, 246), aceso = true, metal = PRATA, forma = "hex", -- cristais de luz de estrela
+		astralis = { mat = M.Glass, cor = rgb(60, 180, 200), reflexo = 0.2, trans = 0.35, nucleo = rgb(190, 255, 246), aceso = true, metal = PRATA, -- cristais de luz de estrela
 			efeito = function(t) return { estrelas(t * 1.3, BRANCO, rgb(90, 255, 230), 14), bolhas(t, rgb(190, 255, 245), rgb(80, 190, 255), 8) } end,
 			vestir = function(x)
 				cristais(x, 13 * x.q, { rgb(90, 230, 220), rgb(120, 190, 255), rgb(200, 250, 255) }, M.Glass, 0.7)
@@ -350,7 +350,7 @@ return function(F: any): { [string]: any }
 				anel(x, 1.45, 0.05, A(-24, 0, 60), ARCO, 24)
 			end,
 		}),
-		genesis = { mat = M.Glass, cor = rgb(50, 130, 220), reflexo = 0.15, metal = PRATA, forma = "redondo", -- um mundo novo: mar, terra e nuvens
+		genesis = { mat = M.Glass, cor = rgb(50, 130, 220), reflexo = 0.15, metal = PRATA, -- um mundo novo: mar, terra e nuvens
 			efeito = function(t) return { estrelas(t * 1.1, BRANCO, rgb(170, 255, 170), 10), flocos(t * 0.8, rgb(190, 240, 130), rgb(90, 200, 110), 6), nevoa(t, rgb(230, 242, 255), 5, 0.1, 0.68) } end,
 			vestir = function(x)
 				local u = x.u
@@ -364,7 +364,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		},
-		oblivion = { mat = M.Slate, cor = rgb(128, 122, 150), metal = rgb(160, 156, 180), forma = "hex", -- se desfazendo em pedaços
+		oblivion = { mat = M.Slate, cor = rgb(128, 122, 150), metal = rgb(160, 156, 180), -- se desfazendo em pedaços
 			efeito = function(t) return { nevoa(t * 1.1, rgb(140, 132, 170), 7, 0.6, 0.6), flocos(t, rgb(210, 200, 236), rgb(130, 120, 160), 12) } end,
 			vestir = function(x)
 				local u = x.u
@@ -377,7 +377,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 9 * x.q, { rgb(220, 190, 255) }, 0.2, M.Neon, 0)
 			end,
 		},
-		eventhorizon = { mat = M.Glass, cor = rgb(50, 40, 74), reflexo = 0.1, metal = rgb(190, 150, 110), forma = "redondo", -- o anel de luz dobrada do buraco negro
+		eventhorizon = { mat = M.Glass, cor = rgb(50, 40, 74), reflexo = 0.1, metal = rgb(190, 150, 110), -- o anel de luz dobrada do buraco negro
 			efeito = function(t) return { brasas(t * 1.1, rgb(255, 236, 190), rgb(255, 130, 40), 14), nevoa(t * 1.1, rgb(255, 150, 70), 4, 0, 0.75), estrelas(t, BRANCO, rgb(255, 210, 150), 7) } end,
 			vestir = function(x)
 				anel(x, 1.06, 0.07, DE_FRENTE, { rgb(255, 250, 230) }, 24)
@@ -406,7 +406,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		}),
-		eternalvoid = { mat = M.Glass, cor = rgb(86, 74, 156), reflexo = 0.25, metal = PRATA, forma = "redondo", -- anéis de runas girando no vazio
+		eternalvoid = { mat = M.Glass, cor = rgb(86, 74, 156), reflexo = 0.25, metal = PRATA, -- anéis de runas girando no vazio
 			efeito = function(t) return { nevoa(t * 1.2, rgb(70, 60, 160), 7, 0.1, 0.56), estrelas(t * 1.2, BRANCO, rgb(180, 160, 255), 10), brasas(t * 0.8, rgb(210, 200, 255), rgb(110, 90, 255), 6) } end,
 			vestir = function(x)
 				runas(x, 11 * x.q, rgb(190, 180, 255))
@@ -415,7 +415,7 @@ return function(F: any): { [string]: any }
 			end,
 		},
 		------------------------------------------------ TREVAS
-		bloodmoon = { mat = M.Slate, cor = rgb(176, 40, 44), metal = rgb(150, 110, 116), forma = "redondo", -- lua de sangue
+		bloodmoon = { mat = M.Slate, cor = rgb(176, 40, 44), metal = rgb(150, 110, 116), -- lua de sangue
 			efeito = function(t) return { nevoa(t * 1.2, rgb(190, 30, 40), 7, 0.1, 0.58), pingos(t * 0.9, rgb(255, 70, 70), rgb(150, 0, 14), 8), estrelas(t, rgb(255, 210, 200), rgb(255, 70, 70), 6) } end,
 			vestir = function(x)
 				crateras(x, 17 * x.q, rgb(206, 70, 66), rgb(122, 22, 32))
@@ -432,14 +432,14 @@ return function(F: any): { [string]: any }
 				lua(x, rgb(240, 240, 255))
 			end,
 		}),
-		dread = { mat = M.Leather, cor = rgb(92, 62, 92), metal = rgb(120, 104, 124), forma = "redondo", -- olhos que vigiam
+		dread = { mat = M.Leather, cor = rgb(92, 62, 92), metal = rgb(120, 104, 124), -- olhos que vigiam
 			efeito = function(t) return { nevoa(t * 1.2, rgb(70, 40, 80), 8, 0.4, 0.52), brasas(t, rgb(255, 110, 90), rgb(200, 10, 40), 9) } end,
 			vestir = function(x)
 				olhos(x, 11 * x.q, rgb(255, 60, 60), rgb(56, 32, 54))
 				chifres(x, rgb(70, 50, 72), rgb(200, 60, 80), false)
 			end,
 		},
-		revenant = { mat = M.Limestone, cor = rgb(196, 190, 168), metal = rgb(130, 140, 134), forma = "redondo", -- ossos com fogo fantasma
+		revenant = { mat = M.Limestone, cor = rgb(196, 190, 168), metal = rgb(130, 140, 134), -- ossos com fogo fantasma
 			efeito = function(t) return { chama(t, rgb(210, 255, 220), rgb(30, 210, 140), 15), brasas(t, rgb(190, 255, 210), rgb(40, 220, 150), 9), nevoa(t, rgb(110, 190, 160), 4, 0.8, 0.68) } end,
 			vestir = function(x)
 				ossos(x, rgb(238, 232, 210))
@@ -447,14 +447,14 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 6 * x.q, { rgb(90, 255, 180) }, 0.24, M.Neon, 0)
 			end,
 		},
-		nemesis = { mat = M.Metal, cor = rgb(88, 84, 100), reflexo = 0.22, metal = rgb(190, 60, 70), forma = "anilha", -- aço negro com lâminas vermelhas
+		nemesis = { mat = M.Metal, cor = rgb(88, 84, 100), reflexo = 0.22, metal = rgb(190, 60, 70), -- aço negro com lâminas vermelhas
 			efeito = function(t) return { faiscas(t, rgb(255, 210, 200), rgb(255, 30, 50), 16), brasas(t, rgb(255, 110, 110), rgb(190, 0, 30), 9) } end,
 			vestir = function(x)
 				laminas(x, 11 * x.q, rgb(120, 118, 136), rgb(255, 40, 60), 0.9)
 				veias(x, 6 * x.q, rgb(255, 50, 70))
 			end,
 		},
-		desolation = { mat = M.Sandstone, cor = rgb(190, 158, 116), metal = rgb(140, 118, 92), forma = "hex", -- terra seca e galhos mortos
+		desolation = { mat = M.Sandstone, cor = rgb(190, 158, 116), metal = rgb(140, 118, 92), -- terra seca e galhos mortos
 			efeito = function(t) return { nevoa(t * 1.2, rgb(210, 176, 126), 9, 0.1, 0.56), pingos(t * 0.8, rgb(236, 206, 150), rgb(170, 130, 84), 8) } end,
 			vestir = function(x)
 				local u = x.u
@@ -471,7 +471,7 @@ return function(F: any): { [string]: any }
 				bolinhas(x, 6 * x.q, { rgb(255, 176, 80) }, 0.16, M.Neon, 0)
 			end,
 		},
-		cataclysm = { mat = M.Rock, cor = rgb(116, 96, 88), metal = rgb(130, 110, 104), forma = "redondo", -- planeta partido
+		cataclysm = { mat = M.Rock, cor = rgb(116, 96, 88), metal = rgb(130, 110, 104), -- planeta partido
 			efeito = function(t) return { pingos(t, rgb(255, 210, 90), rgb(255, 80, 20), 9), faiscas(t, BRANCO, rgb(120, 180, 255), 10), nevoa(t * 1.1, rgb(120, 90, 80), 5, 1, 0.65) } end,
 			vestir = function(x)
 				veias(x, 12 * x.q, rgb(255, 120, 30), rgb(255, 200, 80))
@@ -479,7 +479,7 @@ return function(F: any): { [string]: any }
 				pedacos(x, 14, 1.36, { rgb(130, 106, 94), rgb(96, 78, 74), rgb(150, 124, 104) }, M.Rock, 0.3)
 			end,
 		},
-		armageddon = { mat = M.CrackedLava, cor = rgb(236, 96, 40), metal = rgb(104, 96, 100), forma = "anilha", -- chuva de meteoros
+		armageddon = { mat = M.CrackedLava, cor = rgb(236, 96, 40), metal = rgb(104, 96, 100), -- chuva de meteoros
 			efeito = function(t) return { chama(t * 1.1, rgb(255, 230, 130), rgb(255, 70, 20), 16), pingos(t * 1.1, rgb(255, 190, 80), rgb(255, 60, 10), 10), nevoa(t, rgb(84, 70, 70), 4, 1.6, 0.68) } end,
 			vestir = function(x)
 				local u = x.u
@@ -494,7 +494,7 @@ return function(F: any): { [string]: any }
 				x.anima()
 			end,
 		},
-		nether = { mat = M.Rock, cor = rgb(146, 44, 56), metal = rgb(120, 90, 130), forma = "hex", -- rocha do submundo com portais roxos
+		nether = { mat = M.Rock, cor = rgb(146, 44, 56), metal = rgb(120, 90, 130), -- rocha do submundo com portais roxos
 			efeito = function(t) return { bolhas(t, rgb(236, 150, 255), rgb(150, 40, 240), 13), nevoa(t * 1.1, rgb(130, 30, 60), 6, 0.6, 0.6), brasas(t * 0.9, rgb(255, 140, 60), rgb(220, 40, 30), 7) } end,
 			vestir = function(x)
 				local u = x.u
@@ -509,7 +509,7 @@ return function(F: any): { [string]: any }
 				cristais(x, 8 * x.q, { rgb(210, 66, 70), rgb(120, 30, 50) }, M.Rock, 0.5)
 			end,
 		},
-		maledict = { mat = M.Slate, cor = rgb(86, 104, 84), metal = rgb(130, 116, 146), forma = "redondo", -- maldição: runas e correntes
+		maledict = { mat = M.Slate, cor = rgb(86, 104, 84), metal = rgb(130, 116, 146), -- maldição: runas e correntes
 			efeito = function(t) return { nevoa(t * 1.1, rgb(110, 60, 160), 6, 0.6, 0.58), brasas(t, rgb(200, 255, 130), rgb(70, 220, 60), 12), estrelas(t * 0.8, rgb(230, 255, 190), rgb(120, 255, 90), 4) } end,
 			vestir = function(x)
 				runas(x, 11 * x.q, rgb(150, 255, 90))
@@ -517,7 +517,7 @@ return function(F: any): { [string]: any }
 				corrente(x, rgb(130, 120, 150), A(0, 0, -38), 18)
 			end,
 		},
-		blacksun = { mat = M.Basalt, cor = rgb(92, 74, 88), metal = OURO, forma = "redondo", -- sol negro com coroa de ouro
+		blacksun = { mat = M.Basalt, cor = rgb(92, 74, 88), metal = OURO, -- sol negro com coroa de ouro
 			efeito = function(t) return { chama(t * 1.1, rgb(255, 200, 90), rgb(130, 40, 160), 15), brasas(t * 1.1, rgb(255, 226, 130), rgb(255, 140, 30), 11), nevoa(t, rgb(60, 40, 70), 4, 1, 0.66) } end,
 			vestir = function(x)
 				raios(x, 12, 1.08, 0.85, DE_FRENTE, { rgb(255, 196, 70), rgb(120, 50, 150) }, M.Neon)
@@ -525,7 +525,7 @@ return function(F: any): { [string]: any }
 				veias(x, 10 * x.q, rgb(255, 180, 60), rgb(255, 230, 140))
 			end,
 		},
-		doomsday = { mat = M.DiamondPlate, cor = rgb(214, 180, 50), metal = rgb(74, 76, 82), forma = "anilha", -- máquina radioativa do fim do mundo
+		doomsday = { mat = M.DiamondPlate, cor = rgb(214, 180, 50), metal = rgb(74, 76, 82), -- máquina radioativa do fim do mundo
 			efeito = function(t) return { bolhas(t, rgb(230, 255, 130), rgb(130, 255, 40), 11), faiscas(t * 0.9, rgb(255, 255, 210), rgb(180, 255, 60), 12), nevoa(t, rgb(150, 190, 70), 4, 0.6, 0.7) } end,
 			vestir = function(x)
 				local u = x.u
@@ -541,7 +541,7 @@ return function(F: any): { [string]: any }
 				anel(x, 1.05, 0.2, A(0, 0, 0), { rgb(50, 52, 56), rgb(246, 200, 40) }, 20, M.Metal)
 			end,
 		},
-		forsaken = { mat = M.CorrodedMetal, cor = rgb(156, 104, 74), metal = rgb(120, 112, 106), forma = "anilha", -- metal esquecido, com musgo e chama azul
+		forsaken = { mat = M.CorrodedMetal, cor = rgb(156, 104, 74), metal = rgb(120, 112, 106), -- metal esquecido, com musgo e chama azul
 			efeito = function(t) return { chama(t * 0.9, rgb(210, 240, 255), rgb(60, 130, 255), 12), nevoa(t, rgb(130, 140, 160), 5, 0.4, 0.66), brasas(t * 0.8, rgb(190, 230, 255), rgb(70, 140, 255), 6) } end,
 			vestir = function(x)
 				manchas(x, 9 * x.q, { rgb(108, 128, 72), rgb(86, 108, 64) }, V(0.62, 0.42, 0.14), M.Grass, 0)
@@ -549,7 +549,7 @@ return function(F: any): { [string]: any }
 				veias(x, 8 * x.q, rgb(100, 180, 255))
 			end,
 		},
-		ruination = { mat = M.Cobblestone, cor = rgb(140, 148, 142), metal = rgb(120, 140, 136), forma = "hex", -- ruínas antigas com luz verde-água
+		ruination = { mat = M.Cobblestone, cor = rgb(140, 148, 142), metal = rgb(120, 140, 136), -- ruínas antigas com luz verde-água
 			efeito = function(t) return { nevoa(t * 1.2, rgb(60, 200, 170), 8, 0.2, 0.6), brasas(t, rgb(200, 255, 236), rgb(40, 230, 180), 11) } end,
 			vestir = function(x)
 				local u = x.u
@@ -560,7 +560,7 @@ return function(F: any): { [string]: any }
 				pedacos(x, 7, 1.36, { rgb(150, 156, 146), rgb(110, 118, 114) }, M.Cobblestone, 0.22)
 			end,
 		},
-		extinction = { mat = M.Glass, cor = rgb(232, 142, 40), trans = 0.35, reflexo = 0.2, nucleo = rgb(140, 66, 14), metal = rgb(150, 124, 96), forma = "redondo", -- fósseis presos no âmbar
+		extinction = { mat = M.Glass, cor = rgb(232, 142, 40), trans = 0.35, reflexo = 0.2, nucleo = rgb(140, 66, 14), metal = rgb(150, 124, 96), -- fósseis presos no âmbar
 			efeito = function(t) return { nevoa(t * 1.1, rgb(180, 130, 90), 5, 0.6, 0.64), brasas(t, rgb(255, 220, 130), rgb(255, 120, 30), 12), pingos(t * 0.7, rgb(255, 210, 110), rgb(210, 120, 30), 5) } end,
 			vestir = function(x)
 				local u = x.u
