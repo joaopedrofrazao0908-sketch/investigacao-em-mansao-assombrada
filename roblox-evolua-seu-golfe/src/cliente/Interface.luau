@@ -369,7 +369,6 @@ function Interface.atualizar(novoEstado: any)
 	ui.forca.Text = "💪 " .. Formulas.curto(estado.forca)
 	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
 	ui.dica.Text = dica()
-	ui.treinar.Text = "TREINAR\n+" .. Formulas.curto(Formulas.treino(estado)) .. " força"
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
@@ -396,7 +395,16 @@ function Interface.atualizar(novoEstado: any)
 end
 
 -- Chamado a cada quadro
-function Interface.quadro()
+function Interface.quadro(naAcademia: boolean)
+	if estado then
+		-- fora da academia, o botão leva até ela
+		local texto = if naAcademia then "TREINAR\n+" .. Formulas.curto(Formulas.treino(estado)) .. " força" else "🏋️ IR PARA\nACADEMIA"
+		if ui.treinar.Text ~= texto then
+			ui.treinar.Text = texto
+			ui.treinar.BackgroundColor3 = if naAcademia then LARANJA else ROXO
+		end
+		ui.naAcademia = naAcademia
+	end
 	for _, g in girando do
 		g.m:PivotTo(CFrame.Angles(0.25, os.clock() * 0.8, 0))
 	end
@@ -533,11 +541,11 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -68), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
 	-- segurar o botão continua treinando
 	ui.treinar = botao(ui.baixo, "TREINAR", UDim2.fromOffset(0, 0), UDim2.fromOffset(160, 76), LARANJA, 19, function()
-		enviar("treinar")
+		enviar(if ui.naAcademia then "treinar" else "academia")
 	end)
 	local function toque(entrada: InputObject, sim: boolean)
 		if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch then
-			Interface.segurando = sim
+			Interface.segurando = sim and ui.naAcademia == true
 		end
 	end
 	ui.treinar.InputBegan:Connect(function(entrada)

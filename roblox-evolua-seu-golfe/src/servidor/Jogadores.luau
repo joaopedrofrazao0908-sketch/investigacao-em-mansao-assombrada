@@ -163,13 +163,15 @@ function acoes.treinar(sessao)
 	if agora < sessao.proximoTreino or agora < sessao.proximaTacada - 0.3 then
 		return
 	end
+	local corpo = sessao.jogador.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not corpo or not raiz or not Config.naAcademia(sessao.dados.bioma, raiz.Position, 4) then
+		return -- fora da academia não dá para puxar o halter
+	end
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
 	sessao.dados.forca += Formulas.treino(sessao.dados)
 	sessao.sujo = true
-	local corpo = sessao.jogador.Character
-	if corpo then
-		corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
-	end
+	corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
 end
 
 function acoes.tacada(sessao, valor)
@@ -281,6 +283,13 @@ function acoes.viajar(sessao, i)
 	Remotos.avisar(sessao.jogador, Config.biomas[i].nome, "novo")
 end
 
+function acoes.academia(sessao)
+	local corpo = sessao.jogador.Character
+	if corpo and os.clock() >= sessao.proximaTacada then
+		local x = (sessao.vaga - (Config.VAGAS + 1) / 2) * 3.6
+		corpo:PivotTo(CFrame.new(Config.centro(sessao.dados.bioma) + Config.ACADEMIA + Vector3.new(x, 3.8, -3)) * CFrame.Angles(0, math.pi, 0))
+	end
+end
 function acoes.saida(sessao)
 	Jogadores.levarParaSaida(sessao)
 end

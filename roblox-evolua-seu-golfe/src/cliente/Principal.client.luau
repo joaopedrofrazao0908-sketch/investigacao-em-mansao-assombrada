@@ -21,10 +21,23 @@ pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
 end)
 
-local proximoTreino = 0
+local estado: any
+local proximoTreino, proximaDica = 0, 0
+local function naAcademia(): boolean
+	local corpo = Players.LocalPlayer.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return estado ~= nil and raiz ~= nil and Config.naAcademia(estado.bioma, raiz.Position, 1)
+end
 local function enviar(nome: string, valor: any?)
 	if nome == "treinar" then
 		if os.clock() < proximoTreino or Golfe.fase ~= "livre" then
+			return
+		end
+		if not naAcademia() then
+			if valor ~= "automatico" and os.clock() > proximaDica then
+				proximaDica = os.clock() + 4
+				Interface.avisar("Entre na ACADEMIA para puxar os halteres!", "erro")
+			end
 			return
 		end
 		proximoTreino = os.clock() + Config.RECARGA_TREINO
@@ -42,7 +55,6 @@ end
 Ambiente.iniciar()
 Som.iniciar()
 
-local estado: any
 Pinos.iniciar(function()
 	return estado and estado.bioma
 end)
@@ -124,8 +136,8 @@ end)
 
 RunService.RenderStepped:Connect(function()
 	if Interface.auto() or (Interface.segurando and Interface.livre()) then
-		enviar("treinar")
+		enviar("treinar", "automatico")
 	end
-	Interface.quadro()
+	Interface.quadro(naAcademia())
 end)
 Acao:FireServer("pronto")

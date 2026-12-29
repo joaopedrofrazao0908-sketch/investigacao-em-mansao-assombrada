@@ -190,26 +190,68 @@ function Modelos.halter(n: number, presa: boolean?): Model
 	local neon = Enum.Material.Neon
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
-	P(V(0.7, 0.3, 0.3), Color3.fromRGB(35, 35, 48), EM_Z, "cilindro")
+	P(V(0.34, 0.34, 0.8), Color3.fromRGB(32, 30, 48), C(), "bolha") -- punho gordinho
+	for k = -2, 2 do
+		P(V(0.05, 0.34 - math.abs(k) * 0.02, 0.34 - math.abs(k) * 0.02), if k == 0 then h.aura else Color3.fromRGB(70, 68, 95), C(0, 0, k * 0.12) * EM_Z, "cilindro", if k == 0 then neon else nil)
+	end
+	-- prisma de seis lados, como os halteres de academia
+	local function hexagono(tam: number, fundo: number, cor: Color3, z: number, material: Enum.Material?): BasePart
+		local p: BasePart
+		for k = 0, 2 do
+			p = P(V(tam, tam * 0.577, fundo), cor, C(0, 0, z) * A(0, 0, 30 + k * 60), nil, material)
+		end
+		return p
+	end
+	local metal = Enum.Material.Metal
 	for _, l in { -1, 1 } do
 		local peso: BasePart
-		if h.estilo == "bloco" then
-			peso = P(V(1.05, 1.05, 0.6), h.cor, C(0, 0, l * 0.8))
-			P(V(1.12, 1.12, 0.16), h.brilho, C(0, 0, l * 0.8), nil, if n == 6 then neon else nil)
-			P(V(0.6, 0.6, 0.12), h.cor:Lerp(BRANCO, 0.2), C(0, 0, l * 1.14))
-		elseif h.estilo == "disco" then
-			peso = P(V(0.26, 1.3, 1.3), h.cor, C(0, 0, l * 0.62) * EM_Z, "cilindro")
-			P(V(0.24, 1, 1), h.cor:Lerp(BRANCO, 0.15), C(0, 0, l * 0.86) * EM_Z, "cilindro")
-			P(V(0.28, 0.98, 0.98), h.brilho, C(0, 0, l * 0.74) * EM_Z, "cilindro", if n == 8 then neon else nil)
-			P(V(0.2, 0.42, 0.42), h.brilho, C(0, 0, l * 1.02) * EM_Z, "cilindro", if n == 8 then neon else nil)
-		elseif h.estilo == "cristal" then
-			peso = P(V(0.8, 0.8, 0.8), h.cor, C(0, 0, l * 0.85) * A(45, 0, 45), nil, if n == 7 then neon else nil)
-			for k = 0, 5 do
-				P(V(0.3, 0.75, 0.3), if k % 2 == 0 then h.brilho else h.cor, C(0, 0, l * 0.85) * A(0, 0, k * 60) * C(0, 0.55, 0) * A(0, 45, 0), nil, if k % 2 == 0 then neon else nil)
+		-- presilha de metal com anel de energia
+		P(V(0.14, 0.42, 0.42), Color3.fromRGB(225, 230, 245), C(0, 0, l * 0.44) * EM_Z, "cilindro", metal)
+		P(V(0.05, 0.5, 0.5), h.aura, C(0, 0, l * 0.5) * EM_Z, "cilindro", neon)
+		if h.estilo == "bloco" then -- hexágono em camadas
+			local pedra = if n == 1 then Enum.Material.Wood elseif n == 2 then Enum.Material.Slate else Enum.Material.Basalt
+			peso = hexagono(1.05, 0.12, h.cor:Lerp(BRANCO, 0.12), l * 0.58)
+			hexagono(1.25, 0.4, h.cor, l * 0.84, pedra)
+			hexagono(1.3, 0.1, h.brilho, l * 0.84, if n == 6 then neon else metal)
+			hexagono(1.05, 0.12, h.cor:Lerp(BRANCO, 0.12), l * 1.1)
+			hexagono(0.62, 0.08, h.aura, l * 1.17, neon)
+			hexagono(0.46, 0.1, h.cor:Lerp(Color3.new(), 0.25), l * 1.19)
+			if n == 6 then -- rachaduras de lava
+				for k = 0, 5 do
+					P(V(0.09, 0.42, 0.42), h.brilho, C(0, 0, l * 0.84) * A(0, 0, k * 60 + 12) * C(0, 0.4, 0) * A(0, 0, 24), nil, neon)
+				end
 			end
-		elseif h.estilo == "planeta" then
-			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.95), "bolha")
-			P(V(0.06, 1.65, 1.65), h.brilho, C(0, 0, l * 0.95) * A(0, l * 25, 65), "cilindro", neon)
+		elseif h.estilo == "disco" then -- anilhas com borda, parafusos e joia
+			peso = P(V(0.24, 1.45, 1.45), h.cor, C(0, 0, l * 0.66) * EM_Z, "cilindro", metal)
+			P(V(0.1, 1.52, 1.52), h.brilho, C(0, 0, l * 0.66) * EM_Z, "cilindro", if n == 8 then neon else metal)
+			P(V(0.2, 1.15, 1.15), h.cor:Lerp(BRANCO, 0.18), C(0, 0, l * 0.88) * EM_Z, "cilindro", metal)
+			P(V(0.08, 1.21, 1.21), h.aura, C(0, 0, l * 0.88) * EM_Z, "cilindro", neon)
+			P(V(0.18, 0.85, 0.85), h.cor, C(0, 0, l * 1.06) * EM_Z, "cilindro", metal)
+			for k = 0, 5 do
+				local a = k * math.pi / 3
+				P(V(0.13, 0.13, 0.13), if n == 8 then h.brilho else Color3.fromRGB(235, 238, 250), C(math.cos(a) * 0.32, math.sin(a) * 0.32, l * 1.15), "bolha", if n == 8 then neon else metal)
+			end
+			P(V(0.3, 0.3, 0.3), h.aura:Lerp(if n == 4 then Color3.fromRGB(255, 30, 70) else h.aura, 0.9), C(0, 0, l * 1.17) * A(45, 0, 45), nil, neon)
+		elseif h.estilo == "cristal" then -- flor de cristais em volta de um núcleo brilhante
+			peso = P(V(0.75, 0.75, 0.75), h.aura, C(0, 0, l * 0.85), "bolha", neon)
+			for k = 0, 7 do
+				local grande = k % 2 == 0
+				local giro = C(0, 0, l * 0.85) * A(0, 0, k * 45)
+				local cor = if grande then h.cor else h.brilho
+				P(V(0.32, if grande then 0.75 else 0.5, 0.32), cor, giro * C(0, 0.42, 0) * A(0, 45, 0), nil, if n == 7 then neon else Enum.Material.Glass)
+				P(V(0.2, 0.3, 0.2), cor:Lerp(BRANCO, 0.45), giro * C(0, if grande then 0.86 else 0.72, 0) * A(0, 45, 0), nil, neon)
+			end
+			P(V(0.34, 0.34, 0.6), h.cor, C(0, 0, l * 1.25) * A(0, 0, 45), nil, if n == 7 then neon else Enum.Material.Glass)
+			P(V(0.2, 0.2, 0.3), h.brilho, C(0, 0, l * 1.6) * A(0, 0, 45), nil, neon)
+		elseif h.estilo == "planeta" then -- planeta com faixas, anéis e uma lua
+			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 1), "bolha")
+			for k = -1, 1 do
+				local r = math.sqrt(1 - (k * 0.55) ^ 2) * 1.215
+				P(V(0.11, r, r), if k == 0 then h.brilho else h.cor:Lerp(BRANCO, 0.4), C(0, 0, l * 1) * A(0, l * 25, 65) * C(k * 0.33, 0, 0), "cilindro")
+			end
+			P(V(0.05, 1.75, 1.75), h.brilho, C(0, 0, l * 1) * A(0, l * 25, 65), "cilindro", neon)
+			P(V(0.07, 1.5, 1.5), Color3.fromRGB(255, 225, 130), C(0, 0, l * 1) * A(0, l * 25, 65), "cilindro", neon)
+			P(V(0.3, 0.3, 0.3), Color3.fromRGB(235, 235, 255), C(0.55, 0.7, l * 1.2), "bolha", neon)
 		elseif h.estilo == "veneno" then -- caldeirão com bolhas e gosma escorrendo
 			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.92), "bolha")
 			P(V(1.24, 0.6, 1.24), h.brilho, C(0, 0.36, l * 0.92), "bolha", neon)

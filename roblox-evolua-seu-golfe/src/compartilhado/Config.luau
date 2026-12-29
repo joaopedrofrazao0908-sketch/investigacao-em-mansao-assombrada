@@ -91,11 +91,17 @@ Config.biomas = {
 function Config.centro(i: number): Vector3
 	return Vector3.new((i - 1) * 900, 0, 0)
 end
+-- só dá para levantar halteres dentro da academia
+function Config.naAcademia(i: number, pos: Vector3, folga: number): boolean
+	local p = pos - Config.centro(i) - Config.ACADEMIA
+	return math.abs(p.X) <= Config.ACADEMIA_TAM.X / 2 + folga and math.abs(p.Z) <= Config.ACADEMIA_TAM.Z / 2 + folga
+end
 function Config.larguraBioma(i: number): number
 	return Config.biomas[i].longe * 0.66 + 90
 end
 -- academia ao lado da saída, em todos os biomas
-Config.ACADEMIA = Vector3.new(-58, 0, 12)
+Config.ACADEMIA = Vector3.new(-60, 0, 12)
+Config.ACADEMIA_TAM = Vector3.new(36, 0, 26)
 -- onde fica a bola de cada vaga
 function Config.tee(i: number, vaga: number): Vector3
 	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)

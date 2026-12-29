@@ -101,6 +101,10 @@ if PARTE == "jogar" then
 	ok(partes < 3600, "mapa leve: cada jogador carrega só o seu bioma")
 	ok(ana.Character:FindFirstChild("Taco") and sa.bola.Parent, "começa com o Graveto na mão e a bola na saída")
 	local antes = sa.dados.forca
+	pedir(ana, "treinar")
+	ok(sa.dados.forca == antes, "fora da academia não dá para puxar o halter")
+	achar("🏋️ IR PARA\nACADEMIA").Activated:Fire()
+	Sim.passar(0.2)
 	achar("TREINAR\n+1 força").Activated:Fire() achar("TREINAR\n+1 força").Activated:Fire()
 	ok(sa.dados.forca == antes + 1, "treinar dá força, com intervalo entre treinos")
 	Sim.passar(0.2)
@@ -121,6 +125,16 @@ if PARTE == "jogar" then
 	ok(ganhou >= 8 and ganhou <= 12, "segurar continua levantando e ganhando força (" .. ganhou .. " em 4s)")
 	Sim.passar(2)
 	ok(sa.dados.forca == forca + ganhou, "soltar para o treino")
+	-- começa a treinar e sai andando: solta o halter na hora
+	achar("TREINAR\n+1 força").Activated:Fire() Sim.passar(0.2)
+	ok(halter.Transparency == 0, "halter na mão dentro da área")
+	pedir(ana, "saida") Sim.passar(0.1)
+	ok(halter.Transparency == 1 and taco.Transparency == 0, "saiu da área: solta o halter e volta o taco")
+	local parada = sa.dados.forca
+	uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
+	Sim.passar(1)
+	uis.InputEnded:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
+	ok(sa.dados.forca == parada, "clicar fora da área não dá força")
 	-- acerta um buraco usando a tela de verdade: espera a mira passar em cima do alvo
 	local g, f = mirar(sa.dados, 1, sa.vaga, 1)
 	achar("TACADA!").Activated:Fire()
@@ -167,12 +181,13 @@ if PARTE == "defesas" then
 	Sim.passar(4)
 	pedir(ana, "viajar", 2) pedir(ana, "evoluirTaco") pedir(ana, "renascer")
 	ok(sa.dados.bioma == 1 and sa.dados.taco == 1 and sa.dados.renascimentos == 0, "sem dinheiro e sem liberar, nada muda")
-	for _, nome in { "treinar", "tacada", "evoluirTaco", "evoluirHalter", "melhorar", "viajar", "saida", "renascer", "inventada" } do
+	for _, nome in { "treinar", "tacada", "evoluirTaco", "evoluirHalter", "melhorar", "viajar", "academia", "saida", "renascer", "inventada" } do
 		for _, lixo in { {}, "x", 1.5, -1, 0 / 0, true, 1e300, { graus = 0 / 0, forca = 1 }, { graus = 999, forca = 1 }, { graus = 0, forca = 50 }, { graus = "a", forca = {} } } do pedir(ana, nome, lixo) end
 		pedir(ana, nome) pedir(ana, 5)
 		Sim.passar(1.1)
 	end
 	ok(sa.dados.bioma == 1 and sa.dados.buracos == 0 and sa.dados.dinheiro < 200, "pedidos inválidos são ignorados")
+	pedir(ana, "academia") Sim.passar(1.1)
 	local f = sa.dados.forca
 	for _ = 1, 100 do pedir(ana, "treinar") end
 	ok(sa.dados.forca <= f + 1 and sa.pedidos > 40, "clicador rápido demais não ajuda")

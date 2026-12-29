@@ -11,7 +11,7 @@ local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
 	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60 and not (math.abs(x) < 34 and z > -10 and z < 14)
-	livre = livre and not (math.abs(x - Config.ACADEMIA.X) < 17 and math.abs(z - Config.ACADEMIA.Z) < 13)
+	livre = livre and not (math.abs(x - Config.ACADEMIA.X) < 20 and math.abs(z - Config.ACADEMIA.Z) < 15)
 	for _, h in b.buracos do
 		livre = livre and (h.pos - Vector3.new(x, 0, z)).Magnitude > h.raio * 1.6 + 2
 	end

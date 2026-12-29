@@ -213,12 +213,22 @@ end
 -- academia: tablado, estantes com todos os halteres e um banco
 local function academia(pai: Instance, cf: CFrame)
 	local roxo, escuro = Color3.fromRGB(150, 70, 255), Color3.fromRGB(45, 38, 85)
-	parte(pai, "Tablado", Vector3.new(30, 0.4, 22), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
-	parte(pai, "Tapete", Vector3.new(27, 0.2, 19), cf * CFrame.new(0, 0.42, 0), roxo, LISO)
-	for _, l in { -1, 1 } do
-		poste(pai, (cf * CFrame.new(l * 15, 0, 10)).Position, 21, 1.4)
+	local t = Config.ACADEMIA_TAM
+	parte(pai, "Tablado", Vector3.new(t.X, 0.4, t.Z), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
+	-- borda acesa: mostra até onde dá para treinar
+	parte(pai, "Borda", Vector3.new(t.X - 1, 0.1, t.Z - 1), cf * CFrame.new(0, 0.43, 0), Color3.fromRGB(255, 190, 40), M.Neon)
+	parte(pai, "Tapete", Vector3.new(t.X - 2, 0.16, t.Z - 2), cf * CFrame.new(0, 0.44, 0), roxo, LISO)
+	for a = 0, 3 do -- quadriculado
+		for c = 0, 2 do
+			if (a + c) % 2 == 0 then
+				parte(pai, "Tapete", Vector3.new(8.4, 0.16, 7.9), cf * CFrame.new((a - 1.5) * 8.5, 0.46, (c - 1) * 8), roxo:Lerp(PRETO, 0.14), LISO)
+			end
+		end
 	end
-	varal(pai, (cf * CFrame.new(-15, 21, 10)).Position, (cf * CFrame.new(15, 21, 10)).Position, 10, 1.2)
+	for _, l in { -1, 1 } do
+		poste(pai, (cf * CFrame.new(l * 17, 0, 12)).Position, 21, 1.4)
+	end
+	varal(pai, (cf * CFrame.new(-17, 21, 12)).Position, (cf * CFrame.new(17, 21, 12)).Position, 10, 1.2)
 	for andar = 0, 2 do
 		local y = 2 + andar * 3.6
 		local prateleira = parte(pai, "Estante", Vector3.new(24, 0.6, 3.4), cf * CFrame.new(0, y, 7 + andar * 1.6), Color3.fromRGB(255, 140, 30), LISO)
@@ -236,7 +246,7 @@ local function academia(pai: Instance, cf: CFrame)
 	for _, l in { -1, 1 } do
 		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-9, 0.9, -2 + l * 2.4), escuro, LISO)
 	end
-	placa(pai, "ACADEMIA", cf * CFrame.new(0, 25, 9), Color3.fromRGB(255, 150, 50))
+	placa(pai, "ACADEMIA - TREINE AQUI", cf * CFrame.new(0, 25, 9), Color3.fromRGB(255, 150, 50))
 	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 5), roxo, LISO)
 	convite.Transparency = 1
 	local botao = Instance.new("ProximityPrompt")
@@ -303,7 +313,7 @@ local function construirBioma(i: number)
 		for _, b in info.buracos do
 			livre = livre and (b.pos - p).Magnitude > b.raio * 1.8 + 8
 		end
-		livre = livre and not (math.abs(p.X - Config.ACADEMIA.X) < 26 and math.abs(p.Z - Config.ACADEMIA.Z) < 24)
+		livre = livre and not (math.abs(p.X - Config.ACADEMIA.X) < 28 and math.abs(p.Z - Config.ACADEMIA.Z) < 24)
 		if livre then
 			feitos += 1
 			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.3) * (1 + longe / 700), info.enfeiteCor)

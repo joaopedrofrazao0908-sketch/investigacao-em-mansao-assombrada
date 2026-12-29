@@ -126,7 +126,10 @@ end
 local function animar(corpo: Model, c: any)
 	local agora = os.clock()
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
-	local halteres = agora - c.treino < 1 and not mirando
+	local pe = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local bioma = math.floor((if pe then pe.Position.X else 0) / 900 + 0.5) + 1
+	local naArea = pe ~= nil and Config.biomas[bioma] ~= nil and Config.naAcademia(bioma, pe.Position, 2)
+	local halteres = agora - c.treino < 1 and not mirando and naArea -- saiu da área, solta o halter
 	if c.sujo or halteres ~= c.halteres then
 		c.sujo, c.halteres = false, halteres
 		aparecer(corpo:FindFirstChild("Taco"), not halteres)
