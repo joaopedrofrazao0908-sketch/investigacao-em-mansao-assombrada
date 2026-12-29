@@ -14,16 +14,21 @@ Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
 -- poder = deixa a tacada mais longe
 Config.tacos = {
-	{ nome = "Graveto", preco = 0, poder = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
-	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
-	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
-	{ nome = "Taco de Ouro", preco = 10000, poder = 4, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
-	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
-	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
-	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
-	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
-	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
-	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+	{ nome = "Graveto", preco = 0, poder = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80), aura = cor(120, 230, 90) },
+	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150), aura = cor(255, 190, 90) },
+	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255), aura = cor(170, 205, 255) },
+	{ nome = "Taco de Ouro", preco = 10000, poder = 4, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120), aura = cor(255, 215, 60) },
+	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255), aura = cor(110, 235, 255) },
+	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
+	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140), aura = cor(255, 240, 90) },
+	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240), aura = cor(255, 60, 200) },
+	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240), aura = cor(190, 100, 255) },
+	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50), aura = cor(255, 80, 35) },
+	{ nome = "Taco de Obsidiana", preco = 1.2e10, poder = 105, estilo = "obsidiana", cabo = cor(28, 20, 42), cabeca = cor(24, 16, 38), brilho = cor(170, 60, 255), aura = cor(150, 50, 255) },
+	{ nome = "Taco do Inferno", preco = 4e10, poder = 170, estilo = "inferno", cabo = cor(45, 12, 20), cabeca = cor(60, 14, 24), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Taco Cósmico", preco = 1.4e11, poder = 280, estilo = "cosmico", cabo = cor(22, 16, 62), cabeca = cor(16, 10, 46), brilho = cor(90, 200, 255), aura = cor(110, 90, 255) },
+	{ nome = "Taco Celestial", preco = 5e11, poder = 450, estilo = "celestial", cabo = cor(250, 245, 255), cabeca = cor(255, 255, 255), brilho = cor(255, 215, 90), aura = cor(255, 235, 150) },
+	{ nome = "Taco Arco-Íris Supremo", preco = 2e12, poder = 730, estilo = "arcoiris", cabo = cor(255, 255, 255), cabeca = cor(255, 255, 255), brilho = cor(255, 90, 210), aura = cor(255, 255, 255) },
 }
 
 -- treino = força ganha em cada levantada; aura = cor da energia em volta
@@ -47,16 +52,21 @@ Config.halteres = {
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
 Config.bolas = {
-	{ nome = "Bola Comum", preco = 0, poder = 1, dinheiro = 1, renda = 1, raio = 0.55, estilo = "golfe", cor = cor(250, 250, 250), detalhe = cor(205, 210, 220) },
-	{ nome = "Bola Laranja", preco = 80, poder = 1.2, dinheiro = 1.5, renda = 3, raio = 0.7, estilo = "golfe", cor = cor(255, 150, 40), detalhe = cor(225, 105, 20) },
-	{ nome = "Bola Melancia", preco = 1020, poder = 1.5, dinheiro = 2.2, renda = 12, raio = 0.9, estilo = "listras", cor = cor(75, 185, 75), detalhe = cor(30, 105, 50) },
-	{ nome = "Bola de Ouro", preco = 16000, poder = 1.9, dinheiro = 3.3, renda = 50, raio = 1.1, estilo = "golfe", cor = cor(255, 205, 55), detalhe = cor(220, 150, 20) },
-	{ nome = "Bola de Gelo", preco = 168000, poder = 2.4, dinheiro = 5, renda = 220, raio = 1.3, estilo = "espinhos", cor = cor(140, 220, 255), detalhe = cor(230, 250, 255) },
-	{ nome = "Bola de Fogo", preco = 1.4e6, poder = 3, dinheiro = 7.5, renda = 1000, raio = 1.5, estilo = "fogo", cor = cor(255, 90, 25), detalhe = cor(255, 210, 60) },
-	{ nome = "Bola Arco-Íris", preco = 1.1e7, poder = 3.8, dinheiro = 11, renda = 4500, raio = 1.75, estilo = "arcoiris", cor = cor(255, 255, 255), detalhe = cor(255, 90, 170) },
-	{ nome = "Bola Planeta", preco = 8.8e7, poder = 4.8, dinheiro = 16, renda = 20000, raio = 2, estilo = "planeta", cor = cor(230, 170, 105), detalhe = cor(255, 225, 160) },
-	{ nome = "Bola Buraco Negro", preco = 6.6e8, poder = 6, dinheiro = 24, renda = 90000, raio = 2.3, estilo = "planeta", cor = cor(18, 12, 35), detalhe = cor(255, 120, 60) },
-	{ nome = "Bola Sol", preco = 4.8e9, poder = 8, dinheiro = 36, renda = 400000, raio = 2.7, estilo = "fogo", cor = cor(255, 215, 60), detalhe = cor(255, 130, 20) },
+	{ nome = "Bola Comum", preco = 0, poder = 1, dinheiro = 1, renda = 1, raio = 0.55, estilo = "golfe", cor = cor(250, 250, 250), detalhe = cor(205, 210, 220), aura = cor(200, 225, 255) },
+	{ nome = "Bola Laranja", preco = 80, poder = 1.2, dinheiro = 1.5, renda = 3, raio = 0.7, estilo = "golfe", cor = cor(255, 150, 40), detalhe = cor(225, 105, 20), aura = cor(255, 150, 40) },
+	{ nome = "Bola Melancia", preco = 1020, poder = 1.5, dinheiro = 2.2, renda = 12, raio = 0.9, estilo = "listras", cor = cor(75, 185, 75), detalhe = cor(30, 105, 50), aura = cor(90, 255, 100) },
+	{ nome = "Bola de Ouro", preco = 16000, poder = 1.9, dinheiro = 3.3, renda = 50, raio = 1.1, estilo = "ouro", cor = cor(255, 205, 55), detalhe = cor(220, 150, 20), aura = cor(255, 215, 60) },
+	{ nome = "Bola de Gelo", preco = 168000, poder = 2.4, dinheiro = 5, renda = 220, raio = 1.3, estilo = "espinhos", cor = cor(140, 220, 255), detalhe = cor(230, 250, 255), aura = cor(120, 225, 255) },
+	{ nome = "Bola de Fogo", preco = 1.4e6, poder = 3, dinheiro = 7.5, renda = 1000, raio = 1.5, estilo = "fogo", cor = cor(255, 90, 25), detalhe = cor(255, 210, 60), aura = cor(255, 100, 25) },
+	{ nome = "Bola Arco-Íris", preco = 1.1e7, poder = 3.8, dinheiro = 11, renda = 4500, raio = 1.75, estilo = "arcoiris", cor = cor(255, 255, 255), detalhe = cor(255, 90, 170), aura = cor(255, 255, 255) },
+	{ nome = "Bola Planeta", preco = 8.8e7, poder = 4.8, dinheiro = 16, renda = 20000, raio = 2, estilo = "planeta", cor = cor(230, 170, 105), detalhe = cor(255, 225, 160), aura = cor(255, 200, 120) },
+	{ nome = "Bola Buraco Negro", preco = 6.6e8, poder = 6, dinheiro = 24, renda = 90000, raio = 2.3, estilo = "planeta", cor = cor(18, 12, 35), detalhe = cor(255, 120, 60), aura = cor(255, 110, 50) },
+	{ nome = "Bola Sol", preco = 4.8e9, poder = 8, dinheiro = 36, renda = 400000, raio = 2.7, estilo = "sol", cor = cor(255, 215, 60), detalhe = cor(255, 130, 20), aura = cor(255, 190, 40) },
+	{ nome = "Bola de Obsidiana", preco = 1.8e10, poder = 10.5, dinheiro = 54, renda = 1.5e6, raio = 2.2, estilo = "obsidiana", cor = cor(26, 18, 42), detalhe = cor(170, 60, 255), aura = cor(150, 50, 255) },
+	{ nome = "Bola do Inferno", preco = 6e10, poder = 14, dinheiro = 80, renda = 6e6, raio = 2.3, estilo = "inferno", cor = cor(65, 14, 24), detalhe = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Bola Cósmica", preco = 2e11, poder = 18, dinheiro = 120, renda = 2.4e7, raio = 2.4, estilo = "cosmico", cor = cor(20, 12, 58), detalhe = cor(90, 200, 255), aura = cor(110, 90, 255) },
+	{ nome = "Bola Celestial", preco = 7e11, poder = 24, dinheiro = 180, renda = 9e7, raio = 2.4, estilo = "celestial", cor = cor(255, 252, 245), detalhe = cor(255, 210, 80), aura = cor(255, 235, 150) },
+	{ nome = "Diamante Arco-Íris", preco = 3e12, poder = 32, dinheiro = 270, renda = 3.5e8, raio = 2.4, estilo = "diamante", cor = cor(235, 250, 255), detalhe = cor(255, 90, 210), aura = cor(255, 255, 255) },
 }
 
 -- melhorias com vários níveis

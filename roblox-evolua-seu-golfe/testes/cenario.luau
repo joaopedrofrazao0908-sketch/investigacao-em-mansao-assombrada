@@ -15,7 +15,7 @@ local function mirar(d, i, vaga, k)
 end
 
 if PARTE == "mira" then
-	local d = Dados.novo() d.forca = 1e9 d.taco, d.bola = 10, 10
+	local d = Dados.novo() d.forca = 1e9 d.taco, d.bola = 15, 15
 	local pior = 99
 	for i in Config.biomas do for vaga = 1, Config.VAGAS do for k = 1, 3 do
 		local g, f = mirar(d, i, vaga, k)
@@ -156,7 +156,7 @@ if PARTE == "jogar" then
 	-- evoluir
 	sa.dados.dinheiro = 1e14
 	for _ = 1, 16 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
-	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and sa.dados.halter == 15 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	ok(sa.dados.taco == 15 and sa.dados.bola == 15 and sa.dados.halter == 15 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do

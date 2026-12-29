@@ -134,11 +134,11 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	if campo == "taco" then
 		-- mostra a cabeça do taco de perto
 		local s = 0.9 + n * 0.055
-		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, -1, -3.4) * s, Vector3.new(0, -2.7, -0.3) * s)
+		camera.CFrame = CFrame.lookAt(Vector3.new(6.2, -1, -4) * s, Vector3.new(0, -2.8, -0.3) * s)
 	elseif campo == "halter" then
 		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + n * 0.05), Vector3.zero)
 	else
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.4, -5.6 - n * 0.12) * Config.bolas[n].raio, Vector3.zero)
+		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.8, -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
 	v.CurrentCamera = camera
 	for i = #girando, 1, -1 do
@@ -160,6 +160,11 @@ local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: str
 	brilho(f)
 	local c: any = { campo = campo, quadro = f }
 	rotulo(f, titulo, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 18), 14, OURO)
+	-- brilho da aura atrás de cada modelo
+	for nome, x in { luzAtual = 8, luzProximo = 134 } do
+		local luz = quadro(f, UDim2.fromOffset(x, 24), UDim2.fromOffset(94, 80), CLARO, 16)
+		c[nome] = novo("UIGradient", luz, { Rotation = 45, Transparency = NumberSequence.new(0.2, 0.7) })
+	end
 	c.atual = vitrine(f, UDim2.fromOffset(6, 22), UDim2.fromOffset(98, 84))
 	c.seta = rotulo(f, ">", UDim2.fromOffset(104, 44), UDim2.fromOffset(28, 34), 30, OURO)
 	c.proximo = vitrine(f, UDim2.fromOffset(132, 22), UDim2.fromOffset(98, 84))
@@ -178,6 +183,8 @@ local function atualizarEvoluir(campo: string, lista: { any })
 	if c.n ~= n then
 		c.n = n
 		mostrar(c.atual, campo, n)
+		c.luzAtual.Color = Modelos.corAura(atual)
+		c.luzProximo.Color = Modelos.corAura(prox or atual)
 		c.seta.Visible = prox ~= nil
 		if prox then
 			mostrar(c.proximo, campo, n + 1)
@@ -232,7 +239,7 @@ local function montarPaineis()
 		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
 		-- brilho da aura atrás do halter
 		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
-		novo("UIGradient", luz, { Color = Modelos.corAura(i), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
+		novo("UIGradient", luz, { Color = Modelos.corAura(h), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
 		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
 		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
 		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)

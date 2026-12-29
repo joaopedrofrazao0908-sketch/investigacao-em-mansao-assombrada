@@ -78,7 +78,7 @@ local function aparecer(m: Instance?, sim: boolean)
 	for _, d in if m then m:GetDescendants() else {} do
 		if d:IsA("BasePart") then
 			d.Transparency = if sim then (d:GetAttribute("Transparencia") or 0) :: number else 1
-		elseif d:IsA("ParticleEmitter") or d:IsA("Highlight") or d:IsA("PointLight") then
+		elseif d:IsA("ParticleEmitter") or d:IsA("Highlight") or d:IsA("PointLight") or d:IsA("Trail") then
 			d.Enabled = sim
 		end
 	end
@@ -105,7 +105,7 @@ local function auraCorpo(corpo: Model, c: any, ligar: boolean)
 	local meio = Instance.new("Attachment")
 	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
 	meio.Parent = anel
-	Modelos.chamas(meio, n, 1.8 + n * 0.14, 10 + n * 2)
+	Modelos.chamas(meio, h, 1.8 + n * 0.14, 10 + n * 2)
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
 	luz.Parent = meio

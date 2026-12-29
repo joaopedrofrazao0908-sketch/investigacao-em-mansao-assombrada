@@ -42,7 +42,7 @@ local function atualizarBola(sessao: any)
 	local d = sessao.dados
 	local info = Config.bolas[d.bola]
 	local m = Modelos.bola(d.bola)
-	Modelos.contornar(m)
+	Modelos.contornar(m, info.aura)
 	m:SetAttribute("Dono", sessao.jogador.UserId)
 	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
 	local g = Instance.new("BillboardGui")
@@ -82,7 +82,7 @@ local function equipar(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
-	Modelos.contornar(m)
+	Modelos.contornar(m, Config.tacos[sessao.dados.taco].aura)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)

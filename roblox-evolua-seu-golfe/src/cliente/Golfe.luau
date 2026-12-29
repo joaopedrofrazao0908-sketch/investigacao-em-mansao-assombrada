@@ -168,6 +168,8 @@ local function esconderBola(dono: number, sumir: boolean)
 			for _, p in m:GetDescendants() do
 				if p:IsA("BasePart") then
 					p.LocalTransparencyModifier = if sumir then 1 else 0
+				elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") or p:IsA("Highlight") then
+					p.Enabled = not sumir
 				end
 			end
 		end
@@ -192,7 +194,7 @@ function Golfe.voar(queda: Vector3, d: any)
 		Som.tocar("tacada")
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
-		Modelos.contornar(m)
+		Modelos.contornar(m, info.aura)
 		local origem = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
 		local dist = (queda - d.inicio).Magnitude
 		local altura = 6 + dist * 0.24
@@ -202,8 +204,8 @@ function Golfe.voar(queda: Vector3, d: any)
 		a0.Position, a1.Position = Vector3.new(0, info.raio * 0.6, 0), Vector3.new(0, -info.raio * 0.6, 0)
 		a0.Parent, a1.Parent = m.PrimaryPart, m.PrimaryPart
 		local rastro = Instance.new("Trail")
-		rastro.Attachment0, rastro.Attachment1, rastro.Lifetime, rastro.LightEmission = a0, a1, 0.7, 0.6
-		rastro.Color = ColorSequence.new(info.detalhe)
+		rastro.Attachment0, rastro.Attachment1, rastro.Lifetime, rastro.LightEmission = a0, a1, 0.9, 0.9
+		rastro.Color = Modelos.corAura(info)
 		rastro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		rastro.Parent = m.PrimaryPart
 		local total = d.duracao - balanco
