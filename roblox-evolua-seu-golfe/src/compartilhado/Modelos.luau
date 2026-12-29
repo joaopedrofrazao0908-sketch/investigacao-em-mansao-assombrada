@@ -282,8 +282,11 @@ function Modelos.taco(n: number, presa: boolean?): Model
 	elseif estilo == "cosmico" then -- buraco negro com anéis cruzados e lâmina de lua
 		tam, foco = 2.2, V(0, y, -0.35)
 		cabeca = P(V(1.1, 1.1, 1.1), t.cabeca, C(foco), "bolha")
-		for k, q in { { 2.3, A(0, 30, 72), t.brilho }, { 2.05, A(0, 30, 72), Color3.fromRGB(255, 90, 220) }, { 1.8, A(0, 30, 72), Color3.fromRGB(255, 225, 150) }, { 2, A(0, -50, 25), Color3.fromRGB(150, 90, 255) } } do
+		for k, q in { { 2.3, A(0, 30, 72), t.brilho }, { 2.05, A(0, 30, 72), Color3.fromRGB(255, 90, 220) }, { 1.8, A(0, 30, 72), Color3.fromRGB(255, 225, 150) } } do
 			P(V(0.04 + k * 0.012, q[1], q[1]), q[3], C(foco) * q[2], "cilindro", neon)
+		end
+		for k = 0, 15 do -- órbita de energia
+			P(V(0.08, 0.08, 0.26), if k % 4 == 0 then BRANCO else Color3.fromRGB(170, 100, 255), C(foco) * A(50, 0, 25) * A(0, k * 22.5, 0) * C(1, 0, 0), "bolha", neon)
 		end
 		for k = 0, 6 do -- lua crescente na frente
 			local a = math.rad(-66 + k * 22)
