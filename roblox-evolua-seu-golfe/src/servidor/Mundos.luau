@@ -28,95 +28,157 @@ end
 local DEITADO = CFrame.Angles(0, 0, math.pi / 2) -- cilindros do Roblox apontam para o eixo X
 local M = Enum.Material
 
--- bolha: esfera que pode ser achatada (copas, nuvens, pedras)
-local function bolha(pai: Instance, nome: string, tamanho: Vector3, cf: CFrame, cor: Color3, material: Enum.Material?): Part
-	local p = parte(pai, nome, tamanho, cf, cor, material or Enum.Material.SmoothPlastic)
-	local malha = Instance.new("SpecialMesh")
-	malha.MeshType = Enum.MeshType.Sphere
-	malha.Parent = p
+local LISO = M.SmoothPlastic
+local LUZES = { Color3.fromRGB(255, 60, 70), Color3.fromRGB(255, 215, 50), Color3.fromRGB(60, 230, 90), Color3.fromRGB(50, 150, 255), Color3.fromRGB(255, 90, 220) }
+local BRANCO, PRETO = Color3.new(1, 1, 1), Color3.new(0, 0, 0)
+
+-- bloco de montar: caixa com pinos quadrados em cima (n x n)
+local function bloco(pai: Instance, nome: string, tam: Vector3, cf: CFrame, cor: Color3, n: number?): Part
+	local p = parte(pai, nome, tam, cf, cor, LISO)
+	local lado = n or 0
+	for a = 1, lado do
+		for c = 1, lado do
+			local x, z = tam.X / lado, tam.Z / lado
+			local pino = parte(pai, "Pino", Vector3.new(x * 0.55, math.min(x, z) * 0.14, z * 0.55), cf * CFrame.new((a - (lado + 1) / 2) * x, tam.Y / 2 + math.min(x, z) * 0.06, (c - (lado + 1) / 2) * z), cor:Lerp(BRANCO, 0.12), LISO)
+			pino.CastShadow = false
+		end
+	end
 	return p
+end
+local function lampada(pai: Instance, tam: number, cf: CFrame, k: number)
+	parte(pai, "Lampada", Vector3.one * tam, cf * CFrame.Angles(math.pi / 4, 0, math.pi / 4), LUZES[k % #LUZES + 1], M.Neon).CastShadow = false
+end
+-- fio de luzinhas pendurado entre dois pontos
+local function varal(pai: Instance, de: Vector3, ate: Vector3, quantas: number, tam: number)
+	local barriga = (ate - de).Magnitude * 0.12
+	local antes = de
+	for k = 1, quantas do
+		local t = k / quantas
+		local p = de:Lerp(ate, t) - Vector3.new(0, barriga * 4 * t * (1 - t), 0)
+		parte(pai, "Fio", Vector3.new(tam * 0.18, tam * 0.18, (p - antes).Magnitude), CFrame.lookAt((p + antes) / 2, p), Color3.fromRGB(25, 70, 40), LISO).CastShadow = false
+		if k < quantas then
+			lampada(pai, tam, CFrame.new(p - Vector3.new(0, tam * 0.6, 0)), k)
+		end
+		antes = p
+	end
+end
+-- poste listrado de doce
+local function poste(pai: Instance, pos: Vector3, altura: number, grossura: number)
+	for k = 0, 7 do
+		parte(pai, "Poste", Vector3.new(grossura, altura / 8, grossura), CFrame.new(pos + Vector3.new(0, altura * (k + 0.5) / 8, 0)) * CFrame.Angles(0, k * 0.2, 0), if k % 2 == 0 then Color3.fromRGB(235, 35, 55) else BRANCO, LISO)
+	end
+	lampada(pai, grossura * 1.3, CFrame.new(pos + Vector3.new(0, altura + grossura * 0.6, 0)), 1)
+end
+local function presente(pai: Instance, cf: CFrame, t: number, k: number)
+	local fita = LUZES[(k + 1) % #LUZES + 1]
+	bloco(pai, "Presente", Vector3.new(t, t * 0.8, t), cf * CFrame.new(0, t * 0.4, 0), LUZES[k % #LUZES + 1], 3)
+	parte(pai, "Fita", Vector3.new(t * 1.04, t * 0.86, t * 0.2), cf * CFrame.new(0, t * 0.42, 0), fita, LISO)
+	parte(pai, "Fita", Vector3.new(t * 0.2, t * 0.86, t * 1.04), cf * CFrame.new(0, t * 0.42, 0), fita, LISO)
+	for _, l in { -1, 1 } do
+		parte(pai, "Laco", Vector3.new(t * 0.4, t * 0.25, t * 0.18), cf * CFrame.new(l * t * 0.2, t * 0.98, 0) * CFrame.Angles(0, 0, l * 0.5), fita, LISO)
+	end
 end
 
 local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
-	-- Vale dos Filhotes: árvores redondas, cogumelos e flores
 	cogumelo = function(pai, cf, s, cor)
-		if s > 0.95 then
-			parte(pai, "Tronco", Vector3.new(9 * s, 1.8 * s, 1.8 * s), cf * CFrame.new(0, 4.5 * s, 0) * DEITADO, Color3.fromRGB(125, 85, 55), M.Wood, Enum.PartType.Cylinder)
+		if s > 0.95 then -- árvore de blocos
+			parte(pai, "Tronco", Vector3.new(2.2, 8, 2.2) * s, cf * CFrame.new(0, 4 * s, 0), Color3.fromRGB(150, 88, 45), LISO)
+			local verde = Color3.fromRGB(70, 205, 55)
+			bloco(pai, "Copa", Vector3.new(10, 4.5, 10) * s, cf * CFrame.new(0, 9 * s, 0), verde, 3)
+			bloco(pai, "Copa", Vector3.new(7, 4, 7) * s, cf * CFrame.new(0, 13 * s, 0), verde:Lerp(BRANCO, 0.12), 2)
 			for k = 0, 3 do
-				local a = k * 2.1
-				bolha(pai, "Copa", Vector3.new(8, 7, 8) * s, cf * CFrame.new(math.cos(a) * 2.4 * s, (10 + k) * s, math.sin(a) * 2.4 * s), Color3.fromRGB(80 + k * 14, 185 + k * 10, 70), M.Grass)
+				local a = k * math.pi / 2 + 0.6
+				parte(pai, "Fruta", Vector3.one * 1.3 * s, cf * CFrame.new(math.cos(a) * 5 * s, (8 + k % 2 * 1.6) * s, math.sin(a) * 5 * s), cor, LISO)
 			end
 		else
-			parte(pai, "Caule", Vector3.new(5 * s, 1.8 * s, 1.8 * s), cf * CFrame.new(0, 2.5 * s, 0) * DEITADO, Color3.fromRGB(250, 240, 220), M.SmoothPlastic, Enum.PartType.Cylinder)
-			bolha(pai, "Chapeu", Vector3.new(8, 4.4, 8) * s, cf * CFrame.new(0, 5.6 * s, 0), cor)
-			for k = 0, 4 do
-				local a = k * 1.26
-				bolha(pai, "Pinta", Vector3.new(1.4, 0.7, 1.4) * s, cf * CFrame.new(math.cos(a) * 2.3 * s, 7.1 * s, math.sin(a) * 2.3 * s), Color3.new(1, 1, 1))
+			parte(pai, "Caule", Vector3.new(2, 5, 2) * s, cf * CFrame.new(0, 2.5 * s, 0), Color3.fromRGB(255, 240, 215), LISO)
+			parte(pai, "Chapeu", Vector3.new(8, 2.4, 8) * s, cf * CFrame.new(0, 5.6 * s, 0), cor, LISO)
+			bloco(pai, "Chapeu", Vector3.new(5.4, 1.8, 5.4) * s, cf * CFrame.new(0, 7.6 * s, 0), cor, 2)
+			for k = 0, 3 do
+				parte(pai, "Pinta", Vector3.new(1.8, 1.2, 0.3) * s, cf * CFrame.Angles(0, k * math.pi / 2, 0) * CFrame.new(1.2 * s, 5.7 * s, -4 * s), BRANCO, LISO)
 			end
 		end
 	end,
-	arvore = function(pai, cf, s, cor)
-		parte(pai, "Tronco", Vector3.new(18 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 9 * s, 0) * DEITADO, Color3.fromRGB(92, 66, 46), M.Wood, Enum.PartType.Cylinder)
-		for k = 0, 3 do
-			local d = (14 - k * 3) * s
-			bolha(pai, "Folhas", Vector3.new(d, d * 0.62, d), cf * CFrame.new(0, (11 + k * 4.4) * s, 0), cor:Lerp(Color3.new(0, 0, 0), 0.25 - k * 0.08), M.Grass)
+	arvore = function(pai, cf, s, cor) -- pinheiro em degraus, com luzinhas e estrela
+		parte(pai, "Tronco", Vector3.new(2.6, 5, 2.6) * s, cf * CFrame.new(0, 2.5 * s, 0), Color3.fromRGB(130, 75, 40), LISO)
+		for k = 0, 4 do
+			local d = (14 - k * 2.7) * s
+			bloco(pai, "Folhas", Vector3.new(d, 3 * s, d), cf * CFrame.new(0, (6 + k * 3) * s, 0), cor:Lerp(BRANCO, k * 0.06), if k == 4 then nil elseif k < 2 then 3 else 2)
+			if k < 4 then
+				for c = 0, 3 do
+					local a = c * math.pi / 2 + math.pi / 4
+					lampada(pai, 0.9 * s, cf * CFrame.new(math.cos(a) * d * 0.7, (5 + k * 3) * s, math.sin(a) * d * 0.7), k + c)
+				end
+			end
+		end
+		for k = 0, 1 do
+			parte(pai, "Estrela", Vector3.new(2.6, 2.6, 0.8) * s, cf * CFrame.new(0, 21.3 * s, 0) * CFrame.Angles(0, 0, k * math.pi / 4), Color3.fromRGB(255, 225, 60), M.Neon)
 		end
 	end,
 	cacto = function(pai, cf, s, cor)
-		bolha(pai, "Cacto", Vector3.new(3.4, 13, 3.4) * s, cf * CFrame.new(0, 5.5 * s, 0), cor)
+		bloco(pai, "Cacto", Vector3.new(3.4, 13, 3.4) * s, cf * CFrame.new(0, 6.5 * s, 0), cor, 2)
 		for _, l in { -1, 1 } do
-			bolha(pai, "Braco", Vector3.new(4.6, 1.9, 1.9) * s, cf * CFrame.new(l * 2.4 * s, (5 + l) * s, 0), cor)
-			bolha(pai, "Braco", Vector3.new(1.9, 5, 1.9) * s, cf * CFrame.new(l * 4 * s, (6.8 + l) * s, 0), cor)
+			parte(pai, "Braco", Vector3.new(3, 2, 2) * s, cf * CFrame.new(l * 3 * s, (5 + l) * s, 0), cor, LISO)
+			bloco(pai, "Braco", Vector3.new(2, 5, 2) * s, cf * CFrame.new(l * 4.6 * s, (6.6 + l) * s, 0), cor, 1)
+			for k = 0, 2 do
+				parte(pai, "Risco", Vector3.new(0.3, 2, 3.6) * s, cf * CFrame.new(l * 0.9 * s, (3 + k * 3.8) * s, 0), cor:Lerp(PRETO, 0.25), LISO)
+			end
 		end
-		bolha(pai, "Flor", Vector3.new(1.8, 1.2, 1.8) * s, cf * CFrame.new(0, 12 * s, 0), Color3.fromRGB(255, 110, 170))
+		parte(pai, "Flor", Vector3.new(2.2, 1.3, 2.2) * s, cf * CFrame.new(0, 13.8 * s, 0), Color3.fromRGB(255, 80, 170), LISO)
 	end,
 	palmeira = function(pai, cf, s, cor)
-		for k = 0, 3 do
-			parte(pai, "Tronco", Vector3.new(4.4 * s, (2 - k * 0.2) * s, (2 - k * 0.2) * s), cf * CFrame.new(k * k * 0.35 * s, (2 + k * 3.8) * s, 0) * CFrame.Angles(0, 0, math.pi / 2 - 0.1 - k * 0.09), Color3.fromRGB(165, 120, 75):Lerp(Color3.fromRGB(125, 88, 55), k % 2), M.Wood, Enum.PartType.Cylinder)
+		for k = 0, 4 do
+			parte(pai, "Tronco", Vector3.new(2.2 - k * 0.15, 3.3, 2.2 - k * 0.15) * s, cf * CFrame.new(k * k * 0.22 * s, (1.6 + k * 3.2) * s, 0) * CFrame.Angles(0, 0, -k * 0.08), if k % 2 == 0 then Color3.fromRGB(190, 125, 65) else Color3.fromRGB(150, 92, 48), LISO)
 		end
-		for k = 0, 6 do
-			local folha = cf * CFrame.new(3.4 * s, 15.6 * s, 0) * CFrame.Angles(0, k * 0.9, 0)
-			bolha(pai, "Folha", Vector3.new(2, 0.5, 7) * s, folha * CFrame.Angles(-0.12, 0, 0) * CFrame.new(0, 0, -3 * s), cor)
-			bolha(pai, "Folha", Vector3.new(1.6, 0.4, 5) * s, folha * CFrame.Angles(-0.6, 0, 0) * CFrame.new(0, 2.2 * s, -6.6 * s), cor:Lerp(Color3.new(0, 0, 0), 0.12))
+		for k = 0, 5 do
+			local folha = cf * CFrame.new(3.6 * s, 16.4 * s, 0) * CFrame.Angles(0, k * math.pi / 3, 0)
+			parte(pai, "Folha", Vector3.new(2.6, 0.7, 5) * s, folha * CFrame.Angles(0.12, 0, 0) * CFrame.new(0, 0, -2.6 * s), cor, LISO)
+			parte(pai, "Folha", Vector3.new(2, 0.7, 4.4) * s, folha * CFrame.new(0, -0.9 * s, -6.4 * s) * CFrame.Angles(-0.55, 0, 0), cor:Lerp(BRANCO, 0.15), LISO)
 		end
 		for k = 0, 2 do
-			bolha(pai, "Coco", Vector3.new(1.4, 1.4, 1.4) * s, cf * CFrame.new((3.4 + math.cos(k * 2.1)) * s, 14.6 * s, math.sin(k * 2.1) * s), Color3.fromRGB(110, 70, 45))
+			parte(pai, "Coco", Vector3.one * 1.5 * s, cf * CFrame.new((3.6 + math.cos(k * 2.1) * 1.4) * s, 15 * s, math.sin(k * 2.1) * 1.4 * s), Color3.fromRGB(120, 70, 40), LISO)
 		end
 	end,
 	doce = function(pai, cf, s, cor)
-		if s > 1 then -- pirulito
-			parte(pai, "Palito", Vector3.new(12 * s, 0.9 * s, 0.9 * s), cf * CFrame.new(0, 6 * s, 0) * DEITADO, Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+		if s > 1.6 then -- pirulito
+			parte(pai, "Palito", Vector3.new(1, 12, 1) * s, cf * CFrame.new(0, 6 * s, 0), BRANCO, LISO)
 			for k = 0, 3 do
 				local t = (8.5 - k * 2.2) * s
-				parte(pai, "Pirulito", Vector3.new((1.4 + k * 0.12) * s, t, t), cf * CFrame.new(0, 14 * s, 0) * CFrame.Angles(0, math.pi / 2, 0), if k % 2 == 0 then cor else Color3.new(1, 1, 1), M.SmoothPlastic, Enum.PartType.Cylinder)
+				parte(pai, "Pirulito", Vector3.new((1.4 + k * 0.12) * s, t, t), cf * CFrame.new(0, 14 * s, 0) * CFrame.Angles(0, math.pi / 2, 0), if k % 2 == 0 then LUZES[math.floor(s * 50) % 5 + 1] else BRANCO, LISO, Enum.PartType.Cylinder)
 			end
-		else -- cupcake
-			parte(pai, "Forminha", Vector3.new(4 * s, 6 * s, 6 * s), cf * CFrame.new(0, 2 * s, 0) * DEITADO, Color3.fromRGB(150, 220, 255), M.SmoothPlastic, Enum.PartType.Cylinder)
-			for k = 0, 2 do
-				bolha(pai, "Creme", Vector3.new(7.4 - k * 2, 3.4, 7.4 - k * 2) * s, cf * CFrame.new(0, (4.8 + k * 1.9) * s, 0), Color3.fromRGB(255, 240, 250):Lerp(cor, k * 0.15))
-			end
-			bolha(pai, "Cereja", Vector3.new(1.9, 1.9, 1.9) * s, cf * CFrame.new(0, 11 * s, 0), Color3.fromRGB(230, 30, 60))
+		else -- bolo em camadas
+			bloco(pai, "Forminha", Vector3.new(6, 4, 6) * s, cf * CFrame.new(0, 2 * s, 0), Color3.fromRGB(80, 200, 255))
+			bloco(pai, "Creme", Vector3.new(7, 2.4, 7) * s, cf * CFrame.new(0, 5.2 * s, 0), Color3.fromRGB(255, 240, 250), 3)
+			bloco(pai, "Creme", Vector3.new(4.6, 2.2, 4.6) * s, cf * CFrame.new(0, 7.5 * s, 0), cor, 2)
+			parte(pai, "Cereja", Vector3.one * 1.9 * s, cf * CFrame.new(0, 9.6 * s, 0), Color3.fromRGB(235, 25, 55), LISO)
 		end
 	end,
 	cristal = function(pai, cf, s, cor)
 		for k = 0, 3 do
 			local a = k * 1.7
 			local h = (12 - k * 2) * s
-			local c = parte(pai, "Cristal", Vector3.new(2 * s, h, 2 * s), cf * CFrame.new(math.cos(a) * k * s, h * 0.4, math.sin(a) * k * s) * CFrame.Angles(math.sin(a) * 0.12 * k, a, -math.cos(a) * 0.12 * k), cor, M.Glass)
-			c.Transparency = 0.25
+			local c = if k % 2 == 0 then cor else Color3.fromRGB(150, 110, 255)
+			parte(pai, "Cristal", Vector3.new(2.4 * s, h, 2.4 * s), cf * CFrame.new(math.cos(a) * k * 1.2 * s, h * 0.4, math.sin(a) * k * 1.2 * s) * CFrame.Angles(math.sin(a) * 0.14 * k, a, -math.cos(a) * 0.14 * k), c, LISO).Reflectance = 0.15
 		end
+		bloco(pai, "Neve", Vector3.new(8, 1.4, 8) * s, cf * CFrame.new(0, 0.6 * s, 0), BRANCO, 3)
 	end,
 	lava = function(pai, cf, s, cor)
-		parte(pai, "Poca", Vector3.new(0.3, 16 * s, 16 * s), cf * CFrame.new(0, 0.12, 0) * DEITADO, cor, M.Neon, Enum.PartType.Cylinder)
+		parte(pai, "Poca", Vector3.new(13 * s, 0.7, 13 * s), cf * CFrame.new(0, 0.3, 0), cor, M.Neon)
 		for k = 0, 2 do
 			local a = k * 2.2
-			parte(pai, "Rocha", Vector3.new(4 * s, (7 + k * 3) * s, 4 * s), cf * CFrame.new(math.cos(a) * 8 * s, 2.5 * s, math.sin(a) * 8 * s) * CFrame.Angles(0.15, a, 0.12), Color3.fromRGB(45, 36, 38), M.Basalt)
+			local h = (6 + k * 3) * s
+			local r = cf * CFrame.new(math.cos(a) * 7.5 * s, h / 2, math.sin(a) * 7.5 * s) * CFrame.Angles(0, a, 0)
+			bloco(pai, "Rocha", Vector3.new(4.5 * s, h, 4.5 * s), r, Color3.fromRGB(62, 34, 48), 2)
+			parte(pai, "Brasa", Vector3.new(4.7 * s, 0.7 * s, 4.7 * s), r, cor, M.Neon)
 		end
 	end,
 	obelisco = function(pai, cf, s, cor)
-		parte(pai, "Obelisco", Vector3.new(3 * s, 16 * s, 3 * s), cf * CFrame.new(0, 7 * s, 0) * CFrame.Angles(0.06, 0, 0.08), Color3.fromRGB(35, 26, 60), M.Slate)
-		parte(pai, "Runa", Vector3.new(3.2 * s, 1 * s, 3.2 * s), cf * CFrame.new(0, 10 * s, 0) * CFrame.Angles(0.06, 0, 0.08), cor, M.Neon)
-		parte(pai, "Orbe", Vector3.new(2.6 * s, 2.6 * s, 2.6 * s), cf * CFrame.new(0, 18.5 * s, 0), cor, M.Neon, Enum.PartType.Ball)
+		bloco(pai, "Base", Vector3.new(6, 2, 6) * s, cf * CFrame.new(0, s, 0), Color3.fromRGB(70, 40, 140), 3)
+		parte(pai, "Obelisco", Vector3.new(3, 13, 3) * s, cf * CFrame.new(0, 8 * s, 0), Color3.fromRGB(52, 30, 105), LISO)
+		for k = 0, 2 do
+			parte(pai, "Runa", Vector3.new(3.3, 0.8, 3.3) * s, cf * CFrame.new(0, (5 + k * 3.4) * s, 0), if k % 2 == 0 then cor else Color3.fromRGB(60, 235, 255), M.Neon)
+		end
+		parte(pai, "Orbe", Vector3.one * 3 * s, cf * CFrame.new(0, 18.5 * s, 0) * CFrame.Angles(math.pi / 4, 0, math.pi / 4), cor, M.Neon)
 	end,
 }
 
@@ -133,9 +195,11 @@ local function placa(pai: Instance, texto: string, cf: CFrame, cor: Color3, dist
 	t.BackgroundTransparency = 1
 	t.Text = texto
 	t.TextColor3 = cor
-	t.TextStrokeTransparency = 0.2
 	t.TextScaled = true
-	t.Font = Enum.Font.FredokaOne
+	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	local contorno = Instance.new("UIStroke")
+	contorno.Thickness = 3
+	contorno.Parent = t
 	t.Parent = g
 end
 
@@ -180,12 +244,19 @@ local function construirBioma(i: number)
 		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
 		local t = 1 / math.max(math.abs(dir.X) / (larg / 2 + 34), math.abs(dir.Z) / (comp / 2 + 34))
 		local h = sorte:NextNumber(40, 90)
-		bolha(m, "Morro", Vector3.new(sorte:NextNumber(70, 120), h, sorte:NextNumber(70, 120)), CFrame.new(centro + dir * t + Vector3.new(0, 0, meioZ)) * CFrame.Angles(0, a, 0), info.chao:Lerp(Color3.new(0, 0, 0), sorte:NextNumber(0.08, 0.3)), info.material)
+-- morro em degraus, como uma pilha de blocos
+		local l1, l2 = sorte:NextNumber(60, 95), sorte:NextNumber(60, 95)
+		local corMorro = info.chao:Lerp(PRETO, sorte:NextNumber(0.1, 0.28))
+		local base = CFrame.new(centro + dir * t * 1.04 + Vector3.new(0, 0, meioZ))
+		for q = 0, 2 do
+			local f = 1 - q * 0.28
+			bloco(m, "Morro", Vector3.new(l1 * f, h * 0.22, l2 * f), base * CFrame.new(0, h * (0.1 + q * 0.2), 0), corMorro:Lerp(BRANCO, q * 0.09), if q == 2 then 2 else nil)
+		end
 	end
 	-- enfeites, longe dos buracos e do meio do campo
 	local feitos = 0
 	for _ = 1, 500 do
-		if feitos >= 42 then
+		if feitos >= 34 then
 			break
 		end
 		local p = Vector3.new(sorte:NextNumber(-larg / 2 + 8, larg / 2 - 8), 0, sorte:NextNumber(meioZ - comp / 2 + 8, 40))
@@ -201,7 +272,7 @@ local function construirBioma(i: number)
 	for k = 1, 9 do
 		local p = centro + Vector3.new(sorte:NextNumber(-larg / 2, larg / 2), sorte:NextNumber(100, 140) + longe * 0.25, -k * comp / 9 + 50)
 		for q = -1, 1 do
-			bolha(m, "Nuvem", Vector3.new(38 - math.abs(q) * 10, 14 - math.abs(q) * 3, 24), CFrame.new(p + Vector3.new(q * 16, -math.abs(q) * 2, 0)), Color3.new(1, 1, 1):Lerp(info.ceu, 0.2)).CastShadow = false
+			parte(m, "Nuvem", Vector3.new(38 - math.abs(q) * 10, 14 - math.abs(q) * 3, 24), CFrame.new(p + Vector3.new(q * 16, -math.abs(q) * 2, 0)), Color3.new(1, 1, 1):Lerp(info.ceu, 0.12), LISO).CastShadow = false
 		end
 	end
 	-- buracos: green, copo, bandeira e facho de luz
@@ -226,10 +297,36 @@ local function construirBioma(i: number)
 	-- saída: um tapete para cada jogador
 	parte(m, "Saida", Vector3.new(Config.VAGAS * 7 + 8, 0.3, 18), CFrame.new(centro + Vector3.new(0, 0.12, 2)), Color3.fromRGB(245, 245, 250), M.SmoothPlastic)
 	for v = 1, Config.VAGAS do
-		parte(m, "Tapete", Vector3.new(6, 0.2, 15), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.24, 2)), if v % 2 == 0 then Color3.fromRGB(70, 185, 90) else Color3.fromRGB(90, 205, 105), M.Grass)
+		parte(m, "Tapete", Vector3.new(6, 0.2, 15), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.24, 2)), if v % 2 == 0 then Color3.fromRGB(70, 185, 90) else Color3.fromRGB(90, 205, 105), LISO)
 		parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(Config.tee(i, v) + Vector3.new(0, 0.6, 0)) * DEITADO, Color3.fromRGB(255, 110, 60), M.SmoothPlastic, Enum.PartType.Cylinder)
 	end
-	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 26, 34)), Color3.new(1, 1, 1))
+	-- festa na saída: postes de doce, luzinhas e presentes
+	local function p3(x: number, y: number, z: number): Vector3
+		return centro + Vector3.new(x, y, z)
+	end
+	for _, l in { -1, 1 } do
+		poste(m, p3(l * 38, 0, 24), 24, 2)
+		poste(m, p3(l * 38, 0, -6), 15, 1.6)
+		varal(m, p3(l * 38, 24, 24), p3(l * 38, 15, -6), 9, 1.2)
+		varal(m, p3(l * 38, 24, 24), p3(0, 25, 34), 11, 1.4)
+		for k = 0, 3 do
+			presente(m, CFrame.new(p3(l * (31 - k % 2 * 6), 0, 23 + k * 3.2)) * CFrame.Angles(0, k * 0.7, 0), 4.2 - k * 0.4, k + l + 1)
+		end
+		-- luzinhas nas laterais do campo
+		local t = 1 + longe / 300
+		local antes: Vector3? = nil
+		for k = 0, 5 do
+			local p = p3(l * (larg / 2 - 4), 0, -longe * 1.05 * k / 5)
+			poste(m, p, 13 * t, 1.5 * t)
+			local topo = p + Vector3.new(0, 13 * t, 0)
+			if antes then
+				varal(m, antes, topo, 8, 1.3 * t)
+			end
+			antes = topo
+		end
+	end
+	poste(m, p3(0, 0, 34), 25, 1.6)
+	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 32, 34)), Color3.fromRGB(255, 220, 60))
 	m.Parent = pasta
 end
 

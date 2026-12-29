@@ -23,9 +23,16 @@ end
 function Formulas.treino(d: any): number
 	return math.max(1, math.floor(Config.tacos[d.taco].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
 end
+-- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
+function Formulas.forcaPara(nivel: number): number
+	return 10 + 75 * (1.2 ^ (nivel - 1) - 1)
+end
+function Formulas.nivel(d: any): number
+	return math.max(1, math.floor(math.log((d.forca - 10) / 75 + 1) / math.log(1.2) + 1e-9) + 1)
+end
 function Formulas.premioBuraco(d: any, i: number, k: number): number
 	local b = Config.biomas[i]
-	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d))
+	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d) * (1 + (Formulas.nivel(d) - 1) * 0.01))
 end
 function Formulas.premioErro(d: any, i: number): number
 	return math.max(1, math.floor(Formulas.premioBuraco(d, i, 1) * 0.15))

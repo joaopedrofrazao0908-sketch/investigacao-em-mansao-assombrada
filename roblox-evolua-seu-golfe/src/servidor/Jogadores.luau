@@ -38,6 +38,7 @@ local function atualizarBola(sessao: any)
 	local d = sessao.dados
 	local info = Config.bolas[d.bola]
 	local m = Modelos.bola(d.bola)
+	Modelos.contornar(m)
 	m:SetAttribute("Dono", sessao.jogador.UserId)
 	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
 	local g = Instance.new("BillboardGui")
@@ -50,9 +51,9 @@ local function atualizarBola(sessao: any)
 	t.BackgroundTransparency = 1
 	t.Text = "$" .. Formulas.curto(Formulas.renda(d)) .. "/s"
 	t.TextColor3 = Color3.fromRGB(120, 255, 90)
-	t.TextStrokeTransparency = 0
 	t.TextScaled = true
-	t.Font = Enum.Font.FredokaOne
+	t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+	Instance.new("UIStroke", t).Thickness = 2.5
 	t.Parent = g
 	g.Parent = m.PrimaryPart
 	m.Parent = pastaBolas
@@ -77,6 +78,7 @@ local function atualizarTaco(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
+	Modelos.contornar(m)
 	m.Name = "Taco"
 	m.Parent = corpo
 	sessao.taco = m

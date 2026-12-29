@@ -98,7 +98,7 @@ if PARTE == "jogar" then
 	local partes = 0
 	for _, x in Sim.workspace:GetDescendants() do if x:IsA("BasePart") then partes += 1 end end
 	print("  peças no mapa: " .. partes)
-	ok(partes < 9000, "mapa leve")
+	ok(partes < 3600, "mapa leve: cada jogador carrega só o seu bioma")
 	ok(ana.Character:FindFirstChild("Taco") and sa.bola.Parent, "começa com o Graveto na mão e a bola na saída")
 	local antes = sa.dados.forca
 	achar("TREINAR\n+1 força").Activated:Fire() achar("TREINAR\n+1 força").Activated:Fire()

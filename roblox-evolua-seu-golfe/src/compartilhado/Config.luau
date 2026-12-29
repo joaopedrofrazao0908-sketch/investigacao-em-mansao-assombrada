@@ -59,14 +59,14 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 end
 local M = Enum.Material
 Config.biomas = {
-	bioma("Campo Verde", 130, 10, "cogumelo", cor(95, 200, 75), cor(75, 180, 60), M.Grass, cor(240, 65, 75), cor(150, 215, 255), 11, 0.24, { -2, 4, -3 }),
-	bioma("Floresta Gigante", 190, 45, "arvore", cor(60, 150, 70), cor(48, 130, 58), M.Grass, cor(50, 160, 75), cor(150, 200, 190), 14, 0.32, { 3, -5, 4 }),
-	bioma("Praia Tropical", 260, 200, "palmeira", cor(250, 222, 150), cor(240, 205, 125), M.Sand, cor(70, 190, 90), cor(130, 225, 255), 12, 0.22, { -5, 3, -7 }),
-	bioma("Deserto Dourado", 340, 900, "cacto", cor(240, 185, 100), cor(225, 165, 80), M.Sand, cor(80, 180, 80), cor(255, 215, 160), 15.5, 0.28, { 5, -7, 2 }),
-	bioma("Montanha de Neve", 430, 4200, "cristal", cor(232, 243, 252), cor(208, 228, 246), M.Snow, cor(130, 210, 255), cor(205, 232, 252), 10, 0.36, { -7, 6, -3 }),
-	bioma("Reino dos Doces", 530, 20000, "doce", cor(255, 170, 210), cor(255, 145, 195), M.SmoothPlastic, cor(255, 80, 150), cor(255, 215, 240), 13, 0.28, { 6, -4, 7 }),
-	bioma("Vulcão Furioso", 650, 100000, "lava", cor(92, 62, 62), cor(75, 50, 52), M.Basalt, cor(255, 100, 25), cor(165, 75, 50), 17.8, 0.38, { -4, 7, -5 }),
-	bioma("Espaço Sideral", 800, 550000, "obelisco", cor(85, 65, 145), cor(70, 50, 125), M.Slate, cor(190, 90, 255), cor(50, 30, 95), 0, 0.28, { 4, -7, 1 }),
+	bioma("Campo Verde", 130, 10, "cogumelo", cor(85, 215, 60), cor(60, 195, 50), M.SmoothPlastic, cor(240, 65, 75), cor(150, 215, 255), 11, 0.24, { -2, 4, -3 }),
+	bioma("Floresta Gigante", 190, 45, "arvore", cor(40, 175, 85), cor(28, 152, 72), M.SmoothPlastic, cor(25, 140, 65), cor(150, 200, 190), 14, 0.32, { 3, -5, 4 }),
+	bioma("Praia Tropical", 260, 200, "palmeira", cor(255, 225, 120), cor(255, 208, 90), M.SmoothPlastic, cor(70, 190, 90), cor(130, 225, 255), 12, 0.22, { -5, 3, -7 }),
+	bioma("Deserto Dourado", 340, 900, "cacto", cor(255, 175, 65), cor(245, 152, 45), M.SmoothPlastic, cor(80, 180, 80), cor(255, 215, 160), 15.5, 0.28, { 5, -7, 2 }),
+	bioma("Montanha de Neve", 430, 4200, "cristal", cor(232, 243, 252), cor(208, 228, 246), M.SmoothPlastic, cor(130, 210, 255), cor(205, 232, 252), 10, 0.36, { -7, 6, -3 }),
+	bioma("Reino dos Doces", 530, 20000, "doce", cor(255, 150, 215), cor(255, 120, 200), M.SmoothPlastic, cor(255, 80, 150), cor(255, 215, 240), 13, 0.28, { 6, -4, 7 }),
+	bioma("Vulcão Furioso", 650, 100000, "lava", cor(115, 50, 58), cor(92, 38, 48), M.SmoothPlastic, cor(255, 100, 25), cor(165, 75, 50), 17.8, 0.38, { -4, 7, -5 }),
+	bioma("Espaço Sideral", 800, 550000, "obelisco", cor(105, 65, 200), cor(85, 48, 175), M.SmoothPlastic, cor(190, 90, 255), cor(50, 30, 95), 0, 0.28, { 4, -7, 1 }),
 }
 
 function Config.centro(i: number): Vector3

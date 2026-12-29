@@ -7,16 +7,19 @@ local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
 
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
-local FUNDO, FUNDO2 = rgb(30, 70, 60), rgb(48, 100, 84)
-local CLARO, FRACO = rgb(255, 255, 255), rgb(185, 225, 205)
-local VERDE, AZUL, ROXO, LARANJA = rgb(70, 205, 90), rgb(55, 150, 240), rgb(150, 90, 240), rgb(250, 135, 40)
-local OURO, VERMELHO, CINZA = rgb(255, 205, 55), rgb(240, 75, 80), rgb(100, 118, 112)
+local FUNDO, FUNDO2 = rgb(42, 36, 98), rgb(70, 60, 150)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+local PRETO = rgb(12, 10, 24)
+local CLARO, FRACO = rgb(255, 255, 255), rgb(200, 210, 255)
+local VERDE, AZUL, ROXO, LARANJA = rgb(75, 230, 70), rgb(45, 165, 255), rgb(175, 75, 255), rgb(255, 140, 30)
+local OURO, VERMELHO, CINZA = rgb(255, 210, 50), rgb(255, 55, 100), rgb(125, 125, 155)
 local ESQ = Enum.TextXAlignment.Left
 
 local tela: ScreenGui
@@ -45,25 +48,43 @@ local function quadro(pai: Instance, pos: UDim2, tam: UDim2, cor: Color3, raio: 
 	return f
 end
 
+-- contorno preto grosso em volta das letras
+local function tracar(t: Instance, grossura: number): UIStroke
+	return novo("UIStroke", t, { Color = PRETO, Thickness = grossura, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, LineJoinMode = Enum.LineJoinMode.Round })
+end
+
 local function rotulo(pai: Instance, texto: string, pos: UDim2, tam: UDim2, tamanho: number, cor: Color3?, alinhar: Enum.TextXAlignment?): TextLabel
-	return novo("TextLabel", pai, {
+	local t = novo("TextLabel", pai, {
 		Text = texto, Position = pos, Size = tam, TextSize = tamanho, TextColor3 = cor or CLARO, BackgroundTransparency = 1,
-		Font = Enum.Font.FredokaOne, TextXAlignment = alinhar or Enum.TextXAlignment.Center, TextWrapped = true,
+		FontFace = FONTE, TextXAlignment = alinhar or Enum.TextXAlignment.Center, TextWrapped = true,
 	})
+	tracar(t, math.clamp(tamanho * 0.09, 1.4, 6))
+	return t
 end
 
 local function contorno(pai: Instance, cor: Color3, grossura: number): UIStroke
 	return novo("UIStroke", pai, { Color = cor, Thickness = grossura, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 end
+local function brilho(pai: Instance)
+	novo("UIGradient", pai, { Rotation = 90, Color = ColorSequence.new(CLARO, rgb(195, 190, 215)) })
+end
 
 local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: Color3, tamanho: number, aoClicar: () -> ()): TextButton
 	local b = novo("TextButton", pai, {
 		Text = texto, Position = pos, Size = tam, BackgroundColor3 = cor, TextSize = tamanho, TextColor3 = CLARO,
-		Font = Enum.Font.FredokaOne, AutoButtonColor = true, TextWrapped = true,
+		FontFace = FONTE, AutoButtonColor = true, TextWrapped = true,
 	})
 	novo("UICorner", b, { CornerRadius = UDim.new(0, 12) })
-	contorno(b, rgb(20, 22, 45), 2.5)
-	b.Activated:Connect(aoClicar)
+	contorno(b, PRETO, 4)
+	tracar(b, math.clamp(tamanho * 0.09, 1.5, 4))
+	brilho(b)
+	local escala = novo("UIScale", b, {})
+	b.Activated:Connect(function()
+		-- apertãozinho
+		escala.Scale = 0.9
+		TweenService:Create(escala, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		aoClicar()
+	end)
 	return b
 end
 
@@ -83,7 +104,9 @@ local function criarPainel(titulo: string, largura: number, altura: number, cor:
 	p.Visible = false
 	p.Active = true
 	p.ZIndex = 5
-	contorno(p, cor, 4)
+	contorno(p, PRETO, 5)
+	local topo = quadro(p, UDim2.new(), UDim2.new(1, 0, 0, 52), cor, 20)
+	brilho(topo)
 	rotulo(p, titulo, UDim2.fromOffset(20, 10), UDim2.new(1, -90, 0, 36), 28, nil, ESQ)
 	botao(p, "X", UDim2.new(1, -52, 0, 10), UDim2.fromOffset(40, 36), VERMELHO, 22, function()
 		abrir(nil)
@@ -128,8 +151,9 @@ end
 local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: string)
 	local f = quadro(ui.escala, UDim2.new(1, -14, 0, y), UDim2.fromOffset(236, 186), FUNDO, 18)
 	f.AnchorPoint = Vector2.new(1, 0)
-	f.BackgroundTransparency = 0.1
-	contorno(f, OURO, 3)
+	f.BackgroundColor3 = if campo == "taco" then rgb(255, 120, 50) else rgb(70, 130, 255)
+	contorno(f, PRETO, 4)
+	brilho(f)
 	local c: any = { campo = campo, quadro = f }
 	rotulo(f, titulo, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 18), 14, OURO)
 	c.atual = vitrine(f, UDim2.fromOffset(6, 22), UDim2.fromOffset(98, 84))
@@ -212,7 +236,6 @@ local CORES_AVISO = { novo = OURO, erro = rgb(255, 135, 125), buraco = rgb(130, 
 local avisos: { TextLabel } = {}
 function Interface.avisar(texto: string, tipo: string)
 	local t = rotulo(ui.avisos, texto, UDim2.new(), UDim2.new(1, 0, 0, 30), 23, CORES_AVISO[tipo] or CLARO)
-	t.TextStrokeTransparency = 0.1
 	t.LayoutOrder = math.floor(os.clock() * 100)
 	table.insert(avisos, t)
 	if #avisos > 3 then
@@ -230,17 +253,23 @@ function Interface.avisar(texto: string, tipo: string)
 end
 
 -- letreiro grande no meio da tela: resultado da tacada e evoluções
-function Interface.letreiro(texto: string, menor: string, corTexto: Color3)
+function Interface.letreiro(texto: string, menor: string, corTexto: Color3, festa: boolean?)
 	ui.grande.Text, ui.grande.TextColor3, ui.pequeno.Text = texto, corTexto, menor
 	for _, t in { ui.grande, ui.pequeno } do
-		t.TextTransparency, t.TextStrokeTransparency = 0, 0
+		t.TextTransparency = 0;
+		(t:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 0
 	end
+	ui.grandeEscala.Scale = 0.5
+	TweenService:Create(ui.grandeEscala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	ui.raios.Visible = festa == true
 	ui.letreiroN = (ui.letreiroN or 0) + 1
 	local n = ui.letreiroN
 	task.delay(1.4, function()
 		if ui.letreiroN == n then
+			ui.raios.Visible = false
 			for _, t in { ui.grande, ui.pequeno } do
-				TweenService:Create(t, TweenInfo.new(0.5), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+				TweenService:Create(t, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+				TweenService:Create(t:FindFirstChildOfClass("UIStroke") :: UIStroke, TweenInfo.new(0.4), { Transparency = 1 }):Play()
 			end
 		end
 	end)
@@ -248,7 +277,32 @@ end
 
 function Interface.evoluiu(d: any)
 	local info = (if d.campo == "taco" then Config.tacos else Config.bolas)[d.n]
-	Interface.letreiro("EVOLUIU!", info.nome, OURO)
+	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
+end
+
+-- números que pulam na tela
+local numeros = 0
+local function pular(texto: string, cor: Color3, tamanho: number)
+	if numeros >= 8 then
+		return
+	end
+	numeros += 1
+	local x, y = 0.5 + (math.random() - 0.5) * 0.24, 0.6 + (math.random() - 0.5) * 0.06
+	local t = rotulo(ui.escala, texto, UDim2.new(x, -150, y, 0), UDim2.fromOffset(300, 60), tamanho, cor)
+	local traco = t:FindFirstChildOfClass("UIStroke") :: UIStroke
+	TweenService:Create(t, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(x, -150, y - 0.13, 0) }):Play()
+	task.delay(0.45, function()
+		TweenService:Create(t, TweenInfo.new(0.35), { TextTransparency = 1 }):Play()
+		TweenService:Create(traco, TweenInfo.new(0.35), { Transparency = 1 }):Play()
+		task.wait(0.4)
+		t:Destroy()
+		numeros -= 1
+	end)
+end
+function Interface.treinou()
+	if estado then
+		pular("+" .. Formulas.curto(Formulas.treino(estado)) .. " 💪", rgb(215, 110, 255), 40)
+	end
 end
 
 ---------------------------------------------------------------- ESTADO
@@ -265,11 +319,22 @@ local function dica(): string
 end
 
 function Interface.atualizar(novoEstado: any)
+	local nivelAntes = estado and estado.renascimentos == novoEstado.renascimentos and Formulas.nivel(estado)
 	estado = novoEstado
-	ui.dinheiro.Text = "$" .. Formulas.curto(estado.dinheiro)
+	local nivel = Formulas.nivel(estado)
+	local de, ate = Formulas.forcaPara(nivel), Formulas.forcaPara(nivel + 1)
+	ui.nivel.Text = "Nível " .. nivel
+	ui.xp.Text = Formulas.curto(estado.forca) .. "/" .. Formulas.curto(math.ceil(ate))
+	TweenService:Create(ui.xpBarra, TweenInfo.new(0.15), { Size = UDim2.fromScale(math.clamp((estado.forca - de) / (ate - de), 0.04, 1), 1) }):Play()
+	ui.ganho.Text = "+" .. Formulas.curto(Formulas.treino(estado)) .. " 💪"
+	if nivelAntes and nivel > nivelAntes and Golfe.fase == "livre" then
+		Interface.letreiro("SUBIU DE NÍVEL!", "Prêmios +" .. nivel - 1 .. "%", OURO, true)
+		Som.tocar("nivel")
+	end
+	ui.dinheiro.Text = "💵 $" .. Formulas.curto(estado.dinheiro)
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
-	ui.forca.Text = "Força " .. Formulas.curto(estado.forca)
-	ui.alcance.Text = "Tacada: até " .. math.floor(Formulas.alcance(estado)) .. " m"
+	ui.forca.Text = "💪 " .. Formulas.curto(estado.forca)
+	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
 	ui.dica.Text = dica()
 	ui.treinar.Text = "TREINAR\n+" .. Formulas.curto(Formulas.treino(estado)) .. " força"
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
@@ -292,6 +357,9 @@ end
 function Interface.quadro()
 	for _, g in girando do
 		g.m:PivotTo(CFrame.Angles(0.25, os.clock() * 0.8, 0))
+	end
+	if ui.raios.Visible then
+		ui.raios.Rotation = os.clock() * 40 % 360
 	end
 	local fase, valor = Golfe.fase, Golfe.valor
 	local livre = fase == "livre"
@@ -337,29 +405,58 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 	ajustar()
 
-	local c = quadro(ui.escala, UDim2.fromOffset(14, 10), UDim2.fromOffset(270, 106), FUNDO, 18)
-	c.BackgroundTransparency = 0.1
-	contorno(c, OURO, 3)
-	ui.dinheiro = rotulo(c, "$0", UDim2.fromOffset(14, 6), UDim2.new(1, -110, 0, 36), 32, rgb(130, 255, 100), ESQ)
-	ui.renda = rotulo(c, "", UDim2.new(1, -104, 0, 12), UDim2.fromOffset(92, 26), 16, OURO, Enum.TextXAlignment.Right)
-	ui.forca = rotulo(c, "", UDim2.fromOffset(14, 46), UDim2.new(1, -28, 0, 26), 21, rgb(255, 170, 90), ESQ)
-	ui.alcance = rotulo(c, "", UDim2.fromOffset(14, 74), UDim2.new(1, -28, 0, 22), 16, FRACO, ESQ)
-	local o = quadro(ui.escala, UDim2.fromOffset(14, 124), UDim2.fromOffset(270, 58), FUNDO, 14)
-	o.BackgroundTransparency = 0.25
-	ui.dica = rotulo(o, "", UDim2.fromOffset(10, 3), UDim2.new(1, -20, 1, -6), 14, nil, ESQ)
+	-- raios girando atrás do letreiro
+	ui.raios = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.31), Size = UDim2.fromOffset(10, 10), BackgroundTransparency = 1, Visible = false })
+	for k = 0, 7 do
+		local raio = novo("Frame", ui.raios, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(620, 34), Rotation = k * 22.5, BackgroundColor3 = rgb(255, 235, 120) })
+		novo("UIGradient", raio, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.45), NumberSequenceKeypoint.new(1, 1) }) })
+	end
+
+	-- dinheiro e força, embaixo à esquerda
+	local c = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -12), Size = UDim2.fromOffset(230, 134), BackgroundTransparency = 1 })
+	ui.alcance = rotulo(c, "", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 24), 18, rgb(120, 220, 255), ESQ)
+	ui.forca = rotulo(c, "", UDim2.fromOffset(0, 26), UDim2.new(1, 0, 0, 34), 28, rgb(255, 155, 50), ESQ)
+	ui.dinheiro = rotulo(c, "", UDim2.fromOffset(0, 62), UDim2.new(1, 0, 0, 38), 32, rgb(70, 255, 60), ESQ)
+	ui.renda = rotulo(c, "", UDim2.fromOffset(4, 104), UDim2.new(1, 0, 0, 26), 20, OURO, ESQ)
+
+	-- barra de nível
+	local x = quadro(ui.escala, UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(470, 40), rgb(34, 32, 66), 14)
+	x.AnchorPoint = Vector2.new(0.5, 1)
+	contorno(x, PRETO, 4)
+	ui.xpBarra = quadro(x, UDim2.new(), UDim2.fromScale(0.04, 1), rgb(200, 80, 255), 14)
+	brilho(ui.xpBarra)
+	ui.nivel = rotulo(x, "", UDim2.fromOffset(40, 0), UDim2.new(0.5, -40, 1, 0), 21, nil, ESQ)
+	ui.xp = rotulo(x, "", UDim2.fromScale(0.5, 0), UDim2.new(0.5, -14, 1, 0), 19, nil, Enum.TextXAlignment.Right)
+	ui.ganho = rotulo(x, "", UDim2.new(1, 10, 0, 0), UDim2.new(0, 130, 1, 0), 24, rgb(255, 155, 50), ESQ)
+	local losango = quadro(x, UDim2.new(0, 2, 0.5, 0), UDim2.fromOffset(42, 42), rgb(30, 165, 255), 10)
+	losango.AnchorPoint = Vector2.new(0.5, 0.5)
+	losango.Rotation = 45
+	contorno(losango, PRETO, 4)
+	local letras = rotulo(x, "XP", UDim2.new(0, -28, 0, 0), UDim2.new(0, 60, 1, 0), 22)
+	letras.ZIndex = 3
+
+	ui.dica = rotulo(ui.escala, "", UDim2.new(0.5, -260, 0, 6), UDim2.fromOffset(520, 40), 16, rgb(255, 245, 170))
 
 	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
-		return botao(ui.escala, texto, UDim2.fromOffset(14, 192 + (i - 1) * 50), UDim2.fromOffset(124, 42), cor, 17, f)
+		return botao(ui.escala, texto, UDim2.fromOffset(16, 150 + (i - 1) * 52), UDim2.fromOffset(168, 42), cor, 18, f)
 	end
-	menu(1, "Biomas", VERDE, function()
-		abrir(ui.painelBiomas)
-	end)
-	menu(2, "Melhorias", LARANJA, function()
+	local loja = botao(ui.escala, "", UDim2.fromOffset(16, 84), UDim2.fromOffset(196, 56), CLARO, 24, function()
 		abrir(ui.painelMelhorias)
 	end)
-	menu(3, "Ir à saída", AZUL, function()
+	loja:FindFirstChildOfClass("UIGradient"):Destroy()
+	novo("UIGradient", loja, { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 60, 200)), ColorSequenceKeypoint.new(0.35, rgb(255, 150, 40)), ColorSequenceKeypoint.new(0.6, rgb(240, 235, 60)), ColorSequenceKeypoint.new(1, rgb(50, 235, 130)) }) })
+	rotulo(loja, "🛒 MELHORIAS", UDim2.new(), UDim2.fromScale(1, 1), 23)
+	menu(1, "🌎 Biomas", LARANJA, function()
+		abrir(ui.painelBiomas)
+	end)
+	menu(2, "⛳ Ir à saída", AZUL, function()
 		enviar("saida")
 	end)
+	local botaoSom: TextButton
+	botaoSom = menu(3, Som.nomes[1], rgb(255, 80, 160), function()
+		botaoSom.Text = Som.trocar()
+	end)
+
 	-- a lista de jogadores do Roblox usa o mesmo canto dos cartões: mostra um de cada vez
 	local placar = false
 	local function trocarPlacar(ligar: boolean)
@@ -369,7 +466,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, ligar)
 		end)
 	end
-	menu(4, "Placar", rgb(60, 175, 175), function()
+	menu(4, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
 	ui.renascer = menu(5, "RENASCER", ROXO, function()
@@ -382,7 +479,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	trocarPlacar(false)
 
 	-- botões principais
-	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
+	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -68), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
 	ui.treinar = botao(ui.baixo, "TREINAR", UDim2.fromOffset(0, 0), UDim2.fromOffset(160, 76), LARANJA, 19, function()
 		enviar("treinar")
 	end)
@@ -398,17 +495,20 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	-- barra de força
 	ui.medidor = quadro(ui.escala, UDim2.new(0.5, 170, 0.5, 0), UDim2.fromOffset(46, 300), rgb(20, 25, 30), 14)
 	ui.medidor.AnchorPoint = Vector2.new(0, 0.5)
-	contorno(ui.medidor, CLARO, 4)
+	contorno(ui.medidor, PRETO, 5)
 	ui.nivelForca = quadro(ui.medidor, UDim2.fromScale(0, 1), UDim2.fromScale(1, 0), VERDE, 12)
 	ui.nivelForca.AnchorPoint = Vector2.new(0, 1)
 	ui.instrucao = rotulo(ui.escala, "", UDim2.new(0, 0, 1, -110), UDim2.new(1, 0, 0, 50), 32, OURO)
-	ui.instrucao.TextStrokeTransparency = 0
 
-	ui.avisos = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(440, 100), BackgroundTransparency = 1 })
+	ui.avisos = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 50), Size = UDim2.fromOffset(500, 100), BackgroundTransparency = 1 })
 	novo("UIListLayout", ui.avisos, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
 	ui.grande = rotulo(ui.escala, "", UDim2.fromScale(0, 0.24), UDim2.fromScale(1, 0.13), 74, OURO)
 	ui.pequeno = rotulo(ui.escala, "", UDim2.fromScale(0, 0.37), UDim2.fromScale(1, 0.07), 38)
-	ui.grande.TextTransparency, ui.pequeno.TextTransparency = 1, 1
+	ui.grandeEscala = novo("UIScale", ui.grande, {})
+	for _, t in { ui.grande, ui.pequeno } do
+		t.TextTransparency = 1;
+		(t:FindFirstChildOfClass("UIStroke") :: UIStroke).Transparency = 1
+	end
 	montarPaineis()
 end
 

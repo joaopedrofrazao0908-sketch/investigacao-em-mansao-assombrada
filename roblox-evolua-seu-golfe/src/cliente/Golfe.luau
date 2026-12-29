@@ -7,6 +7,7 @@ local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compart
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = {}
 
 Golfe.fase = "livre" -- livre, mira, forca, voando
@@ -21,15 +22,6 @@ pasta.Name = "Efeitos"
 pasta.Parent = workspace
 
 local DEITADO = CFrame.Angles(0, 0, math.pi / 2)
-local SONS = { tacada = { "rbxasset://sounds/swordslash.wav", 0.6 }, buraco = { "rbxasset://sounds/victory.wav", 0.7 }, erro = { "rbxasset://sounds/collide.wav", 0.4 }, treino = { "rbxasset://sounds/swordlunge.wav", 0.15 }, trava = { "rbxasset://sounds/electronicpingshort.wav", 0.4 } }
-function Golfe.som(nome: string)
-	local s = Instance.new("Sound")
-	s.SoundId, s.Volume = SONS[nome][1], SONS[nome][2]
-	s.PlaybackSpeed = 0.95 + math.random() * 0.1
-	s.Parent = pasta
-	s:Play()
-	Debris:AddItem(s, 4)
-end
 
 local function peca(tam: Vector3, cf: CFrame, cor: Color3, forma: Enum.PartType, transparencia: number): Part
 	local p = Instance.new("Part")
@@ -92,10 +84,10 @@ function Golfe.travar()
 	if Golfe.fase == "mira" then
 		graus = Golfe.valor
 		Golfe.fase, Golfe.valor, inicio = "forca", 0, os.clock()
-		Golfe.som("trava")
+		Som.tocar("trava")
 	elseif Golfe.fase == "forca" then
 		Golfe.fase, inicio = "voando", os.clock()
-		Golfe.som("trava")
+		Som.tocar("trava")
 		enviar("tacada", { graus = graus, forca = Golfe.valor })
 	end
 end
@@ -197,9 +189,10 @@ function Golfe.voar(queda: Vector3, d: any)
 	local balanco = 0.28 -- tempo do taco descer até a bola
 	task.spawn(function()
 		task.wait(balanco)
-		Golfe.som("tacada")
+		Som.tocar("tacada")
 		esconderBola(d.dono, true)
 		local m = Modelos.bola(d.bola)
+		Modelos.contornar(m)
 		local origem = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
 		local dist = (queda - d.inicio).Magnitude
 		local altura = 6 + dist * 0.24
@@ -241,7 +234,7 @@ function Golfe.voar(queda: Vector3, d: any)
 			m:Destroy()
 		end
 		if minha then
-			Golfe.som(if d.buraco > 0 then "buraco" else "erro")
+			Som.tocar(if d.buraco > 0 then "buraco" else "erro")
 			if Golfe.aoTerminar then
 				Golfe.aoTerminar(d)
 			end

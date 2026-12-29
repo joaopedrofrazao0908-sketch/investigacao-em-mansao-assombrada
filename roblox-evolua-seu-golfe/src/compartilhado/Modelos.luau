@@ -54,6 +54,16 @@ local function faiscas(p: BasePart, cor: Color3, tam: number, quantas: number)
 	e.Parent = p
 end
 
+local function contornar(m: Model)
+	local h = Instance.new("Highlight")
+	h.FillTransparency = 1
+	h.OutlineColor = Color3.new(0, 0, 0)
+	h.OutlineTransparency = 0
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = m
+end
+Modelos.contornar = contornar
+
 local DEITADO = A(0, 0, 90)
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model

@@ -79,7 +79,7 @@ end
 local Color3 = { new = c3, fromRGB = function(r, g, b) return c3(r / 255, g / 255, b / 255) end }
 local function simples(nome) return { new = function(...) return { __t = nome, ... } end } end
 local UDim2 = {
-	new = function(a, b, c, d) return { __t = "UDim2", a, b, c, d } end,
+	new = function(a, b, c, d) return { __t = "UDim2", a or 0, b or 0, c or 0, d or 0 } end,
 	fromScale = function(a, b) return { __t = "UDim2", a, 0, b, 0 } end,
 	fromOffset = function(a, b) return { __t = "UDim2", 0, a, 0, b } end,
 }
@@ -257,6 +257,7 @@ function servico(n)
 	if not servicos[n] then servicos[n] = criarInst(n) servicos[n].Parent = game end
 	return servicos[n]
 end
+function metodos.IsLoaded() return true end
 function metodos.GetService(_, n) return servico(n) end
 function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
 workspace = servico("Workspace")
@@ -303,6 +304,7 @@ end
 Sim.ambiente = {
 	game = game, workspace = workspace, Vector3 = Vector3, Vector2 = Vector2, CFrame = CFrame, Color3 = Color3, UDim2 = UDim2, UDim = simples("UDim"),
 	Enum = Enum, Random = Random, task = task, os = os, Instance = { new = function(c, p) local i = criarInst(c) if p then i.Parent = p end return i end },
+	Font = { new = function(f, w) return { Family = f, Weight = w } end }, ColorSequenceKeypoint = simples("ColorSequenceKeypoint"),
 	ColorSequence = simples("ColorSequence"), NumberSequence = simples("NumberSequence"), NumberSequenceKeypoint = simples("NumberSequenceKeypoint"),
 	NumberRange = simples("NumberRange"), TweenInfo = simples("TweenInfo"),
 	warn = function(...) local t = table.concat({ ... }, " ", 1, 1) .. " " .. tostring((select(2, ...))) if not Sim.falharDados then error("warn: " .. t, 0) end end,

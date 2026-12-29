@@ -6,6 +6,8 @@ local UserInputService = game:GetService("UserInputService")
 
 local Interface = require(script.Parent:WaitForChild("Interface"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
+local Som = require(script.Parent:WaitForChild("Som"))
+local Pinos = require(script.Parent:WaitForChild("Pinos"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
@@ -24,7 +26,8 @@ local function enviar(nome: string, valor: any?)
 			return
 		end
 		proximoTreino = os.clock() + Config.RECARGA_TREINO
-		Golfe.som("treino")
+		Som.tocar("treino")
+		Interface.treinou()
 	end
 	Acao:FireServer(nome, valor)
 end
@@ -32,8 +35,12 @@ Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
 Ambiente.iniciar()
+Som.iniciar()
 
 local estado: any
+Pinos.iniciar(function()
+	return estado and estado.bioma
+end)
 ;(remotos:WaitForChild("Estado") :: RemoteEvent).OnClientEvent:Connect(function(novo)
 	if not estado or estado.bioma ~= novo.bioma then
 		Golfe.cancelar()
@@ -48,7 +55,7 @@ end)
 		Golfe.voar(pos, dados)
 	elseif tipo == "evoluiu" then
 		Interface.evoluiu(dados)
-		Golfe.som("buraco")
+		Som.tocar("buraco")
 		Golfe.festa(pos + Vector3.new(0, 2, 0), Color3.fromRGB(255, 215, 70), 3)
 	end
 end)
