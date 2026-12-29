@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
@@ -10,6 +11,7 @@ local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
+Interface.segurando = false
 
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -316,10 +318,24 @@ local function pular(texto: string, cor: Color3, tamanho: number)
 		numeros -= 1
 	end)
 end
-function Interface.treinou()
-	if estado then
-		pular("+" .. Formulas.curto(Formulas.treino(estado)) .. " 💪", rgb(215, 110, 255), 40)
+-- o halter chegou ao alto: o ganho de força sai dele e a barra de XP dá um pulinho
+function Interface.treinou(pos: Vector3)
+	if not estado then
+		return
 	end
+	local ganho = Formulas.treino(estado)
+	pular("+" .. Formulas.curto(ganho) .. " 💪", rgb(215, 110, 255), 40)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.Transparency, p.Size, p.Position = 1, Vector3.one, pos + Vector3.new(0, 1.2, 0)
+	local g = novo("BillboardGui", p, { Size = UDim2.fromScale(4, 1.4), LightInfluence = 0, AlwaysOnTop = true })
+	local t = novo("TextLabel", g, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "+" .. Formulas.curto(ganho), TextScaled = true, FontFace = FONTE, TextColor3 = Config.halteres[estado.halter].aura })
+	tracar(t, 2.5)
+	p.Parent = workspace
+	TweenService:Create(p, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = pos + Vector3.new(0, 4, 0) }):Play()
+	Debris:AddItem(p, 0.7)
+	ui.xpEscala.Scale = 1.06
+	TweenService:Create(ui.xpEscala, TweenInfo.new(0.25), { Scale = 1 }):Play()
 end
 
 ---------------------------------------------------------------- ESTADO
@@ -454,6 +470,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	local x = quadro(ui.escala, UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(470, 40), rgb(34, 32, 66), 14)
 	x.AnchorPoint = Vector2.new(0.5, 1)
 	contorno(x, PRETO, 4)
+	ui.xpEscala = novo("UIScale", x, {})
 	ui.xpBarra = quadro(x, UDim2.new(), UDim2.fromScale(0.04, 1), rgb(200, 80, 255), 14)
 	brilho(ui.xpBarra)
 	ui.nivel = rotulo(x, "", UDim2.fromOffset(40, 0), UDim2.new(0.5, -40, 1, 0), 21, nil, ESQ)
@@ -514,8 +531,20 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 
 	-- botões principais
 	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -68), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
+	-- segurar o botão continua treinando
 	ui.treinar = botao(ui.baixo, "TREINAR", UDim2.fromOffset(0, 0), UDim2.fromOffset(160, 76), LARANJA, 19, function()
 		enviar("treinar")
+	end)
+	local function toque(entrada: InputObject, sim: boolean)
+		if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch then
+			Interface.segurando = sim
+		end
+	end
+	ui.treinar.InputBegan:Connect(function(entrada)
+		toque(entrada, true)
+	end)
+	ui.treinar.InputEnded:Connect(function(entrada)
+		toque(entrada, false)
 	end)
 	botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
 		if estado and painelAberto == nil then

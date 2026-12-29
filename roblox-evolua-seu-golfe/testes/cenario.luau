@@ -44,7 +44,7 @@ if PARTE == "progresso" then
 	local function rnd() sorte = (sorte * 16807) % 2147483647 return sorte / 2147483647 end
 	local primeira
 	while d.liberado <= #Config.biomas and t < 36000 do
-		d.forca += Formulas.treino(d) * 14
+		d.forca += Formulas.treino(d) * 12
 		local i = d.bioma
 		local alvo
 		for k = 3, 1, -1 do local _, f = mirar(d, i, 4, k) if f <= 1 then alvo = k break end end
@@ -107,10 +107,20 @@ if PARTE == "jogar" then
 	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
 	ok(taco.Transparency == 1 and halter.Transparency == 0 and ana.Character.HalterEsquerda, "treinando: guarda o taco e segura os halteres")
 	ok((ana.Character.RightHand.RightShoulder.Transform or 0) ~= 0, "o braço se mexe com o halter")
+	ok(ana.Character.JuntaNova.LeftElbow.Transform ~= 0 and ana.Character.JuntaNova.LeftElbow.Transform, "bonecos novos (AnimationConstraint) também se mexem")
 	ok(Sim.workspace:FindFirstChild("AuraTreino"), "aura aparece em volta do corpo no treino")
 	Sim.passar(1.5)
 	ok(not Sim.workspace:FindFirstChild("AuraTreino"), "aura some quando para")
 	ok(taco.Transparency == 0 and halter.Transparency == 1, "depois do treino o taco volta para a mão")
+	Sim.passar(1)
+	local forca = sa.dados.forca
+	uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
+	Sim.passar(4)
+	uis.InputEnded:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
+	local ganhou = sa.dados.forca - forca
+	ok(ganhou >= 8 and ganhou <= 12, "segurar continua levantando e ganhando força (" .. ganhou .. " em 4s)")
+	Sim.passar(2)
+	ok(sa.dados.forca == forca + ganhou, "soltar para o treino")
 	-- acerta um buraco usando a tela de verdade: espera a mira passar em cima do alvo
 	local g, f = mirar(sa.dados, 1, sa.vaga, 1)
 	achar("TACADA!").Activated:Fire()

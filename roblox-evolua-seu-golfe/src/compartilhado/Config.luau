@@ -9,7 +9,7 @@ Config.VAGAS = 8 -- jogadores lado a lado em cada bioma
 Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
 Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
 Config.TEMPO_FORCA = 1.7
-Config.RECARGA_TREINO = 0.3
+Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
 -- poder = deixa a tacada mais longe

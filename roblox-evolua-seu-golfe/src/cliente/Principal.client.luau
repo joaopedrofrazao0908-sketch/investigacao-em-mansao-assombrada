@@ -1,5 +1,6 @@
 -- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
@@ -27,14 +28,17 @@ local function enviar(nome: string, valor: any?)
 			return
 		end
 		proximoTreino = os.clock() + Config.RECARGA_TREINO
-		Som.tocar("treino")
-		Interface.treinou()
+		Balanco.levantar(Players.LocalPlayer.Character)
 	end
 	Acao:FireServer(nome, valor)
 end
 Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
+Balanco.aoLevantar = function(pos)
+	Som.tocar("treino")
+	Interface.treinou(pos)
+end
 Ambiente.iniciar()
 Som.iniciar()
 
@@ -89,6 +93,7 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 	local mirando = Golfe.fase == "mira" or Golfe.fase == "forca"
 	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
 		if not mirando and Interface.livre() then
+			Interface.segurando = true -- segurar o botão do mouse continua treinando
 			enviar("treinar")
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
@@ -99,6 +104,11 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
 		Golfe.cancelar()
+	end
+end)
+UserInputService.InputEnded:Connect(function(entrada)
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
+		Interface.segurando = false
 	end
 end)
 ProximityPromptService.PromptTriggered:Connect(function(convite)
@@ -113,7 +123,7 @@ UserInputService.TouchTapInWorld:Connect(function(_, usado)
 end)
 
 RunService.RenderStepped:Connect(function()
-	if Interface.auto() then
+	if Interface.auto() or (Interface.segurando and Interface.livre()) then
 		enviar("treinar")
 	end
 	Interface.quadro()

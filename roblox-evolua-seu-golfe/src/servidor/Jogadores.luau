@@ -21,6 +21,10 @@ function Jogadores.enviarEstado(sessao: any)
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
 	Remotos.Estado:FireClient(j, copia)
+	local corpo = j.Character
+	if corpo then
+		corpo:SetAttribute("Nivel", Formulas.nivel(d)) -- os braços crescem com o nível
+	end
 	local placar = j:FindFirstChild("leaderstats")
 	if placar then
 		(placar:FindFirstChild("Dinheiro") :: StringValue).Value = "$" .. Formulas.curto(d.dinheiro);
@@ -83,6 +87,7 @@ local function equipar(sessao: any)
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", sessao.dados.halter)
+	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?

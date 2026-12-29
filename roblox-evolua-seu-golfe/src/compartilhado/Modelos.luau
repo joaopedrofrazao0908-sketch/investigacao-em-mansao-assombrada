@@ -186,7 +186,7 @@ end
 -- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
 function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
-	local m, P = oficina(h.nome, 0.85 + n * 0.05, presa == true)
+	local m, P = oficina(h.nome, if presa then 0.62 + n * 0.013 else 0.85 + n * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local neon = Enum.Material.Neon
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
@@ -270,7 +270,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 			casca.Transparency = 0.8 + k * 0.05
 			casca.CastShadow = false
 		end
-		Modelos.chamas(peso, n, 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
+		Modelos.chamas(peso, n, if presa then 0.7 + n * 0.04 else 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
 		faiscas(peso, h.aura, 0.2 + n * 0.012, if presa then 4 + n else 2)
 		if presa then
 			local luz = Instance.new("PointLight")

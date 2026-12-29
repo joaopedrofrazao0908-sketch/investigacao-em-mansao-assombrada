@@ -35,7 +35,7 @@ Config.VAGAS = 8 -- jogadores lado a lado em cada bioma
 Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
 Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
 Config.TEMPO_FORCA = 1.7
-Config.RECARGA_TREINO = 0.3
+Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
 -- poder = deixa a tacada mais longe
@@ -416,7 +416,7 @@ end
 -- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
 function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
-	local m, P = oficina(h.nome, 0.85 + n * 0.05, presa == true)
+	local m, P = oficina(h.nome, if presa then 0.62 + n * 0.013 else 0.85 + n * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local neon = Enum.Material.Neon
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
@@ -500,7 +500,7 @@ function Modelos.halter(n: number, presa: boolean?): Model
 			casca.Transparency = 0.8 + k * 0.05
 			casca.CastShadow = false
 		end
-		Modelos.chamas(peso, n, 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
+		Modelos.chamas(peso, n, if presa then 0.7 + n * 0.04 else 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
 		faiscas(peso, h.aura, 0.2 + n * 0.012, if presa then 4 + n else 2)
 		if presa then
 			local luz = Instance.new("PointLight")
@@ -706,6 +706,10 @@ function Jogadores.enviarEstado(sessao: any)
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
 	Remotos.Estado:FireClient(j, copia)
+	local corpo = j.Character
+	if corpo then
+		corpo:SetAttribute("Nivel", Formulas.nivel(d)) -- os braços crescem com o nível
+	end
 	local placar = j:FindFirstChild("leaderstats")
 	if placar then
 		(placar:FindFirstChild("Dinheiro") :: StringValue).Value = "$" .. Formulas.curto(d.dinheiro);
@@ -768,6 +772,7 @@ local function equipar(sessao: any)
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
 	corpo:SetAttribute("Halter", sessao.dados.halter)
+	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
@@ -1652,14 +1657,17 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compar
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Balanco = {}
 
-local TACADA, LEVANTADA = 0.75, 0.6 -- segundos
+local TACADA, LEVANTADA = 0.75, 0.8 -- segundos
+local TOPO = 0.42 -- parte da levantada em que o halter chega ao ombro
+Balanco.aoLevantar = nil :: any -- (posição do halter): avisa quando o MEU halter chega ao topo
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: Motor6D } }
+	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, contou = { true, true } }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
-		if d:IsA("Motor6D") then
+		-- bonecos antigos usam Motor6D; os novos, AnimationConstraint
+		if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then
 			c.juntas[d.Name] = d
 		end
 		c.sujo = true -- chegou taco ou halter novo: conferir quem aparece
@@ -1672,10 +1680,49 @@ local function acompanhar(corpo: Model)
 		c.tacada, c.treino = os.clock(), -9
 	end)
 	corpo:GetAttributeChangedSignal("TreinoN"):Connect(function()
-		c.treino = os.clock()
-		-- um braço de cada vez
-		c.braco[(corpo:GetAttribute("TreinoN") :: number) % 2 + 1] = c.treino
+		if corpo ~= Players.LocalPlayer.Character then -- o meu já começou na hora do toque
+			Balanco.levantar(corpo)
+		end
 	end)
+end
+
+-- começa uma levantada, um braço de cada vez
+function Balanco.levantar(corpo: Model?)
+	local c = corpo and corpos[corpo]
+	if c then
+		local agora = os.clock()
+		c.treino, c.tacada = agora, -9
+		c.vez = 3 - c.vez
+		c.braco[c.vez], c.contou[c.vez] = agora, false
+	end
+end
+
+-- músculos: os braços engrossam com o nível e incham durante a levantada
+local BRACOS = { { "RightUpperArm", "RightLowerArm", "Right Arm" }, { "LeftUpperArm", "LeftLowerArm", "Left Arm" } }
+local function musculos(corpo: Model, c: any, subida: { number })
+	if not c.bracos then
+		if os.clock() - c.nasceu < 1.5 then
+			return -- espera o avatar terminar de carregar
+		end
+		c.bracos = {}
+		for k = 1, 2 do
+			for _, nome in BRACOS[k] do
+				local p = corpo:FindFirstChild(nome)
+				if p and p:IsA("BasePart") then
+					table.insert(c.bracos, { p = p, tam = p.Size, k = k, f = 1 })
+				end
+			end
+		end
+	end
+	local nivel = (corpo:GetAttribute("Nivel") or 1) :: number
+	local grossura = 1 + math.min(0.7, (nivel - 1) * 0.013)
+	for _, b in c.bracos do
+		local f = grossura + subida[b.k] * 0.16
+		if math.abs(f - b.f) > 0.01 then
+			b.f = f
+			b.p.Size = Vector3.new(b.tam.X * f, b.tam.Y, b.tam.Z * f)
+		end
+	end
 end
 
 local function aparecer(m: Instance?, sim: boolean)
@@ -1745,21 +1792,44 @@ local function animar(corpo: Model, c: any)
 		c.aura.Size = Vector3.new(0.15, tam, tam)
 		c.aura.CFrame = CFrame.new(raiz.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	end
+	local subida = { 0, 0 }
 	if halteres then
-		local subida = {}
 		for k = 1, 2 do
 			local t = math.clamp((agora - c.braco[k]) / LEVANTADA, 0, 1)
-			subida[k] = suave(t / 0.4) * (1 - suave((t - 0.5) / 0.5)) -- sobe rápido, segura e desce
+			subida[k] = suave(t / TOPO) * (1 - suave((t - 0.55) / 0.45)) -- sobe, segura no alto e desce
+			if t >= TOPO and not c.contou[k] then
+				c.contou[k] = true
+				local halter = corpo:FindFirstChild(if k == 1 then "HalterDireita" else "HalterEsquerda") :: Model?
+				if halter and halter.PrimaryPart then
+					-- estouro de aura no alto da levantada
+					for _, d in halter:GetDescendants() do
+						if d:IsA("ParticleEmitter") then
+							d:Emit(6)
+						end
+					end
+					if corpo == Players.LocalPlayer.Character and Balanco.aoLevantar then
+						Balanco.aoLevantar(halter.PrimaryPart.Position)
+					end
+				end
+			end
 		end
-		-- cotovelo dobra e o halter sobe até o ombro
-		girar(c, "RightElbow", CFrame.Angles(0.25 + subida[1] * 2.05, 0, 0))
-		girar(c, "LeftElbow", CFrame.Angles(0.25 + subida[2] * 2.05, 0, 0))
-		girar(c, "RightShoulder", CFrame.Angles(subida[1] * 0.35, 0, 0.16))
-		girar(c, "LeftShoulder", CFrame.Angles(subida[2] * 0.35, 0, -0.16))
-		-- o corpo balança com o esforço
-		girar(c, "Waist", CFrame.Angles((subida[1] + subida[2]) * 0.07, (subida[2] - subida[1]) * 0.14, 0))
-		girar(c, "Right Shoulder", CFrame.Angles(0, 0, subida[1] * 1.9))
-		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -subida[2] * 1.9))
+	end
+	musculos(corpo, c, subida)
+	if halteres then
+		local d, e = subida[1], subida[2]
+		-- o cotovelo dobra e o halter vai da coxa até o ombro
+		girar(c, "RightElbow", CFrame.Angles(0.15 + d * 2.25, 0, 0))
+		girar(c, "LeftElbow", CFrame.Angles(0.15 + e * 2.25, 0, 0))
+		girar(c, "RightShoulder", CFrame.Angles(d * 0.55 - e * 0.12, 0, 0.2))
+		girar(c, "LeftShoulder", CFrame.Angles(e * 0.55 - d * 0.12, 0, -0.2))
+		girar(c, "RightWrist", CFrame.Angles(d * 0.3, 0, 0))
+		girar(c, "LeftWrist", CFrame.Angles(e * 0.3, 0, 0))
+		-- o corpo joga o peso para trás e a cabeça olha para o halter
+		girar(c, "Waist", CFrame.Angles(math.max(d, e) * 0.13, (e - d) * 0.22, 0))
+		girar(c, "Neck", CFrame.Angles(-math.max(d, e) * 0.1, (e - d) * 0.35, 0))
+		-- bonecos R6 não têm cotovelo: o braço inteiro sobe
+		girar(c, "Right Shoulder", CFrame.Angles(0, 0, d * 2.1))
+		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -e * 2.1))
 		return
 	end
 	local t = (agora - c.tacada) / TACADA
@@ -2095,6 +2165,7 @@ return Golfe
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
+local Debris = game:GetService("Debris")
 local TweenService = game:GetService("TweenService")
 local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
@@ -2103,6 +2174,7 @@ local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
+Interface.segurando = false
 
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -2409,10 +2481,24 @@ local function pular(texto: string, cor: Color3, tamanho: number)
 		numeros -= 1
 	end)
 end
-function Interface.treinou()
-	if estado then
-		pular("+" .. Formulas.curto(Formulas.treino(estado)) .. " 💪", rgb(215, 110, 255), 40)
+-- o halter chegou ao alto: o ganho de força sai dele e a barra de XP dá um pulinho
+function Interface.treinou(pos: Vector3)
+	if not estado then
+		return
 	end
+	local ganho = Formulas.treino(estado)
+	pular("+" .. Formulas.curto(ganho) .. " 💪", rgb(215, 110, 255), 40)
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery = true, false, false, false
+	p.Transparency, p.Size, p.Position = 1, Vector3.one, pos + Vector3.new(0, 1.2, 0)
+	local g = novo("BillboardGui", p, { Size = UDim2.fromScale(4, 1.4), LightInfluence = 0, AlwaysOnTop = true })
+	local t = novo("TextLabel", g, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "+" .. Formulas.curto(ganho), TextScaled = true, FontFace = FONTE, TextColor3 = Config.halteres[estado.halter].aura })
+	tracar(t, 2.5)
+	p.Parent = workspace
+	TweenService:Create(p, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = pos + Vector3.new(0, 4, 0) }):Play()
+	Debris:AddItem(p, 0.7)
+	ui.xpEscala.Scale = 1.06
+	TweenService:Create(ui.xpEscala, TweenInfo.new(0.25), { Scale = 1 }):Play()
 end
 
 ---------------------------------------------------------------- ESTADO
@@ -2547,6 +2633,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	local x = quadro(ui.escala, UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(470, 40), rgb(34, 32, 66), 14)
 	x.AnchorPoint = Vector2.new(0.5, 1)
 	contorno(x, PRETO, 4)
+	ui.xpEscala = novo("UIScale", x, {})
 	ui.xpBarra = quadro(x, UDim2.new(), UDim2.fromScale(0.04, 1), rgb(200, 80, 255), 14)
 	brilho(ui.xpBarra)
 	ui.nivel = rotulo(x, "", UDim2.fromOffset(40, 0), UDim2.new(0.5, -40, 1, 0), 21, nil, ESQ)
@@ -2607,8 +2694,20 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 
 	-- botões principais
 	ui.baixo = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -68), Size = UDim2.fromOffset(470, 76), BackgroundTransparency = 1 })
+	-- segurar o botão continua treinando
 	ui.treinar = botao(ui.baixo, "TREINAR", UDim2.fromOffset(0, 0), UDim2.fromOffset(160, 76), LARANJA, 19, function()
 		enviar("treinar")
+	end)
+	local function toque(entrada: InputObject, sim: boolean)
+		if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch then
+			Interface.segurando = sim
+		end
+	end
+	ui.treinar.InputBegan:Connect(function(entrada)
+		toque(entrada, true)
+	end)
+	ui.treinar.InputEnded:Connect(function(entrada)
+		toque(entrada, false)
 	end)
 	botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
 		if estado and painelAberto == nil then
@@ -2718,6 +2817,7 @@ return Pinos
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
@@ -2745,14 +2845,17 @@ local function enviar(nome: string, valor: any?)
 			return
 		end
 		proximoTreino = os.clock() + Config.RECARGA_TREINO
-		Som.tocar("treino")
-		Interface.treinou()
+		Balanco.levantar(Players.LocalPlayer.Character)
 	end
 	Acao:FireServer(nome, valor)
 end
 Golfe.iniciar(enviar)
 Interface.iniciar(enviar)
 Balanco.iniciar()
+Balanco.aoLevantar = function(pos)
+	Som.tocar("treino")
+	Interface.treinou(pos)
+end
 Ambiente.iniciar()
 Som.iniciar()
 
@@ -2807,6 +2910,7 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 	local mirando = Golfe.fase == "mira" or Golfe.fase == "forca"
 	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
 		if not mirando and Interface.livre() then
+			Interface.segurando = true -- segurar o botão do mouse continua treinando
 			enviar("treinar")
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
@@ -2817,6 +2921,11 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
 		Golfe.cancelar()
+	end
+end)
+UserInputService.InputEnded:Connect(function(entrada)
+	if entrada.UserInputType == Enum.UserInputType.MouseButton1 or entrada.UserInputType == Enum.UserInputType.Touch or entrada.KeyCode == Enum.KeyCode.ButtonR2 then
+		Interface.segurando = false
 	end
 end)
 ProximityPromptService.PromptTriggered:Connect(function(convite)
@@ -2831,7 +2940,7 @@ UserInputService.TouchTapInWorld:Connect(function(_, usado)
 end)
 
 RunService.RenderStepped:Connect(function()
-	if Interface.auto() then
+	if Interface.auto() or (Interface.segurando and Interface.livre()) then
 		enviar("treinar")
 	end
 	Interface.quadro()

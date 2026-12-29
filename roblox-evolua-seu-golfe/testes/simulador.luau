@@ -209,6 +209,7 @@ function metodos.LoadCharacterAsync(j)
 	local raiz = criarInst("Part") raiz.Name = "HumanoidRootPart" raiz.Size = v3(2, 2, 1) raiz.Parent = m
 	local mao = criarInst("Part") mao.Name = "RightHand" mao.Parent = m local mao2 = criarInst("Part") mao2.Name = "LeftHand" mao2.Parent = m
 	local ombro = criarInst("Motor6D") ombro.Name = "RightShoulder" ombro.Parent = mao
+	local nova = criarInst("Folder") nova.Name = "JuntaNova" nova.Parent = m local jn = criarInst("AnimationConstraint") jn.Name = "LeftElbow" jn.Parent = nova
 	local quadril = criarInst("Motor6D") quadril.Name = "LeftHip" quadril.Parent = raiz
 	local h = criarInst("Humanoid") h.Parent = m h.RigType = Enum.HumanoidRigType.R15
 	m.PrimaryPart = raiz
@@ -263,6 +264,7 @@ function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
 workspace = servico("Workspace")
 local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCamera = camera
 function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
+function metodos.Emit() end
 function metodos.RegisterCollisionGroup() end
 function metodos.CollisionGroupSetCollidable() end
 function metodos.IsStudio() return false end
