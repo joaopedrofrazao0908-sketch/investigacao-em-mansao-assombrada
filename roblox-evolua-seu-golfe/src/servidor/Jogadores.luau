@@ -10,6 +10,10 @@ local Dados = require(script.Parent.Dados)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
+-- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
+local function aparencia(sessao: any, campo: string): number
+	return sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+end
 local pastaBolas = Instance.new("Folder")
 pastaBolas.Name = "Bolas"
 pastaBolas.Parent = workspace
@@ -20,6 +24,8 @@ function Jogadores.enviarEstado(sessao: any)
 	local j: Player = sessao.jogador
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
+	copia.visual = { taco = aparencia(sessao, "taco"), bola = aparencia(sessao, "bola"), halter = aparencia(sessao, "halter") }
+	copia.teste = table.clone(sessao.teste)
 	Remotos.Estado:FireClient(j, copia)
 	local corpo = j.Character
 	if corpo then
@@ -40,8 +46,9 @@ local function atualizarBola(sessao: any)
 		sessao.bola:Destroy()
 	end
 	local d = sessao.dados
-	local info = Config.bolas[d.bola]
-	local m = Modelos.bola(d.bola)
+	local n = aparencia(sessao, "bola")
+	local info = Config.bolas[n]
+	local m = Modelos.bola(n)
 	Modelos.contornar(m, info.aura)
 	m:SetAttribute("Dono", sessao.jogador.UserId)
 	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
@@ -74,7 +81,7 @@ local function equipar(sessao: any)
 	if not corpo or not mao then
 		return
 	end
-	local m = Modelos.taco(sessao.dados.taco, true)
+	local m = Modelos.taco(aparencia(sessao, "taco"), true)
 	local solda = Instance.new("Weld")
 	solda.Name = "Punho"
 	solda.Part0 = mao
@@ -83,18 +90,18 @@ local function equipar(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
-	Modelos.contornar(m, Config.tacos[sessao.dados.taco].aura)
+	Modelos.contornar(m, Config.tacos[aparencia(sessao, "taco")].aura)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
-	corpo:SetAttribute("Halter", sessao.dados.halter)
-	corpo:SetAttribute("Taco", sessao.dados.taco)
+	corpo:SetAttribute("Halter", aparencia(sessao, "halter"))
+	corpo:SetAttribute("Taco", aparencia(sessao, "taco"))
 	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
 		if palma then
-			local h = Modelos.halter(sessao.dados.halter, true)
+			local h = Modelos.halter(aparencia(sessao, "halter"), true)
 			local s = Instance.new("Weld")
 			s.Name = "Punho"
 			s.Part0 = palma
@@ -201,7 +208,7 @@ function acoes.tacada(sessao, valor)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
-			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = d.bola, inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
+			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
 		end
 	end
 	task.delay(duracao, function()
@@ -233,6 +240,7 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
+	d.visual[campo], sessao.teste[campo] = nil, nil -- mostra logo o item novo
 	if campo == "bola" then
 		atualizarBola(sessao)
 	else
@@ -249,6 +257,51 @@ function acoes.evoluirHalter(sessao)
 end
 function acoes.evoluirBola(sessao)
 	evoluir(sessao, "bola", Config.bolas)
+end
+
+-- COLEÇÃO: usa a aparência de qualquer item que já é seu, ou testa um que ainda não é.
+-- O teste dura 2 minutos; no Studio e para o dono do jogo, não acaba. A força não muda.
+local LISTAS = { taco = Config.tacos, bola = Config.bolas, halter = Config.halteres }
+local function trocarVisual(sessao: any, campo: string)
+	if campo == "bola" then
+		atualizarBola(sessao)
+	else
+		equipar(sessao)
+	end
+	Jogadores.enviarEstado(sessao)
+end
+function acoes.visual(sessao, valor)
+	if type(valor) ~= "table" or os.clock() < sessao.proximaTacada then
+		return
+	end
+	local campo, n = valor.campo, valor.n
+	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" or not LISTAS[campo][n] then
+		return
+	end
+	local d = sessao.dados
+	if n <= d[campo] then
+		sessao.teste[campo] = nil
+		d.visual[campo] = if n < d[campo] then n else nil
+	else
+		sessao.teste[campo] = n
+		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
+		Remotos.avisar(sessao.jogador, "Testando: " .. LISTAS[campo][n].nome .. (if livre then "!" else " por 2 minutos!"), "novo")
+		if not livre then
+			local ficha = {}
+			sessao.fichas = sessao.fichas or {}
+			sessao.fichas[campo] = ficha
+			task.delay(120, function()
+				if Jogadores.sessoes[sessao.jogador] == sessao and sessao.fichas[campo] == ficha and sessao.teste[campo] == n then
+					while os.clock() < sessao.proximaTacada do
+						task.wait(0.5) -- não troca no meio da tacada
+					end
+					sessao.teste[campo] = nil
+					trocarVisual(sessao, campo)
+				end
+			end)
+		end
+	end
+	trocarVisual(sessao, campo)
 end
 
 function acoes.melhorar(sessao, id)
@@ -305,6 +358,7 @@ function acoes.renascer(sessao)
 	local novo = Dados.novo()
 	novo.renascimentos = d.renascimentos + 1
 	novo.buracos = d.buracos
+	sessao.teste = {}
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
@@ -336,7 +390,7 @@ function Jogadores.entrar(jogador: Player)
 	while usadas[vaga] and vaga < Config.VAGAS do
 		vaga += 1
 	end
-	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0 }
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
 	Jogadores.sessoes[jogador] = sessao
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)

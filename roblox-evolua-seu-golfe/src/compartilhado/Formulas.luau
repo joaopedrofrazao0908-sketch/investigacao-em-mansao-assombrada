@@ -9,6 +9,11 @@ local function melhoria(d: any, id: string): number
 	return 1 + d.melhorias[id] * Config.melhorias[id].valor
 end
 
+-- aparência escolhida na Coleção (só visual); sem escolha, mostra o item que você tem
+function Formulas.visual(d: any, campo: string): number
+	return d.visual and d.visual[campo] or d[campo]
+end
+
 function Formulas.poder(d: any): number
 	return d.forca * Config.tacos[d.taco].poder * Config.bolas[d.bola].poder
 end

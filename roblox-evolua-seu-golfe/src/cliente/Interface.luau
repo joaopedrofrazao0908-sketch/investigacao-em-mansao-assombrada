@@ -21,6 +21,7 @@ local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWei
 local PRETO = rgb(12, 10, 24)
 local CLARO, FRACO = rgb(255, 255, 255), rgb(200, 210, 255)
 local VERDE, AZUL, ROXO, LARANJA = rgb(75, 230, 70), rgb(45, 165, 255), rgb(175, 75, 255), rgb(255, 140, 30)
+local ROSA = rgb(255, 70, 160)
 local OURO, VERMELHO, CINZA = rgb(255, 210, 50), rgb(255, 55, 100), rgb(125, 125, 155)
 local ESQ = Enum.TextXAlignment.Left
 
@@ -161,10 +162,10 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
 		-- mostra a cabeça do taco de perto
-		local s = 0.9 + n * 0.055
+		local s = 0.9 + math.min(n, 15) * 0.055
 		camera.CFrame = CFrame.lookAt(Vector3.new(6.2, -1, -4) * s, Vector3.new(0, -2.8, -0.3) * s)
 	elseif campo == "halter" then
-		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + n * 0.05), Vector3.zero)
+		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + math.min(n, 15) * 0.05), Vector3.zero)
 	else
 		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.8, -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
@@ -239,6 +240,76 @@ local function atualizarEvoluir(campo: string, lista: { any })
 end
 
 ---------------------------------------------------------------- PAINÉIS
+-- COLEÇÃO: todos os tacos, bolas e halteres, para usar ou testar
+local ABAS = { { "bola", "⚪ Bolas", rgb(60, 140, 255) }, { "taco", "🏌️ Tacos", rgb(255, 120, 50) }, { "halter", "🏋️ Halteres", rgb(170, 70, 255) } }
+local LISTAS: { [string]: { any } } = { taco = Config.tacos, bola = Config.bolas, halter = Config.halteres }
+local cartoes: { any } = {}
+local aba, vezAba = "", 0
+local function atualizarColecao()
+	if not estado then
+		return
+	end
+	for n, c in cartoes do
+		local usando = Formulas.visual(estado, aba) == n
+		local meu = n <= estado[aba]
+		c.botao.Text = if usando then (if meu then "USANDO" else "TESTANDO") elseif meu then "USAR" else "TESTAR"
+		c.botao.BackgroundColor3 = if usando then rgb(170, 70, 255) elseif meu then VERDE else LARANJA
+	end
+end
+local function abrirAba(campo: string)
+	if aba == campo then
+		return
+	end
+	aba = campo
+	vezAba += 1
+	local vez = vezAba
+	for k, a in ABAS do
+		ui.abas[k].BackgroundColor3 = if a[1] == campo then a[3] else CINZA
+	end
+	for _, f in ui.colecao:GetChildren() do
+		f:Destroy()
+	end
+	for k = #girando, 1, -1 do
+		if not girando[k].v.Parent then
+			table.remove(girando, k)
+		end
+	end
+	cartoes = {}
+	ui.colecao.CanvasPosition = Vector2.new(0, 0)
+	for n, info in LISTAS[campo] do
+		local f = quadro(ui.colecao, UDim2.fromOffset((n - 1) % 4 * 178, (n - 1) // 4 * 206), UDim2.fromOffset(168, 196), FUNDO2, 14)
+		contorno(f, info.aura:Lerp(PRETO, 0.25), 3)
+		local luz = quadro(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110), CLARO, 12)
+		novo("UIGradient", luz, { Color = Modelos.corAura(info), Transparency = NumberSequence.new(0.35, 0.8), Rotation = 60 })
+		cartoes[n] = { v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110)) }
+		rotulo(f, info.nome, UDim2.fromOffset(4, 118), UDim2.new(1, -8, 0, 32), 14)
+		cartoes[n].botao = botao(f, "", UDim2.new(0, 12, 1, -42), UDim2.new(1, -24, 0, 34), VERDE, 16, function()
+			enviar("visual", { campo = campo, n = n })
+		end)
+	end
+	atualizarColecao()
+	task.spawn(function()
+		for n, c in cartoes do
+			if vez ~= vezAba then
+				return
+			end
+			mostrar(c.v, campo, n)
+			task.wait()
+		end
+	end)
+end
+local function montarColecao()
+	local lista
+	ui.painelColecao, lista = criarPainel("🎨 Coleção", 760, 570, ROSA)
+	lista.Position, lista.Size = UDim2.fromOffset(20, 116), UDim2.new(1, -34, 1, -130)
+	ui.colecao, ui.abas = lista, {}
+	for k, a in ABAS do
+		ui.abas[k] = botao(ui.painelColecao, a[2], UDim2.fromOffset(20 + (k - 1) * 242, 62), UDim2.fromOffset(232, 42), CINZA, 19, function()
+			abrirAba(a[1])
+		end)
+	end
+end
+
 local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
 local function montarPaineis()
 	local lista
@@ -268,20 +339,28 @@ local function montarPaineis()
 		end)
 	end
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
+	local vitrines: { ViewportFrame } = {}
 	for i, h in Config.halteres do
 		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
 		-- brilho da aura atrás do halter
 		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
 		novo("UIGradient", luz, { Color = Modelos.corAura(h), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
-		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
+		vitrines[i] = vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70))
 		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
-		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
+		rotulo(f, "+" .. Formulas.curto(h.treino) .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
 		linhasHalteres[i] = botao(f, "", UDim2.new(1, -150, 0, 16), UDim2.fromOffset(138, 44), VERDE, 17, function()
 			if estado and i == estado.halter + 1 then
 				enviar("evoluirHalter")
 			end
 		end)
 	end
+	task.spawn(function() -- monta aos poucos, para não travar a entrada
+		for i, v in vitrines do
+			mostrar(v, "halter", i)
+			task.wait()
+		end
+	end)
+	montarColecao()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -445,6 +524,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
+	atualizarColecao()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -630,6 +710,12 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.alerta.AnchorPoint = Vector2.new(0.5, 0.5)
 	contorno(ui.alerta, PRETO, 3)
 	rotulo(ui.alerta, "!", UDim2.new(), UDim2.fromScale(1, 1), 20)
+	menu(6, "🎨 Coleção", ROSA, function()
+		abrir(ui.painelColecao)
+		if aba == "" then
+			abrirAba("bola")
+		end
+	end)
 	menu(2, "🌎 Biomas", LARANJA, function()
 		abrir(ui.painelBiomas)
 	end)
@@ -653,7 +739,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(6, "🌟 Renascer", rgb(255, 170, 30), function()
+	ui.renascer = menu(7, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false

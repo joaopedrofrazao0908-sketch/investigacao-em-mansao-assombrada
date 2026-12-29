@@ -115,7 +115,7 @@ end
 -- o jogador fica ao lado da bola, virado para ela, com o campo à esquerda, como no golfe de verdade
 local function posicionar(raiz: BasePart, dir: Vector3)
 	local lado = dir:Cross(Vector3.yAxis)
-	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(estado.taco) - dir * (Config.bolas[estado.bola].raio + 0.3)
+	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.3)
 	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
 	raiz.AssemblyLinearVelocity = Vector3.zero
 	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)

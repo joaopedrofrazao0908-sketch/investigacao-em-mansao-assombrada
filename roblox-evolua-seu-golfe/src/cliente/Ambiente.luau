@@ -69,7 +69,7 @@ function Ambiente.iniciar()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
 	efeito("BloomEffect", { Intensity = 0.55, Size = 22, Threshold = 1.5 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.14, Brightness = 0.02 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.07, Brightness = 0.04 })
 	sol = efeito("SunRaysEffect", { Intensity = 0.1, Spread = 0.8 })
 	-- o fundo fica levemente desfocado, como numa foto
 	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
@@ -131,7 +131,7 @@ function Ambiente.mudar(zona: number)
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
-	local ambiente = Color3.fromRGB(135, 135, 150):Lerp(b.ceu, 0.3)
+	local ambiente = Color3.fromRGB(170, 170, 182):Lerp(b.ceu, 0.3)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
 	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.55, Haze = 0.6 }):Play()
 end

@@ -1,5 +1,6 @@
 -- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
 local Config = require(script.Parent.Config)
+local Temas = require(script.Parent.Temas)
 local Modelos = {}
 local V, C = Vector3.new, CFrame.new
 local BRANCO = Color3.fromRGB(255, 255, 255)
@@ -84,6 +85,7 @@ function Modelos.chamas(pai: Instance, info: any, tam: number, quantas: number)
 	e.Color = Modelos.corAura(info)
 	e.LightEmission = 0.9
 	e.LightInfluence = 0
+	e.ZOffset = -tam * 1.6 -- desenha atrás do modelo, para nunca tampar
 	e.Rate = quantas
 	e.Lifetime = NumberRange.new(0.4, 0.8)
 	e.Speed = NumberRange.new(tam, tam * 2)
@@ -92,7 +94,7 @@ function Modelos.chamas(pai: Instance, info: any, tam: number, quantas: number)
 	e.Rotation = NumberRange.new(0, 360)
 	e.RotSpeed = NumberRange.new(-90, 90)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, tam * 0.7), NumberSequenceKeypoint.new(0.3, tam), NumberSequenceKeypoint.new(1, 0) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(1, 1) })
 	e.Parent = pai
 end
 
@@ -104,25 +106,31 @@ local function pronto(m: Model): Model
 	end
 	return m
 end
--- aura completa em volta de uma peça: brilho, chamas, faíscas e luz
-local function aura(P: any, centro: Vector3, tam: number, alvo: BasePart, info: any, nivel: number, escala: number, luz: boolean)
-	for k = 1, 2 do
-		local casca = P(V(1, 1, 1) * tam * (1 + k * 0.17), info.aura, C(centro), "bolha", Enum.Material.Neon)
-		casca.Transparency = 0.82 + k * 0.05
-		casca.CastShadow = false
-	end
-	Modelos.chamas(alvo, info, tam * escala * 0.65, 5 + nivel)
-	faiscas(alvo, info.aura, 0.2 + nivel * 0.015, 4 + nivel)
+-- aura em volta de uma peça: chamas atrás, faíscas pequenas e luz. Nada fica por cima do modelo.
+local function aura(tam: number, alvo: BasePart, info: any, nivel: number, escala: number, luz: boolean)
+	Modelos.chamas(alvo, info, tam * escala * 0.55, 4 + nivel * 0.4)
+	faiscas(alvo, info.aura, 0.2 + nivel * 0.01, 3 + nivel * 0.4)
 	if luz then
 		local l = Instance.new("PointLight")
 		l.Color, l.Range, l.Brightness, l.Shadows = info.aura, 8 + nivel * 0.7, 1 + nivel * 0.1, false
 		l.Parent = alvo
 	end
 end
+-- esfera decorada com um dos temas especiais (veja Temas)
+local function esferaTema(P: any, base: CFrame, r: number, info: any): BasePart
+	local function Q(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
+		return P(tam * r, cor, base * C(cf.Position * r) * cf.Rotation, forma, material)
+	end
+	local miolo = Q(V(2, 2, 2), info.cor, C(), "bolha")
+	Temas[info.tema](Q, info)
+	return miolo
+end
+
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model
 	local t = Config.tacos[n]
-	local s = if presa then 0.92 + n * 0.028 else 0.9 + n * 0.055
+	local g = math.min(n, 15) -- a partir daqui não cresce mais
+	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055
 	local m, P = oficina(t.nome, s, presa == true)
 	local neon, metal, vidro = Enum.Material.Neon, Enum.Material.Metal, Enum.Material.Glass
 	local estilo = t.estilo
@@ -314,6 +322,19 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				P(V(0.12, 0.12, 0.12), BRANCO, C(math.cos(a) * 0.72, y + 1.45, math.sin(a) * 0.72) * A(45, 0, 45), nil, neon)
 			end
 		end
+	elseif estilo == "tema" then -- a esfera do tema, grande, presa por garras de ouro
+		tam, foco = 2, V(0, y - 0.1, -0.25)
+		cabeca = esferaTema(P, C(foco) * A(0, 180, 0), 0.74, t)
+		local ouro = Color3.fromRGB(255, 210, 60)
+		for k = 0, 2 do -- gola entre o cabo e a cabeça
+			P(V(0.1, 0.62 - k * 0.12, 0.62 - k * 0.12), if k == 1 then t.aura else ouro, C(0, y + 1.02 + k * 0.13, 0) * DEITADO, "cilindro", if k == 1 then neon else metal)
+		end
+		for _, l in { -1, 1 } do -- garras
+			P(V(0.13, 0.62, 0.3), ouro, C(l * 0.46, y + 0.76, -0.14) * A(0, 0, l * 48), nil, metal)
+			P(V(0.13, 0.62, 0.26), ouro, C(l * 0.76, y + 0.3, -0.2) * A(0, 0, l * 14), nil, metal)
+			P(V(0.11, 0.42, 0.18), ouro, C(l * 0.8, y - 0.14, -0.24) * A(0, 0, l * -10), "bolha", metal)
+			P(V(0.2, 0.2, 0.2), t.aura, C(l * 0.74, y + 0.56, -0.18) * A(45, 0, 45), nil, neon)
+		end
 	else -- arco-íris supremo: leque de cristais de todas as cores
 		tam = 2.3
 		cabeca = P(V(0.7, 0.7, 0.7), BRANCO, C(0, y, -0.35) * A(45, 0, 45), nil, neon)
@@ -326,7 +347,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 		end
 		P(V(0.05, 2, 2), Color3.fromRGB(255, 215, 90), C(0, y, -0.35) * A(0, 0, 80), "cilindro", metal)
 	end
-	aura(P, foco, tam, cabeca, t, n, s, presa == true)
+	aura(tam, cabeca, t, g, s, presa == true)
 	if presa then -- rastro de luz quando o taco se mexe
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Position, a1.Position = V(0, 0.5, 0), V(0, -0.5, 0)
@@ -343,7 +364,7 @@ end
 -- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
 function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
-	local m, P = oficina(h.nome, if presa then 0.62 + n * 0.013 else 0.85 + n * 0.05, presa == true) -- menor na mão, para não tampar o boneco
+	local m, P = oficina(h.nome, if presa then 0.62 + math.min(n, 15) * 0.013 else 0.85 + math.min(n, 15) * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local neon = Enum.Material.Neon
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
@@ -446,6 +467,8 @@ function Modelos.halter(n: number, presa: boolean?): Model
 				P(V(0.22, if k % 2 == 0 then 0.6 else 0.38, 0.22), if k % 2 == 0 then h.brilho else Color3.fromRGB(255, 240, 120), C(0, 0, l * 0.95) * A(0, 0, k * 36) * C(0, 0.72, 0) * A(0, 45, 0), nil, neon)
 			end
 			P(V(0.3, 0.3, 0.5), h.brilho, C(0, 0, l * 1.6) * A(0, 0, 45), nil, neon)
+		elseif h.estilo == "tema" then
+			peso = esferaTema(P, C(0, 0, l * 1.08) * A(0, if l > 0 then 0 else 180, 0), 0.6, h)
 		elseif h.estilo == "arcoiris" then
 			peso = P(V(0.12, 1.5, 1.5), ARCO[1], C(0, 0, l * 0.5) * EM_Z, "cilindro", neon)
 			for k = 2, 6 do
@@ -464,16 +487,11 @@ function Modelos.halter(n: number, presa: boolean?): Model
 			end
 		end
 		-- aura: brilho em volta, chamas e faíscas, mais forte a cada halter
-		for k = 1, 2 do
-			local casca = P(V(1, 1, 1) * (1.45 + k * 0.3), h.aura, C(0, 0, l * 0.9), "bolha", neon)
-			casca.Transparency = 0.8 + k * 0.05
-			casca.CastShadow = false
-		end
-		Modelos.chamas(peso, h, if presa then 0.7 + n * 0.04 else 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
-		faiscas(peso, h.aura, 0.2 + n * 0.012, if presa then 4 + n else 2)
+		Modelos.chamas(peso, h, if presa then 0.7 + math.min(n, 15) * 0.03 else 0.9 + math.min(n, 15) * 0.06, if presa then 6 + math.min(n, 15) * 0.6 else 3)
+		faiscas(peso, h.aura, 0.2 + math.min(n, 15) * 0.01, if presa then 4 + math.min(n, 15) * 0.4 else 2)
 		if presa then
 			local luz = Instance.new("PointLight")
-			luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 7 + n * 0.6, 1 + n * 0.12, false
+			luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 7 + math.min(n, 15) * 0.6, 1 + math.min(n, 15) * 0.08, false
 			luz.Parent = peso
 		end
 	end
@@ -484,7 +502,7 @@ function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local m, P = oficina(b.nome, b.raio, false)
 	local neon = Enum.Material.Neon
-	local corpo = P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" or b.estilo == "sol" then neon elseif b.estilo == "obsidiana" or b.estilo == "diamante" then Enum.Material.Glass elseif b.estilo == "ouro" then Enum.Material.Metal else nil)
+	local corpo = if b.estilo == "tema" then esferaTema(P, C(), 1, b) else P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" or b.estilo == "sol" then neon elseif b.estilo == "obsidiana" or b.estilo == "diamante" then Enum.Material.SmoothPlastic elseif b.estilo == "ouro" then Enum.Material.Metal else nil)
 	-- espalha detalhes pela superfície
 	local function espalhar(quantos: number, f: (CFrame, number) -> ())
 		for k = 0, quantos - 1 do
@@ -596,7 +614,7 @@ function Modelos.bola(n: number): Model
 				P(V(0.18, 0.18, 0.3), BRANCO, cf * C(0, 0, longo * 0.85) * A(0, 0, 45), nil, neon)
 			end
 		end)
-	else -- planeta
+	elseif b.estilo ~= "tema" then -- planeta
 		P(V(0.08, 3.4, 3.4), b.detalhe, A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
 		if n >= 9 then -- anel quente do buraco negro
 			P(V(0.12, 2.45, 2.45), Color3.fromRGB(255, 235, 150), A(0, 0, 70), "cilindro", neon)
@@ -607,7 +625,7 @@ function Modelos.bola(n: number): Model
 			P(V(0.12, r, r), b.cor:Lerp(b.detalhe, 0.25), C(0, k * 0.5, 0) * DEITADO, "cilindro")
 		end
 	end
-	aura(P, Vector3.zero, 2.2, corpo, b, n, b.raio * 0.6, true)
+	aura(2.2, corpo, b, math.min(n, 15), b.raio * 0.6, true)
 	return pronto(m)
 end
 

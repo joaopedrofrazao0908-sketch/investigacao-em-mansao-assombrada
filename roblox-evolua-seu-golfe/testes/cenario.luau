@@ -178,9 +178,20 @@ if PARTE == "jogar" then
 		ok(solda.C0 == normal, "depois da tacada o taco volta ao normal")
 	end
 	-- evoluir
-	sa.dados.dinheiro = 1e14
-	for _ = 1, 16 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
-	ok(sa.dados.taco == 15 and sa.dados.bola == 15 and sa.dados.halter == 15 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	do -- coleção: testar não muda a força, não é salvo e não vale para o que não existe
+		local tinha, forca = sa.dados.bola, Formulas.poder(sa.dados)
+		achar("🎨 Coleção").Activated:Fire() Sim.passar(1.5)
+		pedir(ana, "visual", { campo = "bola", n = 22 }) pedir(ana, "visual", { campo = "taco", n = 25 }) pedir(ana, "visual", { campo = "halter", n = 20 })
+		ok(sa.bola.Name == Config.bolas[22].nome and ana.Character:GetAttribute("Taco") == 25 and ana.Character:GetAttribute("Halter") == 20, "dá para testar qualquer item")
+		ok(sa.dados.bola == tinha and Formulas.poder(sa.dados) == forca and not sa.dados.visual.bola, "testar não dá força nem fica salvo")
+		pedir(ana, "visual", { campo = "bola", n = 999 }) pedir(ana, "visual", { campo = "dinheiro", n = 1 }) pedir(ana, "visual", "x")
+		ok(sa.bola.Name == Config.bolas[22].nome, "pedido inválido não muda nada")
+		Sim.passar(125)
+		ok(sa.bola.Name == Config.bolas[tinha].nome and ana.Character:GetAttribute("Taco") == sa.dados.taco, "o teste acaba depois de 2 minutos")
+	end
+	sa.dados.dinheiro = 1e18
+	for _ = 1, 26 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
+	ok(sa.dados.taco == 25 and sa.dados.bola == 25 and sa.dados.halter == 25 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do

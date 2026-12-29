@@ -45,35 +45,55 @@ Config.tacos = {
 	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255), aura = cor(170, 205, 255) },
 	{ nome = "Taco de Ouro", preco = 10000, poder = 4, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120), aura = cor(255, 215, 60) },
 	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255), aura = cor(110, 235, 255) },
-	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
+	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(150, 70, 60), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
 	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140), aura = cor(255, 240, 90) },
 	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240), aura = cor(255, 60, 200) },
 	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240), aura = cor(190, 100, 255) },
 	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50), aura = cor(255, 80, 35) },
-	{ nome = "Taco de Obsidiana", preco = 1.2e10, poder = 105, estilo = "obsidiana", cabo = cor(28, 20, 42), cabeca = cor(24, 16, 38), brilho = cor(170, 60, 255), aura = cor(150, 50, 255) },
-	{ nome = "Taco do Inferno", preco = 4e10, poder = 170, estilo = "inferno", cabo = cor(45, 12, 20), cabeca = cor(60, 14, 24), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
-	{ nome = "Taco Cósmico", preco = 1.4e11, poder = 280, estilo = "cosmico", cabo = cor(22, 16, 62), cabeca = cor(16, 10, 46), brilho = cor(90, 200, 255), aura = cor(110, 90, 255) },
+	{ nome = "Taco de Obsidiana", preco = 1.2e10, poder = 105, estilo = "obsidiana", cabo = cor(95, 65, 160), cabeca = cor(95, 55, 175), brilho = cor(170, 60, 255), aura = cor(150, 50, 255) },
+	{ nome = "Taco do Inferno", preco = 4e10, poder = 170, estilo = "inferno", cabo = cor(150, 35, 40), cabeca = cor(205, 40, 40), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Taco Cósmico", preco = 1.4e11, poder = 280, estilo = "cosmico", cabo = cor(90, 75, 200), cabeca = cor(85, 60, 215), brilho = cor(90, 200, 255), aura = cor(110, 90, 255) },
 	{ nome = "Taco Celestial", preco = 5e11, poder = 450, estilo = "celestial", cabo = cor(250, 245, 255), cabeca = cor(255, 255, 255), brilho = cor(255, 215, 90), aura = cor(255, 235, 150) },
 	{ nome = "Taco Arco-Íris Supremo", preco = 2e12, poder = 730, estilo = "arcoiris", cabo = cor(255, 255, 255), cabeca = cor(255, 255, 255), brilho = cor(255, 90, 210), aura = cor(255, 255, 255) },
+	{ nome = "Taco da Geada Real", preco = 5e12, poder = 1150, estilo = "tema", tema = "geada", cabo = cor(150, 225, 255), cabeca = cor(150, 225, 255), cor = cor(150, 225, 255), brilho = cor(225, 248, 255), detalhe = cor(225, 248, 255), aura = cor(90, 220, 255) },
+	{ nome = "Taco Sakura", preco = 1.2e13, poder = 1840, estilo = "tema", tema = "sakura", cabo = cor(255, 175, 210), cabeca = cor(255, 175, 210), cor = cor(255, 175, 210), brilho = cor(255, 115, 180), detalhe = cor(255, 115, 180), aura = cor(255, 130, 195) },
+	{ nome = "Taco Doce", preco = 2.9e13, poder = 2944, estilo = "tema", tema = "doce", cabo = cor(255, 225, 165), cabeca = cor(255, 225, 165), cor = cor(255, 225, 165), brilho = cor(255, 105, 175), detalhe = cor(255, 105, 175), aura = cor(255, 125, 190) },
+	{ nome = "Taco do Oceano", preco = 6.9e13, poder = 4710, estilo = "tema", tema = "oceano", cabo = cor(40, 140, 255), cabeca = cor(40, 140, 255), cor = cor(40, 140, 255), brilho = cor(235, 250, 255), detalhe = cor(235, 250, 255), aura = cor(60, 210, 255) },
+	{ nome = "Taco de Esmeralda", preco = 1.7e14, poder = 7536, estilo = "tema", tema = "esmeralda", cabo = cor(45, 215, 125), cabeca = cor(45, 215, 125), cor = cor(45, 215, 125), brilho = cor(90, 255, 160), detalhe = cor(90, 255, 160), aura = cor(70, 255, 150) },
+	{ nome = "Taco da Aurora", preco = 4e14, poder = 12058, estilo = "tema", tema = "aurora", cabo = cor(75, 95, 225), cabeca = cor(75, 95, 225), cor = cor(75, 95, 225), brilho = cor(90, 255, 190), detalhe = cor(90, 255, 190), aura = cor(80, 255, 190) },
+	{ nome = "Taco da Fênix", preco = 9.6e14, poder = 19293, estilo = "tema", tema = "fenix", cabo = cor(255, 130, 45), cabeca = cor(255, 130, 45), cor = cor(255, 130, 45), brilho = cor(255, 75, 45), detalhe = cor(255, 75, 45), aura = cor(255, 150, 50) },
+	{ nome = "Taco da Tempestade", preco = 2.3e15, poder = 30870, estilo = "tema", tema = "tempestade", cabo = cor(75, 120, 255), cabeca = cor(75, 120, 255), cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
+	{ nome = "Taco Supernova", preco = 5.5e15, poder = 49392, estilo = "tema", tema = "supernova", cabo = cor(150, 80, 255), cabeca = cor(150, 80, 255), cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
+	{ nome = "Taco Rei do Universo", preco = 1.3e16, poder = 79027, estilo = "tema", tema = "divino", cabo = cor(255, 253, 245), cabeca = cor(255, 253, 245), cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
 }
 
 -- treino = força ganha em cada levantada; aura = cor da energia em volta
 Config.halteres = {
 	{ nome = "Halter de Madeira", preco = 0, treino = 1, estilo = "bloco", cor = cor(190, 125, 65), brilho = cor(130, 78, 40), aura = cor(120, 230, 90) },
 	{ nome = "Halter de Pedra", preco = 45, treino = 2, estilo = "bloco", cor = cor(160, 165, 180), brilho = cor(110, 115, 135), aura = cor(190, 200, 235) },
-	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(60, 65, 85), brilho = cor(220, 40, 60), aura = cor(255, 60, 80) },
+	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(120, 130, 160), brilho = cor(220, 40, 60), aura = cor(255, 60, 80) },
 	{ nome = "Halter de Ouro", preco = 7000, treino = 8, estilo = "disco", cor = cor(255, 200, 45), brilho = cor(255, 240, 130), aura = cor(255, 215, 60) },
 	{ nome = "Halter de Gelo", preco = 75000, treino = 16, estilo = "cristal", cor = cor(90, 205, 255), brilho = cor(215, 250, 255), aura = cor(110, 225, 255) },
-	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(70, 38, 50), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
+	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(150, 65, 60), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
 	{ nome = "Halter do Trovão", preco = 5e6, treino = 65, estilo = "cristal", cor = cor(255, 220, 50), brilho = cor(80, 110, 255), aura = cor(120, 150, 255) },
-	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(35, 28, 70), brilho = cor(70, 255, 240), aura = cor(70, 255, 240) },
+	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(85, 65, 170), brilho = cor(70, 255, 240), aura = cor(70, 255, 240) },
 	{ nome = "Halter Galáctico", preco = 2.9e8, treino = 260, estilo = "planeta", cor = cor(125, 70, 240), brilho = cor(255, 130, 240), aura = cor(255, 120, 240) },
 	{ nome = "Halter do Dragão", preco = 2.2e9, treino = 520, estilo = "dragao", cor = cor(230, 45, 45), brilho = cor(255, 195, 50), aura = cor(255, 70, 40) },
-	{ nome = "Halter Venenoso", preco = 8e9, treino = 1100, estilo = "veneno", cor = cor(75, 40, 120), brilho = cor(120, 255, 50), aura = cor(120, 255, 50) },
-	{ nome = "Halter do Inferno", preco = 2.5e10, treino = 2300, estilo = "inferno", cor = cor(50, 12, 22), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
-	{ nome = "Halter do Espaço", preco = 8e10, treino = 5000, estilo = "espaco", cor = cor(14, 8, 38), brilho = cor(150, 80, 255), aura = cor(140, 70, 255) },
+	{ nome = "Halter Venenoso", preco = 8e9, treino = 1100, estilo = "veneno", cor = cor(125, 70, 200), brilho = cor(120, 255, 50), aura = cor(120, 255, 50) },
+	{ nome = "Halter do Inferno", preco = 2.5e10, treino = 2300, estilo = "inferno", cor = cor(205, 40, 40), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Halter do Espaço", preco = 8e10, treino = 5000, estilo = "espaco", cor = cor(80, 55, 205), brilho = cor(150, 80, 255), aura = cor(140, 70, 255) },
 	{ nome = "Halter do Sol", preco = 2.5e11, treino = 11000, estilo = "sol", cor = cor(255, 200, 40), brilho = cor(255, 120, 15), aura = cor(255, 180, 30) },
 	{ nome = "Halter Arco-Íris", preco = 8e11, treino = 25000, estilo = "arcoiris", cor = cor(255, 255, 255), brilho = cor(255, 90, 210), aura = cor(255, 255, 255) },
+	{ nome = "Halter da Geada Real", preco = 2e12, treino = 55000, estilo = "tema", tema = "geada", cor = cor(150, 225, 255), brilho = cor(225, 248, 255), detalhe = cor(225, 248, 255), aura = cor(90, 220, 255) },
+	{ nome = "Halter Sakura", preco = 4.6e12, treino = 121000, estilo = "tema", tema = "sakura", cor = cor(255, 175, 210), brilho = cor(255, 115, 180), detalhe = cor(255, 115, 180), aura = cor(255, 130, 195) },
+	{ nome = "Halter Doce", preco = 1.1e13, treino = 266200, estilo = "tema", tema = "doce", cor = cor(255, 225, 165), brilho = cor(255, 105, 175), detalhe = cor(255, 105, 175), aura = cor(255, 125, 190) },
+	{ nome = "Halter do Oceano", preco = 2.4e13, treino = 585640, estilo = "tema", tema = "oceano", cor = cor(40, 140, 255), brilho = cor(235, 250, 255), detalhe = cor(235, 250, 255), aura = cor(60, 210, 255) },
+	{ nome = "Halter de Esmeralda", preco = 5.6e13, treino = 1288408, estilo = "tema", tema = "esmeralda", cor = cor(45, 215, 125), brilho = cor(90, 255, 160), detalhe = cor(90, 255, 160), aura = cor(70, 255, 150) },
+	{ nome = "Halter da Aurora", preco = 1.3e14, treino = 2834497, estilo = "tema", tema = "aurora", cor = cor(75, 95, 225), brilho = cor(90, 255, 190), detalhe = cor(90, 255, 190), aura = cor(80, 255, 190) },
+	{ nome = "Halter da Fênix", preco = 3e14, treino = 6235894, estilo = "tema", tema = "fenix", cor = cor(255, 130, 45), brilho = cor(255, 75, 45), detalhe = cor(255, 75, 45), aura = cor(255, 150, 50) },
+	{ nome = "Halter da Tempestade", preco = 6.8e14, treino = 13718968, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), brilho = cor(110, 235, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
+	{ nome = "Halter Supernova", preco = 1.6e15, treino = 30181730, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), brilho = cor(255, 120, 230), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
+	{ nome = "Halter Rei do Universo", preco = 3.6e15, treino = 66399806, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), brilho = cor(255, 210, 60), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
@@ -86,13 +106,23 @@ Config.bolas = {
 	{ nome = "Bola de Fogo", preco = 1.4e6, poder = 3, dinheiro = 7.5, renda = 1000, raio = 1.5, estilo = "fogo", cor = cor(255, 90, 25), detalhe = cor(255, 210, 60), aura = cor(255, 100, 25) },
 	{ nome = "Bola Arco-Íris", preco = 1.1e7, poder = 3.8, dinheiro = 11, renda = 4500, raio = 1.75, estilo = "arcoiris", cor = cor(255, 255, 255), detalhe = cor(255, 90, 170), aura = cor(255, 255, 255) },
 	{ nome = "Bola Planeta", preco = 8.8e7, poder = 4.8, dinheiro = 16, renda = 20000, raio = 2, estilo = "planeta", cor = cor(230, 170, 105), detalhe = cor(255, 225, 160), aura = cor(255, 200, 120) },
-	{ nome = "Bola Buraco Negro", preco = 6.6e8, poder = 6, dinheiro = 24, renda = 90000, raio = 2.3, estilo = "planeta", cor = cor(18, 12, 35), detalhe = cor(255, 120, 60), aura = cor(255, 110, 50) },
+	{ nome = "Bola Buraco Negro", preco = 6.6e8, poder = 6, dinheiro = 24, renda = 90000, raio = 2.3, estilo = "planeta", cor = cor(95, 50, 150), detalhe = cor(255, 120, 60), aura = cor(255, 110, 50) },
 	{ nome = "Bola Sol", preco = 4.8e9, poder = 8, dinheiro = 36, renda = 400000, raio = 2.7, estilo = "sol", cor = cor(255, 215, 60), detalhe = cor(255, 130, 20), aura = cor(255, 190, 40) },
-	{ nome = "Bola de Obsidiana", preco = 1.8e10, poder = 10.5, dinheiro = 54, renda = 1.5e6, raio = 2.2, estilo = "obsidiana", cor = cor(26, 18, 42), detalhe = cor(170, 60, 255), aura = cor(150, 50, 255) },
-	{ nome = "Bola do Inferno", preco = 6e10, poder = 14, dinheiro = 80, renda = 6e6, raio = 2.3, estilo = "inferno", cor = cor(65, 14, 24), detalhe = cor(255, 60, 15), aura = cor(255, 35, 15) },
-	{ nome = "Bola Cósmica", preco = 2e11, poder = 18, dinheiro = 120, renda = 2.4e7, raio = 2.4, estilo = "cosmico", cor = cor(20, 12, 58), detalhe = cor(90, 200, 255), aura = cor(110, 90, 255) },
+	{ nome = "Bola de Obsidiana", preco = 1.8e10, poder = 10.5, dinheiro = 54, renda = 1.5e6, raio = 2.2, estilo = "obsidiana", cor = cor(95, 55, 175), detalhe = cor(170, 60, 255), aura = cor(150, 50, 255) },
+	{ nome = "Bola do Inferno", preco = 6e10, poder = 14, dinheiro = 80, renda = 6e6, raio = 2.3, estilo = "inferno", cor = cor(215, 45, 40), detalhe = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Bola Cósmica", preco = 2e11, poder = 18, dinheiro = 120, renda = 2.4e7, raio = 2.4, estilo = "cosmico", cor = cor(80, 60, 215), detalhe = cor(90, 200, 255), aura = cor(110, 90, 255) },
 	{ nome = "Bola Celestial", preco = 7e11, poder = 24, dinheiro = 180, renda = 9e7, raio = 2.4, estilo = "celestial", cor = cor(255, 252, 245), detalhe = cor(255, 210, 80), aura = cor(255, 235, 150) },
 	{ nome = "Diamante Arco-Íris", preco = 3e12, poder = 32, dinheiro = 270, renda = 3.5e8, raio = 2.4, estilo = "diamante", cor = cor(235, 250, 255), detalhe = cor(255, 90, 210), aura = cor(255, 255, 255) },
+	{ nome = "Bola da Geada Real", preco = 7e12, poder = 42, dinheiro = 400, renda = 8e08, raio = 2.1, estilo = "tema", tema = "geada", cor = cor(150, 225, 255), detalhe = cor(225, 248, 255), aura = cor(90, 220, 255) },
+	{ nome = "Bola Sakura", preco = 1.7e13, poder = 55, dinheiro = 600, renda = 1.8e09, raio = 2.1, estilo = "tema", tema = "sakura", cor = cor(255, 175, 210), detalhe = cor(255, 115, 180), aura = cor(255, 130, 195) },
+	{ nome = "Bola Doce", preco = 4e13, poder = 71, dinheiro = 900, renda = 3.9e09, raio = 2.1, estilo = "tema", tema = "doce", cor = cor(255, 225, 165), detalhe = cor(255, 105, 175), aura = cor(255, 125, 190) },
+	{ nome = "Bola do Oceano", preco = 9.7e13, poder = 92, dinheiro = 1350, renda = 8.5e09, raio = 2.1, estilo = "tema", tema = "oceano", cor = cor(40, 140, 255), detalhe = cor(235, 250, 255), aura = cor(60, 210, 255) },
+	{ nome = "Bola de Esmeralda", preco = 2.3e14, poder = 120, dinheiro = 2025, renda = 1.9e10, raio = 2.1, estilo = "tema", tema = "esmeralda", cor = cor(45, 215, 125), detalhe = cor(90, 255, 160), aura = cor(70, 255, 150) },
+	{ nome = "Bola da Aurora", preco = 5.6e14, poder = 156, dinheiro = 3037, renda = 4.1e10, raio = 2.1, estilo = "tema", tema = "aurora", cor = cor(75, 95, 225), detalhe = cor(90, 255, 190), aura = cor(80, 255, 190) },
+	{ nome = "Bola da Fênix", preco = 1.3e15, poder = 203, dinheiro = 4556, renda = 9.1e10, raio = 2.1, estilo = "tema", tema = "fenix", cor = cor(255, 130, 45), detalhe = cor(255, 75, 45), aura = cor(255, 150, 50) },
+	{ nome = "Bola da Tempestade", preco = 3.2e15, poder = 264, dinheiro = 6834, renda = 2e11, raio = 2.1, estilo = "tema", tema = "tempestade", cor = cor(75, 120, 255), detalhe = cor(110, 235, 255), aura = cor(110, 190, 255) },
+	{ nome = "Bola Supernova", preco = 7.7e15, poder = 343, dinheiro = 10251, renda = 4.4e11, raio = 2.1, estilo = "tema", tema = "supernova", cor = cor(150, 80, 255), detalhe = cor(255, 120, 230), aura = cor(200, 120, 255) },
+	{ nome = "Bola Rei do Universo", preco = 1.8e16, poder = 445, dinheiro = 15377, renda = 9.7e11, raio = 2.1, estilo = "tema", tema = "divino", cor = cor(255, 253, 245), detalhe = cor(255, 210, 60), aura = cor(255, 225, 110) },
 }
 
 -- melhorias com vários níveis
@@ -166,6 +196,11 @@ function Formulas.bonusRenascer(d: any): number
 end
 local function melhoria(d: any, id: string): number
 	return 1 + d.melhorias[id] * Config.melhorias[id].valor
+end
+
+-- aparência escolhida na Coleção (só visual); sem escolha, mostra o item que você tem
+function Formulas.visual(d: any, campo: string): number
+	return d.visual and d.visual[campo] or d[campo]
 end
 
 function Formulas.poder(d: any): number
@@ -253,6 +288,7 @@ return Formulas
           <string name="Name">Modelos</string>
           <string name="Source"><![CDATA[-- MODELOS: constrói os tacos e as bolas em 3D, só com peças do próprio Roblox.
 local Config = require(script.Parent.Config)
+local Temas = require(script.Parent.Temas)
 local Modelos = {}
 local V, C = Vector3.new, CFrame.new
 local BRANCO = Color3.fromRGB(255, 255, 255)
@@ -337,6 +373,7 @@ function Modelos.chamas(pai: Instance, info: any, tam: number, quantas: number)
 	e.Color = Modelos.corAura(info)
 	e.LightEmission = 0.9
 	e.LightInfluence = 0
+	e.ZOffset = -tam * 1.6 -- desenha atrás do modelo, para nunca tampar
 	e.Rate = quantas
 	e.Lifetime = NumberRange.new(0.4, 0.8)
 	e.Speed = NumberRange.new(tam, tam * 2)
@@ -345,7 +382,7 @@ function Modelos.chamas(pai: Instance, info: any, tam: number, quantas: number)
 	e.Rotation = NumberRange.new(0, 360)
 	e.RotSpeed = NumberRange.new(-90, 90)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, tam * 0.7), NumberSequenceKeypoint.new(0.3, tam), NumberSequenceKeypoint.new(1, 0) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(1, 1) })
 	e.Parent = pai
 end
 
@@ -357,25 +394,31 @@ local function pronto(m: Model): Model
 	end
 	return m
 end
--- aura completa em volta de uma peça: brilho, chamas, faíscas e luz
-local function aura(P: any, centro: Vector3, tam: number, alvo: BasePart, info: any, nivel: number, escala: number, luz: boolean)
-	for k = 1, 2 do
-		local casca = P(V(1, 1, 1) * tam * (1 + k * 0.17), info.aura, C(centro), "bolha", Enum.Material.Neon)
-		casca.Transparency = 0.82 + k * 0.05
-		casca.CastShadow = false
-	end
-	Modelos.chamas(alvo, info, tam * escala * 0.65, 5 + nivel)
-	faiscas(alvo, info.aura, 0.2 + nivel * 0.015, 4 + nivel)
+-- aura em volta de uma peça: chamas atrás, faíscas pequenas e luz. Nada fica por cima do modelo.
+local function aura(tam: number, alvo: BasePart, info: any, nivel: number, escala: number, luz: boolean)
+	Modelos.chamas(alvo, info, tam * escala * 0.55, 4 + nivel * 0.4)
+	faiscas(alvo, info.aura, 0.2 + nivel * 0.01, 3 + nivel * 0.4)
 	if luz then
 		local l = Instance.new("PointLight")
 		l.Color, l.Range, l.Brightness, l.Shadows = info.aura, 8 + nivel * 0.7, 1 + nivel * 0.1, false
 		l.Parent = alvo
 	end
 end
+-- esfera decorada com um dos temas especiais (veja Temas)
+local function esferaTema(P: any, base: CFrame, r: number, info: any): BasePart
+	local function Q(tam: Vector3, cor: Color3, cf: CFrame, forma: string?, material: Enum.Material?): BasePart
+		return P(tam * r, cor, base * C(cf.Position * r) * cf.Rotation, forma, material)
+	end
+	local miolo = Q(V(2, 2, 2), info.cor, C(), "bolha")
+	Temas[info.tema](Q, info)
+	return miolo
+end
+
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model
 	local t = Config.tacos[n]
-	local s = if presa then 0.92 + n * 0.028 else 0.9 + n * 0.055
+	local g = math.min(n, 15) -- a partir daqui não cresce mais
+	local s = if presa then 0.92 + g * 0.028 else 0.9 + g * 0.055
 	local m, P = oficina(t.nome, s, presa == true)
 	local neon, metal, vidro = Enum.Material.Neon, Enum.Material.Metal, Enum.Material.Glass
 	local estilo = t.estilo
@@ -567,6 +610,19 @@ function Modelos.taco(n: number, presa: boolean?): Model
 				P(V(0.12, 0.12, 0.12), BRANCO, C(math.cos(a) * 0.72, y + 1.45, math.sin(a) * 0.72) * A(45, 0, 45), nil, neon)
 			end
 		end
+	elseif estilo == "tema" then -- a esfera do tema, grande, presa por garras de ouro
+		tam, foco = 2, V(0, y - 0.1, -0.25)
+		cabeca = esferaTema(P, C(foco) * A(0, 180, 0), 0.74, t)
+		local ouro = Color3.fromRGB(255, 210, 60)
+		for k = 0, 2 do -- gola entre o cabo e a cabeça
+			P(V(0.1, 0.62 - k * 0.12, 0.62 - k * 0.12), if k == 1 then t.aura else ouro, C(0, y + 1.02 + k * 0.13, 0) * DEITADO, "cilindro", if k == 1 then neon else metal)
+		end
+		for _, l in { -1, 1 } do -- garras
+			P(V(0.13, 0.62, 0.3), ouro, C(l * 0.46, y + 0.76, -0.14) * A(0, 0, l * 48), nil, metal)
+			P(V(0.13, 0.62, 0.26), ouro, C(l * 0.76, y + 0.3, -0.2) * A(0, 0, l * 14), nil, metal)
+			P(V(0.11, 0.42, 0.18), ouro, C(l * 0.8, y - 0.14, -0.24) * A(0, 0, l * -10), "bolha", metal)
+			P(V(0.2, 0.2, 0.2), t.aura, C(l * 0.74, y + 0.56, -0.18) * A(45, 0, 45), nil, neon)
+		end
 	else -- arco-íris supremo: leque de cristais de todas as cores
 		tam = 2.3
 		cabeca = P(V(0.7, 0.7, 0.7), BRANCO, C(0, y, -0.35) * A(45, 0, 45), nil, neon)
@@ -579,7 +635,7 @@ function Modelos.taco(n: number, presa: boolean?): Model
 		end
 		P(V(0.05, 2, 2), Color3.fromRGB(255, 215, 90), C(0, y, -0.35) * A(0, 0, 80), "cilindro", metal)
 	end
-	aura(P, foco, tam, cabeca, t, n, s, presa == true)
+	aura(tam, cabeca, t, g, s, presa == true)
 	if presa then -- rastro de luz quando o taco se mexe
 		local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 		a0.Position, a1.Position = V(0, 0.5, 0), V(0, -0.5, 0)
@@ -596,7 +652,7 @@ end
 -- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
 function Modelos.halter(n: number, presa: boolean?): Model
 	local h = Config.halteres[n]
-	local m, P = oficina(h.nome, if presa then 0.62 + n * 0.013 else 0.85 + n * 0.05, presa == true) -- menor na mão, para não tampar o boneco
+	local m, P = oficina(h.nome, if presa then 0.62 + math.min(n, 15) * 0.013 else 0.85 + math.min(n, 15) * 0.05, presa == true) -- menor na mão, para não tampar o boneco
 	local neon = Enum.Material.Neon
 	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
 	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
@@ -699,6 +755,8 @@ function Modelos.halter(n: number, presa: boolean?): Model
 				P(V(0.22, if k % 2 == 0 then 0.6 else 0.38, 0.22), if k % 2 == 0 then h.brilho else Color3.fromRGB(255, 240, 120), C(0, 0, l * 0.95) * A(0, 0, k * 36) * C(0, 0.72, 0) * A(0, 45, 0), nil, neon)
 			end
 			P(V(0.3, 0.3, 0.5), h.brilho, C(0, 0, l * 1.6) * A(0, 0, 45), nil, neon)
+		elseif h.estilo == "tema" then
+			peso = esferaTema(P, C(0, 0, l * 1.08) * A(0, if l > 0 then 0 else 180, 0), 0.6, h)
 		elseif h.estilo == "arcoiris" then
 			peso = P(V(0.12, 1.5, 1.5), ARCO[1], C(0, 0, l * 0.5) * EM_Z, "cilindro", neon)
 			for k = 2, 6 do
@@ -717,16 +775,11 @@ function Modelos.halter(n: number, presa: boolean?): Model
 			end
 		end
 		-- aura: brilho em volta, chamas e faíscas, mais forte a cada halter
-		for k = 1, 2 do
-			local casca = P(V(1, 1, 1) * (1.45 + k * 0.3), h.aura, C(0, 0, l * 0.9), "bolha", neon)
-			casca.Transparency = 0.8 + k * 0.05
-			casca.CastShadow = false
-		end
-		Modelos.chamas(peso, h, if presa then 0.7 + n * 0.04 else 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
-		faiscas(peso, h.aura, 0.2 + n * 0.012, if presa then 4 + n else 2)
+		Modelos.chamas(peso, h, if presa then 0.7 + math.min(n, 15) * 0.03 else 0.9 + math.min(n, 15) * 0.06, if presa then 6 + math.min(n, 15) * 0.6 else 3)
+		faiscas(peso, h.aura, 0.2 + math.min(n, 15) * 0.01, if presa then 4 + math.min(n, 15) * 0.4 else 2)
 		if presa then
 			local luz = Instance.new("PointLight")
-			luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 7 + n * 0.6, 1 + n * 0.12, false
+			luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 7 + math.min(n, 15) * 0.6, 1 + math.min(n, 15) * 0.08, false
 			luz.Parent = peso
 		end
 	end
@@ -737,7 +790,7 @@ function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local m, P = oficina(b.nome, b.raio, false)
 	local neon = Enum.Material.Neon
-	local corpo = P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" or b.estilo == "sol" then neon elseif b.estilo == "obsidiana" or b.estilo == "diamante" then Enum.Material.Glass elseif b.estilo == "ouro" then Enum.Material.Metal else nil)
+	local corpo = if b.estilo == "tema" then esferaTema(P, C(), 1, b) else P(V(2, 2, 2), b.cor, C(), "bolha", if b.estilo == "fogo" or b.estilo == "sol" then neon elseif b.estilo == "obsidiana" or b.estilo == "diamante" then Enum.Material.SmoothPlastic elseif b.estilo == "ouro" then Enum.Material.Metal else nil)
 	-- espalha detalhes pela superfície
 	local function espalhar(quantos: number, f: (CFrame, number) -> ())
 		for k = 0, quantos - 1 do
@@ -849,7 +902,7 @@ function Modelos.bola(n: number): Model
 				P(V(0.18, 0.18, 0.3), BRANCO, cf * C(0, 0, longo * 0.85) * A(0, 0, 45), nil, neon)
 			end
 		end)
-	else -- planeta
+	elseif b.estilo ~= "tema" then -- planeta
 		P(V(0.08, 3.4, 3.4), b.detalhe, A(0, 0, 70), "cilindro", if n >= 9 then neon else nil)
 		if n >= 9 then -- anel quente do buraco negro
 			P(V(0.12, 2.45, 2.45), Color3.fromRGB(255, 235, 150), A(0, 0, 70), "cilindro", neon)
@@ -860,7 +913,7 @@ function Modelos.bola(n: number): Model
 			P(V(0.12, r, r), b.cor:Lerp(b.detalhe, 0.25), C(0, k * 0.5, 0) * DEITADO, "cilindro")
 		end
 	end
-	aura(P, Vector3.zero, 2.2, corpo, b, n, b.raio * 0.6, true)
+	aura(2.2, corpo, b, math.min(n, 15), b.raio * 0.6, true)
 	return pronto(m)
 end
 
@@ -868,17 +921,230 @@ return Modelos
 ]]></string>
         </Properties>
       </Item>
+      <Item class="ModuleScript" referent="7">
+        <Properties>
+          <string name="Name">Temas</string>
+          <string name="Source"><![CDATA[-- TEMAS: os enfeites dos itens especiais. Cada tema decora uma esfera de raio 1 e serve
+-- para a bola, para a cabeça do taco e para os dois pesos do halter.
+local V, C = Vector3.new, CFrame.new
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+local function A(x: number, y: number, z: number): CFrame
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+local BRANCO, OURO = rgb(255, 255, 255), rgb(255, 210, 60)
+local NEON, METAL = Enum.Material.Neon, Enum.Material.Metal
+local PEDRAS = { rgb(255, 60, 90), rgb(60, 170, 255), rgb(70, 235, 120), rgb(255, 120, 230), rgb(255, 170, 40), rgb(170, 90, 255) }
+
+type Peca = (Vector3, Color3, CFrame, string?, Enum.Material?) -> BasePart
+-- f(posição na superfície com o eixo Z para fora, número)
+local function espalhar(quantos: number, f: (CFrame, number) -> ())
+	for k = 0, quantos - 1 do
+		local y = 1 - (k + 0.5) / quantos * 2
+		local a = k * 2.39996
+		local r = math.sqrt(1 - y * y)
+		f(CFrame.lookAt(V(math.cos(a) * r, y, math.sin(a) * r), Vector3.zero), k)
+	end
+end
+-- colar de pecinhas em volta: anel bonito que não tampa a esfera
+local function orbita(P: Peca, quantas: number, raio: number, giro: CFrame, tam: Vector3, cores: { Color3 })
+	for k = 0, quantas - 1 do
+		P(tam, cores[k % #cores + 1], giro * A(0, k * 360 / quantas, 0) * C(raio, 0, 0), "bolha", NEON)
+	end
+end
+-- par de asas saindo dos lados
+local function asas(P: Peca, penas: number, cor1: Color3, cor2: Color3)
+	for _, l in { -1, 1 } do
+		for k = 0, penas - 1 do
+			P(V(1.5 - k * 0.17, 0.34, 0.12), if k % 2 == 0 then cor1 else cor2, C(l * (1.4 - k * 0.07), 0.8 - k * 0.27, -0.1 - k * 0.05) * A(0, l * 14, l * (46 - k * 16)), "bolha", if k % 2 == 0 then nil else NEON)
+		end
+	end
+end
+local function coroa(P: Peca, altura: number)
+	for k = 0, 7 do
+		local cf = A(0, k * 45, 0)
+		local alto = 0.42 + k % 2 * 0.26
+		P(V(0.46, alto, 0.12), OURO, cf * C(0, altura + alto / 2, 0.56), nil, METAL)
+		P(V(0.17, 0.17, 0.17), PEDRAS[k % 6 + 1], cf * C(0, altura + alto + 0.06, 0.56) * A(45, 0, 45), nil, NEON)
+	end
+end
+
+local Temas: { [string]: (Peca, any) -> () } = {
+	-- cristais de gelo e um floco de neve gigante atrás
+	geada = function(P, i)
+		espalhar(14, function(cf, k)
+			local longo = 0.5 + k % 3 * 0.17
+			P(V(0.3, 0.3, longo), if k % 2 == 0 then i.detalhe else BRANCO, cf * C(0, 0, longo * 0.3) * A(0, 0, 45))
+			P(V(0.16, 0.16, 0.26), rgb(90, 225, 255), cf * C(0, 0, longo * 0.8) * A(0, 0, 45), nil, NEON)
+		end)
+		for k = 0, 5 do
+			local braco = A(0, 0, k * 60)
+			P(V(0.13, 1, 0.13), BRANCO, braco * C(0, 1.4, 0), nil, NEON)
+			P(V(0.26, 0.26, 0.2), rgb(90, 225, 255), braco * C(0, 1.95, 0) * A(0, 0, 45), nil, NEON)
+			for _, l in { -1, 1 } do
+				P(V(0.1, 0.46, 0.1), BRANCO, braco * C(l * 0.17, 1.55, 0) * A(0, 0, l * -45), nil, NEON)
+			end
+		end
+	end,
+	-- flores de cerejeira com pétalas voando
+	sakura = function(P, i)
+		espalhar(12, function(cf, k)
+			local cor = if k % 2 == 0 then i.detalhe else BRANCO
+			for q = 0, 4 do
+				P(V(0.26, 0.36, 0.12), cor, cf * A(0, 0, q * 72) * C(0, 0.2, 0.05), "bolha")
+			end
+			P(V(0.18, 0.18, 0.16), rgb(255, 225, 70), cf * C(0, 0, 0.09), "bolha", NEON)
+		end)
+		orbita(P, 14, 1.5, A(20, 0, 24), V(0.24, 0.07, 0.17), { i.aura, BRANCO, i.detalhe })
+	end,
+	-- sorvete com calda, granulado e cereja
+	doce = function(P, i)
+		espalhar(12, function(cf)
+			if cf.Y > 0.1 then -- calda escorrendo
+				P(V(0.85, 0.75, 0.24), i.detalhe, cf, "bolha")
+			end
+		end)
+		for k = 0, 6 do
+			P(V(0.32, 0.6 + k % 3 * 0.2, 0.2), i.detalhe, A(0, k * 51, 0) * C(0, 0.12, 0.95), "bolha")
+		end
+		espalhar(34, function(cf, k)
+			P(V(0.08, 0.25, 0.08), PEDRAS[k % 6 + 1], cf * C(0, 0, 0.13) * A(0, 0, k * 47), "bolha", NEON)
+		end)
+		for k = 0, 2 do -- chantilly
+			P(V(1.1 - k * 0.3, 0.34, 1.1 - k * 0.3), BRANCO, C(0, 1 + k * 0.23, 0), "bolha")
+		end
+		P(V(0.42, 0.42, 0.42), rgb(255, 35, 70), C(0, 1.78, 0), "bolha")
+		P(V(0.05, 0.4, 0.05), rgb(80, 170, 60), C(0.05, 2.1, 0) * A(0, 0, -18))
+	end,
+	-- ondas com espuma, estrelas-do-mar e pérolas
+	oceano = function(P, i)
+		for k = -2, 2 do
+			local r = math.sqrt(1 - (k * 0.36) ^ 2) * 2.05
+			P(V(0.14, r, r), if k % 2 == 0 then i.detalhe else rgb(110, 235, 255), A(0, 0, 80) * C(k * 0.36, 0, 0), "cilindro")
+		end
+		espalhar(11, function(cf, k)
+			if k % 2 == 0 then
+				for q = 0, 4 do
+					P(V(0.15, 0.36, 0.13), rgb(255, 145, 70), cf * A(0, 0, q * 72) * C(0, 0.17, 0.05), "bolha")
+				end
+			else
+				P(V(0.3, 0.3, 0.3), rgb(255, 245, 250), cf * C(0, 0, 0.05), "bolha", NEON)
+			end
+		end)
+		for k = 0, 8 do -- crista da onda
+			local a = A(0, 0, -70 + k * 17)
+			P(V(0.44, 0.36, 0.55), if k % 2 == 0 then BRANCO else rgb(120, 235, 255), a * C(0, 1.12 + k * 0.05, 0), "bolha")
+		end
+		orbita(P, 12, 1.5, A(-15, 0, -20), V(0.16, 0.16, 0.16), { BRANCO, rgb(110, 235, 255) })
+	end,
+	-- esmeraldas presas numa grade de ouro
+	esmeralda = function(P, i)
+		for k = 0, 2 do
+			P(V(0.13, 2.1, 2.1), OURO, A(0, k * 60, 0), "cilindro", METAL)
+		end
+		P(V(0.13, 2.1, 2.1), OURO, A(0, 0, 90), "cilindro", METAL)
+		espalhar(16, function(cf, k)
+			P(V(0.4, 0.4, 0.34), OURO, cf * C(0, 0, 0.02) * A(0, 0, 45), nil, METAL)
+			P(V(0.29, 0.29, 0.46), if k % 3 == 2 then BRANCO else i.aura, cf * C(0, 0, 0.09) * A(0, 0, 45), nil, NEON)
+		end)
+		for _, y in { -1, 1 } do
+			P(V(0.42, 0.75, 0.42), i.detalhe, C(0, y * 1.25, 0) * A(0, 45, 0), nil, NEON)
+		end
+	end,
+	-- fitas coloridas da aurora boreal dançando em volta
+	aurora = function(P, i)
+		local fita = { rgb(70, 255, 170), rgb(60, 220, 255), rgb(120, 130, 255), rgb(215, 100, 255) }
+		for f = 1, 4 do
+			for k = 0, 17 do
+				local a = k * 20 + f * 11
+				local y = math.sin(math.rad(a * 2 + f * 60)) * 0.24 + (f - 2.5) * 0.34
+				P(V(0.09, 0.42, 0.46), fita[f], A(0, a, 0) * C(1.16 + f % 2 * 0.16, y, 0) * A(0, 0, 8), "bolha", NEON)
+			end
+		end
+		espalhar(12, function(cf, k)
+			P(V(0.13, 0.13, 0.13) * (1 + k % 2 * 0.5), BRANCO, cf * C(0, 0, 0.04) * A(45, 0, 45), nil, NEON)
+		end)
+	end,
+	-- fênix: asas de fogo, crista e cauda
+	fenix = function(P, i)
+		asas(P, 5, i.detalhe, rgb(255, 235, 120))
+		for k = 0, 4 do
+			P(V(0.24, 0.85 - math.abs(k - 2) * 0.12, 0.3), if k % 2 == 0 then rgb(255, 80, 40) else rgb(255, 230, 90), C((k - 2) * 0.2, 1.22 - math.abs(k - 2) * 0.09, 0) * A(0, 0, (2 - k) * 15), "bolha", NEON)
+		end
+		for k = -2, 2 do -- cauda
+			P(V(0.3, 1.4 - math.abs(k) * 0.2, 0.2), if k % 2 == 0 then rgb(255, 110, 40) else rgb(255, 215, 70), C(k * 0.26, -1.4 + math.abs(k) * 0.12, -0.2) * A(0, 0, k * 14), "bolha", if k % 2 == 0 then nil else NEON)
+		end
+		for _, l in { -1, 1 } do -- olhos e bico
+			P(V(0.32, 0.4, 0.2), BRANCO, C(l * 0.36, 0.26, 0.87), "bolha")
+			P(V(0.17, 0.25, 0.14), rgb(40, 20, 60), C(l * 0.34, 0.25, 0.99), "bolha")
+		end
+		P(V(0.34, 0.3, 0.6), OURO, C(0, -0.05, 1.08) * A(20, 0, 0), "bolha")
+	end,
+	-- nuvem de tempestade com raios em volta
+	tempestade = function(P, i)
+		for k = 0, 6 do
+			local a = A(0, k * 51.4, 0)
+			P(V(0.95, 0.62, 0.8), if k % 2 == 0 then BRANCO else rgb(215, 235, 255), a * C(0, 0.8, 0.62), "bolha")
+		end
+		P(V(1.2, 0.8, 1.2), BRANCO, C(0, 1.1, 0), "bolha")
+		for k = 0, 5 do -- raios em zigue-zague descendo
+			local a = A(0, k * 60 + 15, 0)
+			local cor = if k % 2 == 0 then rgb(255, 235, 60) else i.detalhe
+			P(V(0.15, 0.62, 0.12), cor, a * C(0.08, 0.3, 1.02) * A(0, 0, 26), nil, NEON)
+			P(V(0.36, 0.13, 0.12), cor, a * C(0.02, 0.04, 1.08), nil, NEON)
+			P(V(0.15, 0.7, 0.12), cor, a * C(-0.02, -0.3, 1.02) * A(0, 0, 26), nil, NEON)
+		end
+		orbita(P, 16, 1.55, A(28, 0, -18), V(0.09, 0.09, 0.34), { i.aura, rgb(255, 240, 110) })
+	end,
+	-- supernova: galáxia em espiral, estrelas e anéis de luz
+	supernova = function(P, i)
+		local cores = { rgb(255, 110, 225), rgb(90, 205, 255), rgb(255, 225, 120) }
+		for f = 0, 2 do -- três braços da galáxia
+			for k = 0, 10 do
+				local g = 0.5 - k * 0.028
+				P(V(g, g * 0.55, g), cores[f + 1]:Lerp(BRANCO, 0.45 - k * 0.04), A(18, 0, 22) * A(0, f * 120 + k * 15, 0) * C(1.1 + k * 0.1, 0, 0), "bolha", NEON)
+			end
+		end
+		espalhar(16, function(cf, k)
+			P(V(0.52, 0.34, 0.1), cores[k % 3 + 1], cf * A(0, 0, k * 50), "bolha", NEON)
+			P(V(0.13, 0.13, 0.13), BRANCO, cf * C(0.2, 0.2, 0.07) * A(45, 0, 45), nil, NEON)
+		end)
+		for k = 0, 3 do -- estrela de quatro pontas
+			local ponta = A(0, 0, k * 90)
+			P(V(0.24, 0.4, 0.24), BRANCO, ponta * C(0, 1.1, 0) * A(0, 45, 0), nil, NEON)
+			P(V(0.15, 0.42, 0.15), rgb(255, 215, 250), ponta * C(0, 1.42, 0) * A(0, 45, 0), nil, NEON)
+			P(V(0.07, 0.4, 0.07), rgb(255, 150, 235), ponta * C(0, 1.74, 0) * A(0, 45, 0), nil, NEON)
+		end
+	end,
+	-- rei do universo: coroa, asas, joias e anéis dourados
+	divino = function(P, i)
+		P(V(0.17, 2.08, 2.08), OURO, A(0, 0, 90), "cilindro", METAL)
+		P(V(0.17, 2.08, 2.08), OURO, A(0, 90, 0), "cilindro", METAL)
+		coroa(P, 0.78)
+		asas(P, 5, BRANCO, rgb(255, 225, 120))
+		for k = 0, 11 do
+			P(V(0.24, 0.24, 0.2), PEDRAS[k % 6 + 1], A(0, k * 30, 0) * C(0, 0, 1.03) * A(0, 0, 45), nil, NEON)
+		end
+		P(V(0.5, 0.5, 0.36), rgb(90, 225, 255), C(0, -0.42, 0.93) * A(0, 0, 45), nil, NEON)
+		orbita(P, 20, 1.62, A(14, 0, 16), V(0.1, 0.1, 0.32), { OURO, BRANCO })
+	end,
+}
+return Temas
+]]></string>
+        </Properties>
+      </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="7">
+  <Item class="ServerScriptService" referent="8">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Folder" referent="8">
+    <Item class="Folder" referent="9">
       <Properties>
         <string name="Name">Servidor</string>
       </Properties>
-      <Item class="ModuleScript" referent="9">
+      <Item class="ModuleScript" referent="10">
         <Properties>
           <string name="Name">Dados</string>
           <string name="Source"><![CDATA[-- DADOS: salva o progresso. Se o carregamento falhar, NÃO salva por cima (evita perder progresso).
@@ -892,7 +1158,7 @@ local okStore, store = pcall(function()
 end)
 
 local function novo(): any
-	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0, visual = {} }
 end
 Dados.novo = novo
 
@@ -917,6 +1183,12 @@ local function validar(salvo: any): any
 	if type(salvo.melhorias) == "table" then
 		for id, m in Config.melhorias do
 			d.melhorias[id] = inteiro(salvo.melhorias[id], 0, m.maximo, 0)
+		end
+	end
+	if type(salvo.visual) == "table" then
+		for _, campo in { "taco", "bola", "halter" } do
+			local n = inteiro(salvo.visual[campo], 0, d[campo], 0)
+			d.visual[campo] = if n > 0 then n else nil
 		end
 	end
 	return d
@@ -977,7 +1249,7 @@ return Dados
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="10">
+      <Item class="ModuleScript" referent="11">
         <Properties>
           <string name="Name">Jogadores</string>
           <string name="Source"><![CDATA[-- JOGADORES: treino, tacadas, evolução do taco e da bola, biomas e renascimento.
@@ -992,6 +1264,10 @@ local Dados = require(script.Parent.Dados)
 local Jogadores = {}
 
 Jogadores.sessoes = {} :: { [Player]: any }
+-- item que aparece no jogo: primeiro o que está em teste, depois o escolhido na Coleção
+local function aparencia(sessao: any, campo: string): number
+	return sessao.teste[campo] or Formulas.visual(sessao.dados, campo)
+end
 local pastaBolas = Instance.new("Folder")
 pastaBolas.Name = "Bolas"
 pastaBolas.Parent = workspace
@@ -1002,6 +1278,8 @@ function Jogadores.enviarEstado(sessao: any)
 	local j: Player = sessao.jogador
 	local copia = table.clone(d)
 	copia.vaga = sessao.vaga
+	copia.visual = { taco = aparencia(sessao, "taco"), bola = aparencia(sessao, "bola"), halter = aparencia(sessao, "halter") }
+	copia.teste = table.clone(sessao.teste)
 	Remotos.Estado:FireClient(j, copia)
 	local corpo = j.Character
 	if corpo then
@@ -1022,8 +1300,9 @@ local function atualizarBola(sessao: any)
 		sessao.bola:Destroy()
 	end
 	local d = sessao.dados
-	local info = Config.bolas[d.bola]
-	local m = Modelos.bola(d.bola)
+	local n = aparencia(sessao, "bola")
+	local info = Config.bolas[n]
+	local m = Modelos.bola(n)
 	Modelos.contornar(m, info.aura)
 	m:SetAttribute("Dono", sessao.jogador.UserId)
 	m:PivotTo(CFrame.new(Config.tee(d.bioma, sessao.vaga) + Vector3.new(0, 0.9 + info.raio, 0)))
@@ -1056,7 +1335,7 @@ local function equipar(sessao: any)
 	if not corpo or not mao then
 		return
 	end
-	local m = Modelos.taco(sessao.dados.taco, true)
+	local m = Modelos.taco(aparencia(sessao, "taco"), true)
 	local solda = Instance.new("Weld")
 	solda.Name = "Punho"
 	solda.Part0 = mao
@@ -1065,18 +1344,18 @@ local function equipar(sessao: any)
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
 	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
 	solda.Parent = m.PrimaryPart
-	Modelos.contornar(m, Config.tacos[sessao.dados.taco].aura)
+	Modelos.contornar(m, Config.tacos[aparencia(sessao, "taco")].aura)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
-	corpo:SetAttribute("Halter", sessao.dados.halter)
-	corpo:SetAttribute("Taco", sessao.dados.taco)
+	corpo:SetAttribute("Halter", aparencia(sessao, "halter"))
+	corpo:SetAttribute("Taco", aparencia(sessao, "taco"))
 	corpo:SetAttribute("Nivel", Formulas.nivel(sessao.dados))
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
 		if palma then
-			local h = Modelos.halter(sessao.dados.halter, true)
+			local h = Modelos.halter(aparencia(sessao, "halter"), true)
 			local s = Instance.new("Weld")
 			s.Name = "Punho"
 			s.Part0 = palma
@@ -1183,7 +1462,7 @@ function acoes.tacada(sessao, valor)
 	-- quem está no mesmo bioma vê a bola voar
 	for outro, s in Jogadores.sessoes do
 		if s.dados.bioma == i then
-			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = d.bola, inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
+			Remotos.Efeito:FireClient(outro, "voo", queda, { dono = sessao.jogador.UserId, bola = aparencia(sessao, "bola"), inicio = Config.tee(i, vaga), duracao = duracao, buraco = k or 0, bioma = i, perfeito = perfeito, premio = premio, metros = math.floor(distancia) })
 		end
 	end
 	task.delay(duracao, function()
@@ -1215,6 +1494,7 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
+	d.visual[campo], sessao.teste[campo] = nil, nil -- mostra logo o item novo
 	if campo == "bola" then
 		atualizarBola(sessao)
 	else
@@ -1231,6 +1511,51 @@ function acoes.evoluirHalter(sessao)
 end
 function acoes.evoluirBola(sessao)
 	evoluir(sessao, "bola", Config.bolas)
+end
+
+-- COLEÇÃO: usa a aparência de qualquer item que já é seu, ou testa um que ainda não é.
+-- O teste dura 2 minutos; no Studio e para o dono do jogo, não acaba. A força não muda.
+local LISTAS = { taco = Config.tacos, bola = Config.bolas, halter = Config.halteres }
+local function trocarVisual(sessao: any, campo: string)
+	if campo == "bola" then
+		atualizarBola(sessao)
+	else
+		equipar(sessao)
+	end
+	Jogadores.enviarEstado(sessao)
+end
+function acoes.visual(sessao, valor)
+	if type(valor) ~= "table" or os.clock() < sessao.proximaTacada then
+		return
+	end
+	local campo, n = valor.campo, valor.n
+	if type(campo) ~= "string" or not LISTAS[campo] or type(n) ~= "number" or not LISTAS[campo][n] then
+		return
+	end
+	local d = sessao.dados
+	if n <= d[campo] then
+		sessao.teste[campo] = nil
+		d.visual[campo] = if n < d[campo] then n else nil
+	else
+		sessao.teste[campo] = n
+		local livre = game:GetService("RunService"):IsStudio() or sessao.jogador.UserId == game.CreatorId
+		Remotos.avisar(sessao.jogador, "Testando: " .. LISTAS[campo][n].nome .. (if livre then "!" else " por 2 minutos!"), "novo")
+		if not livre then
+			local ficha = {}
+			sessao.fichas = sessao.fichas or {}
+			sessao.fichas[campo] = ficha
+			task.delay(120, function()
+				if Jogadores.sessoes[sessao.jogador] == sessao and sessao.fichas[campo] == ficha and sessao.teste[campo] == n then
+					while os.clock() < sessao.proximaTacada do
+						task.wait(0.5) -- não troca no meio da tacada
+					end
+					sessao.teste[campo] = nil
+					trocarVisual(sessao, campo)
+				end
+			end)
+		end
+	end
+	trocarVisual(sessao, campo)
 end
 
 function acoes.melhorar(sessao, id)
@@ -1287,6 +1612,7 @@ function acoes.renascer(sessao)
 	local novo = Dados.novo()
 	novo.renascimentos = d.renascimentos + 1
 	novo.buracos = d.buracos
+	sessao.teste = {}
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
@@ -1318,7 +1644,7 @@ function Jogadores.entrar(jogador: Player)
 	while usadas[vaga] and vaga < Config.VAGAS do
 		vaga += 1
 	end
-	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0 }
+	local sessao = { jogador = jogador, dados = dados, seguro = seguro, vaga = vaga, pedidos = 0, proximoTreino = 0, proximaTacada = 0, teste = {} }
 	Jogadores.sessoes[jogador] = sessao
 	atualizarBola(sessao)
 	Jogadores.enviarEstado(sessao)
@@ -1368,7 +1694,7 @@ return Jogadores
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="11">
+      <Item class="ModuleScript" referent="12">
         <Properties>
           <string name="Name">Mundos</string>
           <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
@@ -2190,7 +2516,7 @@ return Mundos
 ]]></string>
         </Properties>
       </Item>
-      <Item class="Script" referent="12">
+      <Item class="Script" referent="13">
         <Properties>
           <string name="Name">Principal</string>
           <token name="RunContext">0</token>
@@ -2276,7 +2602,7 @@ end)
 ]]></string>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="13">
+      <Item class="ModuleScript" referent="14">
         <Properties>
           <string name="Name">Remotos</string>
           <string name="Source"><![CDATA[-- Canais de comunicação servidor <-> cliente
@@ -2308,19 +2634,19 @@ return Remotos
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="14">
+  <Item class="StarterPlayer" referent="15">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="15">
+    <Item class="StarterPlayerScripts" referent="16">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="Folder" referent="16">
+      <Item class="Folder" referent="17">
         <Properties>
           <string name="Name">Cliente</string>
         </Properties>
-        <Item class="ModuleScript" referent="17">
+        <Item class="ModuleScript" referent="18">
           <Properties>
             <string name="Name">Ambiente</string>
             <string name="Source"><![CDATA[-- AMBIENTE: céu, luz e cores vivas de cada bioma.
@@ -2394,7 +2720,7 @@ function Ambiente.iniciar()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
 	efeito("BloomEffect", { Intensity = 0.55, Size = 22, Threshold = 1.5 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.14, Brightness = 0.02 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.07, Brightness = 0.04 })
 	sol = efeito("SunRaysEffect", { Intensity = 0.1, Spread = 0.8 })
 	-- o fundo fica levemente desfocado, como numa foto
 	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
@@ -2456,7 +2782,7 @@ function Ambiente.mudar(zona: number)
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
-	local ambiente = Color3.fromRGB(135, 135, 150):Lerp(b.ceu, 0.3)
+	local ambiente = Color3.fromRGB(170, 170, 182):Lerp(b.ceu, 0.3)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
 	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.55, Haze = 0.6 }):Play()
 end
@@ -2465,7 +2791,7 @@ return Ambiente
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="18">
+        <Item class="ModuleScript" referent="19">
           <Properties>
             <string name="Name">Balanco</string>
             <string name="Source"><![CDATA[-- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
@@ -2585,12 +2911,13 @@ local function auraCorpo(corpo: Model, c: any, h: any, n: number)
 	local meio = Instance.new("Attachment")
 	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
 	meio.Parent = anel
-	Modelos.chamas(meio, h, 1.8 + n * 0.14, 10 + n * 2)
+	n = math.min(n, 15)
+	Modelos.chamas(meio, h, 1.8 + n * 0.08, 8 + n)
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
 	luz.Parent = meio
 	anel.Parent = workspace
-	c.aura, c.auraN, c.auraInfo = anel, n, h
+	c.aura, c.auraN, c.auraInfo = anel, math.min(n, 15), h
 end
 
 local function suave(t: number): number
@@ -2740,7 +3067,7 @@ return Balanco
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="19">
+        <Item class="ModuleScript" referent="20">
           <Properties>
             <string name="Name">Golfe</string>
             <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
@@ -2860,7 +3187,7 @@ end
 -- o jogador fica ao lado da bola, virado para ela, com o campo à esquerda, como no golfe de verdade
 local function posicionar(raiz: BasePart, dir: Vector3)
 	local lado = dir:Cross(Vector3.yAxis)
-	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(estado.taco) - dir * (Config.bolas[estado.bola].raio + 0.3)
+	local pe = Config.tee(estado.bioma, estado.vaga) - lado * Tacada.distancia(Formulas.visual(estado, "taco")) - dir * (Config.bolas[Formulas.visual(estado, "bola")].raio + 0.3)
 	local aqui = Vector3.new(pe.X, raiz.Position.Y, pe.Z)
 	raiz.AssemblyLinearVelocity = Vector3.zero
 	raiz.CFrame = CFrame.lookAt(aqui, aqui + lado)
@@ -3100,7 +3427,7 @@ return Golfe
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="20">
+        <Item class="ModuleScript" referent="21">
           <Properties>
             <string name="Name">Interface</string>
             <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
@@ -3126,6 +3453,7 @@ local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWei
 local PRETO = rgb(12, 10, 24)
 local CLARO, FRACO = rgb(255, 255, 255), rgb(200, 210, 255)
 local VERDE, AZUL, ROXO, LARANJA = rgb(75, 230, 70), rgb(45, 165, 255), rgb(175, 75, 255), rgb(255, 140, 30)
+local ROSA = rgb(255, 70, 160)
 local OURO, VERMELHO, CINZA = rgb(255, 210, 50), rgb(255, 55, 100), rgb(125, 125, 155)
 local ESQ = Enum.TextXAlignment.Left
 
@@ -3266,10 +3594,10 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
 		-- mostra a cabeça do taco de perto
-		local s = 0.9 + n * 0.055
+		local s = 0.9 + math.min(n, 15) * 0.055
 		camera.CFrame = CFrame.lookAt(Vector3.new(6.2, -1, -4) * s, Vector3.new(0, -2.8, -0.3) * s)
 	elseif campo == "halter" then
-		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + n * 0.05), Vector3.zero)
+		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + math.min(n, 15) * 0.05), Vector3.zero)
 	else
 		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.8, -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
@@ -3344,6 +3672,76 @@ local function atualizarEvoluir(campo: string, lista: { any })
 end
 
 ---------------------------------------------------------------- PAINÉIS
+-- COLEÇÃO: todos os tacos, bolas e halteres, para usar ou testar
+local ABAS = { { "bola", "⚪ Bolas", rgb(60, 140, 255) }, { "taco", "🏌️ Tacos", rgb(255, 120, 50) }, { "halter", "🏋️ Halteres", rgb(170, 70, 255) } }
+local LISTAS: { [string]: { any } } = { taco = Config.tacos, bola = Config.bolas, halter = Config.halteres }
+local cartoes: { any } = {}
+local aba, vezAba = "", 0
+local function atualizarColecao()
+	if not estado then
+		return
+	end
+	for n, c in cartoes do
+		local usando = Formulas.visual(estado, aba) == n
+		local meu = n <= estado[aba]
+		c.botao.Text = if usando then (if meu then "USANDO" else "TESTANDO") elseif meu then "USAR" else "TESTAR"
+		c.botao.BackgroundColor3 = if usando then rgb(170, 70, 255) elseif meu then VERDE else LARANJA
+	end
+end
+local function abrirAba(campo: string)
+	if aba == campo then
+		return
+	end
+	aba = campo
+	vezAba += 1
+	local vez = vezAba
+	for k, a in ABAS do
+		ui.abas[k].BackgroundColor3 = if a[1] == campo then a[3] else CINZA
+	end
+	for _, f in ui.colecao:GetChildren() do
+		f:Destroy()
+	end
+	for k = #girando, 1, -1 do
+		if not girando[k].v.Parent then
+			table.remove(girando, k)
+		end
+	end
+	cartoes = {}
+	ui.colecao.CanvasPosition = Vector2.new(0, 0)
+	for n, info in LISTAS[campo] do
+		local f = quadro(ui.colecao, UDim2.fromOffset((n - 1) % 4 * 178, (n - 1) // 4 * 206), UDim2.fromOffset(168, 196), FUNDO2, 14)
+		contorno(f, info.aura:Lerp(PRETO, 0.25), 3)
+		local luz = quadro(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110), CLARO, 12)
+		novo("UIGradient", luz, { Color = Modelos.corAura(info), Transparency = NumberSequence.new(0.35, 0.8), Rotation = 60 })
+		cartoes[n] = { v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110)) }
+		rotulo(f, info.nome, UDim2.fromOffset(4, 118), UDim2.new(1, -8, 0, 32), 14)
+		cartoes[n].botao = botao(f, "", UDim2.new(0, 12, 1, -42), UDim2.new(1, -24, 0, 34), VERDE, 16, function()
+			enviar("visual", { campo = campo, n = n })
+		end)
+	end
+	atualizarColecao()
+	task.spawn(function()
+		for n, c in cartoes do
+			if vez ~= vezAba then
+				return
+			end
+			mostrar(c.v, campo, n)
+			task.wait()
+		end
+	end)
+end
+local function montarColecao()
+	local lista
+	ui.painelColecao, lista = criarPainel("🎨 Coleção", 760, 570, ROSA)
+	lista.Position, lista.Size = UDim2.fromOffset(20, 116), UDim2.new(1, -34, 1, -130)
+	ui.colecao, ui.abas = lista, {}
+	for k, a in ABAS do
+		ui.abas[k] = botao(ui.painelColecao, a[2], UDim2.fromOffset(20 + (k - 1) * 242, 62), UDim2.fromOffset(232, 42), CINZA, 19, function()
+			abrirAba(a[1])
+		end)
+	end
+end
+
 local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
 local function montarPaineis()
 	local lista
@@ -3373,20 +3771,28 @@ local function montarPaineis()
 		end)
 	end
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
+	local vitrines: { ViewportFrame } = {}
 	for i, h in Config.halteres do
 		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
 		-- brilho da aura atrás do halter
 		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
 		novo("UIGradient", luz, { Color = Modelos.corAura(h), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
-		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
+		vitrines[i] = vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70))
 		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
-		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
+		rotulo(f, "+" .. Formulas.curto(h.treino) .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
 		linhasHalteres[i] = botao(f, "", UDim2.new(1, -150, 0, 16), UDim2.fromOffset(138, 44), VERDE, 17, function()
 			if estado and i == estado.halter + 1 then
 				enviar("evoluirHalter")
 			end
 		end)
 	end
+	task.spawn(function() -- monta aos poucos, para não travar a entrada
+		for i, v in vitrines do
+			mostrar(v, "halter", i)
+			task.wait()
+		end
+	end)
+	montarColecao()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
 	rotulo(lista, "Você volta ao começo com o Graveto e a Bola Comum, mas ganha +100% de dinheiro e de força nos treinos PARA SEMPRE!", UDim2.new(), UDim2.new(1, -10, 0, 100), 18)
 	botao(lista, "Renascer agora", UDim2.new(0.5, -110, 0, 116), UDim2.fromOffset(220, 48), ROXO, 20, function()
@@ -3550,6 +3956,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
+	atualizarColecao()
 	atualizarEvoluir("taco", Config.tacos)
 	atualizarEvoluir("bola", Config.bolas)
 	for id, l in linhasMelhorias do
@@ -3735,6 +4142,12 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.alerta.AnchorPoint = Vector2.new(0.5, 0.5)
 	contorno(ui.alerta, PRETO, 3)
 	rotulo(ui.alerta, "!", UDim2.new(), UDim2.fromScale(1, 1), 20)
+	menu(6, "🎨 Coleção", ROSA, function()
+		abrir(ui.painelColecao)
+		if aba == "" then
+			abrirAba("bola")
+		end
+	end)
 	menu(2, "🌎 Biomas", LARANJA, function()
 		abrir(ui.painelBiomas)
 	end)
@@ -3758,7 +4171,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(6, "🌟 Renascer", rgb(255, 170, 30), function()
+	ui.renascer = menu(7, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false
@@ -3818,7 +4231,7 @@ return Interface
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="21">
+        <Item class="ModuleScript" referent="22">
           <Properties>
             <string name="Name">Pinos</string>
             <string name="Source"><![CDATA[-- PINOS: chão de blocos de montar em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
@@ -3891,7 +4304,7 @@ return Pinos
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="22">
+        <Item class="LocalScript" referent="23">
           <Properties>
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
@@ -4047,7 +4460,7 @@ Acao:FireServer("pronto")
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="23">
+        <Item class="ModuleScript" referent="24">
           <Properties>
             <string name="Name">Som</string>
             <string name="Source"><![CDATA[-- SOM: efeitos baixinhos e uma musiquinha calma, tocada nota por nota. Mude os volumes aqui!
@@ -4147,7 +4560,7 @@ return Som
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="24">
+        <Item class="ModuleScript" referent="25">
           <Properties>
             <string name="Name">Tacada</string>
             <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
@@ -4168,7 +4581,7 @@ local function suave(t: number): number
 end
 
 function Tacada.comprimento(taco: number): number
-	return 3.4 * (0.92 + taco * 0.028)
+	return 3.4 * (0.92 + math.min(taco, 15) * 0.028)
 end
 -- distância entre o jogador e a bola para a cabeça do taco chegar nela
 function Tacada.distancia(taco: number): number
@@ -4282,7 +4695,7 @@ return Tacada
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="25">
+        <Item class="ModuleScript" referent="26">
           <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
@@ -4451,13 +4864,13 @@ return Vida
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="26">
+  <Item class="TextChatService" referent="27">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="27">
+  <Item class="Workspace" referent="28">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>

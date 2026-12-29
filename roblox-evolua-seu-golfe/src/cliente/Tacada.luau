@@ -16,7 +16,7 @@ local function suave(t: number): number
 end
 
 function Tacada.comprimento(taco: number): number
-	return 3.4 * (0.92 + taco * 0.028)
+	return 3.4 * (0.92 + math.min(taco, 15) * 0.028)
 end
 -- distância entre o jogador e a bola para a cabeça do taco chegar nela
 function Tacada.distancia(taco: number): number

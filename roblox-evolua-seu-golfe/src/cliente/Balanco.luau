@@ -115,12 +115,13 @@ local function auraCorpo(corpo: Model, c: any, h: any, n: number)
 	local meio = Instance.new("Attachment")
 	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
 	meio.Parent = anel
-	Modelos.chamas(meio, h, 1.8 + n * 0.14, 10 + n * 2)
+	n = math.min(n, 15)
+	Modelos.chamas(meio, h, 1.8 + n * 0.08, 8 + n)
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
 	luz.Parent = meio
 	anel.Parent = workspace
-	c.aura, c.auraN, c.auraInfo = anel, n, h
+	c.aura, c.auraN, c.auraInfo = anel, math.min(n, 15), h
 end
 
 local function suave(t: number): number
