@@ -3,6 +3,7 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Terreno = require(script.Parent:WaitForChild("Terreno"))
 local Vida = require(script.Parent:WaitForChild("Vida"))
 local Ambiente = {}
 Ambiente.zona = 1
@@ -60,34 +61,17 @@ local LUZ = {
 	{ c(255, 244, 222), c(255, 180, 90), 2.8, 0.4, c(255, 225, 185) },
 	{ c(244, 250, 255), c(200, 225, 255), 2.5, 0.65, c(250, 252, 255) },
 	{ c(255, 244, 252), c(255, 190, 225), 2.7, 0.6, c(255, 205, 235) },
-	{ c(255, 232, 218), c(255, 110, 50), 2.4, 0.72, c(130, 60, 55) },
+	{ c(255, 232, 218), c(255, 130, 70), 3.1, 0.6, c(130, 60, 55) },
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
 }
 
 local vigiar: () -> ()
--- mar com ondas de verdade em volta do bioma (só neste aparelho); no de doces é chocolate e no do vulcão é lava
-local function encherMar(zona: number)
-	local terreno: any = workspace:FindFirstChildOfClass("Terrain")
-	if not terreno then
-		return
-	end
-	pcall(function()
-		terreno:Clear()
-		if zona == 6 or zona == 7 then
-			return
-		end
-		local cor = Config.mares[zona]
-		terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = cor, 0.35, 0.5
-		terreno.WaterWaveSize, terreno.WaterWaveSpeed = 0.22, 12
-		terreno:FillBlock(CFrame.new(Config.centro(zona) + Vector3.new(0, -12, -Config.biomas[zona].longe * 0.5)), Vector3.new(1400, 8, 1400), Enum.Material.Water)
-	end)
-end
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
-	efeito("BloomEffect", { Intensity = 0.55, Size = 22, Threshold = 1.5 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.07, Brightness = 0.04 })
+	efeito("BloomEffect", { Intensity = 0.35, Size = 26, Threshold = 1.7 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.1, Brightness = 0.03 })
 	sol = efeito("SunRaysEffect", { Intensity = 0.1, Spread = 0.8 })
 	-- o fundo fica levemente desfocado, como numa foto
 	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
@@ -99,7 +83,7 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	-- reflexos e sombras mais bonitos
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 0.6, 0.8, 0.25
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.2
 	Vida.iniciar()
 	task.spawn(function()
 		vigiar()
@@ -148,7 +132,7 @@ function Ambiente.mudar(zona: number, vaga: number)
 		end
 		mostrarSo(Ambiente.zona)
 	end)
-	task.spawn(encherMar, zona)
+	task.spawn(Terreno.esculpir, zona)
 	local b = Config.biomas[zona]
 	local a = AR[zona]
 	poeira.Color = ColorSequence.new(a[1], a[2])
@@ -164,9 +148,9 @@ function Ambiente.mudar(zona: number, vaga: number)
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
-	local ambiente = Color3.fromRGB(170, 170, 182):Lerp(b.ceu, 0.3)
+	local ambiente = Color3.fromRGB(132, 134, 142):Lerp(b.ceu, 0.25)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
-	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.55, Haze = 0.6 }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.8, Haze = 1.3, Glare = 0.25, Offset = 0.1 }):Play()
 end
 
 return Ambiente

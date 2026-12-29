@@ -26,7 +26,7 @@ for c in api:
     if "Instance" in cadeia: manter |= set(cadeia)
 tabela = "{" + ",".join(f'["{c}"]={{pai={chr(34)+api[c][0]+chr(34) if api[c][0] else "nil"},p={{' + ",".join(f'["{x}"]=true' for x in api[c][1]) + "}}" for c in sorted(manter)) + "}"
 
-nomes = ["game","workspace","Vector3","Vector2","CFrame","Color3","UDim2","UDim","Enum","Font","ColorSequenceKeypoint","Random","task","os","Instance","ColorSequence","NumberSequence","NumberSequenceKeypoint","NumberRange","TweenInfo","warn"]
+nomes = ["game","workspace","Vector3","Vector2","CFrame","Color3","UDim2","UDim","Enum","Font","ColorSequenceKeypoint","Random","task","os","Instance","ColorSequence","NumberSequence","NumberSequenceKeypoint","NumberRange","TweenInfo","Region3","warn"]
 s = "local Sim = (function()\n" + (aqui/"simulador.luau").read_text("utf8").replace("__API__", tabela) + "\nreturn Sim end)()\n"
 s += "local FONTES = {}\n"
 for f in sorted(fonte.rglob("*.luau")):

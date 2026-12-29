@@ -15,3 +15,5 @@ O progresso só é salvo depois de publicar o jogo.
 Pistas: cada bioma tem 6 pistas lado a lado, uma por jogador (`Config.VAGAS`). No Roblox, deixe o servidor com no máximo 6 jogadores.
 
 Tutorial: `src/cliente/Tutorial.luau` (aparece para quem entra pela primeira vez e no botão Ajuda). Facilidade da tacada: `Config.FREIO`, `Config.TEMPO_MIRA` e `Config.TEMPO_FORCA`.
+
+Gráfico realista: a forma das montanhas fica em `src/compartilhado/Relevo.luau` (altura, cores e materiais do terreno), esculpida por `src/cliente/Terreno.luau`. O material de cada peça do mapa está na tabela `REAL` de `src/servidor/Mundos.luau`.

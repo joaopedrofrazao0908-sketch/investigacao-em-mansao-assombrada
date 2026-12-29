@@ -106,11 +106,11 @@ local function montarPlaca(sessao: any)
 	-- placa virada para quem está na bola
 	local cf = CFrame.lookAt(tee + Vector3.new(-23, 8, -9), tee + Vector3.new(0, 8, 9))
 	for _, l in { -1, 1 } do
-		peca(m, Vector3.new(0.9, 8, 0.9), cf * CFrame.new(l * 7.5, -4, 0.3), Color3.fromRGB(245, 245, 255))
-		peca(m, Vector3.new(1.6, 1.6, 1.6), cf * CFrame.new(l * 8.6, 3.6, 0), Color3.fromRGB(255, 225, 90), Enum.Material.Neon, Enum.PartType.Ball)
+		peca(m, Vector3.new(0.9, 8, 0.9), cf * CFrame.new(l * 7.5, -4, 0.3), Color3.fromRGB(118, 84, 56), Enum.Material.Wood)
+		peca(m, Vector3.new(1.1, 1.1, 1.1), cf * CFrame.new(l * 8.6, 4.4, 0), Color3.fromRGB(255, 226, 170), Enum.Material.Neon, Enum.PartType.Ball)
 	end
-	peca(m, Vector3.new(18, 8, 0.7), cf * CFrame.new(0, 0, 0.35), cor)
-	local tela = peca(m, Vector3.new(16.8, 6.8, 0.4), cf, Color3.fromRGB(45, 38, 100))
+	peca(m, Vector3.new(18, 8, 0.7), cf * CFrame.new(0, 0, 0.35), Color3.fromRGB(140, 98, 64), Enum.Material.WoodPlanks)
+	local tela = peca(m, Vector3.new(16.8, 6.8, 0.4), cf, cor:Lerp(Color3.fromRGB(28, 34, 44), 0.8))
 	local g = Instance.new("SurfaceGui")
 	g.Face, g.LightInfluence, g.CanvasSize = Enum.NormalId.Front, 0, Vector2.new(840, 340)
 	escrever(g, "PISTA DE", 0.06, 0.24, cor:Lerp(Color3.new(1, 1, 1), 0.35))
@@ -123,7 +123,7 @@ local function montarPlaca(sessao: any)
 		local n = aparencia(sessao, campo)
 		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
 		for q = 0, 2 do
-			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then cor else Color3.fromRGB(250, 250, 255), nil, Enum.PartType.Cylinder)
+			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then cor:Lerp(Color3.fromRGB(150, 140, 130), 0.3) else Color3.fromRGB(244, 242, 238), Enum.Material.Marble, Enum.PartType.Cylinder)
 		end
 		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
 		local modelo: Model

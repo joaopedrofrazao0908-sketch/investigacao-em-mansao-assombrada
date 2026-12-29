@@ -33,6 +33,17 @@
       "$properties": {
         "StreamingEnabled": false,
         "FallenPartsDestroyHeight": -200
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true
+        }
+      }
+    },
+    "MaterialService": {
+      "$properties": {
+        "Use2022Materials": true
       }
     },
     "Lighting": {

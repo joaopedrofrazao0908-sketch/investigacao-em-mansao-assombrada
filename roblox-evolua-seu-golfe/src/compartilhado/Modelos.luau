@@ -18,6 +18,7 @@ local function oficina(nome: string, s: number, presa: boolean)
 		p.Size = tam * s
 		p.Color = cor
 		p.Material = material or Enum.Material.SmoothPlastic
+		p.Reflectance = if material == Enum.Material.Metal then 0.18 elseif not material then 0.05 else 0
 		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
 		p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, true
 		p.Anchored = not presa

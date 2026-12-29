@@ -270,10 +270,23 @@ function metodos.IsLoaded() return true end
 function metodos.GetService(_, n) return servico(n) end
 function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
 workspace = servico("Workspace")
+criarInst("Terrain").Parent = workspace
 local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCamera = camera
 function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
 function metodos.GetPlayerByUserId(i, id) for _, j in dados[i].filhos do if j.UserId == id then return j end end return nil end
 function metodos.Emit() end
+Sim.voxels = 0
+function metodos.Clear() Sim.voxels = 0 end
+function metodos.SetMaterialColor(_, m, c) assert(m and m.Name and c) end
+function metodos.FillBlock(_, a, b, m) assert(a.__t == "CFrame" and b.X and m.Name) end
+function metodos.WriteVoxels(_, r, v, mats, ocup)
+	assert(v == 4, "resolução")
+	local a, b = r[1], r[2]
+	local nx, ny, nz = (b.X - a.X) / 4, (b.Y - a.Y) / 4, (b.Z - a.Z) / 4
+	assert(a.X % 4 == 0 and a.Y % 4 == 0 and a.Z % 4 == 0, "região fora da grade")
+	assert(#mats == nx and #ocup == nx and #mats[1] == ny and #ocup[nx] == ny and #mats[nx][ny] == nz and #ocup[1][1] == nz, "tamanho dos voxels")
+	Sim.voxels += nx * ny * nz
+end
 function metodos.GetPivot(m) return m.PrimaryPart.CFrame end
 function metodos.BulkMoveTo(_, ps, cs) assert(#ps == #cs) for k, p in ps do assert(cs[k].__t == "CFrame") p.CFrame = cs[k] end end
 function metodos.RegisterCollisionGroup() end
@@ -319,6 +332,6 @@ Sim.ambiente = {
 	Enum = Enum, Random = Random, task = task, os = os, Instance = { new = function(c, p) local i = criarInst(c) if p then i.Parent = p end return i end },
 	Font = { new = function(f, w) return { Family = f, Weight = w } end }, ColorSequenceKeypoint = simples("ColorSequenceKeypoint"),
 	ColorSequence = simples("ColorSequence"), NumberSequence = simples("NumberSequence"), NumberSequenceKeypoint = simples("NumberSequenceKeypoint"),
-	NumberRange = simples("NumberRange"), TweenInfo = simples("TweenInfo"),
+	NumberRange = simples("NumberRange"), TweenInfo = simples("TweenInfo"), Region3 = simples("Region3"),
 	warn = function(...) local t = table.concat({ ... }, " ", 1, 1) .. " " .. tostring((select(2, ...))) if not Sim.falharDados then error("warn: " .. t, 0) end end,
 }
