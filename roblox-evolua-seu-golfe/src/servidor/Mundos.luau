@@ -580,8 +580,8 @@ local function pista(m: Instance, i: number, v: number)
 				for q = 0, 1 do -- canteiro de flores no pé da cerca
 					local fl = e * CFrame.new(1.8 - q * 3.6, 0, -passo * (0.3 + q * 0.4))
 					parte(m, "Folhagem", Vector3.new(2.2, 1.3, passo * 0.38), fl * CFrame.new(0, 0.6, 0), if lava then rgb(95, 50, 60) elseif i == 5 then rgb(150, 215, 240) elseif i == 8 then rgb(130, 80, 230) else rgb(45, 165, 70):Lerp(info.chao, 0.25), LISO)
-					for r = -1, 1, 2 do
-						parte(m, "Flor", Vector3.new(1, 0.7, 1), fl * CFrame.new(0, 1.5, r * passo * 0.12) * CFrame.Angles(0, r, 0), LUZES[(k + q + r + 6) % #LUZES + 1], LISO).CastShadow = false
+					for r = 0, 0 do
+						parte(m, "Flor", Vector3.new(1.5, 0.9, 1.5), fl * CFrame.new(0, 1.6, 0) * CFrame.Angles(0, k, 0), LUZES[(k + q + r + 6) % #LUZES + 1], LISO).CastShadow = false
 					end
 				end
 			end
@@ -608,7 +608,7 @@ local function pista(m: Instance, i: number, v: number)
 	-- caminho da saída até o buraco dourado, com lanternas dos dois lados
 	local ouro = info.buracos[3]
 	local ida = ouro.pos.Unit
-	local comeco, fim = 10, ouro.pos.Magnitude - ouro.raio * 1.2
+	local comeco, fim = 10, ouro.pos.Magnitude - ouro.raio
 	local reto = CFrame.lookAt(tee + ida * ((comeco + fim) / 2), tee + ouro.pos)
 	parte(m, "Beira", Vector3.new(17.6, 0.1, fim - comeco), reto * CFrame.new(0, 0.06, 0), cor:Lerp(BRANCO, 0.45), LISO).CastShadow = false
 	for k = 1, 9 do
@@ -621,12 +621,11 @@ local function pista(m: Instance, i: number, v: number)
 			local pe = reto * CFrame.new(l * 10, 0, z)
 			local livre = true
 			for _, b in info.buracos do
-				livre = livre and (tee + b.pos - pe.Position).Magnitude > b.raio * 1.5
+				livre = livre and (tee + b.pos - pe.Position).Magnitude > b.raio * 1.12
 			end
 			if livre then
 				parte(m, "Lanterna", Vector3.new(0.55, 3.6, 0.55), pe * CFrame.new(0, 1.8, 0), rgb(60, 50, 85), LISO)
 				parte(m, "Lanterna", Vector3.new(1.6, 1.8, 1.6), pe * CFrame.new(0, 4.4, 0), cor:Lerp(BRANCO, 0.3), M.Neon)
-				parte(m, "Lanterna", Vector3.new(2.1, 0.45, 2.1), pe * CFrame.new(0, 5.5, 0), rgb(60, 50, 85), LISO)
 			end
 		end
 	end
@@ -635,12 +634,18 @@ local function pista(m: Instance, i: number, v: number)
 		local p = tee + b.pos
 		local corB = if b.dourado then rgb(255, 200, 40) else ({ rgb(70, 170, 255), rgb(255, 80, 90) })[k]
 		local t = 1 + longe / 260
-		parte(m, "Green", Vector3.new(0.1, b.raio * 2.8, b.raio * 2.8), CFrame.new(p + Vector3.new(0, 0.15, 0)) * DEITADO, corB:Lerp(BRANCO, 0.35), LISO, CIL)
-		parte(m, "Green", Vector3.new(0.12, b.raio * 2.6, b.raio * 2.6), CFrame.new(p + Vector3.new(0, 0.18, 0)) * DEITADO, info.chao:Lerp(rgb(60, 190, 70), 0.6), LISO, CIL)
-		parte(m, "Green", Vector3.new(0.12, b.raio * 2, b.raio * 2), CFrame.new(p + Vector3.new(0, 0.22, 0)) * DEITADO, info.chao:Lerp(rgb(120, 235, 100), 0.6), LISO, CIL)
+		-- alvo colorido: o tamanho é exatamente onde a bola entra
+		for q, a in { { 2.06, corB }, { 1.84, BRANCO }, { 1.62, corB:Lerp(BRANCO, 0.25) }, { 1.3, info.chao:Lerp(rgb(60, 190, 70), 0.6) }, { 0.86, info.chao:Lerp(rgb(130, 240, 105), 0.65) } } do
+			parte(m, "Green", Vector3.new(0.1, b.raio * a[1], b.raio * a[1]), CFrame.new(p + Vector3.new(0, 0.12 + q * 0.03, 0)) * DEITADO, a[2] :: Color3, LISO, CIL).CastShadow = false
+		end
+		-- seta que flutua em cima do buraco
+		local seta = vivo(m, "flutua", CFrame.new(p + Vector3.new(0, 25 * t, 0)), 1.6)
+		for q = 0, 2 do
+			parte(seta, "Seta", Vector3.new((1.4 + q * 1.7) * t, 1.5 * t, 1.6 * t), CFrame.new(p + Vector3.new(0, (24 + q * 1.5) * t, 0)), corB:Lerp(BRANCO, q * 0.2), M.Neon)
+		end
 		for q = 0, 3 do
 			local a = q * math.pi / 2 + 0.8
-			lampada(m, 1.1, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.36, 0.8, math.sin(a) * b.raio * 1.36)), q)
+			lampada(m, 1.1, CFrame.new(p + Vector3.new(math.cos(a) * b.raio * 1.08, 0.8, math.sin(a) * b.raio * 1.08)), q)
 		end
 		parte(m, "Copo", Vector3.new(0.12, 5.4 * t, 5.4 * t), CFrame.new(p + Vector3.new(0, 0.28, 0)) * DEITADO, BRANCO, LISO, CIL)
 		parte(m, "Copo", Vector3.new(0.12, 4.6 * t, 4.6 * t), CFrame.new(p + Vector3.new(0, 0.34, 0)) * DEITADO, rgb(15, 15, 20), LISO, CIL)
@@ -665,6 +670,12 @@ local function pista(m: Instance, i: number, v: number)
 	numero(m, CFrame.new(tee + Vector3.new(0, 0.36, -8.2)), v, 1.1, BRANCO)
 	parte(m, "Pino", Vector3.new(0.7, 0.35, 0.35), CFrame.new(tee + Vector3.new(0, 0.6, 0)) * DEITADO, rgb(255, 110, 60), LISO, CIL)
 	academia(m, CFrame.new(tee + Config.ACADEMIA), cor)
+	-- arco de balões na largada
+	for q = 0, 12 do
+		local a = q / 12 * math.pi
+		local tam = 2.6 + q % 2 * 0.7
+		parte(m, "Balao", Vector3.one * tam, CFrame.new(tee + Vector3.new(math.cos(a) * 11, 0.8 + math.sin(a) * 10.5, -13)), if q % 3 == 0 then BRANCO elseif q % 3 == 1 then cor else cor:Lerp(BRANCO, 0.4), LISO, Enum.PartType.Ball).Reflectance = 0.06
+	end
 end
 
 local function construirBioma(i: number)
@@ -679,7 +690,7 @@ local function construirBioma(i: number)
 
 	local agua = Config.mares[i]
 	-- mar em volta de tudo e uma praia na beirada
-	local mar = parte(m, "Mar", Vector3.new(2000, 2, 2000), CFrame.new(centro + Vector3.new(0, -9, meioZ)), agua, if i == 7 then M.Neon else LISO)
+	local mar = parte(m, "Mar", Vector3.new(2000, 2, 2000), CFrame.new(centro + Vector3.new(0, if i == 6 or i == 7 then -9 else -15, meioZ)), agua, if i == 7 then M.Neon else LISO)
 	mar.CastShadow = false
 	mar.Reflectance = if i == 7 then 0 else 0.12
 	parte(m, "Praia", Vector3.new(larg + 200, 4, comp + 200), CFrame.new(centro + Vector3.new(0, -8.4, meioZ)), info.chao:Lerp(rgb(255, 235, 180), 0.55), LISO)
@@ -696,7 +707,7 @@ local function construirBioma(i: number)
 			return false
 		end
 		for _, b in info.buracos do
-			if (b.pos - q).Magnitude < b.raio * 1.5 + 2 then
+			if (b.pos - q).Magnitude < b.raio * 1.1 + 2 then
 				return false
 			end
 		end

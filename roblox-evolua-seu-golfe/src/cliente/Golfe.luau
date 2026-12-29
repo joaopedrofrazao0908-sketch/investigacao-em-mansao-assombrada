@@ -13,6 +13,9 @@ local Golfe = {}
 
 Golfe.fase = "livre" -- livre, mira, forca, voando
 Golfe.valor = 0
+Golfe.zonas = {} :: { any } -- buracos na direção da mira
+Golfe.noAlvo = nil :: number? -- buraco que seria acertado se tocasse agora
+Golfe.devagar = 1 -- o tutorial deixa a mira ainda mais lenta
 Golfe.travou = 0 -- quando a força foi escolhida
 Golfe.aoTerminar = nil :: any -- (dados do voo)
 Golfe.aoAcertar = nil :: any -- (dono, bola): alguém do bioma acertou um buraco
@@ -20,6 +23,7 @@ local enviar: (string, any?) -> ()
 local eu = Players.LocalPlayer
 local estado: any
 local inicio, graus = 0, 0
+local andou = 0 -- caminho da mira (vai e volta entre 0 e 1)
 local bateu = true -- a câmera mostra o golpe de perto até o taco acertar a bola
 local pasta = Instance.new("Folder")
 pasta.Name = "Efeitos"
@@ -71,7 +75,7 @@ function Golfe.comecar(e: any)
 		return
 	end
 	estado = table.clone(e)
-	Golfe.fase, Golfe.valor, inicio = "mira", 0, os.clock()
+	Golfe.fase, Golfe.valor, inicio, andou = "mira", 0, os.clock(), 0.5
 	for k = 1, #Config.biomas[estado.bioma].buracos do
 		local r = Formulas.raioAlvo(estado, estado.bioma, k)
 		aneis[k].Size = Vector3.new(0.14, r * 2, r * 2)
@@ -86,8 +90,8 @@ function Golfe.travar()
 		return
 	end
 	if Golfe.fase == "mira" then
-		graus = Golfe.valor
-		Golfe.fase, Golfe.valor, inicio = "forca", 0, os.clock()
+		graus = Formulas.ajustar(estado, estado.bioma, estado.vaga, Golfe.valor)
+		Golfe.fase, Golfe.valor, inicio, andou = "forca", 0, os.clock(), 0
 		Som.tocar("trava")
 	elseif Golfe.fase == "forca" then
 		Golfe.fase, inicio = "voando", os.clock()
@@ -107,8 +111,8 @@ function Golfe.cancelar()
 end
 
 -- vai e volta entre 0 e 1
-local function vaivem(tempo: number, duracao: number): number
-	local t = (tempo / duracao) % 2
+local function vaivem(caminho: number): number
+	local t = caminho % 2
 	return if t > 1 then 2 - t else t
 end
 
@@ -143,21 +147,37 @@ local function mirando(dt: number)
 		Golfe.cancelar()
 		return
 	end
-	local tempo = os.clock() - inicio
+	-- em cima de um buraco a mira passa devagar, para dar tempo de tocar
+	local ritmo = dt * Golfe.devagar * (if Golfe.noAlvo then Config.FREIO else 1)
 	if Golfe.fase == "mira" then
-		Golfe.valor = (vaivem(tempo + Config.TEMPO_MIRA / 2, Config.TEMPO_MIRA) * 2 - 1) * Config.ANGULO
+		andou += ritmo / Config.TEMPO_MIRA
+		Golfe.valor = (vaivem(andou) * 2 - 1) * Config.ANGULO
 	else
-		Golfe.valor = vaivem(tempo, Config.TEMPO_FORCA)
+		andou += ritmo / Config.TEMPO_FORCA
+		Golfe.valor = vaivem(andou)
 	end
 	local g = if Golfe.fase == "mira" then Golfe.valor else graus
 	local dir = Formulas.direcao(i, vaga, g)
 	local alcance = Formulas.alcanceNoBioma(estado, i)
 	posicionar(raiz, dir)
+	Golfe.zonas = Formulas.zonas(estado, i, vaga, g)
+	Golfe.noAlvo = nil
+	for _, z in Golfe.zonas do
+		if Golfe.fase == "mira" or (Golfe.valor >= z.de and Golfe.valor <= z.ate) then
+			Golfe.noAlvo = z.k
+		end
+	end
+	local certo = Golfe.noAlvo ~= nil
+	local pulso = math.sin(os.clock() * 7) * 0.15
+	for k = 1, 3 do
+		aneis[k].Transparency = (if Golfe.noAlvo == k then 0.25 else 0.62) + pulso * 0.6
+	end
 	-- linha de bolinhas até o alcance máximo
 	for k, p in linha do
 		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.5, 0))
 		p.Size = Vector3.one * (0.7 + alcance * k / #linha * 0.012)
 		p.Transparency = 0.15
+		p.Color = if certo then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
 	end
 	local queda = Formulas.queda(estado, i, vaga, g, if Golfe.fase == "mira" then 1 else Golfe.valor)
 	local r = 2 + (queda - tee).Magnitude * 0.018

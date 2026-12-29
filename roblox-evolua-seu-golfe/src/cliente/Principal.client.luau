@@ -12,6 +12,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Pinos = require(script.Parent:WaitForChild("Pinos"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
 local remotos = ReplicatedStorage:WaitForChild("Remotos")
@@ -56,6 +57,7 @@ Golfe.aoAcertar = function(dono, bola)
 	local jogador = Players:GetPlayerByUserId(dono)
 	Balanco.festejar(jogador and jogador.Character, bola)
 end
+Tutorial.iniciar(enviar)
 Ambiente.iniciar()
 Som.iniciar()
 
@@ -69,6 +71,8 @@ end)
 	end
 	estado = novo
 	Interface.atualizar(novo)
+	Tutorial.atualizar(novo)
+	Players.LocalPlayer:SetAttribute("Pronto", true) -- a tela de abertura pode sair
 end)
 ;(remotos:WaitForChild("Aviso") :: RemoteEvent).OnClientEvent:Connect(Interface.avisar)
 ;(remotos:WaitForChild("Efeito") :: RemoteEvent).OnClientEvent:Connect(function(tipo, pos, dados)
@@ -81,8 +85,10 @@ end)
 	end
 end)
 Golfe.aoTerminar = function(d)
+	Tutorial.tacada(d.buraco)
 	local premio = "+$" .. Formulas.curto(d.premio)
 	if d.buraco > 0 then
+		Interface.confete(if d.buraco == 3 or d.perfeito then 60 else 34)
 		Interface.chuvaDeDinheiro(if d.buraco == 3 or d.perfeito then 16 else 9)
 	end
 	if d.buraco == 0 then
@@ -145,6 +151,8 @@ RunService.RenderStepped:Connect(function()
 	if Interface.auto() or (Interface.segurando and Interface.livre()) then
 		enviar("treinar", "automatico")
 	end
-	Interface.quadro(naAcademia())
+	local dentro = naAcademia()
+	Interface.quadro(dentro)
+	Tutorial.quadro(dentro)
 end)
 Acao:FireServer("pronto")

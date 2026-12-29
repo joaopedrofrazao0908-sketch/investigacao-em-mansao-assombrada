@@ -12,6 +12,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
 Interface.segurando = false
+Interface.aoPedirAjuda = nil :: (() -> ())?
 
 local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
@@ -24,6 +25,7 @@ local VERDE, AZUL, ROXO, LARANJA = rgb(75, 230, 70), rgb(45, 165, 255), rgb(175,
 local ROSA = rgb(255, 70, 160)
 local OURO, VERMELHO, CINZA = rgb(255, 210, 50), rgb(255, 55, 100), rgb(125, 125, 155)
 local ESQ = Enum.TextXAlignment.Left
+local COR_BURACO = { rgb(70, 170, 255), rgb(255, 80, 90), rgb(255, 200, 40) }
 
 local tela: ScreenGui
 local estado: any
@@ -68,6 +70,16 @@ end
 local function contorno(pai: Instance, cor: Color3, grossura: number): UIStroke
 	return novo("UIStroke", pai, { Color = cor, Thickness = grossura, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
 end
+-- filete claro por dentro da borda preta: deixa tudo com cara de peça brilhante
+local function filete(pai: Instance, raio: number, forca: number?)
+	local f = novo("Frame", pai, { Name = "Filete", Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8), BackgroundTransparency = 1, Active = false })
+	novo("UICorner", f, { CornerRadius = UDim.new(0, raio) })
+	novo("UIStroke", f, { Color = CLARO, Thickness = 2, Transparency = forca or 0.55, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+end
+-- botão com altura: claro em cima e uma beirada escura embaixo
+local function relevo(pai: Instance)
+	novo("UIGradient", pai, { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, CLARO), ColorSequenceKeypoint.new(0.5, rgb(238, 236, 246)), ColorSequenceKeypoint.new(0.84, rgb(215, 210, 232)), ColorSequenceKeypoint.new(0.86, rgb(150, 142, 180)), ColorSequenceKeypoint.new(1, rgb(135, 126, 168)) }) })
+end
 local function brilho(pai: Instance)
 	novo("UIGradient", pai, { Rotation = 90, Color = ColorSequence.new(CLARO, rgb(195, 190, 215)) })
 end
@@ -93,11 +105,12 @@ local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: 
 		Text = texto, Position = pos, Size = tam, BackgroundColor3 = cor, TextSize = tamanho, TextColor3 = CLARO,
 		FontFace = FONTE, AutoButtonColor = true, TextWrapped = true,
 	})
-	novo("UICorner", b, { CornerRadius = UDim.new(0, 12) })
+	novo("UICorner", b, { CornerRadius = UDim.new(0, 14) })
 	contorno(b, PRETO, 4)
 	tracar(b, math.clamp(tamanho * 0.09, 1.5, 4))
-	brilho(b)
+	relevo(b)
 	reflexo(b, 9)
+	filete(b, 10)
 	local escala = novo("UIScale", b, {})
 	b.Activated:Connect(function()
 		-- apertãozinho
@@ -131,6 +144,7 @@ local function criarPainel(titulo: string, largura: number, altura: number, cor:
 	p.Active = true
 	p.ZIndex = 5
 	contorno(p, PRETO, 5)
+	filete(p, 16, 0.65)
 	novo("UIScale", p, {})
 	novo("UIGradient", p, { Rotation = 90, Color = ColorSequence.new(CLARO, rgb(150, 140, 215)) })
 	local topo = quadro(p, UDim2.new(), UDim2.new(1, 0, 0, 52), cor, 20)
@@ -167,7 +181,7 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	elseif campo == "halter" then
 		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + math.min(n, 15) * 0.05), Vector3.zero)
 	else
-		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.8, -7.6) * Config.bolas[n].raio, Vector3.zero)
+		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
 	v.CurrentCamera = camera
 	for i = #girando, 1, -1 do
@@ -188,6 +202,7 @@ local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: str
 	contorno(f, PRETO, 4)
 	brilho(f)
 	reflexo(f, 14)
+	filete(f, 14, 0.4)
 	local c: any = { campo = campo, quadro = f }
 	rotulo(f, titulo, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 18), 14, OURO)
 	-- brilho da aura atrás de cada modelo
@@ -310,13 +325,20 @@ local function montarColecao()
 	end
 end
 
+local function linha(lista: Instance, y: number, alto: number): Frame
+	local f = quadro(lista, UDim2.fromOffset(3, y + 3), UDim2.new(1, -18, 0, alto), FUNDO2, 14)
+	contorno(f, rgb(28, 22, 72), 3)
+	brilho(f)
+	filete(f, 11, 0.75)
+	return f
+end
 local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
 local function montarPaineis()
 	local lista
 	ui.painelMelhorias, lista = criarPainel("Melhorias", 560, 330, LARANJA)
 	for i, id in Config.ordemMelhorias do
 		local m = Config.melhorias[id]
-		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		local f = linha(lista, (i - 1) * 84, 76)
 		local nome = rotulo(f, "", UDim2.fromOffset(16, 10), UDim2.new(1, -190, 0, 28), 21, nil, ESQ)
 		rotulo(f, m.texto, UDim2.fromOffset(16, 40), UDim2.new(1, -190, 0, 24), 14, FRACO, ESQ)
 		local b = botao(f, "", UDim2.new(1, -158, 0, 16), UDim2.fromOffset(144, 44), VERDE, 18, function()
@@ -326,8 +348,9 @@ local function montarPaineis()
 	end
 	ui.painelBiomas, lista = criarPainel("Biomas", 640, 540, VERDE)
 	for i, b in Config.biomas do
-		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 74), UDim2.new(1, -14, 0, 66), FUNDO2, 14)
+		local f = linha(lista, (i - 1) * 74, 66)
 		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), b.chao:Lerp(b.enfeiteCor, 0.3), 25)
+		contorno(f:GetChildren()[#f:GetChildren()], CLARO, 3)
 		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
 		rotulo(f, b.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, ESQ)
 		rotulo(f, "Buraco dourado a " .. b.metros .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
@@ -341,7 +364,7 @@ local function montarPaineis()
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
 	local vitrines: { ViewportFrame } = {}
 	for i, h in Config.halteres do
-		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		local f = linha(lista, (i - 1) * 84, 76)
 		-- brilho da aura atrás do halter
 		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
 		novo("UIGradient", luz, { Color = Modelos.corAura(h), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
@@ -453,6 +476,19 @@ function Interface.chuvaDeDinheiro(quantas: number)
 	end
 end
 
+-- confete colorido caindo quando a bola entra
+function Interface.confete(quantos: number)
+	for k = 1, quantos do
+		local x = math.random()
+		local cor = ({ ROSA, AZUL, OURO, VERDE, LARANJA, ROXO })[k % 6 + 1]
+		local p = quadro(ui.escala, UDim2.new(x, 0, 0, -30), UDim2.fromOffset(10 + k % 3 * 4, 16), cor, if k % 4 == 0 then 8 else 3)
+		p.Rotation = math.random(0, 180)
+		local tempo = 1.3 + math.random() * 1.2
+		TweenService:Create(p, TweenInfo.new(tempo, Enum.EasingStyle.Sine, Enum.EasingDirection.In), { Position = UDim2.new(x + (math.random() - 0.5) * 0.2, 0, 1, 40), Rotation = p.Rotation + math.random(-500, 500) }):Play()
+		Debris:AddItem(p, tempo)
+	end
+end
+
 -- números que pulam na tela
 local numeros = 0
 local function pular(texto: string, cor: Color3, tamanho: number)
@@ -498,11 +534,11 @@ local function dica(): string
 	if Formulas.podeRenascer(estado) then
 		return "Abra RENASCER e fique o dobro mais forte!"
 	elseif estado.liberado > estado.bioma then
-		return "Vá para " .. Config.biomas[estado.bioma + 1].nome .. " em BIOMAS: prêmios maiores!"
+		return "👉 Vá para " .. Config.biomas[estado.bioma + 1].nome .. " em BIOMAS: prêmios maiores!"
 	elseif Formulas.alcance(estado) < b.longe * 1.03 then
-		return "Treine e evolua até alcançar " .. b.metros .. " m: o buraco DOURADO libera o próximo bioma"
+		return "💪 Treine e evolua até alcançar " .. b.metros .. " m: o buraco DOURADO libera o próximo bioma"
 	end
-	return "Acerte o buraco DOURADO para liberar o próximo bioma!"
+	return "⛳ Acerte o buraco DOURADO para liberar o próximo bioma!"
 end
 
 function Interface.atualizar(novoEstado: any)
@@ -520,8 +556,8 @@ function Interface.atualizar(novoEstado: any)
 	end
 	ui.contado = ui.contado or estado.dinheiro
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
-	ui.forca.Text = "💪 " .. Formulas.curto(estado.forca)
-	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
+	ui.forca.Text = Formulas.curto(estado.forca)
+	ui.alcance.Text = "até " .. math.floor(Formulas.alcance(estado)) .. " m"
 	ui.dica.Text = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	atualizarColecao()
@@ -571,19 +607,35 @@ function Interface.quadro(naAcademia: boolean)
 	ui.baixo.Visible = livre
 	ui.toque.Visible = fase == "mira" or fase == "forca"
 	ui.medidor.Visible = fase == "forca"
+	ui.barraNivel.Visible = not ui.toque.Visible
 	ui.instrucao.Visible = ui.toque.Visible
-	if fase == "mira" then
-		ui.instrucao.Text = "TOQUE para escolher a DIREÇÃO"
-	elseif fase == "forca" then
-		ui.instrucao.Text = "TOQUE para escolher a FORÇA"
-		ui.nivelForca.Size = UDim2.fromScale(1, valor)
-		ui.nivelForca.BackgroundColor3 = rgb(80, 220, 90):Lerp(rgb(255, 60, 50), valor)
+	if ui.toque.Visible then
+		local k = Golfe.noAlvo
+		local nome = if k == 3 then "DOURADO" elseif k then "x" .. Config.biomas[1].buracos[k].premio else ""
+		if fase == "mira" then
+			ui.instrucaoTexto.Text = if k then "👆 TOQUE AGORA!" else "Espere a linha ficar VERDE"
+		else
+			ui.instrucaoTexto.Text = if k then "👆 TOQUE! BURACO " .. nome else "Pare na faixa COLORIDA"
+			ui.nivelForca.Size = UDim2.fromScale(1, valor)
+			ui.agulha.Position = UDim2.fromScale(0.5, 1 - valor)
+			ui.agulha.BackgroundColor3 = if k then rgb(120, 255, 110) else CLARO
+			for q = 1, 3 do
+				ui.faixas[q].Visible = false
+			end
+			for _, z in Golfe.zonas do
+				local f = ui.faixas[z.k]
+				f.Visible = true
+				f.Position, f.Size = UDim2.fromScale(0, 1 - z.ate), UDim2.fromScale(1, z.ate - z.de)
+			end
+		end
+		ui.instrucao.BackgroundColor3 = if k then VERDE else ROXO
+		ui.instrucaoEscala.Scale = if k then 1.05 + math.sin(os.clock() * 14) * 0.03 else 1
 	end
 	if estado and ui.contado then
 		-- o dinheiro sobe contando até o valor certo
 		local falta = estado.dinheiro - ui.contado
 		ui.contado = if math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
-		local texto = "💵 $" .. Formulas.curto(math.floor(ui.contado))
+		local texto = "$" .. Formulas.curto(math.floor(ui.contado))
 		if ui.dinheiro.Text ~= texto then
 			ui.dinheiro.Text = texto
 		end
@@ -652,25 +704,40 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.trofeuEscala = novo("UIScale", ui.trofeu, {})
 
 	-- dinheiro e força, embaixo à esquerda
-	-- plaquinha escura para os números aparecerem bem em qualquer bioma
-	local fundoNumeros = quadro(ui.escala, UDim2.new(0, 8, 1, -8), UDim2.fromOffset(212, 144), rgb(20, 12, 60), 18)
-	fundoNumeros.AnchorPoint = Vector2.new(0, 1)
-	fundoNumeros.BackgroundTransparency = 0.45
-	contorno(fundoNumeros, PRETO, 3)
-	local c = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -12), Size = UDim2.fromOffset(230, 134), BackgroundTransparency = 1 })
-	ui.alcance = rotulo(c, "", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 24), 18, rgb(120, 220, 255), ESQ)
-	ui.forca = rotulo(c, "", UDim2.fromOffset(0, 26), UDim2.new(1, 0, 0, 34), 28, rgb(255, 155, 50), ESQ)
-	ui.dinheiro = rotulo(c, "", UDim2.fromOffset(0, 62), UDim2.new(1, 0, 0, 38), 32, rgb(70, 255, 60), ESQ)
+	-- três pílulas com ícone redondo: dinheiro, força e distância
+	local function pilula(y: number, largura: number, alto: number, icone: string, cor: Color3, tamanho: number): (TextLabel, Frame)
+		local f = quadro(ui.escala, UDim2.new(0, 34, 1, y), UDim2.fromOffset(largura, alto), rgb(30, 22, 78), math.floor(alto / 2))
+		f.AnchorPoint = Vector2.new(0, 1)
+		f.BackgroundTransparency = 0.12
+		contorno(f, PRETO, 4)
+		brilho(f)
+		filete(f, math.floor(alto / 2) - 4, 0.8)
+		local t = rotulo(f, "", UDim2.fromOffset(alto * 0.5 + 16, 0), UDim2.new(1, -alto * 0.5 - 22, 1, 0), tamanho, cor:Lerp(CLARO, 0.35), ESQ)
+		local bola = quadro(f, UDim2.new(0, 2, 0.5, 0), UDim2.fromOffset(alto + 10, alto + 10), cor, math.floor(alto / 2) + 5)
+		bola.AnchorPoint = Vector2.new(0.5, 0.5)
+		contorno(bola, PRETO, 4)
+		brilho(bola)
+		reflexo(bola, math.floor(alto / 2))
+		filete(bola, math.floor(alto / 2) + 1, 0.4)
+		rotulo(bola, icone, UDim2.new(), UDim2.fromScale(1, 1), math.floor(alto * 0.62))
+		return t, f
+	end
+	local caixa: Frame
+	ui.dinheiro, caixa = pilula(-18, 206, 50, "💵", rgb(60, 215, 75), 30)
 	ui.dinheiroEscala = novo("UIScale", ui.dinheiro, {})
-	ui.renda = rotulo(c, "", UDim2.fromOffset(4, 104), UDim2.new(1, 0, 0, 26), 20, OURO, ESQ)
+	ui.renda = rotulo(caixa, "", UDim2.new(1, 10, 0.5, -12), UDim2.fromOffset(100, 24), 17, OURO, ESQ)
+	ui.forca = pilula(-88, 172, 40, "💪", rgb(255, 135, 40), 25)
+	ui.alcance = pilula(-146, 150, 34, "⛳", rgb(50, 165, 255), 18)
 
 	-- barra de nível
 	local x = quadro(ui.escala, UDim2.new(0.5, 0, 1, -14), UDim2.fromOffset(470, 40), rgb(34, 32, 66), 14)
 	x.AnchorPoint = Vector2.new(0.5, 1)
 	contorno(x, PRETO, 4)
 	ui.xpEscala = novo("UIScale", x, {})
+	ui.barraNivel = x
 	ui.xpBarra = quadro(x, UDim2.new(), UDim2.fromScale(0.04, 1), rgb(200, 80, 255), 14)
 	brilho(ui.xpBarra)
+	filete(x, 10, 0.7)
 	reflexo(ui.xpBarra, 10)
 	varredura(ui.xpBarra)
 	ui.nivel = rotulo(x, "", UDim2.fromOffset(40, 0), UDim2.new(0.5, -40, 1, 0), 21, nil, ESQ)
@@ -683,7 +750,12 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	local letras = rotulo(x, "XP", UDim2.new(0, -28, 0, 0), UDim2.new(0, 60, 1, 0), 22)
 	letras.ZIndex = 3
 
-	ui.dica = rotulo(ui.escala, "", UDim2.new(0.5, -260, 0, 6), UDim2.fromOffset(520, 40), 16, rgb(255, 245, 170))
+	ui.faixaDica = quadro(ui.escala, UDim2.new(0.5, 0, 0, 8), UDim2.fromOffset(500, 42), rgb(30, 22, 78), 21)
+	ui.faixaDica.AnchorPoint = Vector2.new(0.5, 0)
+	ui.faixaDica.BackgroundTransparency = 0.2
+	contorno(ui.faixaDica, PRETO, 3)
+	filete(ui.faixaDica, 17, 0.75)
+	ui.dica = rotulo(ui.faixaDica, "", UDim2.fromOffset(16, 0), UDim2.new(1, -32, 1, 0), 15, rgb(255, 245, 170))
 
 	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
 		-- quadradinho com o desenho grande em cima e o nome embaixo
@@ -739,7 +811,13 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(7, "🌟 Renascer", rgb(255, 170, 30), function()
+	menu(7, "❓ Ajuda", rgb(90, 110, 255), function()
+		abrir(nil)
+		if Interface.aoPedirAjuda then
+			Interface.aoPedirAjuda()
+		end
+	end)
+	ui.renascer = menu(8, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false
@@ -765,23 +843,45 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.treinar.InputEnded:Connect(function(entrada)
 		toque(entrada, false)
 	end)
-	local tacada = botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
+	ui.tacada = botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
 		if estado and painelAberto == nil then
 			Golfe.comecar(estado)
 		end
 	end)
-	varredura(tacada)
+	varredura(ui.tacada)
 	ui.auto = botao(ui.baixo, "", UDim2.fromOffset(390, 0), UDim2.fromOffset(80, 76), CINZA, 14, function()
 		autoTreino = not autoTreino
 	end)
 
-	-- barra de força
-	ui.medidor = quadro(ui.escala, UDim2.new(0.5, 170, 0.5, 0), UDim2.fromOffset(46, 300), rgb(20, 25, 30), 14)
+	-- barra de força: as faixas coloridas mostram onde parar para acertar cada buraco
+	ui.medidor = quadro(ui.escala, UDim2.new(0.5, 210, 0.5, 16), UDim2.fromOffset(64, 340), rgb(38, 30, 92), 18)
 	ui.medidor.AnchorPoint = Vector2.new(0, 0.5)
 	contorno(ui.medidor, PRETO, 5)
-	ui.nivelForca = quadro(ui.medidor, UDim2.fromScale(0, 1), UDim2.fromScale(1, 0), VERDE, 12)
+	filete(ui.medidor, 14, 0.6)
+	local trilho = novo("Frame", ui.medidor, { Position = UDim2.fromOffset(9, 9), Size = UDim2.new(1, -18, 1, -18), BackgroundTransparency = 1 })
+	ui.nivelForca = quadro(trilho, UDim2.fromScale(0, 1), UDim2.fromScale(1, 0), CLARO, 8)
 	ui.nivelForca.AnchorPoint = Vector2.new(0, 1)
-	ui.instrucao = rotulo(ui.escala, "", UDim2.new(0, 0, 1, -110), UDim2.new(1, 0, 0, 50), 32, OURO)
+	ui.nivelForca.BackgroundTransparency = 0.7
+	ui.faixas = {}
+	for k = 1, 3 do
+		local z = quadro(trilho, UDim2.fromScale(0, 1), UDim2.fromScale(1, 0.1), COR_BURACO[k], 8)
+		contorno(z, PRETO, 2)
+		brilho(z)
+		rotulo(z, "x" .. ({ "1", "2.5", "6" })[k], UDim2.new(), UDim2.fromScale(1, 1), 17)
+		z.Visible = false
+		ui.faixas[k] = z
+	end
+	ui.agulha = quadro(trilho, UDim2.fromScale(0.5, 1), UDim2.new(1, 34, 0, 10), CLARO, 5)
+	ui.agulha.AnchorPoint = Vector2.new(0.5, 0.5)
+	ui.agulha.ZIndex = 4
+	contorno(ui.agulha, PRETO, 4)
+	ui.instrucao = quadro(ui.escala, UDim2.new(0.5, 0, 1, -34), UDim2.fromOffset(560, 74), ROXO, 24)
+	ui.instrucao.AnchorPoint = Vector2.new(0.5, 1)
+	contorno(ui.instrucao, PRETO, 5)
+	relevo(ui.instrucao)
+	filete(ui.instrucao, 20, 0.5)
+	ui.instrucaoTexto = rotulo(ui.instrucao, "", UDim2.new(), UDim2.new(1, 0, 1, -8), 30)
+	ui.instrucaoEscala = novo("UIScale", ui.instrucao, {})
 
 	ui.avisos = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 50), Size = UDim2.fromOffset(500, 100), BackgroundTransparency = 1 })
 	novo("UIListLayout", ui.avisos, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
@@ -794,5 +894,10 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	end
 	montarPaineis()
 end
+
+-- peças usadas pelo tutorial
+Interface.ui = ui
+Interface.novo, Interface.quadro2, Interface.rotulo, Interface.botao = novo, quadro, rotulo, botao
+Interface.contorno, Interface.filete, Interface.brilho, Interface.vitrine, Interface.mostrar = contorno, filete, brilho, vitrine, mostrar
 
 return Interface

@@ -49,7 +49,7 @@ end
 requerer = function(c) if prontos[c] == nil then prontos[c] = executar(c) end return prontos[c] end
 rawset(Sim.servico("ReplicatedStorage"), "Compartilhado", no("compartilhado"))
 """
-partes = ["mira", "jogar", "progresso", "defesas", "salvar"] if len(sys.argv) <= 3 else ["x"]
+partes = ["mira", "jogar", "progresso", "defesas", "salvar", "tutorial"] if len(sys.argv) <= 3 else ["x"]
 codigo = cenario.read_text("utf8")
 def rodar(parte):
     with tempfile.TemporaryDirectory() as d:

@@ -65,6 +65,23 @@ local LUZ = {
 }
 
 local vigiar: () -> ()
+-- mar com ondas de verdade em volta do bioma (só neste aparelho); no de doces é chocolate e no do vulcão é lava
+local function encherMar(zona: number)
+	local terreno: any = workspace:FindFirstChildOfClass("Terrain")
+	if not terreno then
+		return
+	end
+	pcall(function()
+		terreno:Clear()
+		if zona == 6 or zona == 7 then
+			return
+		end
+		local cor = Config.mares[zona]
+		terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = cor, 0.35, 0.5
+		terreno.WaterWaveSize, terreno.WaterWaveSpeed = 0.22, 12
+		terreno:FillBlock(CFrame.new(Config.centro(zona) + Vector3.new(0, -12, -Config.biomas[zona].longe * 0.5)), Vector3.new(1400, 8, 1400), Enum.Material.Water)
+	end)
+end
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
@@ -81,6 +98,8 @@ function Ambiente.iniciar()
 		nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
 		nuvens.Parent = terreno
 	end
+	-- reflexos e sombras mais bonitos
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 0.6, 0.8, 0.25
 	Vida.iniciar()
 	task.spawn(function()
 		vigiar()
@@ -129,6 +148,7 @@ function Ambiente.mudar(zona: number, vaga: number)
 		end
 		mostrarSo(Ambiente.zona)
 	end)
+	task.spawn(encherMar, zona)
 	local b = Config.biomas[zona]
 	local a = AR[zona]
 	poeira.Color = ColorSequence.new(a[1], a[2])

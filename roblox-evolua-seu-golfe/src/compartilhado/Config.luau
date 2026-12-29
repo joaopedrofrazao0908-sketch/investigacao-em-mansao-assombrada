@@ -7,10 +7,12 @@ end
 Config.VELOCIDADE = 24
 Config.VAGAS = 6 -- pistas lado a lado em cada bioma, uma para cada jogador
 Config.LARGURA_PISTA = 76
-Config.ANGULO = 18 -- a mira balança de -18 a +18 graus
-Config.TEMPO_MIRA = 1.7 -- segundos para a mira ir de um lado ao outro
-Config.TEMPO_FORCA = 1.7
+Config.ANGULO = 10 -- a mira balança de -10 a +10 graus
+Config.TEMPO_MIRA = 2 -- segundos para a mira ir de um lado ao outro
+Config.TEMPO_FORCA = 2.1
+Config.FREIO = 0.45 -- a mira e a barra ficam lentas quando passam por um buraco (1 = sem ajuda)
 Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
+Config.PRESENTE_TUTORIAL = 100 -- dinheiro para a primeira evolução
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
 -- poder = deixa a tacada mais longe
@@ -134,7 +136,7 @@ Config.bolas = {
 Config.ordemMelhorias = { "treino", "alvo", "dinheiro" }
 Config.melhorias = {
 	treino = { nome = "Músculos", texto = "+20% de força por treino", preco = 40, cresce = 1.9, maximo = 25, valor = 0.2 },
-	alvo = { nome = "Mira", texto = "+5% no tamanho do alvo dos buracos", preco = 100, cresce = 2.6, maximo = 12, valor = 0.05 },
+	alvo = { nome = "Mira", texto = "+3% no tamanho do alvo dos buracos", preco = 100, cresce = 2.6, maximo = 12, valor = 0.03 },
 	dinheiro = { nome = "Sorte Grande", texto = "+15% de dinheiro nos buracos", preco = 60, cresce = 2, maximo = 25, valor = 0.15 },
 }
 
@@ -146,7 +148,7 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 	local buracos = {}
 	for k, fracao in { 0.46, 0.72, 1 } do
 		local a = math.rad(angulos[k] * 0.4)
-		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.088, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
+		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.115, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
 	end
 	-- laguinhos nos cantos de cada pista
 	local lagos = {}

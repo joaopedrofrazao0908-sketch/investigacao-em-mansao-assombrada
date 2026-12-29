@@ -13,3 +13,5 @@ Controles: clique/toque treina; TACADA (ou E) abre a mira; o 1º toque trava a d
 O progresso só é salvo depois de publicar o jogo.
 
 Pistas: cada bioma tem 6 pistas lado a lado, uma por jogador (`Config.VAGAS`). No Roblox, deixe o servidor com no máximo 6 jogadores.
+
+Tutorial: `src/cliente/Tutorial.luau` (aparece para quem entra pela primeira vez e no botão Ajuda). Facilidade da tacada: `Config.FREIO`, `Config.TEMPO_MIRA` e `Config.TEMPO_FORCA`.

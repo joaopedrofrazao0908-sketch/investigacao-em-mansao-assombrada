@@ -21,23 +21,22 @@ if PARTE == "mira" then
 		local g, f = mirar(d, i, vaga, k)
 		assert(math.abs(g) < Config.ANGULO - 1 and f <= 1, string.format("bioma %d vaga %d buraco %d: %.1f graus, força %.2f", i, vaga, k, g, f))
 		assert(Formulas.acerto(d, i, vaga, Formulas.queda(d, i, vaga, g, f)) == k, "acerto")
-		-- quanto tempo o jogador tem para tocar na tela com a mira em cima do alvo
-		local alcance = Formulas.alcanceNoBioma(d, i)
-		local raio = Config.biomas[i].buracos[k].raio
-		local tDir = math.deg(math.atan(raio / (alcance * f))) * 2 / (Config.ANGULO * 2) * Config.TEMPO_MIRA
-		local tFor = raio * 2 / alcance * Config.TEMPO_FORCA
-		pior = math.min(pior, tDir, tFor)
+		-- quanto tempo a barra fica na faixa certa, e se o ajuste de direção leva ao mesmo buraco
+		local achou
+		for _, z in Formulas.zonas(d, i, vaga, Formulas.ajustar(d, i, vaga, g)) do if z.k == k then achou = z end end
+		assert(achou, "faixa do buraco aparece")
+		pior = math.min(pior, (achou.ate - achou.de) * Config.TEMPO_FORCA / Config.FREIO)
 	end end end
 	ok(true, "todo buraco é alcançável de todas as vagas, em todos os biomas")
 	print(string.format("  janela mais curta para acertar: %.2fs", pior))
-	ok(pior > 0.11, "dá para acertar no reflexo")
-	for i, b in Config.biomas do for a = 1, 2 do for c = a + 1, 3 do assert((b.buracos[a].pos - b.buracos[c].pos).Magnitude > (b.buracos[a].raio + b.buracos[c].raio) * 1.6, "buracos juntos em " .. i) end end end
+	ok(pior > 0.4, "dá tempo de tocar com calma")
+	for i, b in Config.biomas do for a = 1, 2 do for c = a + 1, 3 do assert((b.buracos[a].pos - b.buracos[c].pos).Magnitude > (b.buracos[a].raio + b.buracos[c].raio) * 1.36, "buracos juntos em " .. i) end end end
 	ok(true, "os alvos não se misturam, nem com a Mira no máximo")
 	ok(Formulas.curto(999) == "999" and Formulas.curto(1500) == "1.5K" and Formulas.curto(2e6) == "2M" and Formulas.curto(1.25e10) == "12.5B", "números grandes ficam curtos")
 end
 
 if PARTE == "progresso" then
-	-- jogador mediano: treina 6s, dá uma tacada, acerta 50% e compra o que dá
+	-- jogador mediano: treina 6s, dá uma tacada, acerta 75% e compra o que dá
 	local d = Dados.novo()
 	local t, chegou = 0, { 0 }
 	local sorte = 7
@@ -51,7 +50,7 @@ if PARTE == "progresso" then
 		local gasto = 6 + 6
 		t += gasto
 		d.dinheiro += Formulas.renda(d) * gasto
-		if alvo and rnd() < 0.5 then
+		if alvo and rnd() < 0.75 then
 			d.dinheiro += Formulas.premioBuraco(d, i, alvo)
 			if alvo == 3 then d.liberado = math.max(d.liberado, i + 1) d.bioma = math.min(i + 1, #Config.biomas) chegou[i + 1] = t end
 		else d.dinheiro += Formulas.premioErro(d, i) end
@@ -186,7 +185,7 @@ if PARTE == "jogar" then
 		local normal, dois = solda.C0, 0
 		local braco = corpo.LeftHand.LeftShoulder
 		Sim.passar(4)
-		pedir(ana, "tacada", { graus = 18, forca = 0.1 })
+		pedir(ana, "tacada", { graus = 9, forca = 0.1 })
 		for _ = 1, 12 do
 			Sim.passar(0.1)
 			if solda.C0 ~= normal and braco.Transform.r[5] < 0.99 then dois += 1 end
@@ -270,6 +269,44 @@ if PARTE == "defesas" then
 	ana.Character.Humanoid.Health = 0
 	Sim.passar(4)
 	ok(Golfe.fase == "livre", "cair no meio da mira não trava o jogo")
+end
+
+if PARTE == "tutorial" then
+	local T, I = requerer("cliente/Tutorial"), requerer("cliente/Interface")
+	local function apertar(b) b.Activated:Fire() Sim.passar(0.3) end
+	local function bater(certo) -- toca na tela quando fica verde (ou erra de propósito)
+		apertar(I.ui.tacada)
+		ok(T.passo == 5, "a tacada começa e o tutorial explica a mira")
+		local fim = Sim.tempo + 12
+		repeat Sim.passar(1 / 30) until Golfe.noAlvo or Sim.tempo > fim
+		I.ui.toque.Activated:Fire() Sim.passar(1 / 30)
+		repeat Sim.passar(1 / 30) until ((Golfe.noAlvo ~= nil) == certo and (certo or Golfe.valor > 0.1)) or Sim.tempo > fim
+		I.ui.toque.Activated:Fire()
+		ok(Sim.tempo < fim and Golfe.fase == "voando", "tocou na hora certa")
+		Sim.passar(8)
+	end
+	ok(T.passo == 1, "quem entra pela primeira vez vê o tutorial")
+	for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Text == "BORA!" then apertar(b) break end end
+	ok(T.passo == 2 and I.ui.treinar:FindFirstChild("Seta"), "a seta mostra o botão da academia")
+	apertar(I.ui.treinar) Sim.passar(0.5)
+	ok(T.passo == 3, "chegar na academia passa para o treino")
+	for _ = 1, 12 do apertar(I.ui.treinar) Sim.passar(0.3) end
+	ok(T.passo == 4 and I.ui.tacada:FindFirstChild("Seta") and not I.ui.treinar:FindFirstChild("Seta"), "ficou forte: a seta vai para a TACADA")
+	bater(false)
+	ok(T.passo == 4 and sa.dados.buracos == 0, "errou: o tutorial pede para tentar de novo")
+	bater(true)
+	ok(sa.dados.buracos == 1 and T.passo == 6, "tocar no verde acerta o buraco")
+	ok(sa.dados.dinheiro >= 100 and sa.dados.tutorial == 1, "ganha o presente")
+	local tinha = sa.dados.dinheiro pedir(ana, "tutorial", 1) pedir(ana, "tutorial", {}) pedir(ana, "tutorial")
+	ok(sa.dados.dinheiro == tinha, "o presente vem uma vez só")
+	apertar(I.ui.evo_taco.botao) Sim.passar(0.5)
+	ok(sa.dados.taco == 2 and T.passo == 7, "comprou o taco novo")
+	for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Text == "JOGAR!" then apertar(b) break end end
+	ok(T.passo == 0 and sa.dados.tutorial == 2 and not I.ui.evo_taco.botao:FindFirstChild("Seta"), "o tutorial termina e não volta")
+	achar("❓ Ajuda").Activated:Fire()
+	ok(T.passo == 1, "o botão Ajuda mostra de novo")
+	A.task.spawn(function() executar("primeiro/Abertura.client") end) Sim.passar(3)
+	ok(not ana.PlayerGui:FindFirstChild("Abertura"), "a tela de abertura sai quando o jogo está pronto")
 end
 
 if PARTE == "salvar" then

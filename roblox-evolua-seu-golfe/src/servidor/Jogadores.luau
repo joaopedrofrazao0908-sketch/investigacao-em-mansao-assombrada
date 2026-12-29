@@ -429,6 +429,7 @@ function acoes.renascer(sessao)
 	local novo = Dados.novo()
 	novo.renascimentos = d.renascimentos + 1
 	novo.buracos = d.buracos
+	novo.tutorial = d.tutorial
 	sessao.teste = {}
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
@@ -436,6 +437,18 @@ function acoes.renascer(sessao)
 	equipar(sessao)
 	Jogadores.enviarEstado(sessao)
 	Remotos.avisar(sessao.jogador, "Você renasceu! Dinheiro e treino x" .. Formulas.bonusRenascer(novo), "novo")
+end
+function acoes.tutorial(sessao, passo)
+	local d = sessao.dados
+	if passo == 1 and d.tutorial == 0 and d.buracos > 0 then
+		d.tutorial = 1
+		d.dinheiro += Config.PRESENTE_TUTORIAL
+	elseif passo == 2 then
+		d.tutorial = 2
+	else
+		return
+	end
+	Jogadores.enviarEstado(sessao)
 end
 Jogadores.acoes = acoes
 

@@ -77,6 +77,39 @@ function Formulas.acerto(d: any, i: number, vaga: number, queda: Vector3): (numb
 	end
 	return nil, false
 end
+-- buracos que dá para acertar nesta direção: { k, de, ate } em força, de 0 a 1
+function Formulas.zonas(d: any, i: number, vaga: number, graus: number): { any }
+	local lista = {}
+	local dir, tee = Formulas.direcao(i, vaga, graus), Config.tee(i, vaga)
+	local alcance = Formulas.alcanceNoBioma(d, i)
+	for k = 1, #Config.biomas[i].buracos do
+		local v = Config.buraco(i, vaga, k) - tee
+		local raio = Formulas.raioAlvo(d, i, k)
+		local frente = v:Dot(dir)
+		local lado = math.sqrt(math.max(0, v:Dot(v) - frente * frente))
+		if lado < raio * 0.97 then
+			local meia = math.sqrt(raio * raio - lado * lado)
+			local de, ate = (frente - meia) / alcance, (frente + meia) / alcance
+			if de < 0.96 then
+				table.insert(lista, { k = k, de = de, ate = math.min(1, ate), meio = frente / alcance })
+			end
+		end
+	end
+	return lista
+end
+-- se a direção passa por um buraco, acerta ela para o meio do mais próximo
+function Formulas.ajustar(d: any, i: number, vaga: number, graus: number): number
+	local melhor, menor = graus, math.huge
+	local reto = Formulas.direcao(i, vaga, 0)
+	for _, z in Formulas.zonas(d, i, vaga, graus) do
+		local v = Config.buraco(i, vaga, z.k) - Config.tee(i, vaga)
+		local g = math.deg(math.atan2(reto.X * v.Z - reto.Z * v.X, reto:Dot(v)))
+		if math.abs(g - graus) < menor then
+			melhor, menor = g, math.abs(g - graus)
+		end
+	end
+	return math.clamp(melhor, -Config.ANGULO, Config.ANGULO)
+end
 function Formulas.duracaoVoo(distancia: number): number
 	return math.min(3.1, 1.25 + distancia / 320) -- inclui o tempo do taco subir e descer
 end
