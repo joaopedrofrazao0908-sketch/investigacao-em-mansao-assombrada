@@ -60,11 +60,11 @@ local function atualizarBola(sessao: any)
 	sessao.bola = m
 end
 
-local function atualizarTaco(sessao: any)
-	if sessao.taco then
-		sessao.taco:Destroy()
-		sessao.taco = nil
+local function equipar(sessao: any)
+	for _, m in sessao.equipado or {} do
+		m:Destroy()
 	end
+	sessao.equipado = {}
 	local corpo = sessao.jogador.Character
 	local mao = corpo and (corpo:FindFirstChild("RightHand") or corpo:FindFirstChild("Right Arm")) :: BasePart?
 	if not corpo or not mao then
@@ -81,7 +81,30 @@ local function atualizarTaco(sessao: any)
 	Modelos.contornar(m)
 	m.Name = "Taco"
 	m.Parent = corpo
-	sessao.taco = m
+	table.insert(sessao.equipado, m)
+	-- um halter em cada mão; o cliente só mostra durante o treino
+	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
+		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
+		if palma then
+			local h = Modelos.halter(sessao.dados.halter, true)
+			local s = Instance.new("Weld")
+			s.Name = "Punho"
+			s.Part0 = palma
+			s.Part1 = h.PrimaryPart
+			s.C0 = CFrame.new(0, if palma.Name == partes[1] then -0.15 else -0.95, 0)
+			s.Parent = h.PrimaryPart
+			for _, p in h:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Transparency = 1
+				elseif p:IsA("ParticleEmitter") then
+					p.Enabled = false
+				end
+			end
+			h.Name = "Halter" .. lado
+			h.Parent = corpo
+			table.insert(sessao.equipado, h)
+		end
+	end
 end
 
 function Jogadores.criarCorpo(sessao: any)
@@ -106,7 +129,7 @@ function Jogadores.criarCorpo(sessao: any)
 	task.wait() -- espera o Roblox terminar de posicionar o avatar
 	hum.WalkSpeed = Config.VELOCIDADE
 	Jogadores.levarParaSaida(sessao)
-	atualizarTaco(sessao)
+	equipar(sessao)
 	hum.Died:Connect(function()
 		task.wait(2)
 		if Jogadores.sessoes[jogador] == sessao and jogador.Character == corpo then
@@ -199,15 +222,19 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
-	atualizarBola(sessao)
-	if campo == "taco" then
-		atualizarTaco(sessao)
+	if campo == "bola" then
+		atualizarBola(sessao)
+	else
+		equipar(sessao)
 	end
 	Remotos.Efeito:FireClient(sessao.jogador, "evoluiu", Config.tee(d.bioma, sessao.vaga), { campo = campo, n = d[campo] })
 	Jogadores.enviarEstado(sessao)
 end
 function acoes.evoluirTaco(sessao)
 	evoluir(sessao, "taco", Config.tacos)
+end
+function acoes.evoluirHalter(sessao)
+	evoluir(sessao, "halter", Config.halteres)
 end
 function acoes.evoluirBola(sessao)
 	evoluir(sessao, "bola", Config.bolas)
@@ -263,7 +290,7 @@ function acoes.renascer(sessao)
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
-	atualizarTaco(sessao)
+	equipar(sessao)
 	Jogadores.enviarEstado(sessao)
 	Remotos.avisar(sessao.jogador, "Você renasceu! Dinheiro e treino x" .. Formulas.bonusRenascer(novo), "novo")
 end

@@ -57,7 +57,7 @@ if PARTE == "progresso" then
 		else d.dinheiro += Formulas.premioErro(d, i) end
 		while true do
 			local compras = {}
-			for _, c in { { "taco", Config.tacos }, { "bola", Config.bolas } } do local p = c[2][d[c[1]] + 1] if p then table.insert(compras, { p.preco, function() d[c[1]] += 1 end }) end end
+			for _, c in { { "taco", Config.tacos }, { "bola", Config.bolas }, { "halter", Config.halteres } } do local p = c[2][d[c[1]] + 1] if p then table.insert(compras, { p.preco, function() d[c[1]] += 1 end }) end end
 			for _, id in Config.ordemMelhorias do local p = Formulas.precoMelhoria(d, id) if p then table.insert(compras, { p * 1.5, function() d.melhorias[id] += 1 end, p }) end end
 			table.sort(compras, function(a, b) return a[1] < b[1] end)
 			local c = compras[1]
@@ -66,7 +66,7 @@ if PARTE == "progresso" then
 		end
 	end
 	for i = 2, #chegou do print(string.format("  %s em %.0f min", if i <= 8 then "bioma " .. i else "zerou", chegou[i] / 60)) end
-	print("  final: taco " .. d.taco .. ", bola " .. d.bola .. ", força " .. Formulas.curto(d.forca))
+	print("  final: taco " .. d.taco .. ", bola " .. d.bola .. ", força " .. Formulas.curto(d.forca) .. ", halter " .. d.halter)
 	ok(primeira <= 90, "primeira compra em " .. primeira .. "s")
 	ok(chegou[2] and chegou[2] < 600, "segundo bioma em menos de 10 minutos")
 	ok(#chegou == 9 and chegou[9] > 2400 and chegou[9] < 14400, "jogo inteiro entre 40 minutos e 4 horas")
@@ -103,6 +103,12 @@ if PARTE == "jogar" then
 	local antes = sa.dados.forca
 	achar("TREINAR\n+1 força").Activated:Fire() achar("TREINAR\n+1 força").Activated:Fire()
 	ok(sa.dados.forca == antes + 1, "treinar dá força, com intervalo entre treinos")
+	Sim.passar(0.2)
+	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
+	ok(taco.Transparency == 1 and halter.Transparency == 0 and ana.Character.HalterEsquerda, "treinando: guarda o taco e segura os halteres")
+	ok((ana.Character.RightHand.RightShoulder.Transform or 0) ~= 0, "o braço se mexe com o halter")
+	Sim.passar(1.5)
+	ok(taco.Transparency == 0 and halter.Transparency == 1, "depois do treino o taco volta para a mão")
 	-- acerta um buraco usando a tela de verdade: espera a mira passar em cima do alvo
 	local g, f = mirar(sa.dados, 1, sa.vaga, 1)
 	achar("TACADA!").Activated:Fire()
@@ -123,8 +129,8 @@ if PARTE == "jogar" then
 	ok(b <= 22, "efeitos são limpos")
 	-- evoluir
 	sa.dados.dinheiro = 1e12
-	for _ = 1, 12 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") Sim.passar(0.2) end
-	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	for _ = 1, 12 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
+	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and sa.dados.halter == 10 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do
@@ -149,7 +155,7 @@ if PARTE == "defesas" then
 	Sim.passar(4)
 	pedir(ana, "viajar", 2) pedir(ana, "evoluirTaco") pedir(ana, "renascer")
 	ok(sa.dados.bioma == 1 and sa.dados.taco == 1 and sa.dados.renascimentos == 0, "sem dinheiro e sem liberar, nada muda")
-	for _, nome in { "treinar", "tacada", "evoluirTaco", "melhorar", "viajar", "saida", "renascer", "inventada" } do
+	for _, nome in { "treinar", "tacada", "evoluirTaco", "evoluirHalter", "melhorar", "viajar", "saida", "renascer", "inventada" } do
 		for _, lixo in { {}, "x", 1.5, -1, 0 / 0, true, 1e300, { graus = 0 / 0, forca = 1 }, { graus = 999, forca = 1 }, { graus = 0, forca = 50 }, { graus = "a", forca = {} } } do pedir(ana, nome, lixo) end
 		pedir(ana, nome) pedir(ana, 5)
 		Sim.passar(1.1)
@@ -175,6 +181,8 @@ if PARTE == "defesas" then
 	tecla("E") Sim.passar(0.5) tecla("E") Sim.passar(5)
 	uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
 	uis.TouchTapInWorld:Fire(A.Vector2.new(5, 5), false)
+	local pps = Sim.servico("ProximityPromptService")
+	pps.PromptTriggered:Fire({ Name = "VerHalteres" })
 	Sim.passar(1)
 	ok(Golfe.fase == "livre", "teclado, mouse e toque funcionam")
 	-- morrer no meio da mira não prende a câmera
@@ -203,6 +211,11 @@ if PARTE == "salvar" then
 	pedir(bia2, "tacada", { graus = 0, forca = 1 })
 	Players.PlayerRemoving:Fire(bia2) bia2.Parent = nil
 	Sim.passar(4)
+	Sim.salvos.jogador_9 = { taco = 5, forca = 900 }
+	local velho = novoJogador("Velho", 9)
+	A.task.spawn(function() Players.PlayerAdded:Fire(velho) end) Sim.passar(0.5)
+	ok(Jogadores.sessoes[velho].dados.halter == 5, "progresso antigo ganha um halter do nível do taco")
+	Players.PlayerRemoving:Fire(velho) velho.Parent = nil
 	ok(true, "sair com a bola no ar não dá erro")
 	Sim.falharDados = true
 	local bia3 = novoJogador("Bia", 2)

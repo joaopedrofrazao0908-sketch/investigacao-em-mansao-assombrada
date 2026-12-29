@@ -126,13 +126,15 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	for _, f in v:GetChildren() do
 		f:Destroy()
 	end
-	local m = if campo == "taco" then Modelos.taco(n) else Modelos.bola(n)
+	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) else Modelos.bola(n)
 	m.Parent = v
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
 		-- mostra a cabeça do taco de perto
 		local s = 0.9 + n * 0.055
 		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, -1, -3.4) * s, Vector3.new(0, -2.7, -0.3) * s)
+	elseif campo == "halter" then
+		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + n * 0.05), Vector3.zero)
 	else
 		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.4, -5.6 - n * 0.12) * Config.bolas[n].raio, Vector3.zero)
 	end
@@ -185,7 +187,7 @@ local function atualizarEvoluir(campo: string, lista: { any })
 	end
 	if prox then
 		c.nome.Text = prox.nome
-		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder .. "   Treino +" .. prox.treino else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
+		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
 		c.botao.Text = "EVOLUIR  $" .. Formulas.curto(prox.preco)
 		c.botao.BackgroundColor3 = if estado.dinheiro >= prox.preco then VERDE else CINZA
 	else
@@ -195,7 +197,7 @@ local function atualizarEvoluir(campo: string, lista: { any })
 end
 
 ---------------------------------------------------------------- PAINÉIS
-local linhasMelhorias: { [string]: any }, linhasBiomas: { any } = {}, {}
+local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
 local function montarPaineis()
 	local lista
 	ui.painelMelhorias, lista = criarPainel("Melhorias", 560, 330, LARANJA)
@@ -220,6 +222,18 @@ local function montarPaineis()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
 				abrir(nil)
+			end
+		end)
+	end
+	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
+	for i, h in Config.halteres do
+		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
+		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
+		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
+		linhasHalteres[i] = botao(f, "", UDim2.new(1, -150, 0, 16), UDim2.fromOffset(138, 44), VERDE, 17, function()
+			if estado and i == estado.halter + 1 then
+				enviar("evoluirHalter")
 			end
 		end)
 	end
@@ -276,7 +290,7 @@ function Interface.letreiro(texto: string, menor: string, corTexto: Color3, fest
 end
 
 function Interface.evoluiu(d: any)
-	local info = (if d.campo == "taco" then Config.tacos else Config.bolas)[d.n]
+	local info = (if d.campo == "taco" then Config.tacos elseif d.campo == "halter" then Config.halteres else Config.bolas)[d.n]
 	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
 end
 
@@ -347,6 +361,15 @@ function Interface.atualizar(novoEstado: any)
 		l.botao.Text = if preco then "$" .. Formulas.curto(preco) else "MÁXIMO"
 		l.botao.BackgroundColor3 = if preco and estado.dinheiro >= preco then VERDE else CINZA
 	end
+	for i, b in linhasHalteres do
+		local h = Config.halteres[i]
+		b.Text = if i == estado.halter then "Usando" elseif i < estado.halter then "Já tem" else "$" .. Formulas.curto(h.preco)
+		b.BackgroundColor3 = if i == estado.halter then ROXO elseif i == estado.halter + 1 and estado.dinheiro >= h.preco then VERDE else CINZA
+	end
+	local proximo = Config.halteres[estado.halter + 1]
+	local podeComprar = proximo and estado.dinheiro >= proximo.preco
+	ui.halteres.Text = if podeComprar then "🏋️ Halteres ❗" else "🏋️ Halteres"
+	ui.halteres.BackgroundColor3 = if podeComprar then VERDE else ROXO
 	for i, b in linhasBiomas do
 		b.Text = if i == estado.bioma then "Você está aqui" elseif i <= estado.liberado then "Jogar" else "Bloqueado"
 		b.BackgroundColor3 = if i == estado.bioma then ROXO elseif i <= estado.liberado then VERDE else CINZA
@@ -378,6 +401,11 @@ function Interface.quadro()
 	ui.auto.Text = if autoTreino then "Auto\nLIGADO" else "Auto\ndeslig."
 end
 
+function Interface.abrirHalteres()
+	if painelAberto ~= ui.painelHalteres then
+		abrir(ui.painelHalteres)
+	end
+end
 function Interface.livre(): boolean
 	return painelAberto == nil
 end
@@ -446,14 +474,17 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	loja:FindFirstChildOfClass("UIGradient"):Destroy()
 	novo("UIGradient", loja, { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 60, 200)), ColorSequenceKeypoint.new(0.35, rgb(255, 150, 40)), ColorSequenceKeypoint.new(0.6, rgb(240, 235, 60)), ColorSequenceKeypoint.new(1, rgb(50, 235, 130)) }) })
 	rotulo(loja, "🛒 MELHORIAS", UDim2.new(), UDim2.fromScale(1, 1), 23)
-	menu(1, "🌎 Biomas", LARANJA, function()
+	ui.halteres = menu(1, "🏋️ Halteres", ROXO, function()
+		abrir(ui.painelHalteres)
+	end)
+	menu(2, "🌎 Biomas", LARANJA, function()
 		abrir(ui.painelBiomas)
 	end)
-	menu(2, "⛳ Ir à saída", AZUL, function()
+	menu(3, "⛳ Ir à saída", AZUL, function()
 		enviar("saida")
 	end)
 	local botaoSom: TextButton
-	botaoSom = menu(3, Som.nomes[1], rgb(255, 80, 160), function()
+	botaoSom = menu(4, Som.nomes[1], rgb(255, 80, 160), function()
 		botaoSom.Text = Som.trocar()
 	end)
 
@@ -466,10 +497,10 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, ligar)
 		end)
 	end
-	menu(4, "🏆 Placar", rgb(40, 200, 200), function()
+	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(5, "RENASCER", ROXO, function()
+	ui.renascer = menu(6, "RENASCER", ROXO, function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false

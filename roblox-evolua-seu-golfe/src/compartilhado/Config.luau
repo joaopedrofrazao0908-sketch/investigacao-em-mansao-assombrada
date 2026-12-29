@@ -12,18 +12,32 @@ Config.TEMPO_FORCA = 1.7
 Config.RECARGA_TREINO = 0.3
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
--- poder = deixa a tacada mais longe; treino = força ganha em cada treino
+-- poder = deixa a tacada mais longe
 Config.tacos = {
-	{ nome = "Graveto", preco = 0, poder = 1, treino = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
-	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, treino = 2, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
-	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, treino = 4, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
-	{ nome = "Taco de Ouro", preco = 10000, poder = 4, treino = 8, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
-	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, treino = 16, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
-	{ nome = "Martelo de Lava", preco = 880000, poder = 10, treino = 32, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
-	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, treino = 65, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
-	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, treino = 130, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
-	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, treino = 260, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
-	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, treino = 520, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+	{ nome = "Graveto", preco = 0, poder = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
+	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
+	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
+	{ nome = "Taco de Ouro", preco = 10000, poder = 4, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
+	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
+	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
+	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
+	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
+	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
+	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+}
+
+-- treino = força ganha em cada levantada
+Config.halteres = {
+	{ nome = "Halter de Madeira", preco = 0, treino = 1, estilo = "bloco", cor = cor(190, 125, 65), brilho = cor(130, 78, 40) },
+	{ nome = "Halter de Pedra", preco = 45, treino = 2, estilo = "bloco", cor = cor(160, 165, 180), brilho = cor(110, 115, 135) },
+	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(60, 65, 85), brilho = cor(220, 40, 60) },
+	{ nome = "Halter de Ouro", preco = 7000, treino = 8, estilo = "disco", cor = cor(255, 200, 45), brilho = cor(255, 240, 130) },
+	{ nome = "Halter de Gelo", preco = 75000, treino = 16, estilo = "cristal", cor = cor(90, 205, 255), brilho = cor(215, 250, 255) },
+	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(70, 38, 50), brilho = cor(255, 110, 25) },
+	{ nome = "Halter do Trovão", preco = 5e6, treino = 65, estilo = "cristal", cor = cor(255, 220, 50), brilho = cor(80, 110, 255) },
+	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(35, 28, 70), brilho = cor(70, 255, 240) },
+	{ nome = "Halter Galáctico", preco = 2.9e8, treino = 260, estilo = "planeta", cor = cor(125, 70, 240), brilho = cor(255, 130, 240) },
+	{ nome = "Halter do Dragão", preco = 2.2e9, treino = 520, estilo = "dragao", cor = cor(230, 45, 45), brilho = cor(255, 195, 50) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
@@ -75,6 +89,8 @@ end
 function Config.larguraBioma(i: number): number
 	return Config.biomas[i].longe * 0.66 + 90
 end
+-- academia ao lado da saída, em todos os biomas
+Config.ACADEMIA = Vector3.new(-58, 0, 12)
 -- onde fica a bola de cada vaga
 function Config.tee(i: number, vaga: number): Vector3
 	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)

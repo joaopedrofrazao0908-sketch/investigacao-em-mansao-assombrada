@@ -9,7 +9,7 @@ local okStore, store = pcall(function()
 end)
 
 local function novo(): any
-	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
 end
 Dados.novo = novo
 
@@ -25,6 +25,8 @@ local function validar(salvo: any): any
 	d.forca = inteiro(salvo.forca, 10, 1e15, 10)
 	d.taco = inteiro(salvo.taco, 1, #Config.tacos, 1)
 	d.bola = inteiro(salvo.bola, 1, #Config.bolas, 1)
+	-- quem jogava antes dos halteres recebe um do mesmo nível do taco
+	d.halter = inteiro(salvo.halter, 1, #Config.halteres, d.taco)
 	d.liberado = inteiro(salvo.liberado, 1, #Config.biomas + 1, 1)
 	d.bioma = inteiro(salvo.bioma, 1, math.min(d.liberado, #Config.biomas), 1)
 	d.buracos = inteiro(salvo.buracos, 0, 1e12, 0)

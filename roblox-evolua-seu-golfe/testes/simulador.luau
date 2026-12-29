@@ -140,7 +140,7 @@ local function marcar(i, entrou)
 		end
 	end
 end
-local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true }
+local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
 	Part = { Transparency = 0, Anchored = false }, Humanoid = { Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
 	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 }, StringValue = { Value = "" },
@@ -207,7 +207,7 @@ function metodos.LoadCharacterAsync(j)
 	if j.Character then j.Character:Destroy() end
 	local m = criarInst("Model") m.Name = j.Name
 	local raiz = criarInst("Part") raiz.Name = "HumanoidRootPart" raiz.Size = v3(2, 2, 1) raiz.Parent = m
-	local mao = criarInst("Part") mao.Name = "RightHand" mao.Parent = m
+	local mao = criarInst("Part") mao.Name = "RightHand" mao.Parent = m local mao2 = criarInst("Part") mao2.Name = "LeftHand" mao2.Parent = m
 	local ombro = criarInst("Motor6D") ombro.Name = "RightShoulder" ombro.Parent = mao
 	local quadril = criarInst("Motor6D") quadril.Name = "LeftHip" quadril.Parent = raiz
 	local h = criarInst("Humanoid") h.Parent = m h.RigType = Enum.HumanoidRigType.R15

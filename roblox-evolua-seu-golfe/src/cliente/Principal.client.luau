@@ -3,6 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Interface = require(script.Parent:WaitForChild("Interface"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
@@ -73,6 +74,14 @@ Golfe.aoTerminar = function(d)
 end
 
 ---------------------------------------------------------------- controles
+-- perto da academia, a tecla E abre os halteres em vez da tacada
+local convitePerto = false
+ProximityPromptService.PromptShown:Connect(function()
+	convitePerto = true
+end)
+ProximityPromptService.PromptHidden:Connect(function()
+	convitePerto = false
+end)
 UserInputService.InputBegan:Connect(function(entrada, usado)
 	if usado then
 		return
@@ -85,11 +94,16 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
 		if mirando then
 			Golfe.travar()
-		elseif estado and Interface.livre() then
+		elseif estado and Interface.livre() and not convitePerto then
 			Golfe.comecar(estado)
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
 		Golfe.cancelar()
+	end
+end)
+ProximityPromptService.PromptTriggered:Connect(function(convite)
+	if convite.Name == "VerHalteres" and Golfe.fase == "livre" then
+		Interface.abrirHalteres()
 	end
 end)
 UserInputService.TouchTapInWorld:Connect(function(_, usado)

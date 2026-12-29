@@ -21,7 +21,7 @@ function Formulas.alcanceNoBioma(d: any, i: number): number
 	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
 end
 function Formulas.treino(d: any): number
-	return math.max(1, math.floor(Config.tacos[d.taco].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
 end
 -- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
 function Formulas.forcaPara(nivel: number): number

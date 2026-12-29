@@ -150,6 +150,50 @@ function Modelos.taco(n: number, presa: boolean?): Model
 	return m
 end
 
+-- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
+function Modelos.halter(n: number, presa: boolean?): Model
+	local h = Config.halteres[n]
+	local m, P = oficina(h.nome, 0.85 + n * 0.05, presa == true)
+	local neon = Enum.Material.Neon
+	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
+	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
+	P(V(0.7, 0.3, 0.3), Color3.fromRGB(35, 35, 48), EM_Z, "cilindro")
+	for _, l in { -1, 1 } do
+		local peso: BasePart
+		if h.estilo == "bloco" then
+			peso = P(V(1.05, 1.05, 0.6), h.cor, C(0, 0, l * 0.8))
+			P(V(1.12, 1.12, 0.16), h.brilho, C(0, 0, l * 0.8), nil, if n == 6 then neon else nil)
+			P(V(0.6, 0.6, 0.12), h.cor:Lerp(BRANCO, 0.2), C(0, 0, l * 1.14))
+		elseif h.estilo == "disco" then
+			peso = P(V(0.26, 1.3, 1.3), h.cor, C(0, 0, l * 0.62) * EM_Z, "cilindro")
+			P(V(0.24, 1, 1), h.cor:Lerp(BRANCO, 0.15), C(0, 0, l * 0.86) * EM_Z, "cilindro")
+			P(V(0.28, 0.98, 0.98), h.brilho, C(0, 0, l * 0.74) * EM_Z, "cilindro", if n == 8 then neon else nil)
+			P(V(0.2, 0.42, 0.42), h.brilho, C(0, 0, l * 1.02) * EM_Z, "cilindro", if n == 8 then neon else nil)
+		elseif h.estilo == "cristal" then
+			peso = P(V(0.8, 0.8, 0.8), h.cor, C(0, 0, l * 0.85) * A(45, 0, 45), nil, if n == 7 then neon else nil)
+			for k = 0, 5 do
+				P(V(0.3, 0.75, 0.3), if k % 2 == 0 then h.brilho else h.cor, C(0, 0, l * 0.85) * A(0, 0, k * 60) * C(0, 0.55, 0) * A(0, 45, 0), nil, if k % 2 == 0 then neon else nil)
+			end
+		elseif h.estilo == "planeta" then
+			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.95), "bolha")
+			P(V(0.06, 1.65, 1.65), h.brilho, C(0, 0, l * 0.95) * A(0, l * 25, 65), "cilindro", neon)
+		else -- cabeças de dragão nas duas pontas
+			peso = P(V(1.05, 1, 1), h.cor, C(0, 0, l * 0.9), "bolha")
+			P(V(0.75, 0.5, 0.8), h.cor, C(0, -0.08, l * 1.4), "bolha")
+			P(V(0.6, 0.18, 0.7), h.brilho, C(0, -0.34, l * 1.3), "bolha")
+			for _, q in { -1, 1 } do
+				P(V(0.22, 0.28, 0.2), Color3.fromRGB(255, 245, 110), C(q * 0.34, 0.26, l * 1.2), "bolha", neon)
+				P(V(0.1, 0.16, 0.1), Color3.new(), C(q * 0.37, 0.27, l * 1.29), "bolha")
+				P(V(0.18, 0.75, 0.18), h.brilho, C(q * 0.32, 0.62, l * 0.75) * A(l * -25, 0, q * -18), "bolha")
+			end
+		end
+		if n >= 4 then
+			faiscas(peso, h.brilho, 0.18 + n * 0.015, 3 + n / 2)
+		end
+	end
+	return m
+end
+
 function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local m, P = oficina(b.nome, b.raio, false)

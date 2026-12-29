@@ -38,18 +38,32 @@ Config.TEMPO_FORCA = 1.7
 Config.RECARGA_TREINO = 0.3
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
--- poder = deixa a tacada mais longe; treino = força ganha em cada treino
+-- poder = deixa a tacada mais longe
 Config.tacos = {
-	{ nome = "Graveto", preco = 0, poder = 1, treino = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
-	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, treino = 2, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
-	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, treino = 4, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
-	{ nome = "Taco de Ouro", preco = 10000, poder = 4, treino = 8, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
-	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, treino = 16, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
-	{ nome = "Martelo de Lava", preco = 880000, poder = 10, treino = 32, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
-	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, treino = 65, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
-	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, treino = 130, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
-	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, treino = 260, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
-	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, treino = 520, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+	{ nome = "Graveto", preco = 0, poder = 1, estilo = "graveto", cabo = cor(120, 82, 50), cabeca = cor(105, 70, 42), brilho = cor(120, 200, 80) },
+	{ nome = "Taco de Madeira", preco = 60, poder = 1.6, estilo = "madeira", cabo = cor(190, 135, 80), cabeca = cor(140, 80, 45), brilho = cor(255, 220, 150) },
+	{ nome = "Taco de Ferro", preco = 680, poder = 2.5, estilo = "ferro", cabo = cor(70, 75, 85), cabeca = cor(185, 192, 205), brilho = cor(230, 240, 255) },
+	{ nome = "Taco de Ouro", preco = 10000, poder = 4, estilo = "ferro", cabo = cor(120, 50, 45), cabeca = cor(255, 200, 50), brilho = cor(255, 235, 120) },
+	{ nome = "Taco de Cristal", preco = 105000, poder = 6.5, estilo = "cristal", cabo = cor(235, 240, 255), cabeca = cor(110, 220, 255), brilho = cor(190, 250, 255) },
+	{ nome = "Martelo de Lava", preco = 880000, poder = 10, estilo = "martelo", cabo = cor(55, 40, 45), cabeca = cor(75, 45, 45), brilho = cor(255, 110, 25) },
+	{ nome = "Taco do Trovão", preco = 7.2e6, poder = 16, estilo = "raio", cabo = cor(50, 55, 110), cabeca = cor(255, 225, 60), brilho = cor(255, 250, 140) },
+	{ nome = "Taco Neon", preco = 5.5e7, poder = 25, estilo = "neon", cabo = cor(30, 28, 50), cabeca = cor(255, 60, 200), brilho = cor(70, 255, 240) },
+	{ nome = "Taco Galáctico", preco = 4.2e8, poder = 40, estilo = "galaxia", cabo = cor(60, 35, 130), cabeca = cor(120, 70, 230), brilho = cor(255, 130, 240) },
+	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
+}
+
+-- treino = força ganha em cada levantada
+Config.halteres = {
+	{ nome = "Halter de Madeira", preco = 0, treino = 1, estilo = "bloco", cor = cor(190, 125, 65), brilho = cor(130, 78, 40) },
+	{ nome = "Halter de Pedra", preco = 45, treino = 2, estilo = "bloco", cor = cor(160, 165, 180), brilho = cor(110, 115, 135) },
+	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(60, 65, 85), brilho = cor(220, 40, 60) },
+	{ nome = "Halter de Ouro", preco = 7000, treino = 8, estilo = "disco", cor = cor(255, 200, 45), brilho = cor(255, 240, 130) },
+	{ nome = "Halter de Gelo", preco = 75000, treino = 16, estilo = "cristal", cor = cor(90, 205, 255), brilho = cor(215, 250, 255) },
+	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(70, 38, 50), brilho = cor(255, 110, 25) },
+	{ nome = "Halter do Trovão", preco = 5e6, treino = 65, estilo = "cristal", cor = cor(255, 220, 50), brilho = cor(80, 110, 255) },
+	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(35, 28, 70), brilho = cor(70, 255, 240) },
+	{ nome = "Halter Galáctico", preco = 2.9e8, treino = 260, estilo = "planeta", cor = cor(125, 70, 240), brilho = cor(255, 130, 240) },
+	{ nome = "Halter do Dragão", preco = 2.2e9, treino = 520, estilo = "dragao", cor = cor(230, 45, 45), brilho = cor(255, 195, 50) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada
@@ -101,6 +115,8 @@ end
 function Config.larguraBioma(i: number): number
 	return Config.biomas[i].longe * 0.66 + 90
 end
+-- academia ao lado da saída, em todos os biomas
+Config.ACADEMIA = Vector3.new(-58, 0, 12)
 -- onde fica a bola de cada vaga
 function Config.tee(i: number, vaga: number): Vector3
 	return Config.centro(i) + Vector3.new((vaga - (Config.VAGAS + 1) / 2) * 7, 0, 0)
@@ -136,7 +152,7 @@ function Formulas.alcanceNoBioma(d: any, i: number): number
 	return math.min(Formulas.alcance(d), Config.biomas[i].longe * 1.12)
 end
 function Formulas.treino(d: any): number
-	return math.max(1, math.floor(Config.tacos[d.taco].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
+	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d)))
 end
 -- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
 function Formulas.forcaPara(nivel: number): number
@@ -359,6 +375,50 @@ function Modelos.taco(n: number, presa: boolean?): Model
 	return m
 end
 
+-- O punho fica na origem e a barra aponta para a frente (Z), com um peso em cada ponta
+function Modelos.halter(n: number, presa: boolean?): Model
+	local h = Config.halteres[n]
+	local m, P = oficina(h.nome, 0.85 + n * 0.05, presa == true)
+	local neon = Enum.Material.Neon
+	local EM_Z = A(0, 90, 0) -- cilindro deitado para a frente
+	P(V(1.5, 0.24, 0.24), Color3.fromRGB(205, 210, 225), EM_Z, "cilindro", Enum.Material.Metal) -- barra (raiz)
+	P(V(0.7, 0.3, 0.3), Color3.fromRGB(35, 35, 48), EM_Z, "cilindro")
+	for _, l in { -1, 1 } do
+		local peso: BasePart
+		if h.estilo == "bloco" then
+			peso = P(V(1.05, 1.05, 0.6), h.cor, C(0, 0, l * 0.8))
+			P(V(1.12, 1.12, 0.16), h.brilho, C(0, 0, l * 0.8), nil, if n == 6 then neon else nil)
+			P(V(0.6, 0.6, 0.12), h.cor:Lerp(BRANCO, 0.2), C(0, 0, l * 1.14))
+		elseif h.estilo == "disco" then
+			peso = P(V(0.26, 1.3, 1.3), h.cor, C(0, 0, l * 0.62) * EM_Z, "cilindro")
+			P(V(0.24, 1, 1), h.cor:Lerp(BRANCO, 0.15), C(0, 0, l * 0.86) * EM_Z, "cilindro")
+			P(V(0.28, 0.98, 0.98), h.brilho, C(0, 0, l * 0.74) * EM_Z, "cilindro", if n == 8 then neon else nil)
+			P(V(0.2, 0.42, 0.42), h.brilho, C(0, 0, l * 1.02) * EM_Z, "cilindro", if n == 8 then neon else nil)
+		elseif h.estilo == "cristal" then
+			peso = P(V(0.8, 0.8, 0.8), h.cor, C(0, 0, l * 0.85) * A(45, 0, 45), nil, if n == 7 then neon else nil)
+			for k = 0, 5 do
+				P(V(0.3, 0.75, 0.3), if k % 2 == 0 then h.brilho else h.cor, C(0, 0, l * 0.85) * A(0, 0, k * 60) * C(0, 0.55, 0) * A(0, 45, 0), nil, if k % 2 == 0 then neon else nil)
+			end
+		elseif h.estilo == "planeta" then
+			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.95), "bolha")
+			P(V(0.06, 1.65, 1.65), h.brilho, C(0, 0, l * 0.95) * A(0, l * 25, 65), "cilindro", neon)
+		else -- cabeças de dragão nas duas pontas
+			peso = P(V(1.05, 1, 1), h.cor, C(0, 0, l * 0.9), "bolha")
+			P(V(0.75, 0.5, 0.8), h.cor, C(0, -0.08, l * 1.4), "bolha")
+			P(V(0.6, 0.18, 0.7), h.brilho, C(0, -0.34, l * 1.3), "bolha")
+			for _, q in { -1, 1 } do
+				P(V(0.22, 0.28, 0.2), Color3.fromRGB(255, 245, 110), C(q * 0.34, 0.26, l * 1.2), "bolha", neon)
+				P(V(0.1, 0.16, 0.1), Color3.new(), C(q * 0.37, 0.27, l * 1.29), "bolha")
+				P(V(0.18, 0.75, 0.18), h.brilho, C(q * 0.32, 0.62, l * 0.75) * A(l * -25, 0, q * -18), "bolha")
+			end
+		end
+		if n >= 4 then
+			faiscas(peso, h.brilho, 0.18 + n * 0.015, 3 + n / 2)
+		end
+	end
+	return m
+end
+
 function Modelos.bola(n: number): Model
 	local b = Config.bolas[n]
 	local m, P = oficina(b.nome, b.raio, false)
@@ -440,7 +500,7 @@ local okStore, store = pcall(function()
 end)
 
 local function novo(): any
-	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
+	return { dinheiro = 0, forca = 10, taco = 1, bola = 1, halter = 1, melhorias = { treino = 0, alvo = 0, dinheiro = 0 }, liberado = 1, bioma = 1, buracos = 0, renascimentos = 0 }
 end
 Dados.novo = novo
 
@@ -456,6 +516,8 @@ local function validar(salvo: any): any
 	d.forca = inteiro(salvo.forca, 10, 1e15, 10)
 	d.taco = inteiro(salvo.taco, 1, #Config.tacos, 1)
 	d.bola = inteiro(salvo.bola, 1, #Config.bolas, 1)
+	-- quem jogava antes dos halteres recebe um do mesmo nível do taco
+	d.halter = inteiro(salvo.halter, 1, #Config.halteres, d.taco)
 	d.liberado = inteiro(salvo.liberado, 1, #Config.biomas + 1, 1)
 	d.bioma = inteiro(salvo.bioma, 1, math.min(d.liberado, #Config.biomas), 1)
 	d.buracos = inteiro(salvo.buracos, 0, 1e12, 0)
@@ -588,11 +650,11 @@ local function atualizarBola(sessao: any)
 	sessao.bola = m
 end
 
-local function atualizarTaco(sessao: any)
-	if sessao.taco then
-		sessao.taco:Destroy()
-		sessao.taco = nil
+local function equipar(sessao: any)
+	for _, m in sessao.equipado or {} do
+		m:Destroy()
 	end
+	sessao.equipado = {}
 	local corpo = sessao.jogador.Character
 	local mao = corpo and (corpo:FindFirstChild("RightHand") or corpo:FindFirstChild("Right Arm")) :: BasePart?
 	if not corpo or not mao then
@@ -609,7 +671,30 @@ local function atualizarTaco(sessao: any)
 	Modelos.contornar(m)
 	m.Name = "Taco"
 	m.Parent = corpo
-	sessao.taco = m
+	table.insert(sessao.equipado, m)
+	-- um halter em cada mão; o cliente só mostra durante o treino
+	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
+		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
+		if palma then
+			local h = Modelos.halter(sessao.dados.halter, true)
+			local s = Instance.new("Weld")
+			s.Name = "Punho"
+			s.Part0 = palma
+			s.Part1 = h.PrimaryPart
+			s.C0 = CFrame.new(0, if palma.Name == partes[1] then -0.15 else -0.95, 0)
+			s.Parent = h.PrimaryPart
+			for _, p in h:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.Transparency = 1
+				elseif p:IsA("ParticleEmitter") then
+					p.Enabled = false
+				end
+			end
+			h.Name = "Halter" .. lado
+			h.Parent = corpo
+			table.insert(sessao.equipado, h)
+		end
+	end
 end
 
 function Jogadores.criarCorpo(sessao: any)
@@ -634,7 +719,7 @@ function Jogadores.criarCorpo(sessao: any)
 	task.wait() -- espera o Roblox terminar de posicionar o avatar
 	hum.WalkSpeed = Config.VELOCIDADE
 	Jogadores.levarParaSaida(sessao)
-	atualizarTaco(sessao)
+	equipar(sessao)
 	hum.Died:Connect(function()
 		task.wait(2)
 		if Jogadores.sessoes[jogador] == sessao and jogador.Character == corpo then
@@ -727,15 +812,19 @@ local function evoluir(sessao: any, campo: string, lista: { any })
 	end
 	d.dinheiro -= proximo.preco
 	d[campo] += 1
-	atualizarBola(sessao)
-	if campo == "taco" then
-		atualizarTaco(sessao)
+	if campo == "bola" then
+		atualizarBola(sessao)
+	else
+		equipar(sessao)
 	end
 	Remotos.Efeito:FireClient(sessao.jogador, "evoluiu", Config.tee(d.bioma, sessao.vaga), { campo = campo, n = d[campo] })
 	Jogadores.enviarEstado(sessao)
 end
 function acoes.evoluirTaco(sessao)
 	evoluir(sessao, "taco", Config.tacos)
+end
+function acoes.evoluirHalter(sessao)
+	evoluir(sessao, "halter", Config.halteres)
 end
 function acoes.evoluirBola(sessao)
 	evoluir(sessao, "bola", Config.bolas)
@@ -791,7 +880,7 @@ function acoes.renascer(sessao)
 	sessao.dados = novo
 	Jogadores.levarParaSaida(sessao)
 	atualizarBola(sessao)
-	atualizarTaco(sessao)
+	equipar(sessao)
 	Jogadores.enviarEstado(sessao)
 	Remotos.avisar(sessao.jogador, "Você renasceu! Dinheiro e treino x" .. Formulas.bonusRenascer(novo), "novo")
 end
@@ -875,6 +964,7 @@ return Jogadores
           <string name="Source"><![CDATA[-- MUNDOS: constrói os campos de golfe de cada bioma por código quando o servidor liga.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Compartilhado.Config)
+local Modelos = require(ReplicatedStorage.Compartilhado.Modelos)
 local Mundos = {}
 
 local pasta: Folder
@@ -1083,6 +1173,44 @@ local function parede(pai: Instance, tamanho: Vector3, pos: Vector3)
 	p.CanCollide = true
 end
 
+-- academia: tablado, estantes com todos os halteres e um banco
+local function academia(pai: Instance, cf: CFrame)
+	local roxo, escuro = Color3.fromRGB(150, 70, 255), Color3.fromRGB(45, 38, 85)
+	parte(pai, "Tablado", Vector3.new(30, 0.4, 22), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
+	parte(pai, "Tapete", Vector3.new(27, 0.2, 19), cf * CFrame.new(0, 0.42, 0), roxo, LISO)
+	for _, l in { -1, 1 } do
+		poste(pai, (cf * CFrame.new(l * 15, 0, 10)).Position, 15, 1.4)
+	end
+	varal(pai, (cf * CFrame.new(-15, 15, 10)).Position, (cf * CFrame.new(15, 15, 10)).Position, 10, 1.2)
+	for andar = 0, 1 do
+		local y = 2 + andar * 3.6
+		local prateleira = parte(pai, "Estante", Vector3.new(24, 0.6, 3.4), cf * CFrame.new(0, y, 7 + andar * 1.6), Color3.fromRGB(255, 140, 30), LISO)
+		prateleira.CanCollide = true
+		for _, l in { -1, 1 } do
+			parte(pai, "Pe", Vector3.new(0.8, y, 0.8), cf * CFrame.new(l * 11, y / 2, 7 + andar * 1.6), escuro, LISO)
+		end
+		for k = 1, 5 do
+			local h = Modelos.halter(andar * 5 + k)
+			h:PivotTo(cf * CFrame.new((3 - k) * 4.6, y + 1.3, 7 + andar * 1.6) * CFrame.Angles(0, 0.35, 0))
+			h.Parent = pai
+		end
+	end
+	parte(pai, "Banco", Vector3.new(2.6, 0.7, 7), cf * CFrame.new(-9, 2, -2), Color3.fromRGB(255, 60, 110), LISO)
+	for _, l in { -1, 1 } do
+		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-9, 0.9, -2 + l * 2.4), escuro, LISO)
+	end
+	placa(pai, "ACADEMIA", cf * CFrame.new(0, 19, 9), Color3.fromRGB(255, 150, 50))
+	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 5), roxo, LISO)
+	convite.Transparency = 1
+	local botao = Instance.new("ProximityPrompt")
+	botao.Name = "VerHalteres"
+	botao.ActionText = "Ver halteres"
+	botao.ObjectText = "Academia"
+	botao.MaxActivationDistance = 16
+	botao.RequiresLineOfSight = false
+	botao.Parent = convite
+end
+
 local function construirBioma(i: number)
 	local info = Config.biomas[i]
 	local centro = Config.centro(i)
@@ -1138,6 +1266,7 @@ local function construirBioma(i: number)
 		for _, b in info.buracos do
 			livre = livre and (b.pos - p).Magnitude > b.raio * 1.8 + 8
 		end
+		livre = livre and not (math.abs(p.X - Config.ACADEMIA.X) < 26 and math.abs(p.Z - Config.ACADEMIA.Z) < 24)
 		if livre then
 			feitos += 1
 			enfeites[info.enfeite](m, CFrame.new(centro + p) * CFrame.Angles(0, sorte:NextNumber(0, 6), 0), sorte:NextNumber(0.6, 1.3) * (1 + longe / 700), info.enfeiteCor)
@@ -1200,6 +1329,7 @@ local function construirBioma(i: number)
 		end
 	end
 	poste(m, p3(0, 0, 34), 25, 1.6)
+	academia(m, CFrame.new(centro + Config.ACADEMIA))
 	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 32, 34)), Color3.fromRGB(255, 220, 60))
 	m.Parent = pasta
 end
@@ -1418,36 +1548,97 @@ return Ambiente
         <Item class="ModuleScript" referent="18">
           <Properties>
             <string name="Name">Balanco</string>
-            <string name="Source"><![CDATA[-- BALANÇO: movimento dos braços na tacada e no treino, por cima da animação normal do avatar.
+            <string name="Source"><![CDATA[-- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Balanco = {}
 
+local TACADA, LEVANTADA = 0.75, 0.6 -- segundos
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { quando = -9, duracao = 1, juntas = {} :: { [string]: Motor6D } }
+	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: Motor6D } }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
 		if d:IsA("Motor6D") then
 			c.juntas[d.Name] = d
 		end
+		c.sujo = true -- chegou taco ou halter novo: conferir quem aparece
 	end
 	for _, d in corpo:GetDescendants() do
 		guardar(d)
 	end
 	corpo.DescendantAdded:Connect(guardar)
 	corpo:GetAttributeChangedSignal("TacadaN"):Connect(function()
-		c.quando, c.duracao = os.clock(), 0.75
+		c.tacada, c.treino = os.clock(), -9
 	end)
 	corpo:GetAttributeChangedSignal("TreinoN"):Connect(function()
-		c.quando, c.duracao = os.clock(), 0.32
+		c.treino = os.clock()
+		-- um braço de cada vez
+		c.braco[(corpo:GetAttribute("TreinoN") :: number) % 2 + 1] = c.treino
 	end)
+end
+
+local function aparecer(m: Instance?, sim: boolean)
+	for _, d in if m then m:GetDescendants() else {} do
+		if d:IsA("BasePart") then
+			d.Transparency = if sim then 0 else 1
+		elseif d:IsA("ParticleEmitter") or d:IsA("Highlight") then
+			d.Enabled = sim
+		end
+	end
 end
 
 local function suave(t: number): number
 	t = math.clamp(t, 0, 1)
 	return t * t * (3 - 2 * t)
+end
+local function girar(c: any, junta: string, cf: CFrame)
+	if c.juntas[junta] then
+		c.juntas[junta].Transform = cf
+	end
+end
+
+local function animar(corpo: Model, c: any)
+	local agora = os.clock()
+	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
+	local halteres = agora - c.treino < 1 and not mirando
+	if c.sujo or halteres ~= c.halteres then
+		c.sujo, c.halteres = false, halteres
+		aparecer(corpo:FindFirstChild("Taco"), not halteres)
+		aparecer(corpo:FindFirstChild("HalterDireita"), halteres)
+		aparecer(corpo:FindFirstChild("HalterEsquerda"), halteres)
+	end
+	if halteres then
+		local subida = {}
+		for k = 1, 2 do
+			local t = math.clamp((agora - c.braco[k]) / LEVANTADA, 0, 1)
+			subida[k] = suave(t / 0.4) * (1 - suave((t - 0.5) / 0.5)) -- sobe rápido, segura e desce
+		end
+		-- cotovelo dobra e o halter sobe até o ombro
+		girar(c, "RightElbow", CFrame.Angles(0.25 + subida[1] * 2.05, 0, 0))
+		girar(c, "LeftElbow", CFrame.Angles(0.25 + subida[2] * 2.05, 0, 0))
+		girar(c, "RightShoulder", CFrame.Angles(subida[1] * 0.35, 0, 0.16))
+		girar(c, "LeftShoulder", CFrame.Angles(subida[2] * 0.35, 0, -0.16))
+		-- o corpo balança com o esforço
+		girar(c, "Waist", CFrame.Angles((subida[1] + subida[2]) * 0.07, (subida[2] - subida[1]) * 0.14, 0))
+		girar(c, "Right Shoulder", CFrame.Angles(0, 0, subida[1] * 1.9))
+		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -subida[2] * 1.9))
+		return
+	end
+	local t = (agora - c.tacada) / TACADA
+	if t < 1 then
+		-- sobe até 25%, desce forte até 45% e termina na frente
+		local sobe, desce, volta = suave(t / 0.25), suave((t - 0.25) / 0.2), suave((t - 0.7) / 0.3)
+		local giro = (sobe - desce * 1.9) * (1 - volta)
+		local braco = (sobe * 2.3 - desce * 1.7) * (1 - volta)
+		girar(c, "RightShoulder", CFrame.Angles(braco, 0, -0.25))
+		girar(c, "LeftShoulder", CFrame.Angles(braco * 0.9, 0, 0.45))
+		girar(c, "Waist", CFrame.Angles(0, -giro * 0.7, 0))
+		girar(c, "Right Shoulder", CFrame.Angles(0, 0, braco))
+		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -braco * 0.9))
+	end
 end
 
 function Balanco.iniciar()
@@ -1463,27 +1654,10 @@ function Balanco.iniciar()
 	end
 	RunService.PreSimulation:Connect(function()
 		for corpo, c in corpos do
-			if not corpo.Parent then
+			if corpo.Parent then
+				animar(corpo, c)
+			else
 				corpos[corpo] = nil
-				continue
-			end
-			local t = (os.clock() - c.quando) / c.duracao
-			if t >= 1 then
-				continue
-			end
-			-- sobe para trás até 25%, desce forte até 45% e termina na frente
-			local sobe, desce, volta = suave(t / 0.25), suave((t - 0.25) / 0.2), suave((t - 0.7) / 0.3)
-			local giro = (sobe * 1 - desce * 1.9) * (1 - volta)
-			local braco = (sobe * 2.3 - desce * 1.7) * (1 - volta)
-			local j = c.juntas
-			for nome, cf in {
-				RightShoulder = CFrame.Angles(braco, 0, -0.25), LeftShoulder = CFrame.Angles(braco * 0.9, 0, 0.45),
-				Waist = CFrame.Angles(0, -giro * 0.7, 0),
-				["Right Shoulder"] = CFrame.Angles(0, 0, braco), ["Left Shoulder"] = CFrame.Angles(0, 0, -braco * 0.9),
-			} do
-				if j[nome] then
-					j[nome].Transform = cf
-				end
 			end
 		end
 	end)
@@ -1907,13 +2081,15 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 	for _, f in v:GetChildren() do
 		f:Destroy()
 	end
-	local m = if campo == "taco" then Modelos.taco(n) else Modelos.bola(n)
+	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) else Modelos.bola(n)
 	m.Parent = v
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
 		-- mostra a cabeça do taco de perto
 		local s = 0.9 + n * 0.055
 		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, -1, -3.4) * s, Vector3.new(0, -2.7, -0.3) * s)
+	elseif campo == "halter" then
+		camera.CFrame = CFrame.lookAt(Vector3.new(5.4, 2.2, -2.6) * (0.85 + n * 0.05), Vector3.zero)
 	else
 		camera.CFrame = CFrame.lookAt(Vector3.new(0, 1.4, -5.6 - n * 0.12) * Config.bolas[n].raio, Vector3.zero)
 	end
@@ -1966,7 +2142,7 @@ local function atualizarEvoluir(campo: string, lista: { any })
 	end
 	if prox then
 		c.nome.Text = prox.nome
-		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder .. "   Treino +" .. prox.treino else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
+		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
 		c.botao.Text = "EVOLUIR  $" .. Formulas.curto(prox.preco)
 		c.botao.BackgroundColor3 = if estado.dinheiro >= prox.preco then VERDE else CINZA
 	else
@@ -1976,7 +2152,7 @@ local function atualizarEvoluir(campo: string, lista: { any })
 end
 
 ---------------------------------------------------------------- PAINÉIS
-local linhasMelhorias: { [string]: any }, linhasBiomas: { any } = {}, {}
+local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
 local function montarPaineis()
 	local lista
 	ui.painelMelhorias, lista = criarPainel("Melhorias", 560, 330, LARANJA)
@@ -2001,6 +2177,18 @@ local function montarPaineis()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
 				abrir(nil)
+			end
+		end)
+	end
+	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
+	for i, h in Config.halteres do
+		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
+		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
+		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
+		linhasHalteres[i] = botao(f, "", UDim2.new(1, -150, 0, 16), UDim2.fromOffset(138, 44), VERDE, 17, function()
+			if estado and i == estado.halter + 1 then
+				enviar("evoluirHalter")
 			end
 		end)
 	end
@@ -2057,7 +2245,7 @@ function Interface.letreiro(texto: string, menor: string, corTexto: Color3, fest
 end
 
 function Interface.evoluiu(d: any)
-	local info = (if d.campo == "taco" then Config.tacos else Config.bolas)[d.n]
+	local info = (if d.campo == "taco" then Config.tacos elseif d.campo == "halter" then Config.halteres else Config.bolas)[d.n]
 	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
 end
 
@@ -2128,6 +2316,15 @@ function Interface.atualizar(novoEstado: any)
 		l.botao.Text = if preco then "$" .. Formulas.curto(preco) else "MÁXIMO"
 		l.botao.BackgroundColor3 = if preco and estado.dinheiro >= preco then VERDE else CINZA
 	end
+	for i, b in linhasHalteres do
+		local h = Config.halteres[i]
+		b.Text = if i == estado.halter then "Usando" elseif i < estado.halter then "Já tem" else "$" .. Formulas.curto(h.preco)
+		b.BackgroundColor3 = if i == estado.halter then ROXO elseif i == estado.halter + 1 and estado.dinheiro >= h.preco then VERDE else CINZA
+	end
+	local proximo = Config.halteres[estado.halter + 1]
+	local podeComprar = proximo and estado.dinheiro >= proximo.preco
+	ui.halteres.Text = if podeComprar then "🏋️ Halteres ❗" else "🏋️ Halteres"
+	ui.halteres.BackgroundColor3 = if podeComprar then VERDE else ROXO
 	for i, b in linhasBiomas do
 		b.Text = if i == estado.bioma then "Você está aqui" elseif i <= estado.liberado then "Jogar" else "Bloqueado"
 		b.BackgroundColor3 = if i == estado.bioma then ROXO elseif i <= estado.liberado then VERDE else CINZA
@@ -2159,6 +2356,11 @@ function Interface.quadro()
 	ui.auto.Text = if autoTreino then "Auto\nLIGADO" else "Auto\ndeslig."
 end
 
+function Interface.abrirHalteres()
+	if painelAberto ~= ui.painelHalteres then
+		abrir(ui.painelHalteres)
+	end
+end
 function Interface.livre(): boolean
 	return painelAberto == nil
 end
@@ -2227,14 +2429,17 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	loja:FindFirstChildOfClass("UIGradient"):Destroy()
 	novo("UIGradient", loja, { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 60, 200)), ColorSequenceKeypoint.new(0.35, rgb(255, 150, 40)), ColorSequenceKeypoint.new(0.6, rgb(240, 235, 60)), ColorSequenceKeypoint.new(1, rgb(50, 235, 130)) }) })
 	rotulo(loja, "🛒 MELHORIAS", UDim2.new(), UDim2.fromScale(1, 1), 23)
-	menu(1, "🌎 Biomas", LARANJA, function()
+	ui.halteres = menu(1, "🏋️ Halteres", ROXO, function()
+		abrir(ui.painelHalteres)
+	end)
+	menu(2, "🌎 Biomas", LARANJA, function()
 		abrir(ui.painelBiomas)
 	end)
-	menu(2, "⛳ Ir à saída", AZUL, function()
+	menu(3, "⛳ Ir à saída", AZUL, function()
 		enviar("saida")
 	end)
 	local botaoSom: TextButton
-	botaoSom = menu(3, Som.nomes[1], rgb(255, 80, 160), function()
+	botaoSom = menu(4, Som.nomes[1], rgb(255, 80, 160), function()
 		botaoSom.Text = Som.trocar()
 	end)
 
@@ -2247,10 +2452,10 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 			StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, ligar)
 		end)
 	end
-	menu(4, "🏆 Placar", rgb(40, 200, 200), function()
+	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(5, "RENASCER", ROXO, function()
+	ui.renascer = menu(6, "RENASCER", ROXO, function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false
@@ -2313,6 +2518,7 @@ local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
 	local livre = math.abs(x) < Config.larguraBioma(i) / 2 + 60 and not (math.abs(x) < 34 and z > -10 and z < 14)
+	livre = livre and not (math.abs(x - Config.ACADEMIA.X) < 17 and math.abs(z - Config.ACADEMIA.Z) < 13)
 	for _, h in b.buracos do
 		livre = livre and (h.pos - Vector3.new(x, 0, z)).Magnitude > h.raio * 1.6 + 2
 	end
@@ -2374,6 +2580,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local Interface = require(script.Parent:WaitForChild("Interface"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
@@ -2444,6 +2651,14 @@ Golfe.aoTerminar = function(d)
 end
 
 ---------------------------------------------------------------- controles
+-- perto da academia, a tecla E abre os halteres em vez da tacada
+local convitePerto = false
+ProximityPromptService.PromptShown:Connect(function()
+	convitePerto = true
+end)
+ProximityPromptService.PromptHidden:Connect(function()
+	convitePerto = false
+end)
 UserInputService.InputBegan:Connect(function(entrada, usado)
 	if usado then
 		return
@@ -2456,11 +2671,16 @@ UserInputService.InputBegan:Connect(function(entrada, usado)
 	elseif entrada.KeyCode == Enum.KeyCode.E or entrada.KeyCode == Enum.KeyCode.ButtonX then
 		if mirando then
 			Golfe.travar()
-		elseif estado and Interface.livre() then
+		elseif estado and Interface.livre() and not convitePerto then
 			Golfe.comecar(estado)
 		end
 	elseif entrada.KeyCode == Enum.KeyCode.Q or entrada.KeyCode == Enum.KeyCode.ButtonB then
 		Golfe.cancelar()
+	end
+end)
+ProximityPromptService.PromptTriggered:Connect(function(convite)
+	if convite.Name == "VerHalteres" and Golfe.fase == "livre" then
+		Interface.abrirHalteres()
 	end
 end)
 UserInputService.TouchTapInWorld:Connect(function(_, usado)
