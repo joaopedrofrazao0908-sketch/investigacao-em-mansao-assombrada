@@ -21,8 +21,8 @@ local function validar(salvo: any): any
 	local function inteiro(v: any, min: number, max: number, padrao: number): number
 		return if type(v) == "number" and v == v then math.clamp(math.floor(v), min, max) else padrao
 	end
-	d.dinheiro = inteiro(salvo.dinheiro, 0, 1e18, 0)
-	d.forca = inteiro(salvo.forca, 10, 1e15, 10)
+	d.dinheiro = inteiro(salvo.dinheiro, 0, 1e27, 0)
+	d.forca = inteiro(salvo.forca, 10, 1e24, 10)
 	d.taco = inteiro(salvo.taco, 1, #Config.tacos, 1)
 	d.bola = inteiro(salvo.bola, 1, #Config.bolas, 1)
 	-- quem jogava antes dos halteres recebe um do mesmo nível do taco

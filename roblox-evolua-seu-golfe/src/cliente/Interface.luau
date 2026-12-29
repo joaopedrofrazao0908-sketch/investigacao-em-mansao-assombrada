@@ -165,13 +165,21 @@ end
 local function vitrine(pai: Instance, pos: UDim2, tam: UDim2): ViewportFrame
 	return novo("ViewportFrame", pai, { Position = pos, Size = tam, BackgroundTransparency = 1, Ambient = rgb(165, 165, 180), LightColor = CLARO, LightDirection = Vector3.new(-0.4, -1, 0.7) })
 end
-local function mostrar(v: ViewportFrame, campo: string, n: number)
+local function limpar(v: ViewportFrame)
 	for _, f in v:GetChildren() do
 		if not f:IsA("UIScale") then
 			f:Destroy()
 		end
 	end
-	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) else Modelos.bola(n)
+	for i = #girando, 1, -1 do
+		if girando[i].v == v then
+			table.remove(girando, i)
+		end
+	end
+end
+local function mostrar(v: ViewportFrame, campo: string, n: number)
+	limpar(v)
+	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) elseif campo == "mascote" then Modelos.mascote() else Modelos.bola(n)
 	m.Parent = v
 	local camera = novo("Camera", v, { FieldOfView = 34 })
 	if campo == "taco" then
@@ -184,14 +192,34 @@ local function mostrar(v: ViewportFrame, campo: string, n: number)
 		camera.CFrame = CFrame.lookAt(Vector3.new(if campo == "mascote" then 1.5 else 0, 1.8, if campo == "mascote" then 7.6 else -7.6) * Config.bolas[n].raio, Vector3.zero)
 	end
 	v.CurrentCamera = camera
-	for i = #girando, 1, -1 do
-		if girando[i].v == v then
-			table.remove(girando, i)
-		end
-	end
 	if campo == "bola" then
 		table.insert(girando, { v = v, m = m })
 	end
+end
+
+-- Numa lista comprida, só os modelos que aparecem na tela existem. "itens" tem { v, campo, n, y } e
+-- "vale" diz se a lista ainda está em uso
+local function sobDemanda(lista: ScrollingFrame, painel: Frame, alto: number, itens: { any }, vale: () -> boolean)
+	task.spawn(function()
+		while vale() do
+			local topo = lista.CanvasPosition.Y / ui.uiScale.Scale
+			for _, c in itens do
+				local perto = painel.Visible and c.y > topo - 230 and c.y < topo + alto + 40
+				if perto and not c.pronto then
+					c.pronto = true
+					mostrar(c.v, c.campo, c.n)
+					task.wait() -- um por quadro, para não travar
+				elseif c.pronto and not perto and (c.y < topo - 900 or c.y > topo + alto + 900) then
+					c.pronto = false
+					limpar(c.v)
+				end
+				if not vale() then
+					return
+				end
+			end
+			task.wait(0.15)
+		end
+	end)
 end
 
 ---------------------------------------------------------------- CARTÕES DE EVOLUÇÃO (direita)
@@ -243,7 +271,7 @@ local function atualizarEvoluir(campo: string, lista: { any })
 	end
 	if prox then
 		c.nome.Text = prox.nome
-		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
+		c.bonus.Text = if campo == "taco" then "Tacada x" .. Formulas.curto(prox.poder) else "Prêmio x" .. Formulas.curto(prox.dinheiro) .. "   $" .. Formulas.curto(prox.renda) .. "/s"
 		c.botao.Text = "EVOLUIR  $" .. Formulas.curto(prox.preco)
 		c.pode = estado.dinheiro >= prox.preco
 		c.botao.BackgroundColor3 = if c.pode then VERDE else CINZA
@@ -296,21 +324,15 @@ local function abrirAba(campo: string)
 		contorno(f, info.aura:Lerp(PRETO, 0.25), 3)
 		local luz = quadro(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110), CLARO, 12)
 		novo("UIGradient", luz, { Color = Modelos.corAura(info), Transparency = NumberSequence.new(0.35, 0.8), Rotation = 60 })
-		cartoes[n] = { v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110)) }
+		cartoes[n] = { campo = campo, n = n, y = (n - 1) // 4 * 206, v = vitrine(f, UDim2.fromOffset(6, 6), UDim2.new(1, -12, 0, 110)) }
 		rotulo(f, info.nome, UDim2.fromOffset(4, 118), UDim2.new(1, -8, 0, 32), 14)
 		cartoes[n].botao = botao(f, "", UDim2.new(0, 12, 1, -42), UDim2.new(1, -24, 0, 34), VERDE, 16, function()
 			enviar("visual", { campo = campo, n = n })
 		end)
 	end
 	atualizarColecao()
-	task.spawn(function()
-		for n, c in cartoes do
-			if vez ~= vezAba then
-				return
-			end
-			mostrar(c.v, campo, n)
-			task.wait()
-		end
+	sobDemanda(ui.colecao, ui.painelColecao, 440, cartoes, function()
+		return vez == vezAba
 	end)
 end
 local function montarColecao()
@@ -362,13 +384,13 @@ local function montarPaineis()
 		end)
 	end
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
-	local vitrines: { ViewportFrame } = {}
+	local vitrines: { any } = {}
 	for i, h in Config.halteres do
 		local f = linha(lista, (i - 1) * 84, 76)
 		-- brilho da aura atrás do halter
 		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
 		novo("UIGradient", luz, { Color = Modelos.corAura(h), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
-		vitrines[i] = vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70))
+		vitrines[i] = { campo = "halter", n = i, y = (i - 1) * 84, v = vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)) }
 		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
 		rotulo(f, "+" .. Formulas.curto(h.treino) .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)
 		linhasHalteres[i] = botao(f, "", UDim2.new(1, -150, 0, 16), UDim2.fromOffset(138, 44), VERDE, 17, function()
@@ -377,11 +399,8 @@ local function montarPaineis()
 			end
 		end)
 	end
-	task.spawn(function() -- monta aos poucos, para não travar a entrada
-		for i, v in vitrines do
-			mostrar(v, "halter", i)
-			task.wait()
-		end
+	sobDemanda(lista, ui.painelHalteres, 480, vitrines, function()
+		return true
 	end)
 	montarColecao()
 	ui.painelRenascer, lista = criarPainel("Renascer", 460, 260, ROXO)
@@ -679,6 +698,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	-- "escala" encolhe tudo em telas pequenas (celular)
 	ui.escala = novo("Frame", tela, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
 	local uiScale = novo("UIScale", ui.escala, {})
+	ui.uiScale = uiScale
 	local function ajustar()
 		local t = tela.AbsoluteSize
 		local s = math.clamp(math.min(t.Y / 680, t.X / 1000), 0.4, 1.4)

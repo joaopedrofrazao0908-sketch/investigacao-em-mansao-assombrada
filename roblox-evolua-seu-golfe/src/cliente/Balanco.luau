@@ -1,7 +1,7 @@
 -- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Modelos = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Modelos"))
+local Elementos = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Elementos"))
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
@@ -116,7 +116,7 @@ local function auraCorpo(corpo: Model, c: any, h: any, n: number)
 	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
 	meio.Parent = anel
 	n = math.min(n, 15)
-	Modelos.chamas(meio, h, 1.8 + n * 0.08, 8 + n)
+	Elementos.soltar(meio, h, 1.7 + n * 0.07, 0.7 + n * 0.03)
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
 	luz.Parent = meio

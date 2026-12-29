@@ -191,14 +191,8 @@ function Tutorial.iniciar(funcaoEnviar: (string, any?) -> ())
 	Interface.contorno(roda, Color3.fromRGB(12, 10, 24), 5)
 	Interface.brilho(roda)
 	Interface.filete(roda, 62, 0.3)
-	local abelha = 1
-	for n, b in Config.bolas do
-		if b.tema == "abelha" then
-			abelha = n
-		end
-	end
 	local v = Interface.vitrine(roda, UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, -4))
-	Interface.mostrar(v, "mascote", abelha)
+	Interface.mostrar(v, "mascote", 26)
 	titulo = Interface.rotulo(cartao, "", UDim2.fromOffset(78, 12), UDim2.new(1, -168, 0, 30), 23, Color3.fromRGB(255, 220, 70), Enum.TextXAlignment.Left)
 	texto = Interface.rotulo(cartao, "", UDim2.fromOffset(78, 42), UDim2.new(1, -94, 0, 62), 17, nil, Enum.TextXAlignment.Left)
 	for k = 1, #PASSOS do

@@ -7,6 +7,7 @@ local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compart
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Elementos = require(Compartilhado:WaitForChild("Elementos"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
@@ -226,7 +227,7 @@ local function auraBuraco(pos: Vector3, info: any, tam: number, especial: boolea
 		end)
 	end
 	local fogo = peca(Vector3.new(tam * 1.5, 0.5, tam * 1.5), CFrame.new(pos + Vector3.new(0, 0.5, 0)), info.aura, Enum.PartType.Block, 1)
-	Modelos.chamas(fogo, info, tam, if especial then 60 else 35)
+	Elementos.soltar(fogo, info, tam, if especial then 3.5 else 2.2)
 	local luz = Instance.new("PointLight")
 	luz.Color, luz.Range, luz.Brightness, luz.Shadows = info.aura, math.min(60, tam * 8), 4, false
 	luz.Parent = fogo

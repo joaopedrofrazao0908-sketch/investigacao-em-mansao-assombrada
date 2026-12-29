@@ -198,6 +198,9 @@ if PARTE == "jogar" then
 	do -- coleção: testar não muda a força, não é salvo e não vale para o que não existe
 		local tinha, forca = sa.dados.bola, Formulas.poder(sa.dados)
 		achar("🎨 Coleção").Activated:Fire() Sim.passar(1.5)
+		local prontos = 0
+		for _, v in requerer("cliente/Interface").ui.colecao:GetDescendants() do if v:IsA("ViewportFrame") and v:FindFirstChildOfClass("Model") then prontos += 1 end end
+		ok(prontos >= 8 and prontos <= 24, "a Coleção só monta os itens que aparecem na tela: " .. prontos)
 		pedir(ana, "visual", { campo = "bola", n = 22 }) pedir(ana, "visual", { campo = "taco", n = 25 }) pedir(ana, "visual", { campo = "halter", n = 20 })
 		ok(sa.bola.Name == Config.bolas[22].nome and ana.Character:GetAttribute("Taco") == 25 and ana.Character:GetAttribute("Halter") == 20, "dá para testar qualquer item")
 		ok(sa.dados.bola == tinha and Formulas.poder(sa.dados) == forca and not sa.dados.visual.bola, "testar não dá força nem fica salvo")
@@ -206,9 +209,9 @@ if PARTE == "jogar" then
 		Sim.passar(125)
 		ok(sa.bola.Name == Config.bolas[tinha].nome and ana.Character:GetAttribute("Taco") == sa.dados.taco, "o teste acaba depois de 2 minutos")
 	end
-	sa.dados.dinheiro = 1e20
-	for _ = 1, 36 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
-	ok(sa.dados.taco == 35 and sa.dados.bola == 35 and sa.dados.halter == 35 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	sa.dados.dinheiro = 1e30
+	for _ = 1, #Config.tacos do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
+	ok(#Config.tacos == 70 and sa.dados.taco == 70 and sa.dados.bola == 70 and sa.dados.halter == 70 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do

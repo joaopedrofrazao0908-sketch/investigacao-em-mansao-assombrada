@@ -114,7 +114,7 @@ function Formulas.duracaoVoo(distancia: number): number
 	return math.min(3.1, 1.25 + distancia / 320) -- inclui o tempo do taco subir e descer
 end
 
-local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi" }
+local SUFIXOS = { "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc" }
 function Formulas.curto(n: number): string
 	local i = 1
 	while n >= 1000 and i < #SUFIXOS do

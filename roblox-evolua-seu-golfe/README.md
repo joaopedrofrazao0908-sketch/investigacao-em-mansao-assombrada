@@ -17,3 +17,8 @@ Pistas: cada bioma tem 6 pistas lado a lado, uma por jogador (`Config.VAGAS`). N
 Tutorial: `src/cliente/Tutorial.luau` (aparece para quem entra pela primeira vez e no botão Ajuda). Facilidade da tacada: `Config.FREIO`, `Config.TEMPO_MIRA` e `Config.TEMPO_FORCA`.
 
 Gráfico realista: a forma das montanhas fica em `src/compartilhado/Relevo.luau` (altura, cores e materiais do terreno), esculpida por `src/cliente/Terreno.luau`. O material de cada peça do mapa está na tabela `REAL` de `src/servidor/Mundos.luau`.
+
+Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fogo, inferno, cósmico...), que decide material, detalhes e partículas:
+- `src/compartilhado/Elementos.luau`: os elementos básicos e as partículas (`EFEITOS`).
+- `src/compartilhado/Lendarios.luau`: os temas cósmicos e sombrios (Cosmos, Quasar, Bloodmoon, Nether...). A lista com nomes e cores fica em `LENDARIOS`, no `Config`.
+- `src/compartilhado/Modelos.luau`: a forma real do halter, do taco (driver, ferro e putter) e da bola.
