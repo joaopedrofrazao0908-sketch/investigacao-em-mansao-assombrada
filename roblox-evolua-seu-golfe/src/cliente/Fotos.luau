@@ -6,9 +6,13 @@ local Fotos = {}
 local LINHAS, PEDACOS, AMOSTRAS = 96, 4, 64
 Fotos.FAIXAS = LINHAS * PEDACOS
 
--- cada letra vale de 0 a 90 (a barra invertida, 92, não é usada)
+-- cada letra vale de 0 a 90. A barra invertida (92) não é usada, e o "]" (93) vira "!" (33):
+-- a sequência "]" "]" ">" dentro de um script estraga o arquivo .rbxlx e o Studio não abre
 local function valor(s: string, i: number): number
 	local b = string.byte(s, i)
+	if b == 33 then
+		return 57
+	end
 	return if b > 92 then b - 36 else b - 35
 end
 

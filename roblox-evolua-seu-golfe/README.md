@@ -6,6 +6,7 @@ Treine sua força, dê tacadas, acerte os buracos e evolua o taco e a bola por 8
 - **Mudar preços, tacos, bolas e biomas:** `src/compartilhado/Config.luau`
 - **Gerar o arquivo:** `rojo build default.project.json -o EvoluaSeuGolfe.rbxlx`
 - **Testar:** `python3 testes/rodar.py <luau> <globalTypes.d.luau>`
+- **Conferir se o arquivo abre:** `python3 testes/arquivo.py` (rode sempre depois de gerar o `.rbxlx`)
 
 Halteres: cada um aumenta a força por treino (`Config.halteres`); cada pista tem a sua academia e só dá para treinar dentro dela (`Config.ACADEMIA_TAM`).
 
