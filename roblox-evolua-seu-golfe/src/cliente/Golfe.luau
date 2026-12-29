@@ -83,7 +83,7 @@ function Golfe.comecar(e: any)
 	for k = 1, #Config.biomas[estado.bioma].buracos do
 		local r = Formulas.raioAlvo(estado, estado.bioma, k)
 		aneis[k].Size = Vector3.new(0.14, r * 2, r * 2)
-		aneis[k].CFrame = CFrame.new(Config.buraco(estado.bioma, estado.vaga, k) + Vector3.new(0, 0.16, 0)) * DEITADO
+		aneis[k].CFrame = CFrame.new(Config.buraco(estado.bioma, estado.vaga, k) + Vector3.new(0, 0.84, 0)) * DEITADO
 		aneis[k].Transparency = 0.6
 	end
 end
@@ -178,7 +178,7 @@ local function mirando(dt: number)
 	end
 	-- linha de bolinhas até o alcance máximo
 	for k, p in linha do
-		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.5, 0))
+		p.CFrame = CFrame.new(tee + dir * alcance * k / #linha + Vector3.new(0, 0.95, 0))
 		p.Size = Vector3.one * (0.7 + alcance * k / #linha * 0.012)
 		p.Transparency = 0.15
 		p.Color = if certo then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
@@ -186,7 +186,7 @@ local function mirando(dt: number)
 	local queda = Formulas.queda(estado, i, vaga, g, if Golfe.fase == "mira" then 1 else Golfe.valor)
 	local r = 2 + (queda - tee).Magnitude * 0.018
 	alvo.Size = Vector3.new(0.3, r * 2, r * 2)
-	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.4, 0)) * DEITADO
+	alvo.CFrame = CFrame.new(queda + Vector3.new(0, 0.9, 0)) * DEITADO
 	alvo.Transparency = 0.1
 	alvo.Color = if Formulas.acerto(estado, i, vaga, queda) then Color3.fromRGB(90, 255, 90) else Color3.fromRGB(255, 255, 255)
 	if Golfe.fase == "forca" then
@@ -293,7 +293,7 @@ function Golfe.voar(queda: Vector3, d: any)
 					Magia.onda(queda:Lerp(fim, f) + Vector3.new(0, 0.4, 0), info.aura, 5 - quicou * 2 + info.raio, 0.5)
 					quicou += 1
 				end
-				pos = queda:Lerp(fim, f) + Vector3.new(0, info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
+				pos = queda:Lerp(fim, f) + Vector3.new(0, 0.5 + info.raio + math.abs(math.sin(f * math.pi * 2)) * (1 - f) * altura * 0.12, 0)
 			end
 			m:PivotTo(CFrame.new(pos) * CFrame.lookAt(Vector3.zero, dir).Rotation * CFrame.Angles(-t * 14, 0, 0))
 			seguir(pos, dir, t)

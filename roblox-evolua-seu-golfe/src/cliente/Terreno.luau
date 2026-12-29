@@ -9,14 +9,14 @@ local vez, atual = 0, 0
 
 -- um pedaço de 64 x 64: calcula as alturas e escreve só a casca
 local function pedaco(terreno: any, i: number, centro: Vector3, x0: number, z0: number)
-	local alt = {}
+	local alt, longe = {}, {}
 	local menor, maior = math.huge, -math.huge
 	local fora = false
 	for a = 0, N + 1 do
-		alt[a] = {}
+		alt[a], longe[a] = {}, {}
 		for c = 0, N + 1 do
 			local h, d = Relevo.altura(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V)
-			alt[a][c] = h
+			alt[a][c], longe[a][c] = h, d
 			fora = fora or d > 0
 			menor, maior = math.min(menor, h), math.max(maior, h)
 		end
@@ -36,6 +36,9 @@ local function pedaco(terreno: any, i: number, centro: Vector3, x0: number, z0: 
 			local h = alt[a][c]
 			local queda = math.max(math.abs(alt[a + 1][c] - alt[a - 1][c]), math.abs(alt[a][c + 1] - alt[a][c - 1])) / (2 * V)
 			local material = Relevo.material(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V, h, queda)
+			if material == Enum.Material.Grass and longe[a][c] < 8 then
+				material = Enum.Material.LeafyGrass -- a cor é a mesma, mas nela o Roblox não faz nascer capim por baixo do campo
+			end
 			for y = 1, ny do
 				local o = math.clamp((h - (y0 + (y - 1) * V)) / V, 0, 1)
 				if o <= 0 then

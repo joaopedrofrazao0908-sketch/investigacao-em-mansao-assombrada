@@ -2,13 +2,29 @@
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Mato = {}
-local N, PASSO = 26, 4.6
--- o que nasce no chão de cada bioma: capim (cunhas finas) ou pedrinhas
+local N, PASSO, FOLHAS = 15, 7.9, 3
+-- o que nasce no chão de cada bioma: moitas de capim (três folhas em leque) ou pedrinhas
 local CAPIM = { [1] = true, [2] = true }
 local QUANTO = { 1, 1, 0.35, 0.35, 0.3, 0.3, 0.5, 0.5 }
+local NASCER = 0.35 -- segundos para a moita crescer: assim ela não aparece de repente
 
-local pecas: { any } = {}
+local moitas: { any } = {}
+local nascendo: { any } = {}
 local ultimoX, ultimoZ, ultimoBioma = nil :: number?, nil :: number?, 0
+
+-- f vai de 0 (rente ao chão) a 1 (tamanho normal)
+local function crescer(q: any, f: number)
+	for k, p in q.ps do
+		local alto = q.alto * (1 - (k - 1) * 0.16) * f + 0.05
+		if q.capim then
+			p.Size = Vector3.new(0.1, alto, 0.34)
+			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.Angles(0.16 + k * 0.07, 0, 0) * CFrame.new(0, alto / 2 - 0.12, 0.1)
+		else
+			p.Size = Vector3.one * alto * 0.7
+			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.new(0, 0.05, (k - 1) * 0.75) * CFrame.Angles(k, k * 2, 0)
+		end
+	end
+end
 
 local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
@@ -37,14 +53,26 @@ local function posicionar(q: any, i: number)
 	local capim = CAPIM[i] == true
 	if q.capim ~= capim then
 		q.capim = capim
-		q.p.Shape = if capim then Enum.PartType.Wedge else Enum.PartType.Ball
-		q.p.Material = if capim then Enum.Material.Grass else Enum.Material.Rock
+		for _, p in q.ps do
+			p.Shape = if capim then Enum.PartType.Wedge else Enum.PartType.Ball
+			p.Material = if capim then Enum.Material.SmoothPlastic else Enum.Material.Rock
+		end
 	end
-	local t = 0.75 + math.abs(c) * 1.3
-	q.p.Size = if capim then Vector3.new(0.14, 1.5 * t, 0.5) else Vector3.one * 0.85 * t
-	local lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 4, if not livre then -8 elseif capim then 0.65 * t else 0.1, z + c * 4))
-	q.p.CFrame = lugar * CFrame.Angles(c * 0.5, a * 9, a * 0.5)
-	q.p.Color = if capim then b.chao:Lerp(Color3.fromRGB(150, 190, 80), 0.25 + a * 0.5) else b.chao2:Lerp(Color3.fromRGB(120, 115, 112), 0.4)
+	q.alto, q.giro = 0.95 + math.abs(c) * 1.1, a * 9
+	q.lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 6, if livre then 0 else -30, z + c * 6))
+	local cor = if capim then b.chao:Lerp(Color3.fromRGB(150, 196, 84), 0.3 + a * 0.4) else b.chao2:Lerp(Color3.fromRGB(120, 115, 112), 0.4)
+	for k, p in q.ps do
+		p.Color = cor:Lerp(Color3.new(), (k - 1) * 0.07)
+	end
+	if livre then
+		if not q.nasceu then
+			table.insert(nascendo, q)
+		end
+		q.nasceu = os.clock()
+		crescer(q, 0)
+	else
+		crescer(q, 1)
+	end
 end
 
 function Mato.iniciar(bioma: () -> number?)
@@ -53,13 +81,27 @@ function Mato.iniciar(bioma: () -> number?)
 	pasta.Parent = workspace
 	for a = 0, N - 1 do
 		for c = 0, N - 1 do
-			local p = Instance.new("Part")
-			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
-			p.Parent = pasta
-			table.insert(pecas, { p = p, a = a, c = c })
+			local ps = {}
+			for k = 1, FOLHAS do
+				local p = Instance.new("Part")
+				p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+				p.Parent = pasta
+				ps[k] = p
+			end
+			table.insert(moitas, { ps = ps, a = a, c = c })
 		end
 	end
 	RunService.RenderStepped:Connect(function()
+		local agora = os.clock()
+		for k = #nascendo, 1, -1 do
+			local q = nascendo[k]
+			local f = math.min(1, (agora - q.nasceu) / NASCER)
+			crescer(q, f)
+			if f >= 1 then
+				q.nasceu = nil
+				table.remove(nascendo, k)
+			end
+		end
 		local i = bioma()
 		local camera = workspace.CurrentCamera
 		if not i or not camera then
@@ -74,7 +116,7 @@ function Mato.iniciar(bioma: () -> number?)
 		end
 		local tudo = i ~= ultimoBioma
 		ultimoX, ultimoZ, ultimoBioma = x, z, i
-		for _, q in pecas do
+		for _, q in moitas do
 			-- quem sai por um lado reaparece do outro
 			local nx = x - N / 2 + (q.a - x) % N
 			local nz = z - N / 2 + (q.c - z) % N

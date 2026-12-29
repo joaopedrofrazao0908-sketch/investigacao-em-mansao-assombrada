@@ -9,9 +9,9 @@ end
 
 -- morro = colinas perto do campo; serra = montanhas ao fundo; cores = tinta de cada material do terreno
 Relevo.biomas = {
-	{ morro = 24, serra = 135, cores = { [M.Grass] = cor(104, 158, 66), [M.Rock] = cor(128, 124, 118), [M.Snow] = cor(240, 244, 250) } },
+	{ morro = 24, serra = 135, cores = { [M.Grass] = cor(104, 158, 66), [M.LeafyGrass] = cor(104, 158, 66), [M.Rock] = cor(128, 124, 118), [M.Snow] = cor(240, 244, 250) } },
 	{ morro = 30, serra = 120, cores = { [M.Grass] = cor(74, 124, 58), [M.LeafyGrass] = cor(70, 116, 54), [M.Rock] = cor(112, 112, 106) } },
-	{ morro = 7, serra = 70, mar = -5, cores = { [M.Sand] = cor(232, 210, 162), [M.Grass] = cor(104, 156, 70), [M.Rock] = cor(136, 124, 110) } },
+	{ morro = 7, serra = 70, mar = -5, cores = { [M.Sand] = cor(232, 210, 162), [M.Grass] = cor(104, 156, 70), [M.LeafyGrass] = cor(104, 156, 70), [M.Rock] = cor(136, 124, 110) } },
 	{ morro = 17, serra = 125, cores = { [M.Sand] = cor(220, 172, 108), [M.Sandstone] = cor(190, 120, 78) } },
 	{ morro = 26, serra = 165, cores = { [M.Snow] = cor(240, 245, 252), [M.Rock] = cor(112, 120, 134), [M.Glacier] = cor(160, 206, 232) } },
 	{ morro = 28, serra = 95, cores = { [M.Snow] = cor(252, 186, 220), [M.Mud] = cor(122, 74, 50), [M.Salt] = cor(255, 248, 244) } },
@@ -46,7 +46,7 @@ function Relevo.altura(i: number, x: number, z: number): (number, number)
 	local dx, dz = math.max(math.abs(x) - meia, 0), math.max(fundo - z, z - 60, 0)
 	local d = math.sqrt(dx * dx + dz * dz)
 	if d <= 0 then
-		return -2, 0
+		return -3, 0
 	end
 	local s = i * 7.31
 	local n1 = ruido(x / 74, z / 74, s) + 0.5
@@ -87,7 +87,8 @@ function Relevo.altura(i: number, x: number, z: number): (number, number)
 		local k = 1 - suave((e - 0.86) / 0.5)
 		h += (alto - h) * k * suave(d / 20)
 	end
-	return h, d
+	-- encosta por baixo da beirada do campo, para o terreno não furar o gramado
+	return h - 1.6 * (1 - suave(d / 8)), d
 end
 
 -- lava escorrendo pela encosta do vulcão

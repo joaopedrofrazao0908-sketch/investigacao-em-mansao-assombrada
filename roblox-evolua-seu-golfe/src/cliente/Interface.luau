@@ -8,6 +8,7 @@ local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
+local Paisagens = require(script.Parent:WaitForChild("Paisagens"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
@@ -191,7 +192,7 @@ local function vitrine(pai: Instance, pos: UDim2, tam: UDim2): ViewportFrame
 end
 local function limpar(v: ViewportFrame)
 	for _, f in v:GetChildren() do
-		if not f:IsA("UIScale") then
+		if not f:IsA("UIScale") and not f:IsA("UICorner") then
 			f:Destroy()
 		end
 	end
@@ -203,6 +204,11 @@ local function limpar(v: ViewportFrame)
 end
 local function mostrar(v: ViewportFrame, campo: string, n: number)
 	limpar(v)
+	if campo == "bioma" then
+		local c = Paisagens.montar(v, n)
+		table.insert(girando, { v = v, camera = c, base = c.CFrame, meio = Vector3.new(0, 3, -4), paisagem = true })
+		return
+	end
 	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) elseif campo == "mascote" then Modelos.mascote() else Modelos.bola(n)
 	m.Parent = v
 	local camera = novo("Camera", v, { FieldOfView = 34 })
@@ -378,6 +384,7 @@ local function linha(lista: Instance, y: number, alto: number): Frame
 	return f
 end
 local linhasMelhorias: { [string]: any }, linhasBiomas: { any }, linhasHalteres: { any } = {}, {}, {}
+local travas: { Frame } = {}
 local function montarPaineis()
 	local lista
 	ui.painelMelhorias, lista = criarPainel("Melhorias", 560, 330, LARANJA)
@@ -391,21 +398,38 @@ local function montarPaineis()
 		end)
 		linhasMelhorias[id] = { nome = nome, botao = b }
 	end
-	ui.painelBiomas, lista = criarPainel("Biomas", 640, 540, VERDE)
+	ui.painelBiomas, lista = criarPainel("Biomas", 660, 560, VERDE)
+	local paisagens: { any } = {}
 	for i, b in Config.biomas do
-		local f = linha(lista, (i - 1) * 74, 66)
-		quadro(f, UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), b.chao:Lerp(b.enfeiteCor, 0.3), 25)
-		contorno(f:GetChildren()[#f:GetChildren()], CLARO, 3)
-		rotulo(f, tostring(i), UDim2.fromOffset(8, 8), UDim2.fromOffset(50, 50), 26)
-		rotulo(f, b.nome, UDim2.fromOffset(70, 8), UDim2.new(1, -230, 0, 26), 20, nil, ESQ)
-		rotulo(f, "Buraco dourado a " .. b.metros .. " m   |   Prêmio $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(70, 34), UDim2.new(1, -230, 0, 24), 14, FRACO, ESQ)
-		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 14), UDim2.fromOffset(138, 38), VERDE, 16, function()
+		local y = (i - 1) * 110
+		local f = linha(lista, y, 102)
+		-- a "foto" do bioma: céu em degradê e uma maquete em 3D na frente
+		local foto = quadro(f, UDim2.fromOffset(9, 9), UDim2.fromOffset(168, 84), CLARO, 12)
+		contorno(foto, CLARO, 3)
+		novo("UIGradient", foto, { Rotation = 90, Color = ColorSequence.new(Paisagens.ceu[i][1], Paisagens.ceu[i][2]) })
+		local v = vitrine(foto, UDim2.new(), UDim2.fromScale(1, 1))
+		novo("UICorner", v, { CornerRadius = UDim.new(0, 12) })
+		paisagens[i] = { campo = "bioma", n = i, y = y, v = v }
+		local trava = quadro(foto, UDim2.new(), UDim2.fromScale(1, 1), rgb(16, 10, 44), 12)
+		trava.BackgroundTransparency = 0.6
+		rotulo(trava, "🔒", UDim2.new(), UDim2.fromScale(1, 1), 34)
+		local numero = quadro(foto, UDim2.fromOffset(-5, -5), UDim2.fromOffset(32, 32), b.chao:Lerp(b.enfeiteCor, 0.3), 16)
+		contorno(numero, CLARO, 3)
+		rotulo(numero, tostring(i), UDim2.new(), UDim2.fromScale(1, 1), 18)
+		travas[i] = trava
+		rotulo(f, b.nome, UDim2.fromOffset(192, 10), UDim2.new(1, -350, 0, 28), 20, nil, ESQ)
+		rotulo(f, "⛳ Buraco dourado: " .. b.metros .. " m", UDim2.fromOffset(192, 42), UDim2.new(1, -350, 0, 22), 14, FRACO, ESQ)
+		rotulo(f, "💵 Prêmio: $" .. Formulas.curto(b.premio * 6), UDim2.fromOffset(192, 66), UDim2.new(1, -350, 0, 22), 15, rgb(150, 255, 140), ESQ)
+		linhasBiomas[i] = botao(f, "", UDim2.new(1, -150, 0, 32), UDim2.fromOffset(138, 38), VERDE, 16, function()
 			enviar("viajar", i)
 			if estado and i <= estado.liberado then
 				abrir(nil)
 			end
 		end)
 	end
+	sobDemanda(lista, ui.painelBiomas, 500, paisagens, function()
+		return true
+	end)
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
 	local vitrines: { any } = {}
 	for i, h in Config.halteres do
@@ -646,6 +670,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.alerta.Visible = podeComprar == true
 	ui.halteres.BackgroundColor3 = if podeComprar then VERDE else ROXO
 	for i, b in linhasBiomas do
+		travas[i].Visible = i > estado.liberado
 		b.Text = if i == estado.bioma then "Você está aqui" elseif i <= estado.liberado then "Jogar" else "Bloqueado"
 		b.BackgroundColor3 = if i == estado.bioma then ROXO elseif i <= estado.liberado then VERDE else CINZA
 	end
@@ -663,7 +688,7 @@ function Interface.quadro(naAcademia: boolean)
 		ui.naAcademia = naAcademia
 	end
 	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
-		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
+		local a = if g.paisagem then math.sin(os.clock() * 0.7) * 0.13 elseif g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
 		local centro = CFrame.new(g.meio)
 		g.camera.CFrame = centro * CFrame.Angles(0, a, 0) * centro:Inverse() * g.base
 	end

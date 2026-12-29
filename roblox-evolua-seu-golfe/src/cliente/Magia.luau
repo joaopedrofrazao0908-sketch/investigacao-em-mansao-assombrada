@@ -391,7 +391,7 @@ local EXPLOSOES: { [string]: (Vector3, number, Color3, Color3) -> () } = {
 						local ramo, q = math.floor((k - 1) / 3), (k - 1) % 3
 						local ang = ramo / 9 * 2 * PI + (q - 1) * 0.16 * (if ramo % 2 == 0 then 1 else -1)
 						p.Size = V(T * (0.34 - q * 0.09), 0.12, T * 1.4 * abre + 0.05)
-						p.CFrame = C(pos + V(0, 0.3, 0)) * CFrame.Angles(0, ang, 0) * C(0, 0, (0.8 + q * 1.25) * T * abre) * CFrame.Angles(0, (q - 1) * 0.5, 0)
+						p.CFrame = C(pos + V(0, 0.95, 0)) * CFrame.Angles(0, ang, 0) * C(0, 0, (0.8 + q * 1.25) * T * abre) * CFrame.Angles(0, (q - 1) * 0.5, 0)
 						p.Transparency = fim(t, 0.05 + 0.15 * seno(s * 10 + k))
 					end
 				end
@@ -493,7 +493,7 @@ function Magia.carga(pos: Vector3?, info: any, valor: number)
 			local a = k / 18 * 2 * PI + t * (1 + valor * 7)
 			local r = 2.6 + valor * 1.6
 			p.Size = V(0.14 + valor * 0.2, 0.12, 0.7)
-			p.CFrame = C(pos + V(cosseno(a) * r, 0.3, seno(a) * r)) * CFrame.Angles(0, -a, 0)
+			p.CFrame = C(pos + V(cosseno(a) * r, 0.55, seno(a) * r)) * CFrame.Angles(0, -a, 0)
 		else -- energia subindo e sendo puxada para a bola
 			local h = (t * (0.8 + valor * 1.6) + k * 0.37) % 1
 			local a = k * 2.4 + t * 3
