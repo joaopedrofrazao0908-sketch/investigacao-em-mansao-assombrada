@@ -107,7 +107,9 @@ if PARTE == "jogar" then
 	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
 	ok(taco.Transparency == 1 and halter.Transparency == 0 and ana.Character.HalterEsquerda, "treinando: guarda o taco e segura os halteres")
 	ok((ana.Character.RightHand.RightShoulder.Transform or 0) ~= 0, "o braço se mexe com o halter")
+	ok(Sim.workspace:FindFirstChild("AuraTreino"), "aura aparece em volta do corpo no treino")
 	Sim.passar(1.5)
+	ok(not Sim.workspace:FindFirstChild("AuraTreino"), "aura some quando para")
 	ok(taco.Transparency == 0 and halter.Transparency == 1, "depois do treino o taco volta para a mão")
 	-- acerta um buraco usando a tela de verdade: espera a mira passar em cima do alvo
 	local g, f = mirar(sa.dados, 1, sa.vaga, 1)
@@ -128,9 +130,9 @@ if PARTE == "jogar" then
 	local b = #Sim.workspace.Efeitos:GetChildren()
 	ok(b <= 22, "efeitos são limpos")
 	-- evoluir
-	sa.dados.dinheiro = 1e12
-	for _ = 1, 12 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
-	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and sa.dados.halter == 10 and ana.Character.Taco, "taco e bola evoluem até a última forma")
+	sa.dados.dinheiro = 1e14
+	for _ = 1, 16 do pedir(ana, "evoluirTaco") pedir(ana, "evoluirBola") pedir(ana, "evoluirHalter") Sim.passar(0.2) end
+	ok(sa.dados.taco == 10 and sa.dados.bola == 10 and sa.dados.halter == 15 and ana.Character.Taco, "taco e bola evoluem até a última forma")
 	-- joga os 8 biomas até zerar, sempre no buraco dourado
 	sa.dados.forca = 1e7
 	for i = 1, #Config.biomas do

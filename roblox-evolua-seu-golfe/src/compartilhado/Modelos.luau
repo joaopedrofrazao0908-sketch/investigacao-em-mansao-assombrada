@@ -64,6 +64,39 @@ local function contornar(m: Model)
 end
 Modelos.contornar = contornar
 
+local ARCO = { Color3.fromRGB(255, 60, 70), Color3.fromRGB(255, 160, 40), Color3.fromRGB(255, 240, 60), Color3.fromRGB(70, 230, 90), Color3.fromRGB(60, 150, 255), Color3.fromRGB(190, 80, 255) }
+-- cor da aura (o Arco-Íris usa todas)
+function Modelos.corAura(n: number): ColorSequence
+	local h = Config.halteres[n]
+	if h.estilo ~= "arcoiris" then
+		return ColorSequence.new(h.aura:Lerp(BRANCO, 0.35), h.aura)
+	end
+	local pontos = {}
+	for k, c in ARCO do
+		pontos[k] = ColorSequenceKeypoint.new((k - 1) / (#ARCO - 1), c)
+	end
+	return ColorSequence.new(pontos)
+end
+-- chamas de energia subindo; quantas = partículas por segundo
+function Modelos.chamas(pai: Instance, n: number, tam: number, quantas: number)
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "Aura"
+	e.Texture = "rbxasset://textures/particles/fire_main.dds"
+	e.Color = Modelos.corAura(n)
+	e.LightEmission = 0.9
+	e.LightInfluence = 0
+	e.Rate = quantas
+	e.Lifetime = NumberRange.new(0.4, 0.8)
+	e.Speed = NumberRange.new(tam, tam * 2)
+	e.Acceleration = V(0, tam * 5, 0)
+	e.SpreadAngle = Vector2.new(35, 35)
+	e.Rotation = NumberRange.new(0, 360)
+	e.RotSpeed = NumberRange.new(-90, 90)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, tam * 0.7), NumberSequenceKeypoint.new(0.3, tam), NumberSequenceKeypoint.new(1, 0) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.Parent = pai
+end
+
 local DEITADO = A(0, 0, 90)
 -- O punho fica na origem; o cabo desce até a cabeça, que aponta para a frente (-Z)
 function Modelos.taco(n: number, presa: boolean?): Model
@@ -177,6 +210,50 @@ function Modelos.halter(n: number, presa: boolean?): Model
 		elseif h.estilo == "planeta" then
 			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.95), "bolha")
 			P(V(0.06, 1.65, 1.65), h.brilho, C(0, 0, l * 0.95) * A(0, l * 25, 65), "cilindro", neon)
+		elseif h.estilo == "veneno" then -- caldeirão com bolhas e gosma escorrendo
+			peso = P(V(1.2, 1.2, 1.2), h.cor, C(0, 0, l * 0.92), "bolha")
+			P(V(1.24, 0.6, 1.24), h.brilho, C(0, 0.36, l * 0.92), "bolha", neon)
+			for k = 0, 4 do
+				local a = k * 1.257
+				P(V(0.2, 0.55 + k % 2 * 0.3, 0.2), h.brilho, C(math.cos(a) * 0.55, 0.05 - k % 2 * 0.12, l * 0.92 + math.sin(a) * 0.55), "bolha", neon)
+				P(V(1, 1, 1) * (0.16 + k * 0.04), h.brilho, C(math.cos(a * 2) * 0.35, 0.72 + k * 0.12, l * 0.92 + math.sin(a * 2) * 0.35), "bolha", neon)
+			end
+		elseif h.estilo == "inferno" then -- caveira em brasa com chifres
+			peso = P(V(1.15, 1.1, 1.1), h.cor, C(0, 0.05, l * 0.95), "bolha")
+			P(V(0.75, 0.45, 0.7), h.cor:Lerp(BRANCO, 0.08), C(0, -0.45, l * 1.05))
+			for _, q in { -1, 1 } do
+				P(V(0.32, 0.34, 0.2), h.brilho, C(q * 0.27, 0.08, l * 1.45) * A(0, 0, q * 25), nil, neon)
+				P(V(0.28, 0.7, 0.28), Color3.fromRGB(255, 200, 90), C(q * 0.55, 0.55, l * 0.9) * A(0, 0, q * -50), "bolha")
+				P(V(0.2, 0.7, 0.2), Color3.fromRGB(255, 235, 160), C(q * 0.78, 0.98, l * 0.9) * A(0, 0, q * 8), "bolha", neon)
+				P(V(0.1, 0.9, 0.1), h.brilho, C(q * 0.5, 0, l * 0.6) * A(l * 20, 0, q * 25), nil, neon)
+			end
+			for k = -1, 1 do
+				P(V(0.13, 0.24, 0.1), BRANCO, C(k * 0.2, -0.36, l * 1.42))
+			end
+		elseif h.estilo == "espaco" then -- buraco negro com anéis e estrelas
+			peso = P(V(1.15, 1.15, 1.15), h.cor, C(0, 0, l * 0.95), "bolha")
+			P(V(0.05, 1.75, 1.75), h.brilho, C(0, 0, l * 0.95) * A(0, l * 25, 70), "cilindro", neon)
+			P(V(0.07, 1.45, 1.45), Color3.fromRGB(80, 220, 255), C(0, 0, l * 0.95) * A(0, l * 25, 70), "cilindro", neon)
+			P(V(0.09, 1.25, 1.25), Color3.fromRGB(255, 130, 230), C(0, 0, l * 0.95) * A(0, l * 25, 70), "cilindro", neon)
+			for k = 0, 8 do
+				local y = 1 - (k + 0.5) / 4.5
+				local a = k * 2.4
+				local r = math.sqrt(1 - y * y) * 0.58
+				P(V(0.1, 0.1, 0.1), BRANCO, C(math.cos(a) * r, y * 0.58, l * 0.95 + math.sin(a) * r), "bolha", neon)
+			end
+		elseif h.estilo == "sol" then -- sol com raios para todos os lados
+			peso = P(V(1.1, 1.1, 1.1), h.cor, C(0, 0, l * 0.95), "bolha", neon)
+			for k = 0, 9 do
+				P(V(0.22, if k % 2 == 0 then 0.6 else 0.38, 0.22), if k % 2 == 0 then h.brilho else Color3.fromRGB(255, 240, 120), C(0, 0, l * 0.95) * A(0, 0, k * 36) * C(0, 0.72, 0) * A(0, 45, 0), nil, neon)
+			end
+			P(V(0.3, 0.3, 0.5), h.brilho, C(0, 0, l * 1.6) * A(0, 0, 45), nil, neon)
+		elseif h.estilo == "arcoiris" then
+			peso = P(V(0.12, 1.5, 1.5), ARCO[1], C(0, 0, l * 0.5) * EM_Z, "cilindro", neon)
+			for k = 2, 6 do
+				local t = 1.5 - (k - 1) * 0.17
+				P(V(0.13, t, t), ARCO[k], C(0, 0, l * (0.38 + k * 0.12)) * EM_Z, "cilindro", neon)
+			end
+			P(V(0.4, 0.4, 0.4), BRANCO, C(0, 0, l * 1.3) * A(45, 0, 45), nil, neon)
 		else -- cabeças de dragão nas duas pontas
 			peso = P(V(1.05, 1, 1), h.cor, C(0, 0, l * 0.9), "bolha")
 			P(V(0.75, 0.5, 0.8), h.cor, C(0, -0.08, l * 1.4), "bolha")
@@ -187,9 +264,22 @@ function Modelos.halter(n: number, presa: boolean?): Model
 				P(V(0.18, 0.75, 0.18), h.brilho, C(q * 0.32, 0.62, l * 0.75) * A(l * -25, 0, q * -18), "bolha")
 			end
 		end
-		if n >= 4 then
-			faiscas(peso, h.brilho, 0.18 + n * 0.015, 3 + n / 2)
+		-- aura: brilho em volta, chamas e faíscas, mais forte a cada halter
+		for k = 1, 2 do
+			local casca = P(V(1, 1, 1) * (1.45 + k * 0.3), h.aura, C(0, 0, l * 0.9), "bolha", neon)
+			casca.Transparency = 0.8 + k * 0.05
+			casca.CastShadow = false
 		end
+		Modelos.chamas(peso, n, 0.9 + n * 0.08, if presa then 8 + n * 1.5 else 4)
+		faiscas(peso, h.aura, 0.2 + n * 0.012, if presa then 4 + n else 2)
+		if presa then
+			local luz = Instance.new("PointLight")
+			luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 7 + n * 0.6, 1 + n * 0.12, false
+			luz.Parent = peso
+		end
+	end
+	for _, p in m:GetChildren() do
+		p:SetAttribute("Transparencia", (p :: BasePart).Transparency) -- para esconder e mostrar sem perder o brilho
 	end
 	return m
 end

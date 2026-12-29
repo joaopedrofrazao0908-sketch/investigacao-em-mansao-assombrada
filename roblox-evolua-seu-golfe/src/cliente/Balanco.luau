@@ -1,6 +1,8 @@
 -- BALANÇO: animação da tacada e dos halteres, por cima da animação normal do avatar.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local Modelos = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Modelos"))
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Balanco = {}
 
@@ -33,11 +35,40 @@ end
 local function aparecer(m: Instance?, sim: boolean)
 	for _, d in if m then m:GetDescendants() else {} do
 		if d:IsA("BasePart") then
-			d.Transparency = if sim then 0 else 1
-		elseif d:IsA("ParticleEmitter") or d:IsA("Highlight") then
+			d.Transparency = if sim then (d:GetAttribute("Transparencia") or 0) :: number else 1
+		elseif d:IsA("ParticleEmitter") or d:IsA("Highlight") or d:IsA("PointLight") then
 			d.Enabled = sim
 		end
 	end
+end
+
+-- aura em volta do corpo durante o treino: chamas, luz e um anel no chão
+local function auraCorpo(corpo: Model, c: any, ligar: boolean)
+	local n = (corpo:GetAttribute("Halter") or 1) :: number
+	if c.aura and (not ligar or c.auraN ~= n) then
+		c.aura:Destroy()
+		c.aura = nil
+	end
+	local raiz = corpo:FindFirstChild("HumanoidRootPart")
+	if not ligar or c.aura or not raiz then
+		return
+	end
+	local h = Config.halteres[n]
+	local anel = Instance.new("Part")
+	anel.Name = "AuraTreino"
+	anel.Shape = Enum.PartType.Cylinder
+	anel.Material = Enum.Material.Neon
+	anel.Color, anel.Transparency = h.aura, 0.55
+	anel.Anchored, anel.CanCollide, anel.CanTouch, anel.CanQuery, anel.CastShadow = true, false, false, false, false
+	local meio = Instance.new("Attachment")
+	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
+	meio.Parent = anel
+	Modelos.chamas(meio, n, 1.8 + n * 0.14, 10 + n * 2)
+	local luz = Instance.new("PointLight")
+	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
+	luz.Parent = meio
+	anel.Parent = workspace
+	c.aura, c.auraN = anel, n
 end
 
 local function suave(t: number): number
@@ -59,6 +90,14 @@ local function animar(corpo: Model, c: any)
 		aparecer(corpo:FindFirstChild("Taco"), not halteres)
 		aparecer(corpo:FindFirstChild("HalterDireita"), halteres)
 		aparecer(corpo:FindFirstChild("HalterEsquerda"), halteres)
+		auraCorpo(corpo, c, halteres)
+	end
+	local raiz = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if c.aura and raiz then
+		-- o anel acompanha os pés e pulsa
+		local tam = 5 + c.auraN * 0.18 + math.sin(agora * 7) * 0.5
+		c.aura.Size = Vector3.new(0.15, tam, tam)
+		c.aura.CFrame = CFrame.new(raiz.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	end
 	if halteres then
 		local subida = {}
@@ -107,6 +146,9 @@ function Balanco.iniciar()
 			if corpo.Parent then
 				animar(corpo, c)
 			else
+				if c.aura then
+					c.aura:Destroy()
+				end
 				corpos[corpo] = nil
 			end
 		end

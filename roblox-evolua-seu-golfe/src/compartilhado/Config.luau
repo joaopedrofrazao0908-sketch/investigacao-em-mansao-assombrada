@@ -26,18 +26,23 @@ Config.tacos = {
 	{ nome = "Taco do Dragão", preco = 3.2e9, poder = 65, estilo = "dragao", cabo = cor(150, 25, 35), cabeca = cor(225, 50, 40), brilho = cor(255, 190, 50) },
 }
 
--- treino = força ganha em cada levantada
+-- treino = força ganha em cada levantada; aura = cor da energia em volta
 Config.halteres = {
-	{ nome = "Halter de Madeira", preco = 0, treino = 1, estilo = "bloco", cor = cor(190, 125, 65), brilho = cor(130, 78, 40) },
-	{ nome = "Halter de Pedra", preco = 45, treino = 2, estilo = "bloco", cor = cor(160, 165, 180), brilho = cor(110, 115, 135) },
-	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(60, 65, 85), brilho = cor(220, 40, 60) },
-	{ nome = "Halter de Ouro", preco = 7000, treino = 8, estilo = "disco", cor = cor(255, 200, 45), brilho = cor(255, 240, 130) },
-	{ nome = "Halter de Gelo", preco = 75000, treino = 16, estilo = "cristal", cor = cor(90, 205, 255), brilho = cor(215, 250, 255) },
-	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(70, 38, 50), brilho = cor(255, 110, 25) },
-	{ nome = "Halter do Trovão", preco = 5e6, treino = 65, estilo = "cristal", cor = cor(255, 220, 50), brilho = cor(80, 110, 255) },
-	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(35, 28, 70), brilho = cor(70, 255, 240) },
-	{ nome = "Halter Galáctico", preco = 2.9e8, treino = 260, estilo = "planeta", cor = cor(125, 70, 240), brilho = cor(255, 130, 240) },
-	{ nome = "Halter do Dragão", preco = 2.2e9, treino = 520, estilo = "dragao", cor = cor(230, 45, 45), brilho = cor(255, 195, 50) },
+	{ nome = "Halter de Madeira", preco = 0, treino = 1, estilo = "bloco", cor = cor(190, 125, 65), brilho = cor(130, 78, 40), aura = cor(120, 230, 90) },
+	{ nome = "Halter de Pedra", preco = 45, treino = 2, estilo = "bloco", cor = cor(160, 165, 180), brilho = cor(110, 115, 135), aura = cor(190, 200, 235) },
+	{ nome = "Halter de Ferro", preco = 480, treino = 4, estilo = "disco", cor = cor(60, 65, 85), brilho = cor(220, 40, 60), aura = cor(255, 60, 80) },
+	{ nome = "Halter de Ouro", preco = 7000, treino = 8, estilo = "disco", cor = cor(255, 200, 45), brilho = cor(255, 240, 130), aura = cor(255, 215, 60) },
+	{ nome = "Halter de Gelo", preco = 75000, treino = 16, estilo = "cristal", cor = cor(90, 205, 255), brilho = cor(215, 250, 255), aura = cor(110, 225, 255) },
+	{ nome = "Halter de Lava", preco = 620000, treino = 32, estilo = "bloco", cor = cor(70, 38, 50), brilho = cor(255, 110, 25), aura = cor(255, 110, 25) },
+	{ nome = "Halter do Trovão", preco = 5e6, treino = 65, estilo = "cristal", cor = cor(255, 220, 50), brilho = cor(80, 110, 255), aura = cor(120, 150, 255) },
+	{ nome = "Halter Neon", preco = 3.8e7, treino = 130, estilo = "disco", cor = cor(35, 28, 70), brilho = cor(70, 255, 240), aura = cor(70, 255, 240) },
+	{ nome = "Halter Galáctico", preco = 2.9e8, treino = 260, estilo = "planeta", cor = cor(125, 70, 240), brilho = cor(255, 130, 240), aura = cor(255, 120, 240) },
+	{ nome = "Halter do Dragão", preco = 2.2e9, treino = 520, estilo = "dragao", cor = cor(230, 45, 45), brilho = cor(255, 195, 50), aura = cor(255, 70, 40) },
+	{ nome = "Halter Venenoso", preco = 8e9, treino = 1100, estilo = "veneno", cor = cor(75, 40, 120), brilho = cor(120, 255, 50), aura = cor(120, 255, 50) },
+	{ nome = "Halter do Inferno", preco = 2.5e10, treino = 2300, estilo = "inferno", cor = cor(50, 12, 22), brilho = cor(255, 60, 15), aura = cor(255, 35, 15) },
+	{ nome = "Halter do Espaço", preco = 8e10, treino = 5000, estilo = "espaco", cor = cor(14, 8, 38), brilho = cor(150, 80, 255), aura = cor(140, 70, 255) },
+	{ nome = "Halter do Sol", preco = 2.5e11, treino = 11000, estilo = "sol", cor = cor(255, 200, 40), brilho = cor(255, 120, 15), aura = cor(255, 180, 30) },
+	{ nome = "Halter Arco-Íris", preco = 8e11, treino = 25000, estilo = "arcoiris", cor = cor(255, 255, 255), brilho = cor(255, 90, 210), aura = cor(255, 255, 255) },
 }
 
 -- dinheiro = multiplica o prêmio dos buracos; renda = dinheiro por segundo, sem fazer nada

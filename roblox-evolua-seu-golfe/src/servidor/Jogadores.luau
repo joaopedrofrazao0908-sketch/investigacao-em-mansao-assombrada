@@ -82,6 +82,7 @@ local function equipar(sessao: any)
 	m.Name = "Taco"
 	m.Parent = corpo
 	table.insert(sessao.equipado, m)
+	corpo:SetAttribute("Halter", sessao.dados.halter)
 	-- um halter em cada mão; o cliente só mostra durante o treino
 	for lado, partes in { Direita = { "RightHand", "Right Arm" }, Esquerda = { "LeftHand", "Left Arm" } } do
 		local palma = (corpo:FindFirstChild(partes[1]) or corpo:FindFirstChild(partes[2])) :: BasePart?
@@ -96,7 +97,7 @@ local function equipar(sessao: any)
 			for _, p in h:GetDescendants() do
 				if p:IsA("BasePart") then
 					p.Transparency = 1
-				elseif p:IsA("ParticleEmitter") then
+				elseif p:IsA("ParticleEmitter") or p:IsA("PointLight") then
 					p.Enabled = false
 				end
 			end

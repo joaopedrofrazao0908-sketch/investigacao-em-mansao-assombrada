@@ -228,6 +228,9 @@ local function montarPaineis()
 	ui.painelHalteres, lista = criarPainel("🏋️ Halteres", 600, 540, ROXO)
 	for i, h in Config.halteres do
 		local f = quadro(lista, UDim2.fromOffset(0, (i - 1) * 84), UDim2.new(1, -14, 0, 76), FUNDO2, 14)
+		-- brilho da aura atrás do halter
+		local luz = quadro(f, UDim2.fromOffset(5, 5), UDim2.fromOffset(94, 66), CLARO, 14)
+		novo("UIGradient", luz, { Color = Modelos.corAura(i), Transparency = NumberSequence.new(0.25, 0.75), Rotation = 45 })
 		mostrar(vitrine(f, UDim2.fromOffset(6, 3), UDim2.fromOffset(92, 70)), "halter", i)
 		rotulo(f, h.nome, UDim2.fromOffset(106, 10), UDim2.new(1, -266, 0, 28), 19, nil, ESQ)
 		rotulo(f, "+" .. h.treino .. " força por treino", UDim2.fromOffset(106, 40), UDim2.new(1, -266, 0, 24), 15, rgb(255, 190, 90), ESQ)

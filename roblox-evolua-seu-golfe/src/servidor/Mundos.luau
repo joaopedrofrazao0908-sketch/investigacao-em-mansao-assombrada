@@ -216,10 +216,10 @@ local function academia(pai: Instance, cf: CFrame)
 	parte(pai, "Tablado", Vector3.new(30, 0.4, 22), cf * CFrame.new(0, 0.2, 0), escuro, LISO)
 	parte(pai, "Tapete", Vector3.new(27, 0.2, 19), cf * CFrame.new(0, 0.42, 0), roxo, LISO)
 	for _, l in { -1, 1 } do
-		poste(pai, (cf * CFrame.new(l * 15, 0, 10)).Position, 15, 1.4)
+		poste(pai, (cf * CFrame.new(l * 15, 0, 10)).Position, 21, 1.4)
 	end
-	varal(pai, (cf * CFrame.new(-15, 15, 10)).Position, (cf * CFrame.new(15, 15, 10)).Position, 10, 1.2)
-	for andar = 0, 1 do
+	varal(pai, (cf * CFrame.new(-15, 21, 10)).Position, (cf * CFrame.new(15, 21, 10)).Position, 10, 1.2)
+	for andar = 0, 2 do
 		local y = 2 + andar * 3.6
 		local prateleira = parte(pai, "Estante", Vector3.new(24, 0.6, 3.4), cf * CFrame.new(0, y, 7 + andar * 1.6), Color3.fromRGB(255, 140, 30), LISO)
 		prateleira.CanCollide = true
@@ -236,7 +236,7 @@ local function academia(pai: Instance, cf: CFrame)
 	for _, l in { -1, 1 } do
 		parte(pai, "Pe", Vector3.new(2, 1.8, 0.7), cf * CFrame.new(-9, 0.9, -2 + l * 2.4), escuro, LISO)
 	end
-	placa(pai, "ACADEMIA", cf * CFrame.new(0, 19, 9), Color3.fromRGB(255, 150, 50))
+	placa(pai, "ACADEMIA", cf * CFrame.new(0, 25, 9), Color3.fromRGB(255, 150, 50))
 	local convite = parte(pai, "Convite", Vector3.new(24, 6, 4), cf * CFrame.new(0, 4, 5), roxo, LISO)
 	convite.Transparency = 1
 	local botao = Instance.new("ProximityPrompt")
