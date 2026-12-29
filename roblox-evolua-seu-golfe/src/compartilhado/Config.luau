@@ -84,9 +84,16 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 		local a = math.rad(angulos[k])
 		buracos[k] = { pos = Vector3.new(math.sin(a), 0, -math.cos(a)) * longe * fracao, raio = longe * fracao * 0.088, premio = ({ 1, 2.5, 6 })[k], dourado = k == 3 }
 	end
-	return { nome = nome, longe = longe, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
+	-- lagos nas laterais do campo
+	local lagos = {}
+	for k, l in { { 1, 0.3 }, { -1, 0.5 }, { 1, 0.78 }, { -1, 0.95 } } do
+		lagos[k] = { pos = Vector3.new(l[1] * (longe * 0.21 + 24), 0, -longe * l[2]), raio = 9 + longe * (0.03 + k % 2 * 0.012) }
+	end
+	return { lagos = lagos, nome = nome, longe = longe, premio = premio, enfeite = enfeite, chao = chao, chao2 = chao2, material = material, enfeiteCor = enfeiteCor, ceu = ceu, hora = hora, neblina = neblina, buracos = buracos }
 end
 local M = Enum.Material
+-- cor do mar (ou da lava, do chocolate...) em volta de cada bioma
+Config.mares = { cor(50, 175, 255), cor(35, 150, 170), cor(30, 205, 235), cor(45, 190, 200), cor(120, 200, 255), cor(130, 70, 45), cor(255, 95, 20), cor(70, 90, 240) }
 Config.biomas = {
 	bioma("Campo Verde", 130, 10, "cogumelo", cor(85, 215, 60), cor(60, 195, 50), M.SmoothPlastic, cor(240, 65, 75), cor(150, 215, 255), 11, 0.24, { -2, 4, -3 }),
 	bioma("Floresta Gigante", 190, 45, "arvore", cor(40, 175, 85), cor(28, 152, 72), M.SmoothPlastic, cor(25, 140, 65), cor(150, 200, 190), 14, 0.32, { 3, -5, 4 }),

@@ -15,6 +15,9 @@ local function posicionar(q: any, i: number)
 	for _, h in b.buracos do
 		livre = livre and (h.pos - Vector3.new(x, 0, z)).Magnitude > h.raio * 1.6 + 2
 	end
+	for _, l in b.lagos do
+		livre = livre and (l.pos - Vector3.new(x, 0, z)).Magnitude > l.raio + 3
+	end
 	q.p.CFrame = CFrame.new(Config.centro(i) + Vector3.new(x, if livre then 0.16 else -8, z))
 	local faixa = math.floor(-z / (b.longe / 13))
 	q.p.Color = if faixa >= 0 and faixa <= 13 and faixa % 2 == 0 then b.chao2 else b.chao
