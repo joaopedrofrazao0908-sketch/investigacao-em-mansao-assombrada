@@ -924,6 +924,7 @@ local function construirBioma(i: number)
 	end
 	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 53)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
 	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 47)), Color3.fromRGB(255, 255, 255))
+	m:SetAttribute("Total", #m:GetDescendants()) -- o aparelho do jogador espera chegar tudo (veja cliente/Ambiente)
 	m.Parent = pasta
 end
 

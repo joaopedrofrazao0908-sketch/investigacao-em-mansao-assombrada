@@ -154,6 +154,9 @@ Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
 Config.PRESENTE_TUTORIAL = 100 -- dinheiro para a primeira evolução
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
+Config.VERSAO = "versão 3" -- aparece no canto da tela: aumente a cada arquivo novo
+-- giro do taco na mão: para a frente e para cima. Apontado para baixo, a cabeça dele entra no chão
+Config.PUNHO = math.rad(135)
 Config.RAIO_BOLA = 0.42 -- pequena, na proporção de uma bola de golfe de verdade perto do taco
 
 -- poder = deixa a tacada mais longe
@@ -2983,7 +2986,7 @@ local function equipar(sessao: any)
 	solda.Part1 = m.PrimaryPart
 	solda.C1 = (m.PrimaryPart :: BasePart).CFrame:Inverse() -- o punho do modelo já nasce girado
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
-	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
+	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(Config.PUNHO, 0, 0)
 	solda.Parent = m.PrimaryPart
 	Modelos.contornar(m, Config.taco(aparencia(sessao, "taco")).aura)
 	m.Name = "Taco"
@@ -4387,6 +4390,7 @@ local function construirBioma(i: number)
 	end
 	soltar(m, Vector3.new(44, 1, 6), CFrame.new(p3(0, 35, 53)), { Texture = ESTRELA, Color = ColorSequence.new(rgb(255, 245, 150), rgb(255, 130, 220)), Size = NumberSequence.new(1.1, 0), Lifetime = NumberRange.new(1, 2.4), Rate = 20, Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(60, 60), LightEmission = 1, LightInfluence = 0 })
 	placa(m, info.nome, CFrame.new(centro + Vector3.new(0, 30.5, 47)), Color3.fromRGB(255, 255, 255))
+	m:SetAttribute("Total", #m:GetDescendants()) -- o aparelho do jogador espera chegar tudo (veja cliente/Ambiente)
 	m.Parent = pasta
 end
 
@@ -4718,6 +4722,7 @@ end
 
 -- só o bioma atual aparece neste aparelho: deixa o jogo leve no celular
 local vistos: { [Instance]: boolean } = {}
+local completos: { [Instance]: boolean } = {}
 local guardados = Instance.new("Folder") -- fora do mapa
 local function mostrarSo(zona: number)
 	local pasta = workspace:WaitForChild("Biomas")
@@ -4729,6 +4734,16 @@ local function mostrarSo(zona: number)
 		end
 		local m = pasta:FindFirstChild(nome) or guardados:FindFirstChild(nome)
 		if m then
+			-- as peças chegam aos poucos pela internet: só mexe no bioma quando ele está completo
+			local total = (m:GetAttribute("Total") or 0) :: number
+			local limite = os.clock() + 30
+			while not completos[m] and #m:GetDescendants() < total and os.clock() < limite do
+				task.wait(0.25)
+			end
+			completos[m] = true
+			if Ambiente.zona ~= zona then
+				return -- viajou enquanto esperava
+			end
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
@@ -4743,7 +4758,6 @@ function vigiar()
 	pasta.ChildAdded:Connect(function(m)
 		if m:IsA("Model") and not vistos[m] then
 			vistos[m] = true
-			task.wait(0.6) -- espera as peças chegarem
 			mostrarSo(Ambiente.zona)
 		end
 	end)
@@ -6725,6 +6739,9 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		ui.escala.Size = UDim2.fromScale(1 / s, 1 / s)
 	end
 	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+	-- versão do arquivo, para saber se é o mais novo
+	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(120, 18), 13, nil, Enum.TextXAlignment.Right)
+	versao.Name, versao.AnchorPoint, versao.TextTransparency = "Versao", Vector2.new(1, 1), 0.25
 	ajustar()
 
 	-- raios girando atrás do letreiro
@@ -8128,6 +8145,8 @@ local Tacada = {}
 
 Tacada.IMPACTO = 0.55 -- segundos entre o começo do golpe e o taco tocar na bola
 Tacada.TOTAL = 1.75
+-- quanto a cabeça do taco fica abaixo das mãos na hora da batida: chega na altura da bola sem encostar no chão
+local DESCE = 1.35
 local TOPO, FIM = 2.05, 2.15 -- quanto os braços giram para trás e para a frente (radianos)
 local V = Vector3.new
 local LADO = V(1, 0, 0)
@@ -8144,7 +8163,7 @@ end
 -- distância entre o jogador e a bola para a cabeça do taco chegar nela
 function Tacada.distancia(taco: number): number
 	local l = Tacada.comprimento(taco)
-	return 1.25 + math.sqrt(l * l - 2.05 * 2.05)
+	return 1.25 + math.sqrt(l * l - DESCE * DESCE)
 end
 
 -- onde está o golpe: giro dos braços, giro do taco e giro do tronco
@@ -8235,7 +8254,7 @@ function Tacada.pose(juntas: { [string]: any }, solda: any, normal: CFrame, taco
 	end
 	local volta = quadro:Inverse()
 	local l = Tacada.comprimento(taco)
-	local desce = 2.05 / l
+	local desce = DESCE / l
 	local eixo = V(0, -desce, -math.sqrt(1 - desce * desce)) -- cabo apontando para a bola
 	local ponta = V(0, eixo.Z, -eixo.Y) -- lado para onde a cabeça do taco aponta
 	ponta = if ponta.Z > 0 then -ponta else ponta
@@ -8802,6 +8821,7 @@ local UserInputService = game:GetService("UserInputService")
 local Voo = { subindo = false, descendo = false, voando = false } -- subindo e descendo: botões da tela
 
 local NORMAL = 55
+local CHAO = 3.4 -- altura mínima do corpo voando: mais baixo que isso os pés entram no chão
 local motor: { raiz: BasePart, hum: Humanoid, ponto: Attachment, forca: LinearVelocity, giro: AlignOrientation }?
 local ligados: { [string]: boolean } = {}
 
@@ -8870,7 +8890,11 @@ function Voo.quadro(poderes: { [string]: boolean }?, pode: boolean)
 	local desce = if Voo.descendo or (not escrevendo and tecla(Enum.KeyCode.LeftControl)) then 1 else 0
 	local rapido = if ligados.velocidade then NORMAL * 2.2 else NORMAL
 	-- olhar para cima e andar para a frente também sobe
-	m.forca.VectorVelocity = Vector3.new(andar.X, frente * olhar.Y + (sobe - desce) * 0.8, andar.Z) * rapido
+	local vertical = (frente * olhar.Y + (sobe - desce) * 0.8) * rapido
+	if raiz.Position.Y < CHAO + 1.5 then -- perto do chão para de descer
+		vertical = math.max(vertical, (CHAO - raiz.Position.Y) * 6)
+	end
+	m.forca.VectorVelocity = Vector3.new(andar.X * rapido, vertical, andar.Z * rapido)
 	m.giro.CFrame = CFrame.lookAt(Vector3.zero, reto) * CFrame.Angles(-0.7 * math.max(0, frente), 0, 0)
 end
 

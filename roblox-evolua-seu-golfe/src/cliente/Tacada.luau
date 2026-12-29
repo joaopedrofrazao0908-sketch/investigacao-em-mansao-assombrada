@@ -5,6 +5,8 @@ local Tacada = {}
 
 Tacada.IMPACTO = 0.55 -- segundos entre o começo do golpe e o taco tocar na bola
 Tacada.TOTAL = 1.75
+-- quanto a cabeça do taco fica abaixo das mãos na hora da batida: chega na altura da bola sem encostar no chão
+local DESCE = 1.35
 local TOPO, FIM = 2.05, 2.15 -- quanto os braços giram para trás e para a frente (radianos)
 local V = Vector3.new
 local LADO = V(1, 0, 0)
@@ -21,7 +23,7 @@ end
 -- distância entre o jogador e a bola para a cabeça do taco chegar nela
 function Tacada.distancia(taco: number): number
 	local l = Tacada.comprimento(taco)
-	return 1.25 + math.sqrt(l * l - 2.05 * 2.05)
+	return 1.25 + math.sqrt(l * l - DESCE * DESCE)
 end
 
 -- onde está o golpe: giro dos braços, giro do taco e giro do tronco
@@ -112,7 +114,7 @@ function Tacada.pose(juntas: { [string]: any }, solda: any, normal: CFrame, taco
 	end
 	local volta = quadro:Inverse()
 	local l = Tacada.comprimento(taco)
-	local desce = 2.05 / l
+	local desce = DESCE / l
 	local eixo = V(0, -desce, -math.sqrt(1 - desce * desce)) -- cabo apontando para a bola
 	local ponta = V(0, eixo.Z, -eixo.Y) -- lado para onde a cabeça do taco aponta
 	ponta = if ponta.Z > 0 then -ponta else ponta

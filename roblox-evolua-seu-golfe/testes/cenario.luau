@@ -378,7 +378,8 @@ if PARTE == "dono" then
 	ok(Voo.voando and lv and hum.PlatformStand and lv.VectorVelocity.Magnitude > 50, "voa para onde anda")
 	hum.MoveDirection = A.Vector3.zero Sim.teclas.Space = true Sim.passar(0.2)
 	ok(raiz.LinearVelocity.VectorVelocity.Y > 40, "espaço sobe") Sim.teclas.Space = nil
-	Sim.teclas.LeftControl = true Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Y < -40, "ctrl desce") Sim.teclas.LeftControl = nil
+	Sim.teclas.LeftControl = true raiz.CFrame = A.CFrame.new(raiz.Position.X, 3, raiz.Position.Z) Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Y >= 0, "voando rente ao chão, não entra na terra")
+	raiz.CFrame += A.Vector3.new(0, 20, 0) Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Y < -40, "ctrl desce") Sim.teclas.LeftControl = nil
 	Sim.passar(0.2) ok(raiz.LinearVelocity.VectorVelocity.Magnitude < 0.01, "parado, fica flutuando")
 	raiz.CFrame = raiz.CFrame + A.Vector3.new(0, 300, 0) Sim.passar(0.6) ok(raiz.Position.Y > 250, "voando alto, o jogo não puxa de volta")
 	Golfe.comecar(meu()) Sim.passar(0.3)
@@ -515,6 +516,49 @@ if PARTE == "salvar" then
 end
 
 if PARTE == "animacao" then
+	do -- o taco não entra no chão, nem parado na mão nem durante a tacada (corpo com as medidas do R15)
+		local T, Mo, Cfg = requerer("cliente/Tacada"), requerer("compartilhado/Modelos"), requerer("compartilhado/Config")
+		local C, V = Sim.ambiente.CFrame, Sim.ambiente.Vector3.new
+		local J = {}
+		local function junta(nome, c0, c1)
+			J[nome] = { C0 = c0, C1 = c1, Transform = C.new(), IsA = function(_, k) return k == "Motor6D" end }
+		end
+		junta("Waist", C.new(0, 0.2, 0), C.new(0, -0.8, 0))
+		for nome, l in { Right = 1, Left = -1 } do
+			junta(nome .. "Shoulder", C.new(l, 0.56, 0), C.new(-l * 0.5, 0.4, 0))
+			junta(nome .. "Elbow", C.new(0, -0.33, 0), C.new(0, 0.26, 0))
+			junta(nome .. "Wrist", C.new(0, -0.5, 0), C.new(0, 0.125, 0))
+		end
+		local function liga(j) return j.C0 * j.Transform * j.C1:Inverse() end
+		local normal, solda = C.new(0, -0.15, 0) * C.Angles(Cfg.PUNHO, 0, 0), {}
+		local pior, qual = 99, ""
+		for n = 1, #Cfg.tacos + 4 do
+			local id = if n <= #Cfg.tacos then n else 100 + n - #Cfg.tacos
+			local m = Mo.taco(id, true)
+			local function baixo(mao, onde)
+				for _, p in m:GetChildren() do
+					if p:IsA("BasePart") and (p.Transparency or 0) < 0.9 then
+						local cf, t = mao * p.CFrame, p.Size
+						local r = cf.r
+						local redonda = p:FindFirstChildOfClass("SpecialMesh") or (p.ClassName == "Part" and p.Shape and p.Shape.Name == "Ball")
+						local meia = if redonda then math.sqrt((r[4] * t.X) ^ 2 + (r[5] * t.Y) ^ 2 + (r[6] * t.Z) ^ 2) / 2 else (math.abs(r[4]) * t.X + math.abs(r[5]) * t.Y + math.abs(r[6]) * t.Z) / 2
+						if cf.p.Y - meia < pior then
+							pior, qual = cf.p.Y - meia, onde .. " " .. id
+						end
+					end
+				end
+			end
+			for graus = -50, 50, 25 do -- o braço balança andando
+				baixo(C.new(0, 3.2, 0) * C.Angles(math.rad(graus), 0, 0) * C.new(0, -1.1, 0) * normal, "na mão")
+			end
+			for q = 0, 34, 1 do
+				local b, g, t = T.golpe(q * 0.05, 0, 1)
+				T.pose(J, solda, normal, id, b, g, t, 1)
+				baixo(C.new(0, 2.2, 0) * liga(J.Waist) * liga(J.RightShoulder) * liga(J.RightElbow) * liga(J.RightWrist) * solda.C0, "golpe")
+			end
+		end
+		ok(pior > 0.15, string.format("nenhum taco entra no chão (mais baixo: %.2f, %s)", pior, qual))
+	end
 	local Magia, Encanto = requerer("cliente/Magia"), requerer("cliente/Encanto")
 	local Modelos = requerer("compartilhado/Modelos")
 	local E = A.Enum

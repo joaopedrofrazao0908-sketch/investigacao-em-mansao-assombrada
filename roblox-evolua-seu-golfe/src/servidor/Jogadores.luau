@@ -176,7 +176,7 @@ local function equipar(sessao: any)
 	solda.Part1 = m.PrimaryPart
 	solda.C1 = (m.PrimaryPart :: BasePart).CFrame:Inverse() -- o punho do modelo já nasce girado
 	-- na mão do R15 ou na ponta do braço do R6, com a cabeça do taco para a frente
-	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(math.rad(62), 0, 0)
+	solda.C0 = CFrame.new(0, if mao.Name == "RightHand" then -0.15 else -0.95, 0) * CFrame.Angles(Config.PUNHO, 0, 0)
 	solda.Parent = m.PrimaryPart
 	Modelos.contornar(m, Config.taco(aparencia(sessao, "taco")).aura)
 	m.Name = "Taco"

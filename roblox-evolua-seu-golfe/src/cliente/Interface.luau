@@ -933,6 +933,9 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		ui.escala.Size = UDim2.fromScale(1 / s, 1 / s)
 	end
 	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+	-- versão do arquivo, para saber se é o mais novo
+	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(120, 18), 13, nil, Enum.TextXAlignment.Right)
+	versao.Name, versao.AnchorPoint, versao.TextTransparency = "Versao", Vector2.new(1, 1), 0.25
 	ajustar()
 
 	-- raios girando atrás do letreiro

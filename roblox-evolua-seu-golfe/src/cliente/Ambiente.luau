@@ -92,6 +92,7 @@ end
 
 -- só o bioma atual aparece neste aparelho: deixa o jogo leve no celular
 local vistos: { [Instance]: boolean } = {}
+local completos: { [Instance]: boolean } = {}
 local guardados = Instance.new("Folder") -- fora do mapa
 local function mostrarSo(zona: number)
 	local pasta = workspace:WaitForChild("Biomas")
@@ -103,6 +104,16 @@ local function mostrarSo(zona: number)
 		end
 		local m = pasta:FindFirstChild(nome) or guardados:FindFirstChild(nome)
 		if m then
+			-- as peças chegam aos poucos pela internet: só mexe no bioma quando ele está completo
+			local total = (m:GetAttribute("Total") or 0) :: number
+			local limite = os.clock() + 30
+			while not completos[m] and #m:GetDescendants() < total and os.clock() < limite do
+				task.wait(0.25)
+			end
+			completos[m] = true
+			if Ambiente.zona ~= zona then
+				return -- viajou enquanto esperava
+			end
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
@@ -117,7 +128,6 @@ function vigiar()
 	pasta.ChildAdded:Connect(function(m)
 		if m:IsA("Model") and not vistos[m] then
 			vistos[m] = true
-			task.wait(0.6) -- espera as peças chegarem
 			mostrarSo(Ambiente.zona)
 		end
 	end)

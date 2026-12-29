@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 local Voo = { subindo = false, descendo = false, voando = false } -- subindo e descendo: botões da tela
 
 local NORMAL = 55
+local CHAO = 3.4 -- altura mínima do corpo voando: mais baixo que isso os pés entram no chão
 local motor: { raiz: BasePart, hum: Humanoid, ponto: Attachment, forca: LinearVelocity, giro: AlignOrientation }?
 local ligados: { [string]: boolean } = {}
 
@@ -72,7 +73,11 @@ function Voo.quadro(poderes: { [string]: boolean }?, pode: boolean)
 	local desce = if Voo.descendo or (not escrevendo and tecla(Enum.KeyCode.LeftControl)) then 1 else 0
 	local rapido = if ligados.velocidade then NORMAL * 2.2 else NORMAL
 	-- olhar para cima e andar para a frente também sobe
-	m.forca.VectorVelocity = Vector3.new(andar.X, frente * olhar.Y + (sobe - desce) * 0.8, andar.Z) * rapido
+	local vertical = (frente * olhar.Y + (sobe - desce) * 0.8) * rapido
+	if raiz.Position.Y < CHAO + 1.5 then -- perto do chão para de descer
+		vertical = math.max(vertical, (CHAO - raiz.Position.Y) * 6)
+	end
+	m.forca.VectorVelocity = Vector3.new(andar.X * rapido, vertical, andar.Z * rapido)
 	m.giro.CFrame = CFrame.lookAt(Vector3.zero, reto) * CFrame.Angles(-0.7 * math.max(0, frente), 0, 0)
 end
 
