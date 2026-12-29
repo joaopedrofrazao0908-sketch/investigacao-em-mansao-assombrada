@@ -3,17 +3,20 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Vida = require(script.Parent:WaitForChild("Vida"))
 local Ambiente = {}
 Ambiente.zona = 1
 
 local atmosfera: Atmosphere
+local cores: any, nuvens: any, sol: any
 
-local function efeito(classe: string, props: any)
+local function efeito(classe: string, props: any): any
 	local e: any = Instance.new(classe :: any)
 	for k, v in props do
 		e[k] = v
 	end
 	e.Parent = Lighting
+	return e
 end
 
 -- partículas no ar em volta da câmera: pólen, folhas, neve, brasas, estrelas...
@@ -49,13 +52,35 @@ local function iniciarAr()
 	end)
 end
 
+-- luz de cada bioma: { cor do filtro, cor da luz do sol, claridade, nuvens no céu, cor das nuvens }
+local LUZ = {
+	{ c(255, 252, 240), c(255, 225, 160), 2.7, 0.55, c(255, 255, 255) },
+	{ c(248, 255, 240), c(230, 255, 170), 2.5, 0.6, c(245, 255, 245) },
+	{ c(255, 253, 242), c(255, 230, 170), 2.9, 0.5, c(255, 255, 255) },
+	{ c(255, 244, 222), c(255, 180, 90), 2.8, 0.4, c(255, 225, 185) },
+	{ c(244, 250, 255), c(200, 225, 255), 2.5, 0.65, c(250, 252, 255) },
+	{ c(255, 244, 252), c(255, 190, 225), 2.7, 0.6, c(255, 205, 235) },
+	{ c(255, 232, 218), c(255, 110, 50), 2.4, 0.72, c(130, 60, 55) },
+	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
+}
+
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
 	efeito("BloomEffect", { Intensity = 0.55, Size = 22, Threshold = 1.5 })
-	efeito("ColorCorrectionEffect", { Saturation = 0.28, Contrast = 0.1, Brightness = 0.02 })
-	efeito("SunRaysEffect", { Intensity = 0.06, Spread = 0.6 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.3, Contrast = 0.14, Brightness = 0.02 })
+	sol = efeito("SunRaysEffect", { Intensity = 0.1, Spread = 0.8 })
+	-- o fundo fica levemente desfocado, como numa foto
+	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
+	efeito("Sky", { StarCount = 5000, SunAngularSize = 14, MoonAngularSize = 16 })
+	-- nuvens de verdade no céu
+	local terreno = workspace:FindFirstChildOfClass("Terrain")
+	if terreno then
+		nuvens = terreno:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+		nuvens.Parent = terreno
+	end
+	Vida.iniciar()
 end
 
 -- só o bioma atual aparece neste aparelho: deixa o jogo leve no celular
@@ -76,6 +101,9 @@ local function mostrarSo(zona: number)
 				(chaoSolto :: BasePart).Transparency = if i == zona then 0 else 1
 			end
 			m.Parent = if i == zona then pasta else guardados
+			if i == zona then
+				Vida.mostrar(m, zona)
+			end
 		end
 	end
 end
@@ -95,6 +123,14 @@ function Ambiente.mudar(zona: number)
 	poeira.Rate = a[4]
 	poeira.Acceleration = Vector3.new(0.4, a[5] * 0.25, 0)
 	Lighting.ClockTime = b.hora
+	local l = LUZ[zona]
+	TweenService:Create(cores, TweenInfo.new(1), { TintColor = l[1] }):Play()
+	TweenService:Create(Lighting, TweenInfo.new(1), { ColorShift_Top = l[2]:Lerp(c(0, 0, 0), 0.72), Brightness = l[3] }):Play()
+	sol.Enabled = zona ~= 8
+	if nuvens then
+		nuvens.Enabled = l[4] > 0
+		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
+	end
 	local ambiente = Color3.fromRGB(135, 135, 150):Lerp(b.ceu, 0.3)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
 	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.55, Haze = 0.6 }):Play()

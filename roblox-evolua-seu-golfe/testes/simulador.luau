@@ -266,6 +266,8 @@ local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCa
 function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
 function metodos.GetPlayerByUserId(i, id) for _, j in dados[i].filhos do if j.UserId == id then return j end end return nil end
 function metodos.Emit() end
+function metodos.GetPivot(m) return m.PrimaryPart.CFrame end
+function metodos.BulkMoveTo(_, ps, cs) assert(#ps == #cs) for k, p in ps do assert(cs[k].__t == "CFrame") p.CFrame = cs[k] end end
 function metodos.RegisterCollisionGroup() end
 function metodos.CollisionGroupSetCollidable() end
 function metodos.IsStudio() return false end

@@ -82,6 +82,9 @@ end)
 end)
 Golfe.aoTerminar = function(d)
 	local premio = "+$" .. Formulas.curto(d.premio)
+	if d.buraco > 0 then
+		Interface.chuvaDeDinheiro(if d.buraco == 3 or d.perfeito then 16 else 9)
+	end
 	if d.buraco == 0 then
 		Interface.letreiro(d.metros .. " m", "Errou o buraco   " .. premio, Color3.fromRGB(235, 235, 235))
 	elseif d.perfeito then

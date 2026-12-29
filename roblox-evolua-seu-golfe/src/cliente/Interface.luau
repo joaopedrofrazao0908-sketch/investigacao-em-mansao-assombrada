@@ -71,6 +71,22 @@ local function brilho(pai: Instance)
 	novo("UIGradient", pai, { Rotation = 90, Color = ColorSequence.new(CLARO, rgb(195, 190, 215)) })
 end
 
+-- reflexo de vidro na metade de cima e um filete claro por dentro
+local function reflexo(pai: Instance, raio: number)
+	local r = quadro(pai, UDim2.fromOffset(4, 3), UDim2.new(1, -8, 0.42, 0), CLARO, raio)
+	r.Name = "Reflexo"
+	r.BackgroundTransparency = 0.8
+	r.Active = false
+end
+-- faixa de luz que passa por cima do botão
+local varreduras: { UIGradient } = {}
+local function varredura(pai: Instance)
+	local v = quadro(pai, UDim2.new(), UDim2.fromScale(1, 1), CLARO, 12)
+	v.Active = false
+	local g = novo("UIGradient", v, { Rotation = 20, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 1), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(0.6, 1), NumberSequenceKeypoint.new(1, 1) }) })
+	table.insert(varreduras, g)
+end
+
 local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: Color3, tamanho: number, aoClicar: () -> ()): TextButton
 	local b = novo("TextButton", pai, {
 		Text = texto, Position = pos, Size = tam, BackgroundColor3 = cor, TextSize = tamanho, TextColor3 = CLARO,
@@ -80,6 +96,7 @@ local function botao(pai: Instance, texto: string, pos: UDim2, tam: UDim2, cor: 
 	contorno(b, PRETO, 4)
 	tracar(b, math.clamp(tamanho * 0.09, 1.5, 4))
 	brilho(b)
+	reflexo(b, 9)
 	local escala = novo("UIScale", b, {})
 	b.Activated:Connect(function()
 		-- apertãozinho
@@ -95,9 +112,15 @@ local function abrir(painel: Frame?)
 		painelAberto.Visible = false
 	end
 	painelAberto = if painel ~= painelAberto then painel else nil
-	if painelAberto then
-		painelAberto.Visible = true
+	local p = painelAberto
+	if p then
+		p.Visible = true
+		local e = p:FindFirstChildOfClass("UIScale") :: UIScale
+		e.Scale = 0.75
+		TweenService:Create(e, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end
+	ui.escuro.Visible = p ~= nil
+	TweenService:Create(ui.desfoque, TweenInfo.new(0.25), { Size = if p then 16 else 0 }):Play()
 end
 
 local function criarPainel(titulo: string, largura: number, altura: number, cor: Color3): (Frame, ScrollingFrame)
@@ -107,8 +130,11 @@ local function criarPainel(titulo: string, largura: number, altura: number, cor:
 	p.Active = true
 	p.ZIndex = 5
 	contorno(p, PRETO, 5)
+	novo("UIScale", p, {})
+	novo("UIGradient", p, { Rotation = 90, Color = ColorSequence.new(CLARO, rgb(150, 140, 215)) })
 	local topo = quadro(p, UDim2.new(), UDim2.new(1, 0, 0, 52), cor, 20)
 	brilho(topo)
+	reflexo(topo, 16)
 	rotulo(p, titulo, UDim2.fromOffset(20, 10), UDim2.new(1, -90, 0, 36), 28, nil, ESQ)
 	botao(p, "X", UDim2.new(1, -52, 0, 10), UDim2.fromOffset(40, 36), VERMELHO, 22, function()
 		abrir(nil)
@@ -126,7 +152,9 @@ local function vitrine(pai: Instance, pos: UDim2, tam: UDim2): ViewportFrame
 end
 local function mostrar(v: ViewportFrame, campo: string, n: number)
 	for _, f in v:GetChildren() do
-		f:Destroy()
+		if not f:IsA("UIScale") then
+			f:Destroy()
+		end
 	end
 	local m = if campo == "taco" then Modelos.taco(n) elseif campo == "halter" then Modelos.halter(n) else Modelos.bola(n)
 	m.Parent = v
@@ -158,6 +186,7 @@ local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: str
 	f.BackgroundColor3 = if campo == "taco" then rgb(255, 120, 50) else rgb(70, 130, 255)
 	contorno(f, PRETO, 4)
 	brilho(f)
+	reflexo(f, 14)
 	local c: any = { campo = campo, quadro = f }
 	rotulo(f, titulo, UDim2.fromOffset(10, 5), UDim2.new(1, -20, 0, 18), 14, OURO)
 	-- brilho da aura atrás de cada modelo
@@ -173,6 +202,8 @@ local function cartaoEvoluir(campo: string, titulo: string, y: number, acao: str
 	c.botao = botao(f, "", UDim2.new(0, 10, 1, -45), UDim2.new(1, -20, 0, 37), VERDE, 17, function()
 		enviar(acao)
 	end)
+	c.botao.AnchorPoint, c.botao.Position = Vector2.new(0.5, 0.5), UDim2.new(0.5, 0, 1, -26) -- pulsa a partir do meio
+	c.pulso = c.botao:FindFirstChildOfClass("UIScale")
 	ui["evo_" .. campo] = c
 end
 
@@ -198,8 +229,10 @@ local function atualizarEvoluir(campo: string, lista: { any })
 		c.nome.Text = prox.nome
 		c.bonus.Text = if campo == "taco" then "Tacada x" .. prox.poder else "Prêmio x" .. prox.dinheiro .. "   $" .. Formulas.curto(prox.renda) .. "/s"
 		c.botao.Text = "EVOLUIR  $" .. Formulas.curto(prox.preco)
-		c.botao.BackgroundColor3 = if estado.dinheiro >= prox.preco then VERDE else CINZA
+		c.pode = estado.dinheiro >= prox.preco
+		c.botao.BackgroundColor3 = if c.pode then VERDE else CINZA
 	else
+		c.pode = false
 		c.nome.Text, c.bonus.Text = atual.nome, "Forma máxima!"
 		c.botao.Text, c.botao.BackgroundColor3 = "MÁXIMO", CINZA
 	end
@@ -304,6 +337,41 @@ end
 function Interface.evoluiu(d: any)
 	local info = (if d.campo == "taco" then Config.tacos elseif d.campo == "halter" then Config.halteres else Config.bolas)[d.n]
 	Interface.letreiro("EVOLUIU!", info.nome, OURO, true)
+	-- mostra o item novo girando, bem grande
+	mostrar(ui.trofeu, d.campo, d.n)
+	for k = #girando, 1, -1 do
+		if girando[k].v == ui.trofeu then
+			table.remove(girando, k)
+		end
+	end
+	ui.premio = ui.trofeu:FindFirstChildOfClass("Model")
+	ui.trofeu.Visible = true
+	ui.trofeuEscala.Scale = 0.2
+	TweenService:Create(ui.trofeuEscala, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	ui.trofeuN = (ui.trofeuN or 0) + 1
+	local n = ui.trofeuN
+	task.delay(1.9, function()
+		if ui.trofeuN == n then
+			ui.trofeu.Visible = false
+		end
+	end)
+end
+
+-- notas voando do meio da tela até o dinheiro
+function Interface.chuvaDeDinheiro(quantas: number)
+	for k = 1, quantas do
+		task.delay(k * 0.04, function()
+			local x, y = 0.5 + (math.random() - 0.5) * 0.3, 0.45 + (math.random() - 0.5) * 0.2
+			local nota = rotulo(ui.escala, "💵", UDim2.new(0.5, -25, 0.45, 0), UDim2.fromOffset(50, 50), 40)
+			TweenService:Create(nota, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(x, -25, y, 0), Rotation = math.random(-40, 40) }):Play()
+			task.wait(0.4)
+			TweenService:Create(nota, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(0, 24, 1, -90), Rotation = 0 }):Play()
+			task.wait(0.45)
+			nota:Destroy()
+			ui.dinheiroEscala.Scale = 1.15
+			TweenService:Create(ui.dinheiroEscala, TweenInfo.new(0.2), { Scale = 1 }):Play()
+		end)
+	end
 end
 
 -- números que pulam na tela
@@ -371,7 +439,7 @@ function Interface.atualizar(novoEstado: any)
 		Interface.letreiro("SUBIU DE NÍVEL!", "Prêmios +" .. nivel - 1 .. "%", OURO, true)
 		Som.tocar("nivel")
 	end
-	ui.dinheiro.Text = "💵 $" .. Formulas.curto(estado.dinheiro)
+	ui.contado = ui.contado or estado.dinheiro
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
 	ui.forca.Text = "💪 " .. Formulas.curto(estado.forca)
 	ui.alcance.Text = "⛳ até " .. math.floor(Formulas.alcance(estado)) .. " m"
@@ -393,7 +461,7 @@ function Interface.atualizar(novoEstado: any)
 	end
 	local proximo = Config.halteres[estado.halter + 1]
 	local podeComprar = proximo and estado.dinheiro >= proximo.preco
-	ui.halteres.Text = if podeComprar then "🏋️ Halteres ❗" else "🏋️ Halteres"
+	ui.alerta.Visible = podeComprar == true
 	ui.halteres.BackgroundColor3 = if podeComprar then VERDE else ROXO
 	for i, b in linhasBiomas do
 		b.Text = if i == estado.bioma then "Você está aqui" elseif i <= estado.liberado then "Jogar" else "Bloqueado"
@@ -430,6 +498,27 @@ function Interface.quadro(naAcademia: boolean)
 		ui.instrucao.Text = "TOQUE para escolher a FORÇA"
 		ui.nivelForca.Size = UDim2.fromScale(1, valor)
 		ui.nivelForca.BackgroundColor3 = rgb(80, 220, 90):Lerp(rgb(255, 60, 50), valor)
+	end
+	if estado and ui.contado then
+		-- o dinheiro sobe contando até o valor certo
+		local falta = estado.dinheiro - ui.contado
+		ui.contado = if math.abs(falta) < math.max(1, estado.dinheiro * 0.002) then estado.dinheiro else ui.contado + falta * 0.16
+		local texto = "💵 $" .. Formulas.curto(math.floor(ui.contado))
+		if ui.dinheiro.Text ~= texto then
+			ui.dinheiro.Text = texto
+		end
+	end
+	local t = os.clock()
+	for k, g in varreduras do
+		g.Offset = Vector2.new(((t + k * 0.8) % 3) * 1.6 - 1.2, 0)
+	end
+	-- o botão de evoluir pulsa quando dá para comprar
+	for _, campo in { "taco", "bola" } do
+		local c = ui["evo_" .. campo]
+		c.pulso.Scale = if c.pode then 1 + math.sin(t * 6) * 0.025 else 1
+	end
+	if ui.trofeu.Visible and ui.premio then
+		ui.premio:PivotTo(CFrame.Angles(0, t * 2.4, 0))
 	end
 	ui.auto.BackgroundColor3 = if autoTreino then VERDE else CINZA
 	ui.auto.Text = if autoTreino then "Auto\nLIGADO" else "Auto\ndeslig."
@@ -474,11 +563,25 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		novo("UIGradient", raio, { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.45), NumberSequenceKeypoint.new(1, 1) }) })
 	end
 
+	-- fundo escuro atrás dos painéis
+	ui.escuro = novo("Frame", ui.escala, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(10, 5, 40), BackgroundTransparency = 0.5, Visible = false, ZIndex = 4 })
+	ui.desfoque = novo("BlurEffect", game:GetService("Lighting"), { Size = 0 })
+	ui.trofeu = vitrine(ui.escala, UDim2.new(0.5, 0, 0.6, 0), UDim2.fromOffset(300, 230))
+	ui.trofeu.AnchorPoint = Vector2.new(0.5, 0.5)
+	ui.trofeu.Visible = false
+	ui.trofeuEscala = novo("UIScale", ui.trofeu, {})
+
 	-- dinheiro e força, embaixo à esquerda
+	-- plaquinha escura para os números aparecerem bem em qualquer bioma
+	local fundoNumeros = quadro(ui.escala, UDim2.new(0, 8, 1, -8), UDim2.fromOffset(212, 144), rgb(20, 12, 60), 18)
+	fundoNumeros.AnchorPoint = Vector2.new(0, 1)
+	fundoNumeros.BackgroundTransparency = 0.45
+	contorno(fundoNumeros, PRETO, 3)
 	local c = novo("Frame", ui.escala, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 16, 1, -12), Size = UDim2.fromOffset(230, 134), BackgroundTransparency = 1 })
 	ui.alcance = rotulo(c, "", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 24), 18, rgb(120, 220, 255), ESQ)
 	ui.forca = rotulo(c, "", UDim2.fromOffset(0, 26), UDim2.new(1, 0, 0, 34), 28, rgb(255, 155, 50), ESQ)
 	ui.dinheiro = rotulo(c, "", UDim2.fromOffset(0, 62), UDim2.new(1, 0, 0, 38), 32, rgb(70, 255, 60), ESQ)
+	ui.dinheiroEscala = novo("UIScale", ui.dinheiro, {})
 	ui.renda = rotulo(c, "", UDim2.fromOffset(4, 104), UDim2.new(1, 0, 0, 26), 20, OURO, ESQ)
 
 	-- barra de nível
@@ -488,6 +591,8 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.xpEscala = novo("UIScale", x, {})
 	ui.xpBarra = quadro(x, UDim2.new(), UDim2.fromScale(0.04, 1), rgb(200, 80, 255), 14)
 	brilho(ui.xpBarra)
+	reflexo(ui.xpBarra, 10)
+	varredura(ui.xpBarra)
 	ui.nivel = rotulo(x, "", UDim2.fromOffset(40, 0), UDim2.new(0.5, -40, 1, 0), 21, nil, ESQ)
 	ui.xp = rotulo(x, "", UDim2.fromScale(0.5, 0), UDim2.new(0.5, -14, 1, 0), 19, nil, Enum.TextXAlignment.Right)
 	ui.ganho = rotulo(x, "", UDim2.new(1, 10, 0, 0), UDim2.new(0, 130, 1, 0), 24, rgb(255, 155, 50), ESQ)
@@ -501,26 +606,39 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.dica = rotulo(ui.escala, "", UDim2.new(0.5, -260, 0, 6), UDim2.fromOffset(520, 40), 16, rgb(255, 245, 170))
 
 	local function menu(i: number, texto: string, cor: Color3, f: () -> ()): TextButton
-		return botao(ui.escala, texto, UDim2.fromOffset(16, 150 + (i - 1) * 52), UDim2.fromOffset(168, 42), cor, 18, f)
+		-- quadradinho com o desenho grande em cima e o nome embaixo
+		local icone, nome = string.match(texto, "^(%S+) (.+)$")
+		local b = botao(ui.escala, "", UDim2.fromOffset(16 + (i - 1) % 2 * 94, 152 + (i - 1) // 2 * 84), UDim2.fromOffset(84, 74), cor, 18, f)
+		b.Name = texto
+		rotulo(b, icone or "", UDim2.fromOffset(0, 4), UDim2.new(1, 0, 0, 42), 34)
+		local t = rotulo(b, nome or "", UDim2.new(0, 2, 1, -28), UDim2.new(1, -4, 0, 24), 14)
+		t.Name = "Nome"
+		return b
 	end
-	local loja = botao(ui.escala, "", UDim2.fromOffset(16, 84), UDim2.fromOffset(196, 56), CLARO, 24, function()
+	local loja = botao(ui.escala, "", UDim2.fromOffset(16, 84), UDim2.fromOffset(178, 56), CLARO, 24, function()
 		abrir(ui.painelMelhorias)
 	end)
 	loja:FindFirstChildOfClass("UIGradient"):Destroy()
 	novo("UIGradient", loja, { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 60, 200)), ColorSequenceKeypoint.new(0.35, rgb(255, 150, 40)), ColorSequenceKeypoint.new(0.6, rgb(240, 235, 60)), ColorSequenceKeypoint.new(1, rgb(50, 235, 130)) }) })
-	rotulo(loja, "🛒 MELHORIAS", UDim2.new(), UDim2.fromScale(1, 1), 23)
+	rotulo(loja, "🛒 MELHORIAS", UDim2.new(), UDim2.fromScale(1, 1), 20)
+	varredura(loja)
 	ui.halteres = menu(1, "🏋️ Halteres", ROXO, function()
 		abrir(ui.painelHalteres)
 	end)
+	-- bolinha vermelha: tem halter novo para comprar
+	ui.alerta = quadro(ui.halteres, UDim2.new(1, -8, 0, 8), UDim2.fromOffset(28, 28), rgb(255, 45, 70), 14)
+	ui.alerta.AnchorPoint = Vector2.new(0.5, 0.5)
+	contorno(ui.alerta, PRETO, 3)
+	rotulo(ui.alerta, "!", UDim2.new(), UDim2.fromScale(1, 1), 20)
 	menu(2, "🌎 Biomas", LARANJA, function()
 		abrir(ui.painelBiomas)
 	end)
-	menu(3, "⛳ Ir à saída", AZUL, function()
+	menu(3, "⛳ Saída", AZUL, function()
 		enviar("saida")
 	end)
 	local botaoSom: TextButton
-	botaoSom = menu(4, Som.nomes[1], rgb(255, 80, 160), function()
-		botaoSom.Text = Som.trocar()
+	botaoSom = menu(4, "🎵 " .. Som.nomes[1], rgb(255, 80, 160), function()
+		(botaoSom:FindFirstChild("Nome") :: TextLabel).Text = Som.trocar()
 	end)
 
 	-- a lista de jogadores do Roblox usa o mesmo canto dos cartões: mostra um de cada vez
@@ -535,7 +653,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	menu(5, "🏆 Placar", rgb(40, 200, 200), function()
 		trocarPlacar(not placar)
 	end)
-	ui.renascer = menu(6, "RENASCER", ROXO, function()
+	ui.renascer = menu(6, "🌟 Renascer", rgb(255, 170, 30), function()
 		abrir(ui.painelRenascer)
 	end)
 	ui.renascer.Visible = false
@@ -561,11 +679,12 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.treinar.InputEnded:Connect(function(entrada)
 		toque(entrada, false)
 	end)
-	botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
+	local tacada = botao(ui.baixo, "TACADA!", UDim2.fromOffset(170, 0), UDim2.fromOffset(210, 76), VERDE, 32, function()
 		if estado and painelAberto == nil then
 			Golfe.comecar(estado)
 		end
 	end)
+	varredura(tacada)
 	ui.auto = botao(ui.baixo, "", UDim2.fromOffset(390, 0), UDim2.fromOffset(80, 76), CINZA, 14, function()
 		autoTreino = not autoTreino
 	end)

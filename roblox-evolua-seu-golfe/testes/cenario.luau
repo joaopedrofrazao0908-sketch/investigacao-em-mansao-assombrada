@@ -92,7 +92,7 @@ local function pedir(j, ...) Acao.OnServerEvent:Fire(j, ...) end
 local sa = Jogadores.sessoes[ana]
 local uis = Sim.servico("UserInputService")
 local function tecla(k) uis.InputBegan:Fire({ KeyCode = A.Enum.KeyCode[k], UserInputType = A.Enum.UserInputType.Keyboard }, false) end
-local function achar(nome) for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Text == nome then return b end end end
+local function achar(nome) for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and (b.Text == nome or b.Name == nome) then return b end end end
 
 if PARTE == "jogar" then
 	local partes = 0
@@ -149,6 +149,12 @@ if PARTE == "jogar" then
 	Golfe.travar()
 	ok(Golfe.fase == "voando", "segundo toque solta a tacada")
 	Sim.passar(4)
+	do -- o mundo se mexe
+		local g for _, x in Sim.workspace.Biomas:GetDescendants() do if x:GetAttribute("Vida") == "gira" then g = x break end end
+		local p = g:GetChildren()[2] local antes = p.CFrame.p Sim.passar(.5)
+		ok((p.CFrame.p - antes).Magnitude > .5, "o moinho gira")
+		ok(#Sim.workspace.Bichos:GetChildren() == 30, "borboletas e pássaros aparecem")
+	end
 	ok(Sim.workspace:FindFirstChild("AuraTreino"), "acertar liga a aura no jogador")
 	Sim.passar(6)
 	ok(not Sim.workspace:FindFirstChild("AuraTreino"), "a aura do acerto apaga sozinha")
