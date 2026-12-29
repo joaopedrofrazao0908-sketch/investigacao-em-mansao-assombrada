@@ -30,6 +30,7 @@ end
 local AR = {
 	{ c(255, 250, 170), c(255, 170, 210), 0.35, 14, -1 }, { c(150, 255, 90), c(255, 230, 90), 0.4, 16, -2 }, { c(255, 255, 255), c(255, 235, 150), 0.3, 10, 1 }, { c(255, 215, 120), c(255, 180, 80), 0.35, 16, 0.5 },
 	{ c(255, 255, 255), c(225, 242, 255), 0.45, 60, -8 }, { c(255, 120, 200), c(120, 220, 255), 0.45, 20, -2 }, { c(255, 150, 40), c(255, 60, 20), 0.45, 40, 6 }, { c(200, 150, 255), c(120, 230, 255), 0.5, 26, 0.5 },
+	{ c(210, 246, 255), c(140, 220, 240), 0.4, 38, 5 }, { c(120, 230, 255), c(255, 130, 220), 0.3, 18, 1 },
 }
 local ar: Part, poeira: ParticleEmitter
 local function iniciarAr()
@@ -41,10 +42,10 @@ local function iniciarAr()
 	poeira.Lifetime = NumberRange.new(5, 8)
 	poeira.SpreadAngle = Vector2.new(180, 180)
 	poeira.Speed = NumberRange.new(0.5, 2)
-	poeira.LightEmission = 0.7
+	poeira.LightEmission = 0.3
 	poeira.LightInfluence = 0
 	poeira.RotSpeed = NumberRange.new(-60, 60)
-	poeira.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.1), NumberSequenceKeypoint.new(0.8, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	poeira.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.3), NumberSequenceKeypoint.new(0.8, 0.3), NumberSequenceKeypoint.new(1, 1) })
 	poeira.Parent = ar
 	ar.Parent = workspace
 	RunService.RenderStepped:Connect(function()
@@ -65,6 +66,8 @@ local LUZ = {
 	{ c(255, 244, 252), c(255, 190, 225), 2.7, 0.6, c(255, 205, 235) },
 	{ c(255, 232, 218), c(255, 130, 70), 3.1, 0.6, c(130, 60, 55) },
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
+	{ c(214, 242, 250), c(120, 214, 236), 2.3, 0, c(255, 255, 255) },
+	{ c(240, 236, 255), c(150, 130, 255), 2.3, 0.35, c(96, 70, 150) },
 }
 
 local fundo: any, brilho: any = nil, nil
@@ -74,7 +77,7 @@ function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
-	brilho = efeito("BloomEffect", { Intensity = 0.3, Size = 34, Threshold = 1.7 })
+	brilho = efeito("BloomEffect", { Intensity = 0.16, Size = 26, Threshold = 1.95 })
 	cores = efeito("ColorCorrectionEffect", { Saturation = 0.07, Contrast = 0.16, Brightness = 0.02 })
 	sol = efeito("SunRaysEffect", { Intensity = 0.11, Spread = 0.85 })
 	-- o fundo fica levemente desfocado, como numa foto
@@ -88,12 +91,12 @@ function Ambiente.iniciar()
 	end
 	-- reflexos e sombras mais bonitos
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.16
-	Lighting.ExposureCompensation = 0.12
+	Lighting.ExposureCompensation = 0.06
 	Vida.iniciar()
 	Detalhes.iniciar()
 	Qualidade.aoMudar(function(q)
 		Lighting.GlobalShadows = q.sombra > 0
-		brilho.Enabled, sol.Enabled = q.efeitos >= 1, q.efeitos >= 1 and Ambiente.zona ~= 8
+		brilho.Enabled, sol.Enabled = q.efeitos >= 1, q.efeitos >= 1 and Ambiente.zona < 8
 		fundo.Enabled = q.efeitos >= 2
 		poeira.Rate = rate * q.particulas
 	end)
@@ -167,7 +170,7 @@ function Ambiente.mudar(zona: number, vaga: number)
 	local l = LUZ[zona]
 	TweenService:Create(cores, TweenInfo.new(1), { TintColor = l[1] }):Play()
 	TweenService:Create(Lighting, TweenInfo.new(1), { ColorShift_Top = l[2]:Lerp(c(0, 0, 0), 0.72), Brightness = l[3] }):Play()
-	sol.Enabled = zona ~= 8 and Qualidade.atual().efeitos >= 1
+	sol.Enabled = zona < 8 and Qualidade.atual().efeitos >= 1
 	Detalhes.claridade = if zona >= 7 or zona == 5 then 1.5 else 0.7
 	if nuvens then
 		nuvens.Enabled = l[4] > 0

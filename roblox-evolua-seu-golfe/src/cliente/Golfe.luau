@@ -1,14 +1,13 @@
 -- GOLFE: mira, barra de força, câmera e voo da bola.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local Debris = game:GetService("Debris")
 local Compartilhado = game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Magia = require(script.Parent:WaitForChild("Magia"))
+local Cinema = require(script.Parent:WaitForChild("Cinema"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Golfe = {}
 
@@ -201,16 +200,10 @@ local function mirando(dt: number)
 end
 
 local function festa(pos: Vector3, cor: Color3, tam: number)
-	for k = 1, 26 do
-		local t = tam * (0.2 + math.random() * 0.25)
-		local p = peca(Vector3.one * t, CFrame.new(pos), if k % 3 == 0 then Color3.new(1, 1, 1) else cor, Enum.PartType.Ball, 0)
-		local a = math.random() * math.pi * 2
-		TweenService:Create(p, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = pos + Vector3.new(math.cos(a), 1 + math.random() * 1.6, math.sin(a)) * tam * 3.4, Transparency = 1 }):Play()
-		Debris:AddItem(p, 1)
-	end
-	local anel = peca(Vector3.new(0.4, 1, 1), CFrame.new(pos + Vector3.new(0, 0.5, 0)) * DEITADO, cor, Enum.PartType.Cylinder, 0.3)
-	TweenService:Create(anel, TweenInfo.new(0.7), { Size = Vector3.new(0.4, tam * 7, tam * 7), Transparency = 1 }):Play()
-	Debris:AddItem(anel, 0.8)
+	local claro = cor:Lerp(Color3.new(1, 1, 1), 0.5)
+	Magia.lancar(pos, Vector3.one * tam * 0.4, Magia.receitas.gota(tam * 0.7, claro, cor), 26)
+	Magia.lancar(pos, Vector3.one * tam * 0.6, Magia.receitas.estrela(tam * 0.6, claro, cor), 14)
+	Magia.onda(pos, cor, tam * 3.2, 0.8)
 end
 Golfe.festa = festa
 
@@ -248,12 +241,9 @@ function Golfe.voar(queda: Vector3, d: any)
 		-- estalo de luz onde o taco pega na bola
 		local onde = d.inicio + Vector3.new(0, 0.9 + info.raio, 0)
 		local rumo = queda - d.inicio
-		local estalo = peca(Vector3.one * info.raio * 2.4, CFrame.new(onde), Color3.new(1, 1, 1), Enum.PartType.Ball, 0.2)
-		TweenService:Create(estalo, TweenInfo.new(0.22), { Size = Vector3.one * (info.raio * 2 + 5), Transparency = 1 }):Play()
-		Debris:AddItem(estalo, 0.3)
-		local onda = peca(Vector3.new(0.15, 1, 1), CFrame.lookAt(onde, onde + rumo) * CFrame.Angles(0, math.pi / 2, 0), info.aura, Enum.PartType.Cylinder, 0.25)
-		TweenService:Create(onda, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.15, 10, 10), Transparency = 1 }):Play()
-		Debris:AddItem(onda, 0.5)
+		Magia.lancar(onde, Vector3.one * 0.3, Magia.receitas.risco(0.9, Color3.new(1, 1, 1), info.aura), 16)
+		Magia.lancar(d.inicio + Vector3.new(0, 0.6, 0), Vector3.new(1.4, 0.2, 1.4), Magia.receitas.fumaca(0.9, Config.biomas[d.bioma].chao:Lerp(Color3.new(1, 1, 1), 0.45), 0.6), 8)
+		Magia.onda(onde, info.aura, 5, 0.45, 0, CFrame.lookAt(Vector3.zero, rumo).Rotation * CFrame.Angles(math.pi / 2, 0, 0))
 		Magia.onda(d.inicio + Vector3.new(0, 0.5, 0), info.aura, 6 + info.raio * 2, 0.6)
 		if minha then
 			Magia.tremer(0.6)
@@ -271,8 +261,9 @@ function Golfe.voar(queda: Vector3, d: any)
 		a0.Position, a1.Position = Vector3.new(0, info.raio * 0.6, 0), Vector3.new(0, -info.raio * 0.6, 0)
 		a0.Parent, a1.Parent = m.PrimaryPart, m.PrimaryPart
 		local rastro = Instance.new("Trail")
-		rastro.Attachment0, rastro.Attachment1, rastro.Lifetime, rastro.LightEmission = a0, a1, 0.9, 0.9
+		rastro.Attachment0, rastro.Attachment1, rastro.Lifetime, rastro.LightEmission = a0, a1, 0.9, 0.4
 		rastro.Color = Modelos.corAura(info)
+		rastro.LightInfluence, rastro.FaceCamera, rastro.WidthScale = 0, true, NumberSequence.new(1, 0.2)
 		rastro.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
 		rastro.Parent = m.PrimaryPart
 		local seguir = Magia.rastro(info, m)
@@ -304,14 +295,35 @@ function Golfe.voar(queda: Vector3, d: any)
 				camera(CFrame.lookAt(pos - dir * (8.5 + dist * 0.025) + Vector3.new(0, 4.6, 0), pos + dir * 6), dt)
 			end
 		end
+		local tam = 3 + dist * 0.012
+		-- ACERTO ESPECIAL (dourado ou perfeito): a bola para na beirada, o tempo quase para, ela cai e tudo explode
+		local especial = d.buraco == 3 or d.perfeito
+		local cena = minha and d.buraco > 0 and especial and Cinema.ligado
+		if cena then
+			Cinema.abrir()
+			local beira = 1.5 + tam * 0.55
+			local ini = os.clock()
+			local suspense = 1.15
+			while os.clock() - ini < suspense do
+				local dt = RunService.RenderStepped:Wait()
+				inicio = os.clock() -- a cena não conta como espera do servidor
+				local q = (os.clock() - ini) / suspense
+				-- a bola dá meia volta na borda e escorrega para dentro
+				local volta, dentro = q * 3.4, math.clamp((q - 0.72) / 0.28, 0, 1)
+				local r = beira * (1 - dentro)
+				local bola = ate + CFrame.Angles(0, volta, 0):VectorToWorldSpace(-dir) * r + Vector3.new(0, 0.6 + info.raio - dentro * dentro * 2, 0)
+				m:PivotTo(CFrame.new(bola) * CFrame.Angles(-q * 6, volta, 0))
+				local lado = CFrame.Angles(0, 0.9 - q * 0.5, 0):VectorToWorldSpace(-dir)
+				camera(CFrame.lookAt(ate + lado * (beira + 5.5 - q * 1.6) + Vector3.new(0, 2.3 - q * 0.5, 0), ate + Vector3.new(0, 0.6, 0)), dt * 1.6)
+			end
+		end
 		if d.buraco > 0 then
 			local dourado = d.buraco == 3
 			festa(ate + Vector3.new(0, 1, 0), if dourado then Color3.fromRGB(255, 205, 50) else Color3.fromRGB(100, 255, 110), 3 + dist * 0.02)
-			Magia.explodir(info, ate, 3 + dist * 0.012, dourado or d.perfeito)
+			Magia.explodir(info, ate, tam, especial)
 			if Golfe.aoAcertar then
 				Golfe.aoAcertar(d.dono, d.bola)
 			end
-			TweenService:Create(m.PrimaryPart :: BasePart, TweenInfo.new(0.25), { Position = ate - Vector3.new(0, 3, 0) }):Play()
 			m:Destroy()
 		end
 		if minha then
@@ -321,17 +333,39 @@ function Golfe.voar(queda: Vector3, d: any)
 			if Golfe.aoTerminar then
 				Golfe.aoTerminar(d)
 			end
-			local espera = if d.buraco > 0 then 2.4 else 0.45
+			if cena then
+				Magia.zunido(14, 1)
+			end
+			local espera = if cena then 4.3 elseif d.buraco > 0 then 2.4 else 0.45
 			local comeco = os.clock()
+			local cortou = false
 			while os.clock() - comeco < espera do -- a câmera sobe e dá a volta na explosão
 				local dt = RunService.RenderStepped:Wait()
-				if d.buraco > 0 then
-					local q = os.clock() - comeco
+				inicio = os.clock()
+				local q = os.clock() - comeco
+				local raiz = eu.Character and eu.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				if cena and q > 2.5 and raiz then
+					-- corta para o boneco comemorando, de baixo para cima, como na TV
+					local cf = raiz.CFrame
+					local a = -0.5 + (q - 2.5) * 0.35
+					local de = (cf * CFrame.Angles(0, a, 0) * CFrame.new(0, -0.6, -8.5 + (q - 2.5) * 0.5)).Position
+					local alvo = CFrame.lookAt(de, cf.Position + Vector3.new(0, 1.1, 0))
+					if cortou then
+						camera(alvo, dt)
+					else
+						cortou = true
+						camera(alvo, 9)
+						local corA, corB = info.aura:Lerp(Color3.new(1, 1, 1), 0.4), Color3.fromRGB(255, 214, 90)
+						Magia.lancar(cf.Position + Vector3.new(0, 7, 0), Vector3.new(12, 1, 12), Magia.receitas.floco(1.6, corA, corB), 20, 1.4)
+					end
+				elseif d.buraco > 0 then
 					local a = q * 0.45
-					local tam = 3 + dist * 0.012
 					local atras = CFrame.Angles(0, a, 0):VectorToWorldSpace(-dir) * tam * 6.5
-					camera(CFrame.lookAt(ate + atras + Vector3.new(0, tam * 3, 0), ate + Vector3.new(0, tam * 2.1, 0)), dt * 0.7)
+					camera(CFrame.lookAt(ate + atras + Vector3.new(0, tam * 3, 0), ate + Vector3.new(0, tam * 2.1, 0)), dt * (if cena then 1 else 0.7))
 				end
+			end
+			if cena then
+				Cinema.fechar()
 			end
 		end
 		m:Destroy()

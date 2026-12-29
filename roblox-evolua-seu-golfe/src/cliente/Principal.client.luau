@@ -16,9 +16,12 @@ local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
 local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Voo = require(script.Parent:WaitForChild("Voo"))
+local Cinema = require(script.Parent:WaitForChild("Cinema"))
+local Festival = require(script.Parent:WaitForChild("Festival"))
 local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Formulas = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Formulas"))
+local Eventos = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Eventos"))
 local remotos = ReplicatedStorage:WaitForChild("Remotos")
 local Acao = remotos:WaitForChild("Acao") :: RemoteEvent
 
@@ -27,7 +30,7 @@ pcall(function()
 end)
 
 local estado: any
-local proximoTreino, proximaDica = 0, 0
+local proximoTreino, proximaDica, ultimoTreino = 0, 0, -9
 local function naAcademia(): boolean
 	local corpo = Players.LocalPlayer.Character
 	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -49,7 +52,7 @@ local function enviar(nome: string, valor: any?)
 			end
 			return
 		end
-		proximoTreino = os.clock() + Config.RECARGA_TREINO
+		proximoTreino, ultimoTreino = os.clock() + Config.RECARGA_TREINO, os.clock()
 		Balanco.levantar(Players.LocalPlayer.Character)
 	end
 	Acao:FireServer(nome, valor)
@@ -66,6 +69,8 @@ Interface.aoMudarOpcao = function(id, n)
 		Magia.treme = n == 2
 	elseif id == "animacoes" then
 		Encanto.PERTO = if n == 2 then longe else 14 -- leve: só o que está na sua mão e bem perto
+	elseif id == "cenas" then
+		Cinema.ligado = n == 2
 	elseif id == "graficos" then
 		Qualidade.escolher(n)
 	end
@@ -84,6 +89,81 @@ Golfe.aoAcertar = function(dono, bola)
 end
 Tutorial.iniciar(enviar)
 Ambiente.iniciar()
+Cinema.iniciar()
+
+---------------------------------------------------------------- ceninhas
+local function podeCena(): boolean
+	return Golfe.fase == "livre" and Interface.livreParaCena()
+end
+local function fimDaCena()
+	if Golfe.fase == "livre" then
+		Golfe.devolverCamera()
+	end
+end
+-- começou um evento: a câmera sobe da pista e mostra o símbolo chegando
+Festival.aoComecar = function(e, lugar)
+	Som.tocar("nivel")
+	local centro = lugar.Position
+	local function pode(): boolean
+		return podeCena() and os.clock() - ultimoTreino > 1.6 -- não corta quem está treinando
+	end
+	Cinema.passar(4.2, function(t)
+		local a = -0.62 + t * 0.95
+		local longe = 47 - t * 9
+		return centro + Vector3.new(math.sin(a) * longe, -17 + t * 12, math.cos(a) * longe), centro + Vector3.new(0, 9 * (1 - t) ^ 2 - 1, 0)
+	end, pode, function(_, comecou)
+		if comecou then
+			fimDaCena()
+		else
+			Interface.letreiro(Eventos.titulo(e) .. "!", e.texto, e.cor)
+		end
+	end)
+	if Cinema.ativa then
+		Cinema.escrever(Eventos.titulo(e), e.texto, e.cor)
+	end
+end
+Festival.aoPegar = function(k)
+	Som.tocar("treino")
+	enviar("pegar", k)
+end
+Festival.iniciar(function()
+	return estado
+end)
+-- terminou um circuito de treino: pose de campeão, com a câmera dando a volta
+local function circuito(d: any)
+	local jogador = Players:GetPlayerByUserId(d.dono)
+	local corpo = jogador and jogador.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not raiz then
+		return
+	end
+	Balanco.campeao(corpo)
+	local info = Config.halteres[d.halter]
+	Magia.coluna(raiz, info.aura, Color3.fromRGB(255, 214, 90))
+	if jogador ~= Players.LocalPlayer then
+		return
+	end
+	proximoTreino = os.clock() + 2.7
+	Som.tocar("nivel")
+	Interface.confete(26)
+	local ganho = "+" .. Formulas.curto(d.bonus) .. " de força"
+	Cinema.passar(2.6, function(t)
+		local cf = raiz.CFrame
+		local de = cf * CFrame.Angles(0, -0.75 + t * 1.2, 0) * CFrame.new(0, -1.5 + t * 0.9, -8.2 + t * 1.2)
+		return de.Position, cf.Position + Vector3.new(0, 0.9, 0)
+	end, function()
+		return Golfe.fase == "livre" and Interface.livre()
+	end, function(_, comecou)
+		if comecou then
+			fimDaCena()
+		else
+			Interface.letreiro("CIRCUITO COMPLETO!", ganho, info.aura)
+		end
+	end)
+	if Cinema.ativa then
+		Cinema.escrever("CIRCUITO COMPLETO!", ganho, info.aura:Lerp(Color3.new(1, 1, 1), 0.35))
+	end
+end
 Voo.iniciar()
 Som.iniciar()
 
@@ -120,6 +200,14 @@ end)
 ;(remotos:WaitForChild("Efeito") :: RemoteEvent).OnClientEvent:Connect(function(tipo, pos, dados)
 	if tipo == "voo" then
 		Golfe.voar(pos, dados)
+	elseif tipo == "circuito" then
+		circuito(dados)
+	elseif tipo == "pegou" then
+		if dados.cai == "estrela" then
+			Interface.pular("+$" .. Formulas.curto(dados.ganho), Color3.fromRGB(255, 220, 100), 42)
+		else
+			Interface.pular("+" .. Formulas.curto(dados.ganho) .. " 💪", Color3.fromRGB(205, 150, 255), 42)
+		end
 	elseif tipo == "evoluiu" then
 		if Interface.livre() and Golfe.fase == "livre" then
 			local function livre(): boolean

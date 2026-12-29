@@ -17,6 +17,8 @@ Relevo.biomas = {
 	{ morro = 28, serra = 95, cores = { [M.Snow] = cor(252, 186, 220), [M.Mud] = cor(122, 74, 50), [M.Salt] = cor(255, 248, 244) } },
 	{ morro = 22, serra = 90, cores = { [M.Basalt] = cor(108, 94, 94), [M.Rock] = cor(132, 106, 98), [M.CrackedLava] = cor(255, 106, 32), [M.Sand] = cor(74, 66, 66) } },
 	{ morro = 14, serra = 95, cores = { [M.Slate] = cor(124, 112, 156), [M.Limestone] = cor(152, 140, 186), [M.Sand] = cor(206, 198, 226), [M.Ground] = cor(92, 82, 124) } },
+	{ morro = 20, serra = 105, cores = { [M.Sand] = cor(150, 190, 172), [M.Rock] = cor(78, 116, 126), [M.LeafyGrass] = cor(66, 142, 122), [M.Slate] = cor(92, 104, 142) } },
+	{ morro = 16, serra = 80, cores = { [M.Slate] = cor(66, 68, 94), [M.Concrete] = cor(78, 82, 108), [M.Basalt] = cor(50, 50, 72) } },
 } :: { any }
 
 function Relevo.comprimento(i: number): number
@@ -125,6 +127,10 @@ function Relevo.material(i: number, x: number, z: number, h: number, queda: numb
 		return if queda > 1.15 + v * 0.3 then M.Mud elseif h > 74 + v * 20 then M.Salt else M.Snow
 	elseif i == 7 then
 		return if lava(x, z) then M.CrackedLava elseif v > 0.1 then M.Rock else M.Basalt
+	elseif i == 9 then
+		return if queda > 1 + v * 0.3 then (if v > 0.1 then M.Slate else M.Rock) elseif v > 0.08 then M.LeafyGrass else M.Sand
+	elseif i == 10 then
+		return if queda > 0.9 then M.Basalt elseif v > 0 then M.Concrete else M.Slate
 	end
 	return if queda < 0.35 + v * 0.2 then M.Limestone else M.Slate
 end

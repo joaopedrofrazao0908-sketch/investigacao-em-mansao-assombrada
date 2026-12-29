@@ -1,6 +1,10 @@
 -- FÓRMULAS: contas puras do jogo (testadas em testes/). "d" são os dados salvos do jogador.
 local Config = require(script.Parent.Config)
 local Formulas = {}
+Formulas.evento = nil :: any -- o evento que está valendo agora (veja Eventos); muda treino, prêmio e alvo
+local function doEvento(campo: string): number
+	return Formulas.evento and Formulas.evento[campo] or 1
+end
 
 function Formulas.bonusRenascer(d: any): number
 	return 1 + d.renascimentos * Config.BONUS_RENASCER
@@ -27,7 +31,7 @@ function Formulas.alcanceNoBioma(d: any, i: number): number
 	return math.min(Formulas.alcance(d), b.metros * 1.12) * b.escala
 end
 function Formulas.treino(d: any): number
-	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d))) * (if d.passes.forca2 then 2 else 1)
+	return math.max(1, math.floor(Config.halteres[d.halter].treino * melhoria(d, "treino") * Formulas.bonusRenascer(d) * doEvento("treino"))) * (if d.passes.forca2 then 2 else 1)
 end
 -- NÍVEL: sobe com a força; cada nível dá +1% de prêmio nos buracos
 function Formulas.forcaPara(nivel: number): number
@@ -41,7 +45,7 @@ function Formulas.nivel(d: any): number
 end
 function Formulas.premioBuraco(d: any, i: number, k: number): number
 	local b = Config.biomas[i]
-	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d) * (1 + (Formulas.nivel(d) - 1) * 0.01))
+	return math.floor(b.premio * b.buracos[k].premio * Config.bolas[d.bola].dinheiro * melhoria(d, "dinheiro") * Formulas.bonusRenascer(d) * (1 + (Formulas.nivel(d) - 1) * 0.01) * doEvento("dinheiro"))
 end
 function Formulas.premioErro(d: any, i: number): number
 	return math.max(1, math.floor(Formulas.premioBuraco(d, i, 1) * 0.15))
@@ -50,7 +54,7 @@ function Formulas.renda(d: any): number
 	return math.floor(Config.bolas[d.bola].renda * Formulas.bonusRenascer(d))
 end
 function Formulas.raioAlvo(d: any, i: number, k: number): number
-	return Config.biomas[i].buracos[k].raio * melhoria(d, "alvo")
+	return Config.biomas[i].buracos[k].raio * melhoria(d, "alvo") * doEvento("alvo")
 end
 function Formulas.precoMelhoria(d: any, id: string): number?
 	local m = Config.melhorias[id]
@@ -71,7 +75,7 @@ function Formulas.queda(d: any, i: number, vaga: number, graus: number, forca: n
 end
 -- qual buraco a bola acertou e se foi bem no meio
 function Formulas.acerto(d: any, i: number, vaga: number, queda: Vector3): (number?, boolean)
-	for k = 1, #Config.biomas[i].buracos do
+	for k = #Config.biomas[i].buracos, 1, -1 do -- se dois alvos se encostam, vale o que paga mais
 		local raio = Formulas.raioAlvo(d, i, k)
 		local longe = (Config.buraco(i, vaga, k) - queda).Magnitude
 		if longe <= raio then

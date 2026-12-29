@@ -22,4 +22,4 @@ def um(i):
     s=''.join(s); open(f'{sys.argv[2]}/Foto{i}.luau','w').write('--!nocheck\n-- Foto do bioma %d (feita pelo computador; quem desenha é o Fotos.luau)\nreturn "%s"\n'%(i,s))
     Image.fromarray(o.clip(0,255).astype(np.uint8)).save(f'cod{i}.png'); return i,len(s),round(10*np.log10(65025/((o-a)**2).mean()),1)
 if __name__=='__main__':
-    with ProcessPoolExecutor(2) as e: print(list(e.map(um,range(1,9))))
+    with ProcessPoolExecutor(2) as e: print(list(e.map(um,map(int,sys.argv[3].split(',')))))

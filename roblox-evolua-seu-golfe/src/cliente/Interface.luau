@@ -9,6 +9,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Compartilhado = ReplicatedStorage:WaitForChild("Compartilhado")
 local Config = require(Compartilhado:WaitForChild("Config"))
 local Formulas = require(Compartilhado:WaitForChild("Formulas"))
+local Eventos = require(Compartilhado:WaitForChild("Eventos"))
 local Loja = require(Compartilhado:WaitForChild("Loja"))
 local Poderes = require(Compartilhado:WaitForChild("Poderes"))
 local Opcoes = require(Compartilhado:WaitForChild("Opcoes"))
@@ -16,6 +17,7 @@ local Voo = require(script.Parent:WaitForChild("Voo"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Desenhos = require(script.Parent:WaitForChild("Desenhos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
+local Cinema = require(script.Parent:WaitForChild("Cinema"))
 local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
@@ -504,6 +506,15 @@ local function montarDono()
 			end
 		end)
 	end
+	-- começar um evento na hora
+	local y0 = 64 + #Poderes.lista * 82
+	rotulo(lista, "🎉 Começar um evento agora", UDim2.fromOffset(8, y0), UDim2.new(1, -16, 0, 30), 19, OURO, ESQ)
+	for k, e in Eventos.lista do
+		botao(lista, e.icone .. " " .. e.nome, UDim2.fromOffset(4 + (k - 1) % 2 * 320, y0 + 38 + (k - 1) // 2 * 54), UDim2.fromOffset(300, 42), e.cor:Lerp(PRETO, 0.3), 16, function()
+			enviar("evento", e.id)
+			abrir(nil)
+		end)
+	end
 	-- subir e descer no voo: segurar o botão
 	for k, l in { { "sobe", "▲", "subindo" }, { "desce", "▼", "descendo" } } do
 		local b = botao(ui.escala, l[2], UDim2.new(1, -196 + (k - 1) * 96, 0, 382), UDim2.fromOffset(76, 60), AZUL, 28, function() end)
@@ -812,6 +823,7 @@ local function pular(texto: string, cor: Color3, tamanho: number)
 	end)
 end
 -- o halter chegou ao alto: o ganho de força sai dele e a barra de XP dá um pulinho
+Interface.pular = pular
 function Interface.treinou(pos: Vector3)
 	if not estado then
 		return
@@ -870,7 +882,7 @@ function Interface.atualizar(novoEstado: any)
 	ui.renda.Text = "+$" .. Formulas.curto(Formulas.renda(estado)) .. "/s"
 	ui.forca.Text = Formulas.curto(estado.forca)
 	ui.alcance.Text = (if estado.forca >= Poderes.INFINITO then "∞" else tostring(math.floor(Formulas.alcance(estado)))) .. " m"
-	ui.dica.Text = dica()
+	ui.dicaDeAgora = dica()
 	ui.renascer.Visible = Formulas.podeRenascer(estado)
 	ui.renascerJa.Text = if ui.renascer.Visible then "Renascer agora" else "Libere todos os biomas primeiro"
 	ui.renascerJa.BackgroundColor3 = if ui.renascer.Visible then ROXO else CINZA
@@ -931,9 +943,25 @@ function Interface.quadro(naAcademia: boolean)
 	end
 	local fase, valor = Golfe.fase, Golfe.valor
 	local livre = fase == "livre"
-	local limpo = livre and painelAberto == nil -- com um painel aberto ou mirando, só fica o que importa
+	local limpo = livre and painelAberto == nil and not Cinema.ativa -- com um painel aberto ou mirando, só fica o que importa
 	ui.baixo.Visible, ui.lateral.Visible = limpo, limpo
-	ui.faixaDica.Visible = limpo and not ui.tutorial and Opcoes.valor(escolhas, "dicas") == 2
+	ui.topo.Visible = not Cinema.ativa
+	-- a faixa de cima: o evento que está valendo, a contagem do próximo ou uma dica
+	local e = Eventos.agora()
+	local espera = Eventos.faltam()
+	local faixa, corFaixa, corTexto = ui.dicaDeAgora or "", FUNDO, rgb(255, 245, 190)
+	if e then
+		local resta = math.max(0, math.ceil(e.fim - workspace:GetServerTimeNow()))
+		faixa = e.info.icone .. " " .. Eventos.titulo(e.info) .. "  " .. string.format("%d:%02d", resta // 60, resta % 60) .. "  ·  " .. e.info.curto
+		corFaixa, corTexto = e.info.cor:Lerp(PRETO, 0.55), CLARO
+	elseif espera > 0 and (espera <= 20 or os.clock() % 14 > 9) then
+		faixa = (if espera <= 20 then "🎉 Evento começando em " else "🎉 Próximo evento em ") .. string.format("%d:%02d", espera // 60, espera % 60)
+	end
+	if ui.dica.Text ~= faixa then
+		ui.dica.Text, ui.dica.TextColor3, ui.faixaDica.BackgroundColor3 = faixa, corTexto, corFaixa
+	end
+	ui.faixaDica.BackgroundTransparency = if e then 0.2 else 0.5
+	ui.faixaDica.Visible = limpo and not ui.tutorial and (e ~= nil or Opcoes.valor(escolhas, "dicas") == 2)
 	ui.avisos.Position = UDim2.new(0.5, 0, 0, if ui.tutorial then 210 else 104)
 	ui.toque.Visible = fase == "mira" or fase == "forca"
 	ui.medidor.Visible = fase == "forca"
@@ -1002,6 +1030,9 @@ end
 function Interface.livre(): boolean
 	return painelAberto == nil
 end
+function Interface.livreParaCena(): boolean -- uma ceninha não pode atrapalhar um painel, o tutorial nem o treino
+	return painelAberto == nil and not ui.tutorial and not Interface.segurando
+end
 function Interface.auto(): boolean
 	return autoTreino
 end
@@ -1057,6 +1088,7 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 		Desenhos.criar(f, desenho, UDim2.fromOffset(20, 18), 40)
 		return rotulo(f, "", UDim2.fromOffset(46, 0), UDim2.new(1, -50, 1, 0), 22, nil, ESQ), f
 	end
+	ui.topo = topo
 	local caixa: Frame
 	ui.dinheiro, caixa = pilula(0, 236, "dinheiro")
 	ui.dinheiroEscala = novo("UIScale", ui.dinheiro, {})

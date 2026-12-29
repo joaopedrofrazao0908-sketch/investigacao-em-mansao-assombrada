@@ -12,11 +12,14 @@ Config.ANGULO = 10 -- a mira balança de -10 a +10 graus
 Config.TEMPO_MIRA = 2 -- segundos para a mira ir de um lado ao outro
 Config.TEMPO_FORCA = 2.1
 Config.FREIO = 0.45 -- a mira e a barra ficam lentas quando passam por um buraco (1 = sem ajuda)
-Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
+Config.RECARGA_TREINO = 1 -- tempo de uma levantada completa
+Config.TREINO_POR_LEVANTADA = 2.5 -- a levantada é mais longa que a antiga (0.4 s) e vale mais
+Config.SERIE, Config.CIRCUITO = 5, 30 -- levantadas por exercício e no circuito inteiro
+Config.BONUS_CIRCUITO = 10 -- fechar o circuito vale 10 levantadas de uma vez
 Config.PRESENTE_TUTORIAL = 100 -- dinheiro para a primeira evolução
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
-Config.VERSAO = "versão 5" -- aparece no canto da tela: aumente a cada arquivo novo
+Config.VERSAO = "versão 6" -- aparece no canto da tela: aumente a cada arquivo novo
 -- giro do taco na mão: para a frente e para cima. Apontado para baixo, a cabeça dele entra no chão
 Config.PUNHO = math.rad(135)
 Config.RAIO_BOLA = 0.42 -- pequena, na proporção de uma bola de golfe de verdade perto do taco
@@ -206,6 +209,10 @@ for k, l in LENDARIOS do
 	table.insert(Config.bolas, item("Bola", { preco = redondo(BOLA.preco * preco), poder = redondo(BOLA.poder * 1.3 ^ k), dinheiro = redondo(BOLA.dinheiro * 1.25 ^ k), renda = redondo(BOLA.renda * 1.4 ^ k), raio = BOLA.raio }))
 end
 
+for _, h in Config.halteres do
+	h.treino = math.ceil(redondo(h.treino * Config.TREINO_POR_LEVANTADA))
+end
+
 -- melhorias com vários níveis
 Config.ordemMelhorias = { "treino", "alvo", "dinheiro" }
 Config.melhorias = {
@@ -253,7 +260,7 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 end
 local M = Enum.Material
 -- cor do mar (ou da lava, do chocolate...) em volta de cada bioma
-Config.mares = { cor(70, 140, 170), cor(66, 120, 118), cor(38, 160, 186), cor(64, 146, 150), cor(176, 216, 236), cor(112, 66, 44), cor(255, 106, 32), cor(96, 110, 210) }
+Config.mares = { cor(70, 140, 170), cor(66, 120, 118), cor(38, 160, 186), cor(64, 146, 150), cor(176, 216, 236), cor(112, 66, 44), cor(255, 106, 32), cor(96, 110, 210), cor(28, 96, 132), cor(60, 214, 236) }
 Config.biomas = {
 	bioma("Campo Verde", 130, 10, "cogumelo", cor(99, 146, 66), cor(86, 131, 57), M.Grass, cor(84, 126, 58), cor(150, 215, 255), 9.3, 0.24, { -2, 4, -3 }),
 	bioma("Floresta Gigante", 190, 45, "arvore", cor(84, 138, 64), cor(74, 124, 56), M.Grass, cor(66, 108, 62), cor(150, 200, 190), 15.2, 0.32, { 3, -5, 4 }),
@@ -263,6 +270,8 @@ Config.biomas = {
 	bioma("Reino dos Doces", 530, 20000, "doce", cor(250, 184, 218), cor(244, 168, 206), M.Snow, cor(240, 110, 160), cor(255, 215, 240), 13, 0.28, { 6, -4, 7 }),
 	bioma("Vulcão Furioso", 650, 100000, "lava", cor(130, 112, 108), cor(117, 100, 97), M.Basalt, cor(255, 110, 36), cor(165, 75, 50), 17.8, 0.38, { -4, 7, -5 }),
 	bioma("Espaço Sideral", 800, 550000, "obelisco", cor(126, 114, 164), cor(112, 100, 150), M.Slate, cor(190, 120, 255), cor(50, 30, 95), 0, 0.28, { 4, -7, 1 }),
+	bioma("Reino Submarino", 1050, 3000000, "coral", cor(112, 168, 158), cor(98, 154, 148), M.Sand, cor(255, 128, 122), cor(62, 158, 186), 12.6, 0.42, { -6, 5, -4 }),
+	bioma("Cidade Neon", 1500, 17000000, "predio", cor(74, 80, 104), cor(64, 70, 94), M.Concrete, cor(86, 220, 255), cor(74, 44, 120), 0, 0.3, { 5, -6, 3 }),
 }
 
 function Config.centro(i: number): Vector3

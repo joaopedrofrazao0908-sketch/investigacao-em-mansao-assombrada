@@ -138,30 +138,31 @@ local function incha(t: number): NumberSequence
 	return NumberSequence.new(t * 0.5, t * 1.3)
 end
 type Emissor = { [string]: any }
+local CORRE = Enum.ParticleOrientation.VelocityParallel -- risca na direção em que voa
 -- cada um recebe o tamanho (t) e devolve os emissores; Rate é por segundo
 local function chama(t: number, a: Color3, b: Color3, quantas: number): Emissor
-	return { Texture = FOGO, Color = ColorSequence.new(a, b), Size = cresce(t * 0.85), Transparency = some(0.45), Lifetime = NumberRange.new(0.4, 0.8), Rate = quantas, Speed = NumberRange.new(t, t * 2), Acceleration = V(0, t * 5, 0), SpreadAngle = Vector2.new(30, 30), LightEmission = 0.9, ZOffset = -t * 1.4 }
+	return { Texture = FOGO, Color = ColorSequence.new(a, b), Size = cresce(t * 0.85), Transparency = some(0.5), Drag = 0.8, Lifetime = NumberRange.new(0.45, 0.9), Rate = quantas, Speed = NumberRange.new(t, t * 2), Acceleration = V(0, t * 5, 0), SpreadAngle = Vector2.new(30, 30), LightEmission = 0.45, ZOffset = -t * 1.4 }
 end
 local function brasas(t: number, a: Color3, b: Color3, quantas: number): Emissor
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.2, 0), Transparency = some(0), Lifetime = NumberRange.new(0.7, 1.5), Rate = quantas, Speed = NumberRange.new(t * 0.8, t * 2.4), Acceleration = V(0, t * 3, 0), SpreadAngle = Vector2.new(70, 70), Drag = 1, LightEmission = 1 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.15, 0), Transparency = some(0.15), Lifetime = NumberRange.new(0.8, 1.7), Rate = quantas, Speed = NumberRange.new(t * 0.8, t * 2.4), Acceleration = V(0, t * 3, 0), SpreadAngle = Vector2.new(70, 70), Drag = 1, LightEmission = 0.5 }
 end
 local function nevoa(t: number, cor: Color3, quantas: number, sobe: number, opaca: number): Emissor
-	return { Texture = FUMACA, Color = ColorSequence.new(cor), Size = incha(t), Transparency = some(opaca), Lifetime = NumberRange.new(0.9, 1.7), Rate = quantas, Speed = NumberRange.new(t * 0.2, t * 0.7), Acceleration = V(0, sobe * t, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.2, ZOffset = -t * 1.6 }
+	return { Texture = FUMACA, Color = ColorSequence.new(cor), Size = incha(t), Transparency = some(opaca), Lifetime = NumberRange.new(0.9, 1.7), Rate = quantas, Speed = NumberRange.new(t * 0.2, t * 0.7), Acceleration = V(0, sobe * t, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.05, ZOffset = -t * 1.6 }
 end
 local function pingos(t: number, a: Color3, b: Color3, quantas: number): Emissor -- caem com o peso
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.24, t * 0.08), Transparency = some(0.05), Lifetime = NumberRange.new(0.45, 0.9), Rate = quantas, Speed = NumberRange.new(t * 1.2, t * 2.6), Acceleration = V(0, -t * 9, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.5 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.17, t * 0.06), Squash = NumberSequence.new(0.9), Orientation = CORRE, Transparency = some(0.2), Lifetime = NumberRange.new(0.45, 0.9), Rate = quantas, Speed = NumberRange.new(t * 1.2, t * 2.6), Acceleration = V(0, -t * 9, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.2 }
 end
 local function flocos(t: number, a: Color3, b: Color3, quantas: number): Emissor -- caem leves, girando
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.26, t * 0.16), Transparency = some(0), Lifetime = NumberRange.new(1.2, 2.2), Rate = quantas, Speed = NumberRange.new(t * 0.3, t * 0.9), Acceleration = V(t * 0.2, -t * 1.1, 0), SpreadAngle = Vector2.new(180, 180), Drag = 0.8, LightEmission = 0.6 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.26, t * 0.16), Transparency = some(0), Lifetime = NumberRange.new(1.2, 2.2), Rate = quantas, Speed = NumberRange.new(t * 0.3, t * 0.9), Acceleration = V(t * 0.2, -t * 1.1, 0), SpreadAngle = Vector2.new(180, 180), Drag = 0.8, LightEmission = 0.2 }
 end
 local function estrelas(t: number, a: Color3, b: Color3, quantas: number): Emissor -- piscam quase paradas
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, t * 0.34), NumberSequenceKeypoint.new(1, 0) }), Transparency = NumberSequence.new(0), Lifetime = NumberRange.new(0.6, 1.4), Rate = quantas, Speed = NumberRange.new(t * 0.2, t * 0.8), Acceleration = V(0, 0, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 1 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, t * 0.3), NumberSequenceKeypoint.new(0.5, t * 0.08), NumberSequenceKeypoint.new(0.72, t * 0.24), NumberSequenceKeypoint.new(1, 0) }), Transparency = NumberSequence.new(0.15), Lifetime = NumberRange.new(0.6, 1.4), Rate = quantas, Speed = NumberRange.new(t * 0.2, t * 0.8), Acceleration = V(0, 0, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.5 }
 end
 local function faiscas(t: number, a: Color3, b: Color3, quantas: number): Emissor -- estalos rápidos
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.42, 0), Transparency = NumberSequence.new(0, 0.4), Lifetime = NumberRange.new(0.1, 0.28), Rate = quantas, Speed = NumberRange.new(t * 3, t * 7), Acceleration = V(0, 0, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 1 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.26, 0), Squash = NumberSequence.new(1.5, 0.6), Orientation = CORRE, Drag = 4, Transparency = NumberSequence.new(0.1, 0.8), Lifetime = NumberRange.new(0.16, 0.38), Rate = quantas, Speed = NumberRange.new(t * 3, t * 7), Acceleration = V(0, 0, 0), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.5 }
 end
 local function bolhas(t: number, a: Color3, b: Color3, quantas: number): Emissor -- sobem devagar
-	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.1, t * 0.3), Transparency = some(0.15), Lifetime = NumberRange.new(0.8, 1.6), Rate = quantas, Speed = NumberRange.new(t * 0.4, t * 1), Acceleration = V(0, t * 1.2, 0), SpreadAngle = Vector2.new(60, 60), LightEmission = 0.7 }
+	return { Texture = BRILHO, Color = ColorSequence.new(a, b), Size = NumberSequence.new(t * 0.1, t * 0.3), Transparency = some(0.15), Lifetime = NumberRange.new(0.8, 1.6), Rate = quantas, Speed = NumberRange.new(t * 0.4, t * 1), Acceleration = V(0, t * 1.2, 0), SpreadAngle = Vector2.new(60, 60), LightEmission = 0.3 }
 end
 
 local function arcoIris(): ColorSequence
@@ -460,8 +461,10 @@ function Elementos.soltar(pai: Instance, info: any, t: number, forca: number)
 			e[k] = v
 		end
 		e.Rate = props.Rate * forca
-		e.LightInfluence = if props.Texture == FUMACA then 0.5 else 0
-		e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-90, 90)
+		e.LightInfluence = if props.Texture == FUMACA then 0.7 else 0.15
+		if props.Orientation == nil then
+			e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-70, 70)
+		end
 		e.Parent = pai
 	end
 end

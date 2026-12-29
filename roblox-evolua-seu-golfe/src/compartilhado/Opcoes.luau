@@ -7,6 +7,7 @@ Opcoes.lista = {
 	{ id = "efeitos", icone = "🔊", nome = "Sons do jogo", niveis = { "Sem", "Baixo", "Normal", "Alto" }, padrao = 3 },
 	{ id = "tamanho", icone = "📐", nome = "Tamanho dos botões", niveis = { "Pequeno", "Normal", "Grande" }, padrao = 2 },
 	{ id = "animacoes", icone = "✨", nome = "Animação dos itens", niveis = { "Leve", "Completa" }, padrao = 2 },
+	{ id = "cenas", icone = "🎬", nome = "Ceninhas especiais", niveis = SIM_NAO, padrao = 2 },
 	{ id = "tremor", icone = "📳", nome = "Câmera treme na tacada", niveis = SIM_NAO, padrao = 2 },
 	{ id = "numeros", icone = "💪", nome = "Números do treino", niveis = SIM_NAO, padrao = 2 },
 	{ id = "fps", icone = "⏱️", nome = "Mostrar FPS", niveis = SIM_NAO, padrao = 1 },

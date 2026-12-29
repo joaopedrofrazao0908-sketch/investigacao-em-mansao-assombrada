@@ -1,6 +1,6 @@
 -- FOTOS: desenha a foto de cada bioma no menu.
 -- O arquivo do jogo não pode levar imagens prontas (elas teriam de ser enviadas ao Roblox),
--- então cada foto é guardada como texto (Foto1...Foto8) e pintada com faixas finas de degradê.
+-- então cada foto é guardada como texto (Foto1...Foto10) e pintada com faixas finas de degradê.
 local Fotos = {}
 
 local LINHAS, PEDACOS, AMOSTRAS = 96, 4, 64

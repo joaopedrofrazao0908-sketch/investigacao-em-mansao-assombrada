@@ -7,6 +7,7 @@ local Remotos = require(script.Parent.Remotos)
 local Mundos = require(script.Parent.Mundos)
 local Jogadores = require(script.Parent.Jogadores)
 local Dados = require(script.Parent.Dados)
+local Festa = require(script.Parent.Festa)
 
 Mundos.construir()
 
@@ -51,6 +52,7 @@ local function repetir(intervalo: number, funcao: (number) -> ())
 	end)
 end
 repetir(0.2, Jogadores.atualizar)
+repetir(0.5, Festa.atualizar) -- um evento a cada 5 minutos
 repetir(1, function()
 	Jogadores.pagarRenda()
 	for _, sessao in Jogadores.sessoes do

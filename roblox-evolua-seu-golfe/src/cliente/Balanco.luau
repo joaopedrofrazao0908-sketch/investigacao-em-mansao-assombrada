@@ -6,15 +6,16 @@ local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compar
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
 local Passos = require(script.Parent:WaitForChild("Passos"))
+local Treino = require(script.Parent:WaitForChild("Treino"))
+local Magia = require(script.Parent:WaitForChild("Magia"))
 local Balanco = {}
 
-local LEVANTADA = 0.8 -- segundos
-local TOPO = 0.42 -- parte da levantada em que o halter chega ao ombro
+local SOLTA = 1.3 -- segundos sem treinar até guardar os halteres
 Balanco.aoLevantar = nil :: any -- (posição do halter): avisa quando o MEU halter chega ao topo
 local corpos: { [Model]: any } = {}
 
 local function acompanhar(corpo: Model)
-	local c = { tacada = -9, treino = -9, braco = { -9, -9 }, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, vez = 1, festa = -9, festaBola = 1, contou = { true, true }, peso = 0, volta = 0, de = 0, topo = 1, antes = os.clock() }
+	local c = { tacada = -9, treino = -9, rep = 0, contou = true, campeao = -9, halteres = false, sujo = true, juntas = {} :: { [string]: any }, nasceu = os.clock(), musculo = 0, festa = -9, festaBola = 1, peso = 0, volta = 0, de = 0, topo = 1, antes = os.clock() }
 	corpos[corpo] = c
 	local function guardar(d: Instance)
 		-- bonecos antigos usam Motor6D; os novos, AnimationConstraint
@@ -56,20 +57,29 @@ function Balanco.lamentar(corpo: Model?)
 	end
 end
 
--- começa uma levantada, um braço de cada vez
+-- começa uma levantada. O servidor conta todas (TreinoN), e esse número diz qual é o exercício
 function Balanco.levantar(corpo: Model?)
 	local c = corpo and corpos[corpo]
+	if c and corpo then
+		local feitas = (corpo:GetAttribute("TreinoN") or 0) :: number
+		c.rep = if corpo == Players.LocalPlayer.Character then feitas + 1 else feitas
+		c.treino, c.tacada, c.contou = os.clock(), -9, false
+		if corpo == Players.LocalPlayer.Character then
+			Treino.placa(corpo, c)
+		end
+	end
+end
+-- fechou o circuito: pose de campeão
+function Balanco.campeao(corpo: Model?)
+	local c = corpo and corpos[corpo]
 	if c then
-		local agora = os.clock()
-		c.treino, c.tacada = agora, -9
-		c.vez = 3 - c.vez
-		c.braco[c.vez], c.contou[c.vez] = agora, false
+		c.campeao = os.clock() + 2.6
 	end
 end
 
 -- músculos: os braços engrossam com o nível e incham durante a levantada
 local BRACOS = { { "RightUpperArm", "RightLowerArm", "Right Arm" }, { "LeftUpperArm", "LeftLowerArm", "Left Arm" } }
-local function musculos(corpo: Model, c: any, subida: { number })
+local function musculos(corpo: Model, c: any, subida: number)
 	if not c.bracos then
 		if os.clock() - c.nasceu < 1.5 then
 			return -- espera o avatar terminar de carregar
@@ -87,7 +97,7 @@ local function musculos(corpo: Model, c: any, subida: { number })
 	local nivel = (corpo:GetAttribute("Nivel") or 1) :: number
 	local grossura = 1 + math.min(0.7, (nivel - 1) * 0.013)
 	for _, b in c.bracos do
-		local f = grossura + subida[b.k] * 0.16
+		local f = grossura + subida * 0.16
 		if math.abs(f - b.f) > 0.01 then
 			b.f = f
 			b.p.Size = Vector3.new(b.tam.X * f, b.tam.Y, b.tam.Z * f)
@@ -117,17 +127,16 @@ local function auraCorpo(corpo: Model, c: any, h: any, n: number)
 	end
 	local anel = Instance.new("Part")
 	anel.Name = "AuraTreino"
-	anel.Shape = Enum.PartType.Cylinder
-	anel.Material = Enum.Material.Neon
-	anel.Color, anel.Transparency = h.aura, 0.55
+	anel.Transparency, anel.Size = 1, Vector3.one
 	anel.Anchored, anel.CanCollide, anel.CanTouch, anel.CanQuery, anel.CastShadow = true, false, false, false, false
+	-- duas argolas finas de luz no chão, uma dentro da outra
+	c.argolas = { Magia.aro(anel, h.aura), Magia.aro(anel, (h.detalhe or h.aura):Lerp(Color3.new(1, 1, 1), 0.3)) }
 	local meio = Instance.new("Attachment")
-	meio.CFrame = CFrame.Angles(0, 0, -math.pi / 2)
 	meio.Parent = anel
 	n = math.min(n, 15)
-	Elementos.soltar(meio, h, 1.7 + n * 0.07, 0.7 + n * 0.03)
+	Elementos.soltar(meio, h, 1.4 + n * 0.05, 0.55 + n * 0.02)
 	local luz = Instance.new("PointLight")
-	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 10 + n, 1.2 + n * 0.1, false
+	luz.Color, luz.Range, luz.Brightness, luz.Shadows = h.aura, 9 + n * 0.6, 0.5 + n * 0.03, false
 	luz.Parent = meio
 	anel.Parent = workspace
 	c.aura, c.auraN, c.auraInfo = anel, math.min(n, 15), h
@@ -136,11 +145,6 @@ end
 local function suave(t: number): number
 	t = math.clamp(t, 0, 1)
 	return t * t * (3 - 2 * t)
-end
-local function girar(c: any, junta: string, cf: CFrame)
-	if c.juntas[junta] then
-		c.juntas[junta].Transform = cf
-	end
 end
 
 -- pose de golfe: preparar, subir o taco com a barra de força, bater e terminar
@@ -187,7 +191,7 @@ local function animar(corpo: Model, c: any, dt: number)
 	local pe = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local bioma = math.floor((if pe then pe.Position.X else 0) / 900 + 0.5) + 1
 	local naArea = pe ~= nil and Config.biomas[bioma] ~= nil and (corpo:GetAttribute("TreinoLivre") or Config.naAcademia(bioma, pe.Position, 2))
-	local halteres = agora - c.treino < 1 and not mirando and naArea -- saiu da área, solta o halter
+	local halteres = (agora - c.treino < SOLTA or agora < c.campeao) and not mirando and naArea -- saiu da área, solta o halter
 	if c.sujo or halteres ~= c.halteres then
 		c.sujo, c.halteres = false, halteres
 		aparecer(corpo:FindFirstChild("Taco"), not halteres)
@@ -202,52 +206,42 @@ local function animar(corpo: Model, c: any, dt: number)
 	end
 	local raiz = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if c.aura and raiz then
-		-- o anel acompanha os pés e pulsa
-		local tam = 5 + c.auraN * 0.18 + math.sin(agora * 7) * 0.5
-		c.aura.Size = Vector3.new(0.15, tam, tam)
-		c.aura.CFrame = CFrame.new(raiz.Position - Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+		-- as argolas acompanham os pés, giram e respiram
+		local r = 2.5 + c.auraN * 0.05
+		c.argolas[1](r + math.sin(agora * 3) * 0.15, 0.16, 0.35)
+		c.argolas[2](r * 0.72 - math.sin(agora * 3) * 0.12, 0.1, 0.5)
+		c.aura.CFrame = CFrame.new(raiz.Position - Vector3.new(0, 2.7, 0)) * CFrame.Angles(0, agora * 0.8, 0)
 	end
-	local subida = { 0, 0 }
+	local campeao = agora < c.campeao
 	if halteres then
-		for k = 1, 2 do
-			local t = math.clamp((agora - c.braco[k]) / LEVANTADA, 0, 1)
-			subida[k] = suave(t / TOPO) * (1 - suave((t - 0.55) / 0.45)) -- sobe, segura no alto e desce
-			if t >= TOPO and not c.contou[k] then
-				c.contou[k] = true
-				local halter = corpo:FindFirstChild(if k == 1 then "HalterDireita" else "HalterEsquerda") :: Model?
-				if halter and halter.PrimaryPart then
-					-- estouro de aura no alto da levantada
-					for _, d in halter:GetDescendants() do
-						if d:IsA("ParticleEmitter") then
-							d:Emit(6)
-						end
+		c.peso = 0
+		local passou = agora - c.treino
+		-- nos últimos instantes os braços voltam sozinhos para a animação normal
+		local forca = Treino.aplicar(c, agora, dt, if campeao then 1 else 1 - suave((passou - 1.08) / (SOLTA - 1.08)))
+		musculos(corpo, c, if campeao then 1.4 else forca)
+		if not c.contou and passou >= Treino.qual(c.rep).conta then
+			c.contou = true
+			local halter = corpo:FindFirstChild(if c.rep % 2 == 0 then "HalterDireita" else "HalterEsquerda") :: Model?
+			if halter and halter.PrimaryPart then
+				for _, d in halter:GetDescendants() do -- a aura responde à força
+					if d:IsA("ParticleEmitter") then
+						d:Emit(3)
 					end
-					if corpo == Players.LocalPlayer.Character and Balanco.aoLevantar then
-						Balanco.aoLevantar(halter.PrimaryPart.Position)
-					end
+				end
+				Treino.suar(corpo, c, 2 + (c.rep - 1) % Config.SERIE)
+				if corpo == Players.LocalPlayer.Character and Balanco.aoLevantar then
+					Balanco.aoLevantar(halter.PrimaryPart.Position)
 				end
 			end
 		end
-	end
-	musculos(corpo, c, subida)
-	if halteres then
-		c.peso = 0
-		local d, e = subida[1], subida[2]
-		-- o cotovelo dobra e o halter vai da coxa até o ombro
-		girar(c, "RightElbow", CFrame.Angles(0.15 + d * 2.25, 0, 0))
-		girar(c, "LeftElbow", CFrame.Angles(0.15 + e * 2.25, 0, 0))
-		girar(c, "RightShoulder", CFrame.Angles(d * 0.55 - e * 0.12, 0, 0.2))
-		girar(c, "LeftShoulder", CFrame.Angles(e * 0.55 - d * 0.12, 0, -0.2))
-		girar(c, "RightWrist", CFrame.Angles(d * 0.3, 0, 0))
-		girar(c, "LeftWrist", CFrame.Angles(e * 0.3, 0, 0))
-		-- o corpo joga o peso para trás e a cabeça olha para o halter
-		girar(c, "Waist", CFrame.Angles(math.max(d, e) * 0.13, (e - d) * 0.22, 0))
-		girar(c, "Neck", CFrame.Angles(-math.max(d, e) * 0.1, (e - d) * 0.35, 0))
-		-- bonecos R6 não têm cotovelo: o braço inteiro sobe
-		girar(c, "Right Shoulder", CFrame.Angles(0, 0, d * 2.1))
-		girar(c, "Left Shoulder", CFrame.Angles(0, 0, -e * 2.1))
 		return
 	end
+	c.pose = nil
+	if c.placa then
+		c.placa:Destroy()
+		c.placa = nil
+	end
+	musculos(corpo, c, 0)
 	golpear(corpo, c, agora, mirando)
 	if c.peso < 1 then
 		Passos.animar(corpo, c, agora, dt, 1 - c.peso)

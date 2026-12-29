@@ -207,3 +207,91 @@ if N==8:
     pd=[pedra(mat(lin('6a6480'),.95,bump=.8),i) for i in(1,2,3)]; espalha(pd,H,40,-18,20,-5,45,.12,.6,lambda x,y:np.hypot(x-HX,y-HY)>5.5)
     fl=bpy.data.lights.new('f','AREA'); fl.energy=700; fl.color=(.6,.5,1); fl.size=14; q=bpy.data.objects.new('f',fl); q.location=(-6,-10,14); q.rotation_euler=(.5,-.2,0); sc.collection.objects.link(q)
     bandeira(HX,HY,float(H(HX,HY)),cor=(.95,.5,.02)); final('b8.png',(0,30,6.0),exp=.25,spp=SPP)
+if N==9:
+    FOG[:]=[(.018,.20,.33),.0115]
+    def H(x,y):
+        h=.9*fbm(x/15,y/15,5,1)*(1-plano(x,y))+.05*np.sin(y*3.4+2*fbm(x/5,y/5,3,2))*(1-plano(x,y)); lado=ss(11,34,np.abs(x-1)); return h+lado*ss(4,60,y)*13*ridged(x/22,y/22,6,4)
+    def cor(x,y,z,s):
+        n=fbm(x/5,y/5,5,8); c=mix(lin('d9cfa0'),lin('b3b48c'),ss(-.6,.6,n)); c=mix(c,lin('5d7f82'),ss(.5,1.1,s+.3*n)); return mix(c,lin('58b88c'),1-ss(3.9,4.1,np.hypot((x-HX)/1.25,y-HY)))
+    ceu(68,170,1.,4.2,(.72,.95,1),chapado=[(0,(.02,.17,.27)),(.35,(.05,.38,.52)),(1,(.35,.85,.95))])
+    terreno(H,cor,mat(attr=True,rough=.9,bump=.5,bscale=5,var=.1),220)
+    # palácio afundado
+    X0,Y0=3,58; z=float(H(X0,Y0)); w=mat(lin('c9d8cc'),.75,bump=.4,bscale=3,cor2=lin('8fb0a4')); ou=mat(lin('e0b050'),.3,1,var=.1); tl=mat(lin('4fa0a8'),.5,bump=.2)
+    for k in range(3): prim('cube',w,(X0,Y0,z+.3+k*.6),s=(13-k*.9,7-k*.9,.35),size=2,bev=.05)
+    for k in range(-3,4):
+        for l,yy in((0,-4.6),(1,4.6)):
+            h=3.4 if (k==2 and l==0) else 8; prim('cylinder',w,(X0+k*3.4,Y0+yy,z+1.9+h/2),radius=.62,depth=h,vertices=20); prim('cylinder',w,(X0+k*3.4,Y0+yy,z+2.1),radius=.95,depth=.4)
+            if h==8: prim('cylinder',w,(X0+k*3.4,Y0+yy,z+9.8),radius=.95,depth=.45)
+    prim('cube',w,(X0,Y0,z+10.6),s=(11.8,6,.7),size=2,bev=.05); prim('cube',ou,(X0,Y0,z+10.6),s=(11,6.1,.18),size=2)
+    mesh([(X0-12,Y0-6,z+11.3),(X0+12,Y0-6,z+11.3),(X0,Y0-6,z+15),(X0-12,Y0+6,z+11.3),(X0+12,Y0+6,z+11.3),(X0,Y0+6,z+15)],[[0,1,2],[3,5,4]],w,smooth=False); mesh([(X0-12.4,Y0-6.4,z+11.2),(X0,Y0-6.4,z+15.2),(X0,Y0+6.4,z+15.2),(X0-12.4,Y0+6.4,z+11.2),(X0+12.4,Y0-6.4,z+11.2),(X0+12.4,Y0+6.4,z+11.2)],[[0,1,2,3],[1,4,5,2]],tl,smooth=False)
+    for k,(dx,h) in enumerate(((-9.5,15),(-3.3,20),(3.3,22),(9.5,16))):
+        prim('cylinder',w,(X0+dx,Y0+11,z+h/2),radius=2.2,depth=h,vertices=32); prim('uv_sphere',tl,(X0+dx,Y0+11,z+h),(0,0,0),(1,1,1.15),radius=2.5); prim('cone',ou,(X0+dx,Y0+11,z+h+3.6),radius1=.25,radius2=.02,depth=2)
+    # corais, algas e pedras
+    r=np.random.default_rng(5); CO=[lin(c) for c in('ff6f61','ffa24d','e85a9b','b46ae0','f5d060')]; MC=[mat(c,.7,bump=.5,bscale=9,sss=.1) for c in CO]
+    def galho(cor,s,seed):
+        q=np.random.default_rng(seed); P=[]
+        def g(p,d,L,R,n):
+            e=p+d*L; P.append((*tubo([p,(p+e)/2+q.normal(0,.05,3)*L,e],[R,R*.86,R*.7],8),0))
+            if n:
+                for _ in range(3): t=d+q.normal(0,.55,3)+[0,0,.25]; t/=np.linalg.norm(t); g(e,t,L*.74,R*.68,n-1)
+        for k in range(4): a=k*1.57+q.random(); d=np.array([math.cos(a)*.5,math.sin(a)*.5,1.]); g(np.zeros(3)-[0,0,.15],d/np.linalg.norm(d),.75*s,.13*s,4)
+        V,F,M=junta(P); return mesh(V,F,MC[cor],add=False)
+    G=[galho(k%5,1+.15*(k%3),k) for k in range(7)]
+    for k,(x,y,s) in enumerate(((-7,5,1.1),(-9.4,8,1.7),(-5.2,10.5,.9),(9.5,7,1.2),(12.2,10,1.9),(15.5,14,2.1),(-13,14,2.3),(-16,20,2.6),(11,17,1.4),(18,24,2.8),(-11,24,1.8),(-22,30,3),(23,34,3.4))): put(G[k%7],(x,y,float(H(x,y))-.05),(0,0,k*1.7),s)
+    pd=[pedra(mat(lin('5d7674'),.95,bump=.8,cor2=lin('7a9a80')),i) for i in(1,2,3)]; espalha(pd,H,34,-18,20,2,50,.3,1.2,lambda x,y:np.hypot(x-HX,y-HY)>5.5)
+    for k in range(9): x,y=(-1)**k*r.uniform(6,16),r.uniform(5,26); prim('uv_sphere',MC[k%5],(x,y,float(H(x,y))+.2),(0,0,0),(1,1,.75),radius=r.uniform(.4,.9))
+    ma=mat(lin('3f8f4a'),.5,island=.25,trans=.5); vs=[];fs=[];o=0
+    for k in range(190):
+        x=(-1)**k*r.uniform(5.5,24); y=r.uniform(4,40); b=float(H(x,y)); L=r.uniform(2,5.5); u=np.linspace(0,1,14); f=r.random()*6; a=r.random()*3
+        cx=x+.35*np.sin(u*5+f)*u*1.4; wd=.11*np.sin(np.pi*np.clip(u*.92+.08,0,1))**.5; V=np.concatenate([np.stack([cx-np.cos(a)*wd,y-np.sin(a)*wd+0*u,b-.1+L*u],-1),np.stack([cx+np.cos(a)*wd,y+np.sin(a)*wd+0*u,b-.1+L*u],-1)]); vs.append(V); fs+=[[o+i,o+14+i,o+15+i,o+i+1] for i in range(13)]; o+=28
+    mesh(np.concatenate(vs),fs,ma)
+    # cardume, baleia e bolhas
+    for k in range(70):
+        c=(-9,30,11) if k<40 else (11,22,7.5); p=[c[0]+r.normal(0,3),c[1]+r.normal(0,3),c[2]+r.normal(0,1)]; o=prim('uv_sphere',MC[4] if k<40 else mat(lin('6fd0ff'),.3,var=0),p,(0,0,r.normal(0,.2)),(.42,.09,.2),radius=.8,segments=12,ring_count=8); prim('cone',o.data.materials[0],(p[0]+.42,p[1],p[2]),(0,-math.pi/2,0),(1,.25,1),radius1=.2,radius2=.02,depth=.3,vertices=8)
+    bm=mat(lin('2f5575'),.55,bump=.1); P=(-15,52,19); t=np.linspace(0,1,30); pts=np.stack([t*17-8,0*t,.9*np.sin(t*2.6)],-1); rad=2.5*np.sin(np.pi*np.clip(.1+t*.88,0,1))**.75*(1-.55*t); v,f=tubo(pts,np.maximum(rad,.05),28); o=mesh(v,f,bm,loc=P); o.rotation_euler=(0,-.1,-.5)
+    for l in(-1,1): q=prim('uv_sphere',bm,(0,0,0),(0,0,l*.5),(1.7,.75,.12),radius=1.); q.parent=o; q.location=(8.6,l*1.3,.5); q=prim('uv_sphere',bm,(0,0,0),(l*.4,0,l*.9),(2.2,.7,.14),radius=1.); q.parent=o; q.location=(-3.4,l*3,-1)
+    vb=mat((.7,.95,1),.05,var=0,alpha=.35,spec=1)
+    for k in range(60): b=((-6.2,8),(9,12),(3,30))[k%3]; prim('uv_sphere',vb,(b[0]+r.normal(0,.35),b[1]+r.normal(0,.3),1+r.random()*9),radius=r.uniform(.05,.17),segments=16,ring_count=10)
+    # raios de luz descendo
+    rm=bpy.data.materials.new('r'); rm.use_nodes=True; nt=rm.node_tree; L=nt.links; e=nd(nt,'ShaderNodeEmission'); e.inputs[0].default_value=(.55,.95,1,1); tr=nd(nt,'ShaderNodeBsdfTransparent'); mx=nd(nt,'ShaderNodeMixShader'); tc=nd(nt,'ShaderNodeTexCoord'); sp=nd(nt,'ShaderNodeSeparateXYZ'); L.new(tc.outputs['UV'],sp.inputs[0]); L.new(math_(nt,'MULTIPLY',math_(nt,'POWER',math_(nt,'SINE',math_(nt,'MULTIPLY',sp.outputs[0],math.pi)),2.),math_(nt,'MULTIPLY',sp.outputs[1],.13)),mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(e.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],nt.nodes['Material Output'].inputs[0])
+    for k in range(9): bpy.ops.mesh.primitive_plane_add(size=1,location=(-20+k*5.4,24+k%3*9,14),rotation=(math.pi/2,.3,0)); o=bpy.context.object; o.scale=(1.6+k%3*1.2,34,1); o.data.materials.append(rm); o.visible_shadow=False
+    bandeira(HX,HY,float(H(HX,HY)),cor=(.95,.5,.02)); final('b9.png',(0,30,6.2),exp=.35,spp=SPP)
+if N==10:
+    FOG[:]=[(.075,.035,.16),.0042]
+    def H(x,y): return .03*fbm(x/3,y/3,4,2)*(1-plano(x,y))+0*x
+    def cor(x,y,z,s):
+        n=fbm(x/4,y/4,5,8); c=mix(lin('3c4052'),lin('2a2d3c'),ss(-.6,.6,n)); return mix(c,lin('3fae74'),1-ss(3.9,4.1,np.hypot((x-HX)/1.25,y-HY)))
+    ceu(18,215,1.,.7,(.7,.75,1),chapado=[(0,(.24,.07,.26)),(.18,(.075,.03,.17)),(1,(.008,.008,.04))])
+    CI=[lin(c) for c in('34d3ff','ff4fbf','8a63ff','4dffb0','ffb347')]; NE=[mat(c,.4,var=0,emit=3.2) for c in CI]
+    terreno(H,cor,mat(attr=True,rough=.16,spec=.6,bump=.04,bscale=3,var=.1,coat=.5),320)
+    r=np.random.default_rng(21); metal=mat((.12,.13,.17),.35,.8,var=.05)
+    def fachada(tom,seed):
+        m=mat((.03,.035,.06),.12,.4,var=.05,coat=.6); nt=m.node_tree; L=nt.links; b=nt.nodes['Principled BSDF']; tc=nd(nt,'ShaderNodeTexCoord'); g=nd(nt,'ShaderNodeNewGeometry'); br=nd(nt,'ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],br.inputs[0])
+        u=math_(nt,'MULTIPLY',math_(nt,'ADD',br.outputs[0],br.outputs[1]),.2); v=math_(nt,'MULTIPLY',br.outputs[2],.42); q=nd(nt,'ShaderNodeCombineXYZ'); L.new(math_(nt,'FLOOR',u),q.inputs[0]); L.new(math_(nt,'FLOOR',v),q.inputs[1]); q.inputs[2].default_value=seed; wn=nd(nt,'ShaderNodeTexWhiteNoise'); L.new(q.outputs[0],wn.inputs['Vector'])
+        jan=math_(nt,'MULTIPLY',math_(nt,'MULTIPLY',math_(nt,'GREATER_THAN',math_(nt,'FRACT',u),.1),math_(nt,'GREATER_THAN',math_(nt,'FRACT',v),.5)),math_(nt,'GREATER_THAN',wn.outputs[0],.3)); mx=nd(nt,'ShaderNodeMix',data_type='RGBA'); L.new(math_(nt,'GREATER_THAN',wn.outputs[0],.88),mx.inputs[0]); mx.inputs[6].default_value=(1,.72,.38,1); mx.inputs[7].default_value=(*tom,1); L.new(mx.outputs[2],b.inputs['Emission Color']); L.new(math_(nt,'MULTIPLY',jan,.95),b.inputs['Emission Strength']); return m
+    FA=[fachada(CI[k%4],k) for k in range(6)]
+    def predio(x,y,l,p,h,k):
+        prim('cube',FA[k%6],(x,y,h/2),s=(l/2,p/2,h/2),size=2,smooth=False); t=NE[k%4]
+        for a,b in((-1,-1),(1,-1)): prim('cube',t,(x+a*l/2,y+b*p/2,h/2),s=(.09,.09,h/2),size=2,smooth=False)
+        prim('cube',t,(x,y-p/2-.02,h),s=(l/2+.1,.1,.12),size=2,smooth=False); prim('cube',metal,(x,y,h+.8),s=(l*.32,p*.32,.8),size=2); prim('cylinder',metal,(x,y,h+4),radius=.1,depth=6); prim('uv_sphere',mat((1,.1,.1),.3,var=0,emit=14),(x,y,h+7),radius=.22,segments=12,ring_count=8)
+    for k in range(34):
+        s=(-1)**k; d=18+k*3.2; predio(s*r.uniform(13+d*.10,19+d*.34),d,r.uniform(5,9),r.uniform(5,9),r.uniform(12,24)+d*.22,k)
+    for k in range(16): predio(-60+k*8+r.uniform(-1,1),150+r.uniform(-8,12),8,8,r.uniform(30,62),k+3)
+    # torre central com anel
+    X0,Y0=3,112; prim('cylinder',FA[1],(X0,Y0,29),radius=5.2,depth=58,vertices=48,smooth=False)
+    for k in range(7): prim('torus',NE[k%2],(X0,Y0,6+k*8),major_radius=5.35,minor_radius=.16,major_segments=64)
+    prim('cylinder',metal,(X0,Y0,59),radius=8,depth=2.6,vertices=64); prim('torus',NE[2],(X0,Y0,59),major_radius=8.1,minor_radius=.25,major_segments=64); prim('cone',metal,(X0,Y0,68),radius1=2.8,radius2=.1,depth=16); prim('torus',NE[0],(X0,Y0,41),(.18,.1,0),major_radius=11.5,minor_radius=.42,major_segments=96); prim('torus',NE[1],(X0,Y0,41),(.18,.1,0),major_radius=12.6,minor_radius=.16,major_segments=96)
+    # letreiros, faixas no chão, carros voadores e árvores de luz
+    for x,y,z,w,h,k in((-11.6,20,9,.12,3.2,1),(12.4,24,11,.12,3.8,0),(-13,34,13,.12,4,3),(14.6,40,15,.12,4.6,4)): prim('cube',metal,(x,y,z),s=(1.5,.2,h+.3),size=2); prim('cube',NE[k],(x,y-.3,z),s=(1.15,.06,h),size=2); [prim('cube',mat((.02,.02,.04),.5,var=0),(x,y-.42,z-h*.7+q*h*.47),s=(.7,.05,.16),size=2) for q in range(4)]
+    for l in(-1,1):
+        for k in range(16): prim('cube',NE[0 if l<0 else 1],(l*(6.4+k*.02),k*6-4,.05),s=(.07,1.9,.03),size=2,smooth=False)
+    cw=mat((.75,.78,.85),.2,.7,var=0,coat=1); vd=mat((.02,.03,.05),.05,var=0,coat=1)
+    for x,y,z,a,k in((-7,17,7.2,.35,0),(8.5,27,10.5,-.3,1),(-4,44,17,.2,2),(13,58,22,-.4,3),(-15,66,25,.3,1)):
+        e=bpy.data.objects.new('e',None); sc.collection.objects.link(e); e.location=(x,y,z); e.rotation_euler=(0,.05,a)
+        for t,m,p,s in(('uv_sphere',cw,(0,0,0),(1.9,.85,.36)),('uv_sphere',vd,(-.15,0,.27),(.95,.62,.36)),('cube',NE[k],(0,0,-.32),(1.3,.5,.04)),('cube',mat((1,.95,.8),.2,var=0,emit=16),(-1.72,0,0),(.08,.4,.07)),('cube',mat((1,.05,.05),.2,var=0,emit=12),(1.74,0,.04),(.06,.42,.06))): o=prim(t,m,(0,0,0),(0,0,0),s,**({'radius':1} if t=='uv_sphere' else {'size':2})); o.parent=e; o.location=p
+    for x,y in((-8.5,9),(9.5,11),(-9,27),(10,32)):
+        prim('cylinder',metal,(x,y,2.4),radius=.09,depth=4.8); prim('torus',NE[(int(y))%4],(x,y-.05,4.9),(math.pi/2,0,0),major_radius=.55,minor_radius=.08)
+    for k,(x,y,c) in enumerate(((-7,2,1),(8,3,0),(-12,18,2),(12,20,1),(0,60,0),(3,95,1))):
+        l=bpy.data.lights.new('l','AREA'); l.energy=260+y*24; l.color=tuple(CI[c]); l.size=4; q=bpy.data.objects.new('l',l); q.location=(x,y,8+y*.1); q.rotation_euler=(.35,0,0); sc.collection.objects.link(q)
+    prim('cylinder',mat(lin('35b56a'),.7,var=.15,bump=.3,bscale=30,emit=.25),(HX,HY,.03),(0,0,0),(1.25,1,1),radius=4,depth=.05,vertices=64); prim('torus',NE[3],(HX,HY,.07),(0,0,0),(1.25,1,1),major_radius=4.05,minor_radius=.07,major_segments=96); l=bpy.data.lights.new('l','SPOT'); l.energy=2600; l.spot_size=.9; q=bpy.data.objects.new('l',l); q.location=(HX,HY-2,13); sc.collection.objects.link(q)
+    bandeira(HX,HY,.06,cor=(.95,.5,.02)); final('b10.png',(0,30,6.6),exp=.5,spp=SPP)

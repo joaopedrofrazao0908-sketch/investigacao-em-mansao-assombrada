@@ -7,7 +7,7 @@ local Mato = {}
 local N, PASSO, FOLHAS = 17, 6.1, 3
 -- o que nasce no chão de cada bioma: moitas de capim (três folhas em leque) ou pedrinhas
 local CAPIM = { [1] = true, [2] = true }
-local QUANTO = { 1, 1, 0.35, 0.35, 0.3, 0.3, 0.5, 0.5 }
+local QUANTO = { 1, 1, 0.35, 0.35, 0.3, 0.3, 0.5, 0.5, 0.7, 0 }
 local NASCER = 0.35 -- segundos para a moita crescer: assim ela não aparece de repente
 
 local moitas: { any } = {}

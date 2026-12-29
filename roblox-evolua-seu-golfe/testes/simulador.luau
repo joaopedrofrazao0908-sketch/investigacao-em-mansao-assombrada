@@ -77,6 +77,7 @@ local CFrame = {
 	end,
 }
 
+CFrame.identity = cf()
 ---------------------------------------------------------------- outros tipos
 local C3 = {}
 local function c3(r, g, b) return setmetatable({ R = r or 0, G = g or 0, B = b or 0, __t = "Color3" }, C3) end
@@ -223,11 +224,11 @@ function metodos.LoadCharacterAsync(j)
 	local m = criarInst("Model") m.Name = j.Name
 	local raiz = criarInst("Part") raiz.Name = "HumanoidRootPart" raiz.Size = v3(2, 2, 1) raiz.Parent = m
 	local mao = criarInst("Part") mao.Name = "RightHand" mao.Parent = m local mao2 = criarInst("Part") mao2.Name = "LeftHand" mao2.Parent = m
-	local ombro = criarInst("Motor6D") ombro.Name = "RightShoulder" ombro.Parent = mao
-	local ombro2 = criarInst("Motor6D") ombro2.Name = "LeftShoulder" ombro2.Parent = mao2
+	local ombro = criarInst("Motor6D") ombro.C0, ombro.C1, ombro.Transform = cf(), cf(), cf() ombro.Name = "RightShoulder" ombro.Parent = mao
+	local ombro2 = criarInst("Motor6D") ombro2.C0, ombro2.C1, ombro2.Transform = cf(), cf(), cf() ombro2.Name = "LeftShoulder" ombro2.Parent = mao2
 	for _, o in { ombro, ombro2 } do o.C0, o.C1, o.Transform = cf(), cf(), cf() end
 	local nova = criarInst("Folder") nova.Name = "JuntaNova" nova.Parent = m local jn = criarInst("AnimationConstraint") jn.Name = "LeftElbow" jn.Transform = cf() jn.Parent = nova
-	local quadril = criarInst("Motor6D") quadril.Name = "LeftHip" quadril.Parent = raiz
+	local quadril = criarInst("Motor6D") quadril.C0, quadril.C1, quadril.Transform = cf(), cf(), cf() quadril.Name = "LeftHip" quadril.Parent = raiz
 	local h = criarInst("Humanoid") h.Parent = m h.RigType = Enum.HumanoidRigType.R15
 	m.PrimaryPart = raiz
 	m.Parent = servico("Workspace")
@@ -282,6 +283,7 @@ function servico(n)
 	return servicos[n]
 end
 function metodos.IsLoaded() return true end
+function metodos.GetServerTimeNow() return 1000 + Sim.tempo end
 function metodos.GetService(_, n) return servico(n) end
 function metodos.BindToClose(_, f) table.insert(Sim.fechar, f) end
 workspace = servico("Workspace")
@@ -289,7 +291,8 @@ criarInst("Terrain").Parent = workspace
 local camera = criarInst("Camera") camera.Parent = workspace workspace.CurrentCamera = camera
 function metodos.GetPlayers() local r = {} for _, c in servico("Players"):GetChildren() do if c:IsA("Player") then table.insert(r, c) end end return r end
 function metodos.GetPlayerByUserId(i, id) for _, j in dados[i].filhos do if j.UserId == id then return j end end return nil end
-function metodos.Emit() end
+Sim.emitidas = {} -- as prévias desenham isto
+function metodos.Emit(e, n) assert(n >= 1) if #Sim.emitidas < 5000 then table.insert(Sim.emitidas, { e, n }) end end
 Sim.voxels = 0
 function metodos.Clear() Sim.voxels = 0 end
 function metodos.SetMaterialColor(_, m, c) assert(m and m.Name and c) end
@@ -359,6 +362,6 @@ Sim.ambiente = {
 	Enum = Enum, Random = Random, task = task, os = os, Instance = { new = function(c, p) local i = criarInst(c) if p then i.Parent = p end return i end },
 	Font = { new = function(f, w) return { Family = f, Weight = w } end }, ColorSequenceKeypoint = simples("ColorSequenceKeypoint"),
 	ColorSequence = simples("ColorSequence"), NumberSequence = simples("NumberSequence"), NumberSequenceKeypoint = simples("NumberSequenceKeypoint"),
-	NumberRange = simples("NumberRange"), TweenInfo = simples("TweenInfo"), Region3 = simples("Region3"),
+	NumberRange = { new = function(a, b) return { __t = "NumberRange", a, b, Min = a, Max = b or a } end }, TweenInfo = simples("TweenInfo"), Region3 = simples("Region3"),
 	warn = function(...) local t = table.concat({ ... }, " ", 1, 1) .. " " .. tostring((select(2, ...))) if not Sim.falharDados then error("warn: " .. t, 0) end end,
 }

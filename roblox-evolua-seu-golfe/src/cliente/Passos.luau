@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Passos = {}
+Passos.PERNA = 1.78 -- do quadril ao tornozelo, para os pés não saírem do chão ao dobrar os joelhos
 local A = CFrame.Angles
 
 local function suave(t: number): number
@@ -180,7 +181,7 @@ function Passos.animar(corpo: Model, c: any, agora: number, dt: number, livre: n
 
 	local R = livre
 	local r6 = c.juntas["Root"] == nil
-	local desce = if r6 then 0 else 2.3 * (1 - math.cos(dobra)) * R
+	local desce = if r6 then 0 else Passos.PERNA * (1 - math.cos(dobra)) * R
 	local base = CFrame.new(0, (salto - desce), 0) * A((e.frente + dobra * 0.1) * R, math.sin(agora * 3.1) * 0.3 * festa, (e.lado + quadril) * R)
 	mexer(c, if r6 then "RootJoint" else "Root", base)
 	if not r6 then

@@ -5,6 +5,8 @@ local Compartilhado = game:GetService("ReplicatedStorage").Compartilhado
 local Config = require(Compartilhado.Config)
 local Opcoes = require(Compartilhado.Opcoes)
 local Formulas = require(Compartilhado.Formulas)
+local Eventos = require(Compartilhado.Eventos)
+local Festa = require(script.Parent.Festa)
 local Modelos = require(Compartilhado.Modelos)
 local Remotos = require(script.Parent.Remotos)
 local Mundos = require(script.Parent.Mundos)
@@ -284,7 +286,55 @@ function acoes.treinar(sessao)
 	sessao.proximoTreino = agora + Config.RECARGA_TREINO * 0.85 -- folga para a internet do jogador
 	sessao.dados.forca += Formulas.treino(ver(sessao))
 	sessao.sujo = true
-	corpo:SetAttribute("TreinoN", ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1)
+	local feitas = ((corpo:GetAttribute("TreinoN") or 0) :: number) + 1
+	corpo:SetAttribute("TreinoN", feitas)
+	if feitas % Config.CIRCUITO == 0 then -- circuito completo: bônus e pose de campeão
+		local bonus = Formulas.treino(ver(sessao)) * Config.BONUS_CIRCUITO
+		sessao.dados.forca += bonus
+		sessao.proximoTreino = agora + 2.5
+		for outro, s in Jogadores.sessoes do
+			if s.dados.bioma == sessao.dados.bioma then
+				Remotos.Efeito:FireClient(outro, "circuito", raiz.Position, { dono = sessao.jogador.UserId, bonus = bonus, halter = aparencia(sessao, "halter") })
+			end
+		end
+	end
+end
+
+-- pegou uma estrela ou um cristal do evento: confere se ele já caiu, se está perto e se é a primeira vez
+function acoes.pegar(sessao, k)
+	local e = Eventos.agora(1)
+	local corpo = sessao.jogador.Character
+	local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not e or not e.info.cai or not raiz or type(k) ~= "number" or k % 1 ~= 0 or k < 1 or k > Eventos.COISAS then
+		return
+	end
+	if sessao.pegoEm ~= e.semente then
+		sessao.pegoEm, sessao.pegos = e.semente, {}
+	end
+	local i = sessao.dados.bioma
+	local pos, quando = Eventos.coisa(e.semente, sessao.vaga, k, Config.biomas[i].longe)
+	local longe = ((raiz.Position - Config.tee(i, sessao.vaga) - pos) * Vector3.new(1, 0, 1)).Magnitude
+	if sessao.pegos[k] or workspace:GetServerTimeNow() - e.inicio < quando - 1 or longe > 14 then
+		return
+	end
+	sessao.pegos[k] = true
+	local v = ver(sessao)
+	local ganho
+	if e.info.cai == "estrela" then
+		ganho = math.max(5, math.floor(Formulas.premioBuraco(v, i, 1) * 0.4))
+		sessao.dados.dinheiro += ganho
+	else
+		ganho = Formulas.treino(v) * 5
+		sessao.dados.forca += ganho
+	end
+	sessao.sujo = true
+	Remotos.Efeito:FireClient(sessao.jogador, "pegou", nil, { cai = e.info.cai, ganho = ganho })
+end
+-- só o dono começa um evento na hora que quiser
+function acoes.evento(sessao, id)
+	if sessao.dono and Eventos.achar(id) then
+		Festa.comecar(id)
+	end
 end
 
 function acoes.tacada(sessao, valor)

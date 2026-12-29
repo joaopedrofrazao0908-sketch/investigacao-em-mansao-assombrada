@@ -100,7 +100,7 @@ local function aura(tam: number, alvo: BasePart, info: any, forca: number, luz: 
 	Elementos.soltar(alvo, info, tam, forca)
 	if luz then
 		local l = Instance.new("PointLight")
-		l.Color, l.Range, l.Brightness, l.Shadows = info.aura, 7 + tam * 4, 1.4, false
+		l.Color, l.Range, l.Brightness, l.Shadows = info.aura, 6 + tam * 3.4, 0.7, false
 		l.Parent = alvo
 	end
 end
@@ -167,9 +167,10 @@ function Modelos.taco(n: number, presa: boolean?, simples: boolean?): Model
 		a0.Position, a1.Position = V(0, 0.5, 0), V(0, -0.5, 0)
 		a0.Parent, a1.Parent = cabeca, cabeca
 		local r = Instance.new("Trail")
-		r.Attachment0, r.Attachment1, r.Lifetime, r.LightEmission = a0, a1, 0.22, 0.9
+		r.Attachment0, r.Attachment1, r.Lifetime, r.LightEmission = a0, a1, 0.26, 0.4
 		r.Color = Modelos.corAura(t)
-		r.Transparency = NumberSequence.new(0.35, 1)
+		r.LightInfluence, r.WidthScale = 0, NumberSequence.new(1, 0.1)
+		r.Transparency = NumberSequence.new(0.3, 1)
 		r.Parent = cabeca
 	end
 	return pronto(m)

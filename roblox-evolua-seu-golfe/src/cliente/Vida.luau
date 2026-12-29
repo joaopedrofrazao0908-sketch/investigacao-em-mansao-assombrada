@@ -71,9 +71,9 @@ local function asa(tam: Vector3, cor: Color3, neon: boolean): Part
 	p.Parent = pasta
 	return p
 end
--- borboletas nos biomas com flores; pássaros onde há céu aberto; vaga-lumes no Espaço
-local BORBOLETAS = { 9, 9, 6, 0, 0, 9, 0, 9 }
-local PASSAROS = { 6, 6, 7, 5, 5, 5, 0, 0 }
+-- borboletas nos biomas com flores; pássaros onde há céu aberto; vaga-lumes no Espaço; peixinhos e arraias no fundo do mar
+local BORBOLETAS = { 9, 9, 6, 0, 0, 9, 0, 9, 9, 0 }
+local PASSAROS = { 6, 6, 7, 5, 5, 5, 0, 0, 7, 0 }
 local function criarBichos(zona: number)
 	for _, b in bichos do
 		b.a:Destroy()
@@ -87,7 +87,7 @@ local function criarBichos(zona: number)
 		table.insert(bichos, { a = asa(Vector3.new(0.9, 0.08, 1.1), cor, zona == 8), b = asa(Vector3.new(0.9, 0.08, 1.1), cor, zona == 8), centro = centro + Vector3.new(lado * (12 + k * 2.5), 4 + k % 3 * 1.5, -4 - k * 4), passaro = false, fase = k * 2.3, raio = 6 + k % 4 * 2 })
 	end
 	for k = 1, PASSAROS[zona] do
-		local cor = if zona == 5 then Color3.fromRGB(120, 150, 200) else Color3.fromRGB(250, 250, 255)
+		local cor = if zona == 5 then Color3.fromRGB(120, 150, 200) elseif zona == 9 then Color3.fromRGB(70, 104, 146) else Color3.fromRGB(250, 250, 255)
 		table.insert(bichos, { a = asa(Vector3.new(4.5, 0.25, 1.6), cor, false), b = asa(Vector3.new(4.5, 0.25, 1.6), cor, false), centro = centro + Vector3.new(0, 48 + k * 3, -longe * 0.45), passaro = true, fase = k * 0.32, raio = 45 + longe * 0.12 + k % 3 * 6 })
 	end
 end

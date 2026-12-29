@@ -43,7 +43,7 @@ if PARTE == "progresso" then
 	local function rnd() sorte = (sorte * 16807) % 2147483647 return sorte / 2147483647 end
 	local primeira
 	while d.liberado <= #Config.biomas and t < 36000 do
-		d.forca += Formulas.treino(d) * 12
+		d.forca += Formulas.treino(d) * 6 * 1.33 -- com o bônus do circuito
 		local i = d.bioma
 		local alvo
 		for k = 3, 1, -1 do local _, f = mirar(d, i, 4, k) if f <= 1 then alvo = k break end end
@@ -64,11 +64,11 @@ if PARTE == "progresso" then
 			d.dinheiro -= c[3] or c[1] c[2]() primeira = primeira or t
 		end
 	end
-	for i = 2, #chegou do print(string.format("  %s em %.0f min", if i <= 8 then "bioma " .. i else "zerou", chegou[i] / 60)) end
+	for i = 2, #chegou do print(string.format("  %s em %.0f min", if i <= #Config.biomas then "bioma " .. i else "zerou", chegou[i] / 60)) end
 	print("  final: taco " .. d.taco .. ", bola " .. d.bola .. ", força " .. Formulas.curto(d.forca) .. ", halter " .. d.halter)
 	ok(primeira <= 90, "primeira compra em " .. primeira .. "s")
 	ok(chegou[2] and chegou[2] < 600, "segundo bioma em menos de 10 minutos")
-	ok(#chegou == 9 and chegou[9] > 2400 and chegou[9] < 14400, "jogo inteiro entre 40 minutos e 4 horas")
+	ok(#chegou == 11 and chegou[11] > 2400 and chegou[11] < 14400, "jogo inteiro entre 40 minutos e 4 horas")
 end
 
 local function novoJogador(nome, id)
@@ -85,6 +85,7 @@ Sim.local_ = ana
 executar("servidor/Principal.server")
 executar("cliente/Principal.client")
 Sim.passar(2)
+if PARTE ~= "eventos" then Sim.workspace:SetAttribute("EventoProximo", 1e9) end -- os eventos têm a parte deles
 local Jogadores, Golfe = requerer("servidor/Jogadores"), requerer("cliente/Golfe")
 local Acao = Sim.game:GetService("ReplicatedStorage").Remotos.Acao
 local function pedir(j, ...) Acao.OnServerEvent:Fire(j, ...) end
@@ -151,8 +152,8 @@ if PARTE == "jogar" then
 	ok(sa.dados.forca == antes, "fora da academia não dá para puxar o halter")
 	achar("🏋️ IR PARA\nACADEMIA").Activated:Fire()
 	Sim.passar(0.2)
-	achar("💪 TREINAR\n+1 força").Activated:Fire() achar("💪 TREINAR\n+1 força").Activated:Fire()
-	ok(sa.dados.forca == antes + 1, "treinar dá força, com intervalo entre treinos")
+	achar("💪 TREINAR\n+3 força").Activated:Fire() achar("💪 TREINAR\n+3 força").Activated:Fire()
+	ok(sa.dados.forca == antes + 3, "treinar dá força, com intervalo entre treinos")
 	Sim.passar(0.2)
 	local taco, halter = ana.Character.Taco.PrimaryPart, ana.Character.HalterDireita.PrimaryPart
 	ok(taco.Transparency == 1 and halter.Transparency == 0 and ana.Character.HalterEsquerda, "treinando: guarda o taco e segura os halteres")
@@ -168,11 +169,11 @@ if PARTE == "jogar" then
 	Sim.passar(4)
 	uis.InputEnded:Fire({ KeyCode = A.Enum.KeyCode.Unknown, UserInputType = A.Enum.UserInputType.MouseButton1 }, false)
 	local ganhou = sa.dados.forca - forca
-	ok(ganhou >= 8 and ganhou <= 12, "segurar continua levantando e ganhando força (" .. ganhou .. " em 4s)")
+	ok(ganhou >= 9 and ganhou <= 15, "segurar continua levantando e ganhando força (" .. ganhou .. " em 4s)")
 	Sim.passar(2)
 	ok(sa.dados.forca == forca + ganhou, "soltar para o treino")
 	-- começa a treinar e sai andando: solta o halter na hora
-	achar("💪 TREINAR\n+1 força").Activated:Fire() Sim.passar(0.2)
+	achar("💪 TREINAR\n+3 força").Activated:Fire() Sim.passar(0.2)
 	ok(halter.Transparency == 0, "halter na mão dentro da área")
 	pedir(ana, "saida") Sim.passar(0.1)
 	ok(halter.Transparency == 1 and taco.Transparency == 0, "saiu da área: solta o halter e volta o taco")
@@ -314,7 +315,7 @@ if PARTE == "jogar" then
 		Sim.passar(1)
 	end
 	pedir(ana, "renascer")
-	ok(sa.dados.renascimentos == 1 and sa.dados.taco == 1 and sa.dados.bioma == 1 and Formulas.treino(sa.dados) == 2, "renascer volta ao começo com o dobro de treino")
+	ok(sa.dados.renascimentos == 1 and sa.dados.taco == 1 and sa.dados.bioma == 1 and Formulas.treino(sa.dados) == 2 * Config.halteres[1].treino, "renascer volta ao começo com o dobro de treino")
 end
 
 if PARTE == "loja" then
@@ -349,7 +350,7 @@ if PARTE == "loja" then
 	ok(sa.dados.taco == 2 and ana.Character:GetAttribute("Taco") == n1, "evoluir o taco não tira a skin")
 	pedir(ana, "visual", { campo = "taco", n = 2 }) Sim.passar(1) ok(ana.Character:GetAttribute("Taco") == 2, "dá para voltar ao taco normal")
 	pedir(ana, "visual", { campo = "taco", n = n1 }) Sim.passar(1)
-	sa.dados.liberado = 9 pedir(ana, "renascer") Sim.passar(2)
+	sa.dados.liberado = #Config.biomas + 1 pedir(ana, "renascer") Sim.passar(2)
 	ok(sa.dados.renascimentos == 1 and sa.dados.passes.forca2 and sa.dados.visual.taco == n1, "renascer não apaga as compras")
 	for _, lixo in { 0, n1, "nada", {}, true } do pedir(ana, "comprar", lixo) pedir(ana, "visual", { campo = "taco", n = 999 }) pedir(ana, "visual", { campo = "bola", n = n1 }) pedir(ana, "visual", { campo = "taco", n = 0 / 0 }) end
 	Sim.passar(2) ok(sa.dados.visual.taco == n1 and not sa.dados.visual.bola, "pedidos inválidos na loja são ignorados")
@@ -409,8 +410,8 @@ if PARTE == "dono" then
 	pedir(ana, "tacada", { graus = -Config.ANGULO, forca = 0 }) Sim.passar(5)
 	ok(d.buracos == b + 1 and d.liberado == 2 and d.dinheiro < 1e12, "sempre dourado: tacada torta cai no buraco dourado")
 	-- tudo liberado
-	poder("tudo", true) pedir(ana, "viajar", 8) Sim.passar(2)
-	ok(d.bioma == 8 and meu().taco == #Config.tacos and ana.Character:GetAttribute("Taco") == #Config.tacos and meu().passes.dragao, "tudo liberado: itens, biomas e loja")
+	poder("tudo", true) pedir(ana, "viajar", #Config.biomas) Sim.passar(2)
+	ok(d.bioma == #Config.biomas and meu().taco == #Config.tacos and ana.Character:GetAttribute("Taco") == #Config.tacos and meu().passes.dragao, "tudo liberado: itens, biomas e loja")
 	pedir(ana, "visual", { campo = "bola", n = 40 }) Sim.passar(1) ok(d.visual.bola == 40, "pode usar qualquer item")
 	Players.PlayerRemoving:Fire(ana) Sim.passar(1)
 	local salvo = Sim.salvos.jogador_1
@@ -467,7 +468,7 @@ if PARTE == "defesas" then
 	pedir(ana, "academia") Sim.passar(1.1)
 	local f = sa.dados.forca
 	for _ = 1, 100 do pedir(ana, "treinar") end
-	ok(sa.dados.forca <= f + 1 and sa.pedidos > 40, "clicador rápido demais não ajuda")
+	ok(sa.dados.forca <= f + 3 and sa.pedidos > 40, "clicador rápido demais não ajuda")
 	Sim.passar(1)
 	ana.Character.Humanoid.Health = 0
 	Sim.passar(4)
@@ -708,6 +709,85 @@ if PARTE == "animacao" then
 	pedir(ana, "viajar", 2) Sim.passar(5)
 	ok(sa.dados.bioma == 2 and #magias:GetChildren() == 0, "treinar e viajar animam e limpam tudo")
 end
+if PARTE == "eventos" then
+	local Eventos, Festa, I, Cinema, Festival = requerer("compartilhado/Eventos"), requerer("servidor/Festa"), requerer("cliente/Interface"), requerer("cliente/Cinema"), requerer("cliente/Festival")
+	local ws, d = Sim.workspace, sa.dados
+	for _, b in ana.PlayerGui:GetDescendants() do if b:IsA("TextButton") and b.Text == "Pular" then b.Activated:Fire() break end end Sim.passar(1)
+	ok(not Eventos.agora() and Eventos.faltam() > 60 and Eventos.faltam() <= Eventos.PRIMEIRO, "o primeiro evento vem logo depois de entrar")
+	-- um ciclo inteiro: seis eventos, um a cada 5 minutos, sem repetir
+	local vistos, quantos, inicios, cenas, antes = {}, 0, {}, 0, false
+	local function base() local e = Formulas.evento Formulas.evento = nil local a, b, c = Formulas.treino(d), Formulas.premioBuraco(d, 1, 3), Formulas.raioAlvo(d, 1, 3) Formulas.evento = e return a, b, c end
+	for _ = 1, 6000 do
+		Sim.passar(0.25)
+		if Cinema.ativa and not antes then cenas += 1 end antes = Cinema.ativa
+		local e = Eventos.agora()
+		if e and #inicios < 1 or e and inicios[#inicios] ~= e.inicio then
+			table.insert(inicios, e.inicio)
+			ok(not vistos[e.info.id], "evento novo: " .. e.info.nome) vistos[e.info.id] = true quantos += 1
+			Sim.passar(7)
+			ok(ws:FindFirstChild("Festival") and #ws.Festival:GetDescendants() < 500, "o palco aparece na minha pista (" .. #ws.Festival:GetDescendants() .. " peças)")
+			ok(I.ui.faixaDica.Visible and I.ui.dica.Text:find(Eventos.titulo(e.info), 1, true), "a faixa mostra o nome e o tempo: " .. I.ui.dica.Text)
+			local a, b, c = base()
+			ok(math.abs(Formulas.treino(d) - a * (e.info.treino or 1)) <= 1 and math.abs(Formulas.premioBuraco(d, 1, 3) - b * (e.info.dinheiro or 1)) <= 1 and math.abs(Formulas.raioAlvo(d, 1, 3) - c * (e.info.alvo or 1)) < 1e-6, "o bônus vale nas contas")
+			if e.info.alvo then
+				local g, f = mirar(d, 1, sa.vaga, 1) local v = table.clone(d) v.forca = 1e9
+				for k = 1, 3 do local gg, ff = mirar(v, 1, 1, k) assert(Formulas.acerto(v, 1, 1, Formulas.queda(v, 1, 1, gg, ff)) == k, "com o buraco gigante cada alvo ainda é o seu") end
+			end
+			if e.info.cai then
+				local pos, quando = Eventos.coisa(e.semente, sa.vaga, 3, Config.biomas[1].longe)
+				local campo = if e.info.cai == "estrela" then "dinheiro" else "forca"
+				local v = d[campo]
+				pedir(ana, "pegar", 9) ok(d.forca == d.forca and not sa.pegos[9], "não dá para pegar o que ainda não caiu")
+				for _, lixo in { 0, 17, 1.5, -3, 0 / 0, "1", {}, true } do pedir(ana, "pegar", lixo) end
+				repeat Sim.passar(0.25) until ws:GetServerTimeNow() - e.inicio > quando + 1
+				pedir(ana, "pegar", 3) ok(not sa.pegos[3], "de longe não dá para pegar")
+				ana.Character:PivotTo(A.CFrame.new(Config.tee(1, sa.vaga) + pos + A.Vector3.new(0, 3, 0))) Sim.passar(0.4)
+				ok(sa.pegos[3], "encostou, pegou") v = d[campo]
+				for _ = 1, 5 do pedir(ana, "pegar", 3) end ok(d.forca == d.forca and (campo == "dinheiro" or d[campo] == v), "cada um só vale uma vez")
+				pedir(ana, "saida")
+			end
+			Sim.tempo = math.max(Sim.tempo, e.fim - 1002) -- pula o meio do evento
+		end
+		if quantos == 6 and not e then break end
+		if not Eventos.agora() and Eventos.faltam() > 4 then Sim.tempo += Eventos.faltam() - 2 end -- pula a espera
+	end
+	ok(quantos == 6, "os seis eventos aparecem antes de repetir")
+	for k = 2, 6 do assert(math.abs(inicios[k] - inicios[k - 1] - 300) < 2, "intervalo") end
+	ok(true, "um evento a cada 5 minutos")
+	ok(cenas >= 5, "a abertura de cada evento tem uma ceninha (" .. cenas .. ")")
+	Sim.passar(3)
+	ok(not ws:FindFirstChild("Festival") and Formulas.evento == nil and not Cinema.ativa and ws.CurrentCamera.CameraType.Name == "Custom", "no fim o palco sai e a câmera volta")
+	-- só o dono começa na hora
+	pedir(ana, "evento", "festa") ok(not Eventos.agora(), "jogador comum não começa evento")
+	sa.dono = true pedir(ana, "evento", "hack") ok(not Eventos.agora(), "evento que não existe é ignorado")
+	pedir(ana, "evento", "festa") Sim.passar(1) ok(Eventos.agora().info.id == "festa" and Cinema.ativa, "o dono começa um evento pelo painel")
+	pedir(ana, "evento", "turbo") Sim.passar(1) ok(Eventos.agora().info.id == "turbo", "e pode trocar no meio")
+	Golfe.comecar(Sim.ultimo[ana]) Sim.passar(0.2) ok(not Cinema.ativa and Golfe.fase == "mira", "começar a tacada corta a ceninha") Golfe.cancelar() Sim.passar(1)
+	pedir(ana, "viajar", 1) d.liberado = #Config.biomas + 1
+	for i = 1, #Config.biomas do -- palco e coisas em todos os biomas
+		pedir(ana, "viajar", i) pedir(ana, "evento", Eventos.lista[i % 6 + 1].id) Sim.passar(2) Sim.tempo += 6 Sim.passar(1.5)
+		assert(ws:FindFirstChild("Festival"), "palco no bioma " .. i)
+	end
+	ok(true, "os eventos funcionam em todos os biomas")
+	Sim.tempo += 90 Sim.passar(3)
+	-- circuito de treino: na 30ª levantada vem o bônus, a pose e a ceninha
+	pedir(ana, "viajar", 1) Sim.passar(2) pedir(ana, "academia") Sim.passar(0.5)
+	Formulas.evento = nil
+	local corpo = ana.Character
+	corpo:SetAttribute("TreinoN", Config.CIRCUITO - 1)
+	local f, g = d.forca, Formulas.treino(d)
+	pedir(ana, "treinar") Sim.passar(0.4)
+	ok(d.forca == f + g * (1 + Config.BONUS_CIRCUITO), "30 levantadas dão o bônus do circuito: +" .. Formulas.curto(g * Config.BONUS_CIRCUITO))
+	ok(Cinema.ativa, "o circuito tem uma ceninha de campeão")
+	f = d.forca pedir(ana, "treinar") ok(d.forca == f, "durante a pose não conta levantada")
+	Sim.passar(4) ok(not Cinema.ativa and ws.CurrentCamera.CameraType.Name == "Custom", "a câmera volta depois da pose")
+	I.aoMudarOpcao("cenas", 1) pedir(ana, "evento", "dourada") Sim.passar(1) ok(not Cinema.ativa and Eventos.agora(), "dá para desligar as ceninhas") I.aoMudarOpcao("cenas", 2)
+	-- os seis exercícios
+	local T = requerer("cliente/Treino") local nomes = {}
+	for rep = 1, 30 do nomes[T.qual(rep).nome] = true end
+	local n = 0 for _ in nomes do n += 1 end ok(n == 6, "o treino passa por seis exercícios")
+end
+
 if PARTE == "qualidade" then
 	local Q, D = requerer("cliente/Qualidade"), requerer("cliente/Detalhes")
 	Sim.passar(45) -- o simulador roda sempre a 30 quadros
