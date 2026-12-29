@@ -39,67 +39,9 @@ local function suave(t: number): number
 end
 local ruido = math.noise
 
----------------------------------------------------------------- o chão do campo
--- O jogador anda num piso invisível na altura 0; o terreno fica um pouco abaixo, para a grama subir em volta do pé
--- e nunca furar as partes lisas (saída, caminho e greens), que são peças.
-Relevo.AGUA = -1.2 -- altura da água dos lagos
-local BASE = { -0.5, -0.5, -0.2, -0.2, -0.2, -0.2, -0.2, -0.2 }
-local CHAO = { M.Grass, M.Grass, M.Sand, M.Sand, M.Snow, M.Snow, M.Basalt, M.Slate }
-local MANCHA = { M.LeafyGrass, M.Ground, M.Sand, M.Sand, M.Snow, M.Snow, M.Rock, M.Limestone } -- variação no meio do campo
-local MARGEM = { M.Mud, M.Mud, M.Ground, M.Ground, M.Glacier, M.Mud, M.Rock, M.Ground }
-local AREIA = { M.Sand, M.Sand, M.Salt, M.Salt, M.Glacier, M.Salt, M.Sand, M.Sand }
-
-function Relevo.dentro(i: number, x: number, z: number): boolean
-	return math.abs(x) <= Config.larguraBioma(i) / 2 and z <= 60 and z >= 60 - Relevo.comprimento(i)
-end
-
--- altura, material e altura da água (se tiver) em um ponto do campo
-function Relevo.campo(i: number, x: number, z: number): (number, Enum.Material, number?)
-	local info = Config.biomas[i]
-	local h = BASE[i] + ruido(x / 17, z / 17, i * 3.1) * (if i <= 2 then 0.22 else 0.1)
-	local px = x - (Config.tee(i, Config.pista(i, Config.centro(i) + Vector3.new(x, 0, z))) - Config.centro(i)).X
-	-- lagos: afundam de verdade, com a margem torta
-	for _, l in info.lagos do
-		local r = math.sqrt((px - l.pos.X) ^ 2 + (z - l.pos.Z) ^ 2) / l.raio
-		if r < 1.8 then
-			r += ruido(x / 6.3, z / 6.3, 5.5) * 0.4
-			if i == 5 or i == 7 then -- gelo e lava são sólidos
-				if r < 1.05 then
-					return -0.75, if i == 7 then M.CrackedLava else M.Ice, nil
-				elseif r < 1.4 then
-					return h, MARGEM[i], nil
-				end
-			elseif r < 1.45 then
-				local fundo = h + (-5.5 - h) * suave((1.42 - r) / 0.8)
-				return fundo, if fundo < h - 0.12 then MARGEM[i] else CHAO[i], Relevo.AGUA
-			end
-		end
-	end
-	-- bancas de areia afundadas
-	for _, a in info.areias do
-		local r = math.sqrt(((px - a.pos.X) / 1.25) ^ 2 + (z - a.pos.Z) ^ 2) / (a.raio * 1.3)
-		if r < 1.4 then
-			r += ruido(x / 5.1, z / 5.1, 9.5) * 0.35
-			if r < 1 then
-				return h - 0.55 * suave((1 - r) * 2.2), AREIA[i], nil
-			end
-		end
-	end
-	-- perto das partes lisas não nasce capim
-	if i <= 2 then
-		local ouro = info.buracos[3].pos
-		local liso = math.abs(px) < 13 and z > -18 and z < 20
-			or math.abs(px) < Config.ACADEMIA_TAM.X / 2 + 5 and math.abs(z - Config.ACADEMIA.Z) < Config.ACADEMIA_TAM.Z / 2 + 5
-			or z < 0 and z > ouro.Z and math.abs(px - ouro.X * z / ouro.Z) < 14
-		for _, b in info.buracos do
-			liso = liso or (px - b.pos.X) ^ 2 + (z - b.pos.Z) ^ 2 < (b.raio * 1.15 + 5) ^ 2
-		end
-		if liso then
-			return BASE[i], M.LeafyGrass, nil
-		end
-	end
-	return h, if ruido(x / 21, z / 21, 2.2) > 0.27 then MANCHA[i] else CHAO[i], nil
-end
+-- O piso do campo é de peças (altura 0). A superfície do terreno do Roblox não é exata: ela pode subir mais de 1 ponto
+-- além da altura pedida. Por isso debaixo do campo não há terreno, e na beirada ele começa bem abaixo do piso.
+Relevo.FUNDO, Relevo.BEIRA = -14, -2.4
 
 -- altura do terreno em um ponto (em relação ao centro do bioma) e a distância até a beirada do campo
 function Relevo.altura(i: number, x: number, z: number): (number, number)
@@ -108,7 +50,7 @@ function Relevo.altura(i: number, x: number, z: number): (number, number)
 	local dx, dz = math.max(math.abs(x) - meia, 0), math.max(fundo - z, z - 60, 0)
 	local d = math.sqrt(dx * dx + dz * dz)
 	if d <= 0 then
-		return (Relevo.campo(i, x, z)), 0
+		return Relevo.FUNDO, 0
 	end
 	local s = i * 7.31
 	local n1 = ruido(x / 74, z / 74, s) + 0.5
@@ -149,10 +91,9 @@ function Relevo.altura(i: number, x: number, z: number): (number, number)
 		local g, mz, alto = Relevo.monumento(i)
 		local e = math.sqrt((x / (76 * g)) ^ 2 + ((z - mz + 6 * g) / (50 * g)) ^ 2)
 		local k = 1 - suave((e - 0.86) / 0.5)
-		h += (alto - h) * k * suave(d / 20)
+		h += (alto - 0.8 - h) * k * suave(d / 20) -- um pouco abaixo da base do monumento
 	end
-	-- a encosta começa na altura do campo, sem degrau
-	return BASE[i] + (h - BASE[i]) * suave(d / 10), d
+	return Relevo.BEIRA + (h - Relevo.BEIRA) * suave(d / 12), d
 end
 
 -- lava escorrendo pela encosta do vulcão
@@ -169,10 +110,6 @@ end
 
 -- material do terreno: depende da altura e de quanto a encosta é íngreme
 function Relevo.material(i: number, x: number, z: number, h: number, queda: number): Enum.Material
-	if Relevo.dentro(i, x, z) then
-		local _, material = Relevo.campo(i, x, z)
-		return material
-	end
 	local v = ruido(x / 17, z / 17, 4.4)
 	if i == 1 then
 		return if queda > 1.05 + v * 0.3 then M.Rock elseif h > 92 + v * 26 then M.Snow elseif queda > 0.85 and v > 0.1 then M.Ground else M.Grass

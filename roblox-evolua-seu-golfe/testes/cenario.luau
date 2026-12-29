@@ -104,17 +104,25 @@ if PARTE == "jogar" then
 		if x.Name == "Marcas" then marcas += if x:GetAttribute("Vaga") == sa.vaga then 1 else 100 end
 		if x:GetAttribute("Vida") == "pano" then panos += 1 end
 	end
-	do -- o chão é de terreno: nunca pode subir até as peças lisas nem até o pé do jogador
+	do -- nada enterrado: o terreno do Roblox sobe além da altura pedida, então fica longe do piso, que é de peças
 		local R, C = requerer("compartilhado/Relevo"), requerer("compartilhado/Config")
-		local topo, lagoFundo, lisoComCapim = -9, 0, false
-		for i = 1, 8 do for x = -252, 252, 4 do for z = -180, 56, 4 do if R.dentro(i, x, z) then
-			local h, m = R.campo(i, x, z) topo, lagoFundo = math.max(topo, h), math.min(lagoFundo, h)
-			local px = x - (C.tee(i, C.pista(i, C.centro(i) + A.Vector3.new(x, 0, z))) - C.centro(i)).X
-			if m.Name == "Grass" and math.abs(px) < 10 and math.abs(z) < 15 then lisoComCapim = true end
-		end end end end
-		ok(topo < -0.05, "o terreno não fura o campo: " .. string.format("%.2f", topo))
-		ok(lagoFundo < -4 and not lisoComCapim, "lagos fundos e saída sem capim")
-		Sim.agua = 0 requerer("cliente/Terreno").esculpir(3, 2) Sim.passar(4) ok(Sim.agua > 100, "mar e lagos têm água de verdade: " .. Sim.agua)
+		local dentro, beira = -99, -99
+		for i = 1, 8 do
+			local meia, fundo = C.larguraBioma(i) / 2, 60 - R.comprimento(i)
+			for x = -meia - 4, meia + 4, 4 do for z = fundo - 4, 64, 4 do
+				local h, d = R.altura(i, x, z)
+				if d <= 0 then dentro = math.max(dentro, h) elseif d <= 4 then beira = math.max(beira, h) end
+			end end
+		end
+		ok(dentro <= -14, "não há terreno debaixo do campo: " .. dentro)
+		ok(beira < -1.2, "na beirada o terreno começa abaixo do piso: " .. string.format("%.2f", beira))
+		-- o piso cobre o campo todo, sem buraco, na altura 0
+		local area, alto = 0, 0
+		for _, x in Sim.workspace.Biomas.Bioma1:GetChildren() do
+			if x.Name == "Gramado" then area += x.Size.X * x.Size.Z alto = math.max(alto, math.abs(x.CFrame.Position.Y + x.Size.Y / 2)) end
+		end
+		ok(alto < 1e-6 and area >= C.larguraBioma(1) * R.comprimento(1), "o gramado cobre o campo inteiro na altura do pé")
+		Sim.agua = 0 requerer("cliente/Terreno").esculpir(3, 2) Sim.passar(4) ok(Sim.agua > 100, "o mar tem água de verdade: " .. Sim.agua)
 		requerer("cliente/Terreno").esculpir(1, 1) Sim.passar(4)
 	end
 	ok(marcas == 1, "setas e fachos aparecem só na minha pista")

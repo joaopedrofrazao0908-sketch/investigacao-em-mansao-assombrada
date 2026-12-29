@@ -28,7 +28,7 @@ Itens: 70 tacos, 70 halteres e 70 bolas. Cada item tem um `elemento` (água, fog
 - `src/cliente/Encanto.luau`: faz as partes de cada halter, taco e bola se mexerem. Em `Modelos`/`Elementos`/`Lendarios`, `anima(tipo, eixo, força)` diz como as próximas peças se movem (tipos na tabela `MOVER`). Só anima o que está perto (`Encanto.PERTO`).
 - `src/cliente/Magia.luau`: explosão de cada elemento (`EXPLOSOES`), cerimônia de evolução, carga e rastro da tacada, treino, nível e viagem.
 - `src/cliente/Fotos.luau`: pinta a foto de cada bioma no menu com faixas de degradê (dados em `Foto1` a `Foto8`), sem precisar enviar imagem ao Roblox.
-- Chão: o terreno (`Relevo.campo`) fica um pouco abaixo do piso invisível da altura 0; lagos e bancas de areia são afundados nele. As partes lisas (saída, caminho, greens) são peças, com pelo menos 0.1 de diferença de altura entre camadas; menos que isso elas piscam de longe.
+- Chão: o piso do campo é de peças (`Gramado`, topo na altura 0). **Nunca ponha terreno debaixo dele:** no Roblox a superfície do terreno pode subir além da altura pedida e enterrar tudo. Ele só existe em volta (`Relevo.FUNDO` e `Relevo.BEIRA`). As camadas lisas (saída, caminho, greens) ficam pelo menos 0.1 uma acima da outra; menos que isso elas piscam de longe.
 - `ferramentas/fotos/`: como refazer as fotos no Blender (`pip install bpy pillow`): dentro da pasta, `python cenas.py <1 a 8>` cria `b<n>.png`, e `python codificar.py . ../../src/cliente` atualiza os arquivos `Foto<n>`.
 - Modelos `Marcas` (seta, facho e placar de cada buraco): o `Vida` só mostra os da pista do próprio jogador. Bandeiras do tipo `pano` ondulam em tiras.
 

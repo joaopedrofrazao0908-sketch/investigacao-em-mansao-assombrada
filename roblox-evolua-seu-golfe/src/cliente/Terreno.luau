@@ -9,23 +9,21 @@ local vez, atual = 0, 0
 
 -- um pedaço de 64 x 64: calcula as alturas e escreve só a casca, com a água por cima onde houver
 local function pedaco(terreno: any, i: number, centro: Vector3, x0: number, z0: number)
-	local alt, mat, nivel = {}, {}, {}
+	local alt, longe = {}, {}
 	local mar = Relevo.biomas[i].mar
-	local menor, maior = math.huge, -math.huge
+	local menor, maior = math.huge, mar or -math.huge
+	local fora = false
 	for a = 0, N + 1 do
-		alt[a], mat[a], nivel[a] = {}, {}, {}
+		alt[a], longe[a] = {}, {}
 		for c = 0, N + 1 do
-			local x, z = x0 + (a - 0.5) * V, z0 + (c - 0.5) * V
-			local h
-			if Relevo.dentro(i, x, z) then
-				h, mat[a][c], nivel[a][c] = Relevo.campo(i, x, z)
-			else
-				h = Relevo.altura(i, x, z)
-				nivel[a][c] = mar
-			end
-			alt[a][c] = h
-			menor, maior = math.min(menor, h), math.max(maior, h, nivel[a][c] or h)
+			local h, d = Relevo.altura(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V)
+			alt[a][c], longe[a][c] = h, d
+			fora = fora or d > 0
+			menor, maior = math.min(menor, h), math.max(maior, h)
 		end
+	end
+	if not fora then
+		return -- inteiro debaixo do campo: aqui não há terreno
 	end
 	local y0 = math.floor((menor - 9) / V) * V
 	local ny = math.ceil((maior - y0) / V) + 1
@@ -37,15 +35,15 @@ local function pedaco(terreno: any, i: number, centro: Vector3, x0: number, z0: 
 		end
 		for c = 1, N do
 			local h = alt[a][c]
-			local material = mat[a][c]
-			if not material then
-				local queda = math.max(math.abs(alt[a + 1][c] - alt[a - 1][c]), math.abs(alt[a][c + 1] - alt[a][c - 1])) / (2 * V)
-				material = Relevo.material(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V, h, queda)
+			local queda = math.max(math.abs(alt[a + 1][c] - alt[a - 1][c]), math.abs(alt[a][c + 1] - alt[a][c - 1])) / (2 * V)
+			local material = Relevo.material(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V, h, queda)
+			if material == Enum.Material.Grass and longe[a][c] < 10 then
+				material = Enum.Material.LeafyGrass -- quase a mesma cor, mas sem capim nascendo por baixo do campo
 			end
 			for y = 1, ny do
 				local base = y0 + (y - 1) * V
 				local o = math.clamp((h - base) / V, 0, 1)
-				local w = if nivel[a][c] then math.clamp((nivel[a][c] - base) / V, 0, 1) else 0
+				local w = if mar and longe[a][c] > 0 then math.clamp((mar - base) / V, 0, 1) else 0
 				if o <= 0 and w <= 0 then
 					break
 				end
@@ -81,10 +79,9 @@ function Terreno.esculpir(i: number, vaga: number)
 		terreno:SetMaterialColor(material, cor)
 	end
 	local centro = Config.centro(i)
-	-- água de verdade: o mar da Praia, os lagos e o chocolate dos Doces
-	terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = Config.mares[i], if i == 6 then 0.05 else 0.5, if i == 6 then 0.35 else 0.9
-	terreno.WaterWaveSize, terreno.WaterWaveSpeed = if b.mar then 0.14 else 0.05, 8
-	if b.mar then
+	if b.mar then -- o mar da Praia
+		terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = Config.mares[i], 0.5, 0.9
+		terreno.WaterWaveSize, terreno.WaterWaveSpeed = 0.14, 8
 		terreno:FillBlock(CFrame.new(centro + Vector3.new(0, b.mar - 8, -100)), Vector3.new(2000, 16, 2000), Enum.Material.Water)
 	end
 	-- começa perto do jogador e vai se afastando
