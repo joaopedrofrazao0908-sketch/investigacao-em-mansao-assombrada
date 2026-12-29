@@ -7,52 +7,64 @@ local V, N = 4, 16 -- tamanho do voxel e voxels por pedaço
 local AR = Enum.Material.Air
 local vez, atual = 0, 0
 
--- um pedaço de 64 x 64: calcula as alturas e escreve só a casca
+-- um pedaço de 64 x 64: calcula as alturas e escreve só a casca, com a água por cima onde houver
 local function pedaco(terreno: any, i: number, centro: Vector3, x0: number, z0: number)
-	local alt, longe = {}, {}
+	local alt, mat, nivel = {}, {}, {}
+	local mar = Relevo.biomas[i].mar
 	local menor, maior = math.huge, -math.huge
-	local fora = false
 	for a = 0, N + 1 do
-		alt[a], longe[a] = {}, {}
+		alt[a], mat[a], nivel[a] = {}, {}, {}
 		for c = 0, N + 1 do
-			local h, d = Relevo.altura(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V)
-			alt[a][c], longe[a][c] = h, d
-			fora = fora or d > 0
-			menor, maior = math.min(menor, h), math.max(maior, h)
+			local x, z = x0 + (a - 0.5) * V, z0 + (c - 0.5) * V
+			local h
+			if Relevo.dentro(i, x, z) then
+				h, mat[a][c], nivel[a][c] = Relevo.campo(i, x, z)
+			else
+				h = Relevo.altura(i, x, z)
+				nivel[a][c] = mar
+			end
+			alt[a][c] = h
+			menor, maior = math.min(menor, h), math.max(maior, h, nivel[a][c] or h)
 		end
-	end
-	if not fora then
-		return -- inteiro debaixo do campo
 	end
 	local y0 = math.floor((menor - 9) / V) * V
 	local ny = math.ceil((maior - y0) / V) + 1
-	local mats, cheio = {}, {}
+	local mats, cheio, agua = {}, {}, {}
 	for a = 1, N do
-		mats[a], cheio[a] = {}, {}
+		mats[a], cheio[a], agua[a] = {}, {}, {}
 		for y = 1, ny do
-			mats[a][y], cheio[a][y] = table.create(N, AR), table.create(N, 0)
+			mats[a][y], cheio[a][y], agua[a][y] = table.create(N, AR), table.create(N, 0), table.create(N, 0)
 		end
 		for c = 1, N do
 			local h = alt[a][c]
-			local queda = math.max(math.abs(alt[a + 1][c] - alt[a - 1][c]), math.abs(alt[a][c + 1] - alt[a][c - 1])) / (2 * V)
-			local material = Relevo.material(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V, h, queda)
-			if material == Enum.Material.Grass and longe[a][c] < 8 then
-				material = Enum.Material.LeafyGrass -- a cor é a mesma, mas nela o Roblox não faz nascer capim por baixo do campo
+			local material = mat[a][c]
+			if not material then
+				local queda = math.max(math.abs(alt[a + 1][c] - alt[a - 1][c]), math.abs(alt[a][c + 1] - alt[a][c - 1])) / (2 * V)
+				material = Relevo.material(i, x0 + (a - 0.5) * V, z0 + (c - 0.5) * V, h, queda)
 			end
 			for y = 1, ny do
-				local o = math.clamp((h - (y0 + (y - 1) * V)) / V, 0, 1)
-				if o <= 0 then
+				local base = y0 + (y - 1) * V
+				local o = math.clamp((h - base) / V, 0, 1)
+				local w = if nivel[a][c] then math.clamp((nivel[a][c] - base) / V, 0, 1) else 0
+				if o <= 0 and w <= 0 then
 					break
 				end
-				mats[a][y][c], cheio[a][y][c] = material, o
+				if o > 0 then
+					mats[a][y][c], cheio[a][y][c] = material, o
+				end
+				if w > o then
+					agua[a][y][c] = w
+				end
 			end
 		end
 	end
 	local canto = centro + Vector3.new(x0, y0, z0)
-	terreno:WriteVoxels(Region3.new(canto, canto + Vector3.new(N, ny, N) * V), V, mats, cheio)
+	terreno:WriteVoxelChannels(Region3.new(canto, canto + Vector3.new(N, ny, N) * V), V, {
+		SolidMaterial = mats, SolidOccupancy = cheio, LiquidOccupancy = agua,
+	})
 end
 
-function Terreno.esculpir(i: number)
+function Terreno.esculpir(i: number, vaga: number)
 	if i == atual then
 		return
 	end
@@ -69,14 +81,16 @@ function Terreno.esculpir(i: number)
 		terreno:SetMaterialColor(material, cor)
 	end
 	local centro = Config.centro(i)
+	-- água de verdade: o mar da Praia, os lagos e o chocolate dos Doces
+	terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = Config.mares[i], if i == 6 then 0.05 else 0.5, if i == 6 then 0.35 else 0.9
+	terreno.WaterWaveSize, terreno.WaterWaveSpeed = if b.mar then 0.14 else 0.05, 8
 	if b.mar then
-		terreno.WaterColor, terreno.WaterTransparency, terreno.WaterReflectance = Config.mares[i], 0.45, 0.75
-		terreno.WaterWaveSize, terreno.WaterWaveSpeed = 0.2, 11
 		terreno:FillBlock(CFrame.new(centro + Vector3.new(0, b.mar - 8, -100)), Vector3.new(2000, 16, 2000), Enum.Material.Water)
 	end
 	-- começa perto do jogador e vai se afastando
 	local lado = N * V
 	local lista = {}
+	local meuX = (Config.tee(i, vaga) - centro).X - lado / 2
 	local fundo = 60 - Relevo.comprimento(i)
 	for a = -7, 6 do
 		for c = math.floor((fundo - 270) / lado), 2 do
@@ -84,7 +98,7 @@ function Terreno.esculpir(i: number)
 		end
 	end
 	table.sort(lista, function(p, q)
-		return p[1] ^ 2 + (p[2] + 100) ^ 2 < q[1] ^ 2 + (q[2] + 100) ^ 2
+		return (p[1] - meuX) ^ 2 + (p[2] + 40) ^ 2 < (q[1] - meuX) ^ 2 + (q[2] + 40) ^ 2
 	end)
 	local comeco = os.clock()
 	for _, p in lista do

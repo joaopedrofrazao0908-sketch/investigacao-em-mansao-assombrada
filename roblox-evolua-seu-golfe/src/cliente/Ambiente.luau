@@ -132,7 +132,7 @@ function Ambiente.mudar(zona: number, vaga: number)
 		end
 		mostrarSo(Ambiente.zona)
 	end)
-	task.spawn(Terreno.esculpir, zona)
+	task.spawn(Terreno.esculpir, zona, vaga)
 	local b = Config.biomas[zona]
 	local a = AR[zona]
 	poeira.Color = ColorSequence.new(a[1], a[2])

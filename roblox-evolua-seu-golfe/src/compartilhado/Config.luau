@@ -221,7 +221,7 @@ local function bioma(nome: string, longe: number, premio: number, enfeite: strin
 	-- laguinhos nos cantos de cada pista
 	local lagos = {}
 	for k, l in { { 1, 0.32 }, { -1, 0.6 } } do
-		lagos[k] = { pos = Vector3.new(l[1] * 28, 0, -longe * l[2]), raio = 6.5 }
+		lagos[k] = { pos = Vector3.new(l[1] * 28, 0, -longe * l[2]), raio = 8 }
 	end
 	-- bancas de areia: do lado de cada buraco que fica longe do caminho, dos lagos e da cerca
 	local areias = {}

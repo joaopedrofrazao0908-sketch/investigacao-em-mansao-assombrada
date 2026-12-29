@@ -62,7 +62,7 @@ local function posicionar(q: any, i: number)
 		end
 	end
 	q.alto, q.giro = 0.95 + math.abs(c) * 1.1, a * 9
-	q.lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 6, if livre then 0 else -30, z + c * 6))
+	q.lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 6, if livre then -0.4 else -30, z + c * 6))
 	local cor = if capim then b.chao:Lerp(Color3.fromRGB(150, 196, 84), 0.3 + a * 0.4) else b.chao2:Lerp(Color3.fromRGB(120, 115, 112), 0.4)
 	for k, p in q.ps do
 		p.Color = cor:Lerp(Color3.new(), (k - 1) * 0.07)

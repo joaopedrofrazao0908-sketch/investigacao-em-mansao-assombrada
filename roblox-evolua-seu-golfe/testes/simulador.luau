@@ -287,6 +287,14 @@ Sim.voxels = 0
 function metodos.Clear() Sim.voxels = 0 end
 function metodos.SetMaterialColor(_, m, c) assert(m and m.Name and c) end
 function metodos.FillBlock(_, a, b, m) assert(a.__t == "CFrame" and b.X and m.Name) end
+function metodos.WriteVoxelChannels(t, r, v, k)
+	assert(#k.LiquidOccupancy == #k.SolidOccupancy and #k.LiquidOccupancy[1] == #k.SolidOccupancy[1] and #k.LiquidOccupancy[1][1] == #k.SolidOccupancy[1][1], "água do tamanho errado")
+	for a, x in k.LiquidOccupancy do for b, y in x do for c, o in y do
+		assert(o >= 0 and o <= 1 and k.SolidOccupancy[a][b][c] >= 0 and k.SolidOccupancy[a][b][c] <= 1, "ocupação fora de 0 a 1")
+		if o > 0 then Sim.agua = (Sim.agua or 0) + 1 end
+	end end end
+	metodos.WriteVoxels(t, r, v, k.SolidMaterial, k.SolidOccupancy)
+end
 function metodos.WriteVoxels(_, r, v, mats, ocup)
 	assert(v == 4, "resolução")
 	local a, b = r[1], r[2]

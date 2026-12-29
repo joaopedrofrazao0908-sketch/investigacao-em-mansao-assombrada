@@ -106,7 +106,7 @@ local function montarPlaca(sessao: any)
 	-- placa virada para quem está na bola
 	local cf = CFrame.lookAt(tee + Vector3.new(-23, 8, -9), tee + Vector3.new(0, 8, 9))
 	for _, l in { -1, 1 } do
-		peca(m, Vector3.new(0.9, 8, 0.9), cf * CFrame.new(l * 7.5, -4, 0.3), Color3.fromRGB(118, 84, 56), Enum.Material.Wood)
+		peca(m, Vector3.new(0.9, 9.5, 0.9), cf * CFrame.new(l * 7.5, -4.75, 0.3), Color3.fromRGB(118, 84, 56), Enum.Material.Wood)
 		peca(m, Vector3.new(1.1, 1.1, 1.1), cf * CFrame.new(l * 8.6, 4.4, 0), Color3.fromRGB(255, 226, 170), Enum.Material.Neon, Enum.PartType.Ball)
 	end
 	peca(m, Vector3.new(18, 8, 0.7), cf * CFrame.new(0, 0, 0.35), Color3.fromRGB(140, 98, 64), Enum.Material.WoodPlanks)
@@ -123,7 +123,7 @@ local function montarPlaca(sessao: any)
 		local n = aparencia(sessao, campo)
 		local info = (if campo == "taco" then Config.tacos else Config.halteres)[n]
 		for q = 0, 2 do
-			peca(m, Vector3.new(0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then Color3.fromRGB(112, 80, 54) else Color3.fromRGB(206, 200, 190), if q == 1 then Enum.Material.Wood else Enum.Material.Limestone, Enum.PartType.Cylinder)
+			peca(m, Vector3.new(if q == 0 then 2.3 else 0.9, 6.4 - q * 0.9, 6.4 - q * 0.9), base * CFrame.new(0, if q == 0 then -0.25 else 0.45 + q * 0.9, 0) * CFrame.Angles(0, 0, math.pi / 2), if q == 1 then Color3.fromRGB(112, 80, 54) else Color3.fromRGB(206, 200, 190), if q == 1 then Enum.Material.Wood else Enum.Material.Limestone, Enum.PartType.Cylinder)
 		end
 		peca(m, Vector3.new(0.12, 4, 4), base * CFrame.new(0, 2.76, 0) * CFrame.Angles(0, 0, math.pi / 2), info.aura, Enum.Material.Neon, Enum.PartType.Cylinder)
 		local modelo: Model
