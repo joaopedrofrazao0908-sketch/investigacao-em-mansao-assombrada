@@ -8,6 +8,8 @@ Treine sua força, dê tacadas, acerte os buracos e evolua o taco e a bola por 8
 - **Testar:** `python3 testes/rodar.py <luau> <globalTypes.d.luau>`
 - **Conferir se o arquivo abre:** `python3 testes/arquivo.py` (rode sempre depois de gerar o `.rbxlx`)
 - **Tela (HUD):** os ícones ficam em `src/cliente/Desenhos.luau`, as opções do jogador em `src/compartilhado/Opcoes.luau`.
+- **FPS:** `src/cliente/Qualidade.luau` mede os quadros e escolhe o nível; `src/cliente/Detalhes.luau` esconde peças pequenas e sombras longe da câmera.
+- **Movimentos do boneco:** `src/cliente/Passos.luau` (correr, olhar, cair, comemorar) por cima da animação do avatar; a tacada fica em `Tacada.luau`.
 
 Halteres: cada um aumenta a força por treino (`Config.halteres`); cada pista tem a sua academia e só dá para treinar dentro dela (`Config.ACADEMIA_TAM`).
 

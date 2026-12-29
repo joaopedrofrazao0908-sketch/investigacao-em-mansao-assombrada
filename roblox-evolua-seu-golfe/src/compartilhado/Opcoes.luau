@@ -2,12 +2,14 @@
 local Opcoes = {}
 local SIM_NAO = { "Não", "Sim" }
 Opcoes.lista = {
+	{ id = "graficos", icone = "🖥️", nome = "Gráficos", niveis = { "Auto", "Leve", "Médio", "Bonito", "Ultra" }, padrao = 1 },
 	{ id = "musica", icone = "🎵", nome = "Música", niveis = { "Sem", "Baixa", "Normal", "Alta" }, padrao = 3 },
 	{ id = "efeitos", icone = "🔊", nome = "Sons do jogo", niveis = { "Sem", "Baixo", "Normal", "Alto" }, padrao = 3 },
 	{ id = "tamanho", icone = "📐", nome = "Tamanho dos botões", niveis = { "Pequeno", "Normal", "Grande" }, padrao = 2 },
 	{ id = "animacoes", icone = "✨", nome = "Animação dos itens", niveis = { "Leve", "Completa" }, padrao = 2 },
 	{ id = "tremor", icone = "📳", nome = "Câmera treme na tacada", niveis = SIM_NAO, padrao = 2 },
 	{ id = "numeros", icone = "💪", nome = "Números do treino", niveis = SIM_NAO, padrao = 2 },
+	{ id = "fps", icone = "⏱️", nome = "Mostrar FPS", niveis = SIM_NAO, padrao = 1 },
 	{ id = "dicas", icone = "💡", nome = "Dicas no alto da tela", niveis = SIM_NAO, padrao = 2 },
 }
 Opcoes.VOLUME = { 0, 0.45, 1, 1.7 }

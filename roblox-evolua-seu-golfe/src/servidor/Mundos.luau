@@ -10,7 +10,7 @@ local pasta: Folder
 local T = Enum.Material
 local REAL: { [string]: Enum.Material } = {
 	Tronco = T.Wood, Raiz = T.Wood, Caule = T.Wood, Porta = T.Wood, Mastro = T.Wood, Pa = T.WoodPlanks, Plataforma = T.WoodPlanks, Barco = T.WoodPlanks, Cesto = T.WoodPlanks, Cerca = T.WoodPlanks, Viga = T.Wood, Poste = T.Wood,
-	Copa = T.LeafyGrass, Folhas = T.LeafyGrass, Folhagem = T.LeafyGrass, Folha = T.Grass, Tufo = T.Grass, Cacto = T.Grass, Braco = T.Grass,
+	Copa = T.LeafyGrass, Ramo = T.LeafyGrass, Folhas = T.LeafyGrass, Folhagem = T.LeafyGrass, Folha = T.Grass, Tufo = T.Grass, Cacto = T.Grass, Braco = T.Grass,
 	Pedra = T.Rock, Rocha = T.Rock, Margem = T.Pebble, Pilar = T.Cobblestone, Ruina = T.Slate,
 	Casa = T.Plaster, Moinho = T.Plaster, Farol = T.Plaster, Telhado = T.ClayRoofTiles, Teto = T.ClayRoofTiles,
 	Torre = T.Limestone, Topo = T.Limestone, Muralha = T.Limestone, Ameia = T.Limestone, Piramide = T.Sandstone, Obelisco = T.Sandstone, Entrada = T.Slate, Portao = T.Wood,
@@ -115,6 +115,7 @@ local function carrinho(pai: Instance, cf: CFrame, cor: Color3)
 		coluna(pai, "Metal", 2.4, 0.14, cf * CFrame.new(1 + k * 0.32, 6.2, 4.05) * CFrame.Angles(0.15, 0, -k * 0.08), metal)
 	end
 end
+local rgbSol = Color3.fromRGB(176, 196, 92) -- folha com sol batendo
 -- árvore simples para as encostas: poucas peças
 local function arvoreLonge(pai: Instance, cf: CFrame, s: number, tipo: number, cor: Color3)
 	if tipo == 1 then -- pinheiro
@@ -132,7 +133,6 @@ local function arvoreLonge(pai: Instance, cf: CFrame, s: number, tipo: number, c
 end
 
 local MADEIRA = Color3.fromRGB(112, 82, 58)
-local rgbSol = Color3.fromRGB(176, 196, 92) -- folha com sol batendo
 -- pinheiro de verdade: saias de galhos cada vez menores
 local function pinheiro(pai: Instance, cf: CFrame, s: number, cor: Color3, neve: boolean)
 	coluna(pai, "Tronco", 9 * s, 1.7 * s, cf * CFrame.new(0, 4 * s, 0), MADEIRA)
@@ -142,7 +142,10 @@ local function pinheiro(pai: Instance, cf: CFrame, s: number, cor: Color3, neve:
 		local d = (13.4 * (1 - t) ^ 0.9 + 0.9) * (if k % 2 == 0 then 1 else 0.86) * s
 		local saia = cf * CFrame.new(math.sin(k * 2) * 0.25 * s, (3.9 + k * 1.52) * s, math.cos(k * 2) * 0.25 * s) * CFrame.Angles(math.sin(k * 1.7) * 0.1, 0, math.cos(k * 1.7) * 0.1)
 		local branca = neve and k % 2 == 1
-		coluna(pai, if branca then "Neve" else "Folhas", 1.7 * s, d, saia, if branca then Color3.fromRGB(236, 242, 250) else cor:Lerp(PRETO, 0.2 - t * 0.2))
+		local tom = if branca then Color3.fromRGB(236, 242, 250) else cor:Lerp(PRETO, 0.24 - t * 0.24)
+		for q = 0, 1 do -- dois quadrados cruzados: pontas de galho em volta, como num pinheiro
+			parte(pai, if branca then "Neve" else "Folhas", Vector3.new(d * 0.8, (1.35 - q * 0.3) * s, d * 0.8), saia * CFrame.Angles(0, k * 1.1 + q * 0.79, 0), tom:Lerp(PRETO, q * 0.07), LISO)
+		end
 	end
 end
 local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
@@ -172,6 +175,15 @@ local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
 			local r, a = math.sqrt(math.max(0, 1 - y * y)), k * 2.4
 			local d = (4.5 + math.sin(k * 5.1) * 1.2) * s
 			bola(pai, "Copa", d, cf * CFrame.new((math.cos(a) * r * 5.7 + math.sin(k * 7) * 0.4) * s, (12.3 + y * 4.7) * s, math.sin(a) * r * 5.7 * s), cor:Lerp(if y > 0.1 then rgbSol else PRETO, if y > 0.1 then y * 0.34 else 0.08 - y * 0.12))
+		end
+		-- folhas em volta: quebram a borda lisa das bolas (somem de longe: veja cliente/Detalhes)
+		for k = 0, 47 do
+			local y = 1 - (k + 0.5) / 48 * 1.55
+			local r, a = math.sqrt(math.max(0, 1 - y * y)), k * 2.4 + 0.7
+			local fora = 0.97 + math.sin(k * 3.3) * 0.08
+			local d = (1.9 + math.sin(k * 5.1) * 0.5) * s
+			local folha = cf * CFrame.new(math.cos(a) * r * 7.5 * fora * s, (12.3 + y * 6.5 * fora) * s, math.sin(a) * r * 7.5 * fora * s) * CFrame.Angles(0, -a, 0) * CFrame.Angles(math.sin(k * 3.7) * 0.7, 0, -math.acos(y) + 0.5 + math.cos(k * 2.9) * 0.5)
+			parte(pai, "Ramo", Vector3.new(d * 0.9, d * 0.16, d * 1.2), folha, cor:Lerp(if y > 0.1 then rgbSol else PRETO, if y > 0.1 then 0.05 + y * 0.32 else 0.05 - y * 0.12), LISO, if k % 3 == 0 then nil else Enum.PartType.Wedge).CastShadow = false
 		end
 	end,
 	arvore = function(pai, cf, s, cor)
@@ -365,7 +377,7 @@ local monumentos: { (Instance, CFrame, number) -> () } = {
 				local r = (66 - q * 3) * s
 				local p = parte(pai, "ArcoIris", Vector3.new(3, r * 0.225, 2), cf * CFrame.new(math.cos(a) * r, math.sin(a) * r, -22 * s) * CFrame.Angles(0, 0, a), cor, M.Neon)
 				p.Size = Vector3.new(3 * s, r * 0.225, 2 * s)
-				p.Transparency = 0.72
+				p.Transparency = 0.84
 				p.CastShadow = false
 			end
 		end

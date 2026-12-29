@@ -1,8 +1,10 @@
 -- MATO: capim e pedrinhas no chão, em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Mato = {}
-local N, PASSO, FOLHAS = 15, 7.9, 3
+local N, PASSO, FOLHAS = 17, 6.1, 3
 -- o que nasce no chão de cada bioma: moitas de capim (três folhas em leque) ou pedrinhas
 local CAPIM = { [1] = true, [2] = true }
 local QUANTO = { 1, 1, 0.35, 0.35, 0.3, 0.3, 0.5, 0.5 }
@@ -18,7 +20,9 @@ local function crescer(q: any, f: number)
 		local alto = q.alto * (1 - (k - 1) * 0.16) * f + 0.05
 		if q.capim then
 			p.Size = Vector3.new(0.1, alto, 0.34)
-			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.Angles(0.16 + k * 0.07, 0, 0) * CFrame.new(0, alto / 2 - 0.12, 0.1)
+			q.pe[k] = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.Angles(0.16 + k * 0.07, 0, 0)
+			q.meio[k] = CFrame.new(0, alto / 2 - 0.12, 0.1)
+			p.CFrame = q.pe[k] * q.meio[k]
 		else
 			p.Size = Vector3.one * alto * 0.7
 			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.new(0, 0.05, (k - 1) * 0.75) * CFrame.Angles(k, k * 2, 0)
@@ -26,6 +30,7 @@ local function crescer(q: any, f: number)
 	end
 end
 
+local quanto = 1 -- quanto capim a qualidade escolhida permite
 local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
@@ -52,7 +57,8 @@ local function posicionar(q: any, i: number)
 	end
 	-- sorteio fixo por lugar: o mesmo canto tem sempre o mesmo mato
 	local a, c = math.noise(x * 0.37, z * 0.37, 1.7), math.noise(x * 0.41, z * 0.41, 8.3)
-	livre = livre and math.abs(a * 2.7) % 1 < QUANTO[i]
+	livre = livre and math.abs(a * 2.7) % 1 < QUANTO[i] and (quanto >= 1 or quanto > 0 and (q.a + q.c) % 2 == 0)
+	q.livre = livre
 	local capim = CAPIM[i] == true
 	if q.capim ~= capim then
 		q.capim = capim
@@ -61,7 +67,7 @@ local function posicionar(q: any, i: number)
 			p.Material = if capim then Enum.Material.SmoothPlastic else Enum.Material.Rock
 		end
 	end
-	q.alto, q.giro = 0.95 + math.abs(c) * 1.1, a * 9
+	q.alto, q.giro = 1.05 + math.abs(c) * 1.4, a * 9
 	q.lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 6, if livre then 0 else -30, z + c * 6))
 	local cor = if capim then b.chao:Lerp(Color3.fromRGB(150, 196, 84), 0.3 + a * 0.4) else b.chao2:Lerp(Color3.fromRGB(120, 115, 112), 0.4)
 	for k, p in q.ps do
@@ -91,10 +97,53 @@ function Mato.iniciar(bioma: () -> number?)
 				p.Parent = pasta
 				ps[k] = p
 			end
-			table.insert(moitas, { ps = ps, a = a, c = c })
+			table.insert(moitas, { ps = ps, a = a, c = c, pe = {}, meio = {} })
 		end
 	end
-	RunService.RenderStepped:Connect(function()
+	local ventando, resto = true, 0
+	Qualidade.aoMudar(function(n)
+		ventando = n.vento
+		quanto = n.mato
+		ultimoBioma = 0 -- refaz tudo com a quantidade nova
+	end)
+	-- o vento passa em ondas pelo capim, e ele se abre quando o boneco pisa
+	local movidas: { BasePart }, lugares: { CFrame } = {}, {}
+	local function ventar(agora: number, olho: Vector3)
+		table.clear(movidas)
+		table.clear(lugares)
+		local eu = Players.LocalPlayer
+		local corpo = eu and eu.Character
+		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local pisada = if raiz and raiz.Position.Y < 8 then raiz.Position else Vector3.new(0, 1e5, 0)
+		for _, q in moitas do
+			if not q.livre or not q.capim or q.nasceu then
+				continue
+			end
+			local lugar = q.lugar.Position
+			local dx, dz = lugar.X - olho.X, lugar.Z - olho.Z
+			if dx * dx + dz * dz > 2300 then
+				continue
+			end
+			local onda = math.sin(agora * 1.7 - lugar.X * 0.11 + lugar.Z * 0.05)
+			local tomba = 0.05 + 0.09 * onda + 0.03 * math.sin(agora * 6.3 + q.giro * 5)
+			local gx, gz = tomba * 0.4, -tomba
+			local px, pz = lugar.X - pisada.X, lugar.Z - pisada.Z
+			local perto = px * px + pz * pz
+			if perto < 9 and pisada.Y < 1e4 then
+				local f = (1 - perto / 9) * 0.95 / math.max(0.4, math.sqrt(perto))
+				gx, gz = gx + pz * f, gz - px * f
+			end
+			local gira = CFrame.new(lugar) * CFrame.Angles(gx, 0, gz) * CFrame.new(-lugar)
+			for k, p in q.ps do
+				table.insert(movidas, p)
+				table.insert(lugares, gira * q.pe[k] * q.meio[k])
+			end
+		end
+		if #movidas > 0 then
+			workspace:BulkMoveTo(movidas, lugares, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
+	RunService.RenderStepped:Connect(function(dt)
 		local agora = os.clock()
 		for k = #nascendo, 1, -1 do
 			local q = nascendo[k]
@@ -111,8 +160,13 @@ function Mato.iniciar(bioma: () -> number?)
 			return
 		end
 		local cf = camera.CFrame
+		resto += dt
+		if ventando and resto > 1 / 31 then
+			resto = 0
+			ventar(agora, cf.Position)
+		end
 		local olhar = cf.LookVector
-		local foco = cf.Position + Vector3.new(olhar.X, 0, olhar.Z) * 48 - Config.centro(i)
+		local foco = cf.Position + Vector3.new(olhar.X, 0, olhar.Z) * 40 - Config.centro(i)
 		local x, z = math.floor(foco.X / PASSO), math.floor(foco.Z / PASSO)
 		if x == ultimoX and z == ultimoZ and i == ultimoBioma then
 			return

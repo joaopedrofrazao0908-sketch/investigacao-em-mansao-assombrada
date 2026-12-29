@@ -47,6 +47,8 @@ CF.__index = function(s, k)
 	if k == "Rotation" then return cf(v3(), s.r) end
 	if k == "LookVector" then return v3(-s.r[3], -s.r[6], -s.r[9]) end
 	if k == "Inverse" then return function(a) local t = tr(a.r) return cf(-mv(t, a.p), t) end end
+	if k == "VectorToWorldSpace" then return function(a, b) return mv(a.r, b) end end
+	if k == "VectorToObjectSpace" then return function(a, b) return mv(tr(a.r), b) end end
 	if k == "Lerp" then return function(a, b, t) -- mistura e endireita a matriz
 		if t >= 1 then return b elseif t <= 0 then return a end
 		local function col(n) return v3(a.r[n] + (b.r[n] - a.r[n]) * t, a.r[n + 3] + (b.r[n + 3] - a.r[n + 3]) * t, a.r[n + 6] + (b.r[n + 6] - a.r[n + 6]) * t) end
@@ -151,7 +153,7 @@ local function marcar(i, entrou)
 end
 local SINAIS = { Died = true, Activated = true, OnServerEvent = true, OnClientEvent = true, PlayerAdded = true, PromptGamePassPurchaseFinished = true, PlayerRemoving = true, CharacterAdded = true, DescendantAdded = true, ChildAdded = true, InputBegan = true, InputEnded = true, RenderStepped = true, Heartbeat = true, PreSimulation = true, JumpRequest = true, TouchTapInWorld = true, PromptTriggered = true, PromptShown = true, PromptHidden = true }
 local PADRAO = {
-	Part = { Transparency = 0, Anchored = false }, Humanoid = { MoveDirection = v3(), Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2 },
+	Part = { Transparency = 0, Anchored = false }, Humanoid = { MoveDirection = v3(), Health = 100, MaxHealth = 100, WalkSpeed = 16, HipHeight = 2, FloorMaterial = "Grass" },
 	Camera = { FieldOfView = 70 },
 	ScrollingFrame = { CanvasPosition = v2(0, 0) },
 	ScreenGui = { AbsoluteSize = v2(1280, 720) }, IntValue = { Value = 0 }, StringValue = { Value = "" },

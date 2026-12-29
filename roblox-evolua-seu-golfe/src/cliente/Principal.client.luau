@@ -14,6 +14,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Voo = require(script.Parent:WaitForChild("Voo"))
 local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
@@ -53,6 +54,7 @@ local function enviar(nome: string, valor: any?)
 	end
 	Acao:FireServer(nome, valor)
 end
+Qualidade.iniciar()
 Magia.iniciar()
 Encanto.iniciar()
 Golfe.iniciar(enviar)
@@ -64,6 +66,8 @@ Interface.aoMudarOpcao = function(id, n)
 		Magia.treme = n == 2
 	elseif id == "animacoes" then
 		Encanto.PERTO = if n == 2 then longe else 14 -- leve: só o que está na sua mão e bem perto
+	elseif id == "graficos" then
+		Qualidade.escolher(n)
 	end
 end
 Balanco.aoLevantar = function(pos)
@@ -92,6 +96,7 @@ end)
 		if estado then
 			Interface.viagem(novo.bioma)
 		end
+		Qualidade.pausar(8)
 		Ambiente.mudar(novo.bioma, novo.vaga)
 		task.delay(0.6, function() -- chega no meio de uma coluna de luz
 			local raiz = meuCorpo()
@@ -138,6 +143,7 @@ Golfe.aoTerminar = function(d)
 		Interface.chuvaDeDinheiro(if d.buraco == 3 or d.perfeito then 16 else 9)
 	end
 	if d.buraco == 0 then
+		Balanco.lamentar(Players.LocalPlayer.Character)
 		Interface.letreiro(d.metros .. " m", "Errou o buraco   " .. premio, Color3.fromRGB(235, 235, 235))
 	elseif d.perfeito then
 		Interface.letreiro("PERFEITO! x2", premio, Color3.fromRGB(255, 120, 230))

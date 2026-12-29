@@ -154,7 +154,7 @@ Config.RECARGA_TREINO = 0.4 -- tempo entre uma levantada e outra
 Config.PRESENTE_TUTORIAL = 100 -- dinheiro para a primeira evolução
 Config.BONUS_RENASCER = 1 -- +100% de dinheiro e treino por renascimento
 
-Config.VERSAO = "versão 4" -- aparece no canto da tela: aumente a cada arquivo novo
+Config.VERSAO = "versão 5" -- aparece no canto da tela: aumente a cada arquivo novo
 -- giro do taco na mão: para a frente e para cima. Apontado para baixo, a cabeça dele entra no chão
 Config.PUNHO = math.rad(135)
 Config.RAIO_BOLA = 0.42 -- pequena, na proporção de uma bola de golfe de verdade perto do taco
@@ -2103,12 +2103,14 @@ return Modelos
 local Opcoes = {}
 local SIM_NAO = { "Não", "Sim" }
 Opcoes.lista = {
+	{ id = "graficos", icone = "🖥️", nome = "Gráficos", niveis = { "Auto", "Leve", "Médio", "Bonito", "Ultra" }, padrao = 1 },
 	{ id = "musica", icone = "🎵", nome = "Música", niveis = { "Sem", "Baixa", "Normal", "Alta" }, padrao = 3 },
 	{ id = "efeitos", icone = "🔊", nome = "Sons do jogo", niveis = { "Sem", "Baixo", "Normal", "Alto" }, padrao = 3 },
 	{ id = "tamanho", icone = "📐", nome = "Tamanho dos botões", niveis = { "Pequeno", "Normal", "Grande" }, padrao = 2 },
 	{ id = "animacoes", icone = "✨", nome = "Animação dos itens", niveis = { "Leve", "Completa" }, padrao = 2 },
 	{ id = "tremor", icone = "📳", nome = "Câmera treme na tacada", niveis = SIM_NAO, padrao = 2 },
 	{ id = "numeros", icone = "💪", nome = "Números do treino", niveis = SIM_NAO, padrao = 2 },
+	{ id = "fps", icone = "⏱️", nome = "Mostrar FPS", niveis = SIM_NAO, padrao = 1 },
 	{ id = "dicas", icone = "💡", nome = "Dicas no alto da tela", niveis = SIM_NAO, padrao = 2 },
 }
 Opcoes.VOLUME = { 0, 0.45, 1, 1.7 }
@@ -3531,7 +3533,7 @@ local pasta: Folder
 local T = Enum.Material
 local REAL: { [string]: Enum.Material } = {
 	Tronco = T.Wood, Raiz = T.Wood, Caule = T.Wood, Porta = T.Wood, Mastro = T.Wood, Pa = T.WoodPlanks, Plataforma = T.WoodPlanks, Barco = T.WoodPlanks, Cesto = T.WoodPlanks, Cerca = T.WoodPlanks, Viga = T.Wood, Poste = T.Wood,
-	Copa = T.LeafyGrass, Folhas = T.LeafyGrass, Folhagem = T.LeafyGrass, Folha = T.Grass, Tufo = T.Grass, Cacto = T.Grass, Braco = T.Grass,
+	Copa = T.LeafyGrass, Ramo = T.LeafyGrass, Folhas = T.LeafyGrass, Folhagem = T.LeafyGrass, Folha = T.Grass, Tufo = T.Grass, Cacto = T.Grass, Braco = T.Grass,
 	Pedra = T.Rock, Rocha = T.Rock, Margem = T.Pebble, Pilar = T.Cobblestone, Ruina = T.Slate,
 	Casa = T.Plaster, Moinho = T.Plaster, Farol = T.Plaster, Telhado = T.ClayRoofTiles, Teto = T.ClayRoofTiles,
 	Torre = T.Limestone, Topo = T.Limestone, Muralha = T.Limestone, Ameia = T.Limestone, Piramide = T.Sandstone, Obelisco = T.Sandstone, Entrada = T.Slate, Portao = T.Wood,
@@ -3636,6 +3638,7 @@ local function carrinho(pai: Instance, cf: CFrame, cor: Color3)
 		coluna(pai, "Metal", 2.4, 0.14, cf * CFrame.new(1 + k * 0.32, 6.2, 4.05) * CFrame.Angles(0.15, 0, -k * 0.08), metal)
 	end
 end
+local rgbSol = Color3.fromRGB(176, 196, 92) -- folha com sol batendo
 -- árvore simples para as encostas: poucas peças
 local function arvoreLonge(pai: Instance, cf: CFrame, s: number, tipo: number, cor: Color3)
 	if tipo == 1 then -- pinheiro
@@ -3653,7 +3656,6 @@ local function arvoreLonge(pai: Instance, cf: CFrame, s: number, tipo: number, c
 end
 
 local MADEIRA = Color3.fromRGB(112, 82, 58)
-local rgbSol = Color3.fromRGB(176, 196, 92) -- folha com sol batendo
 -- pinheiro de verdade: saias de galhos cada vez menores
 local function pinheiro(pai: Instance, cf: CFrame, s: number, cor: Color3, neve: boolean)
 	coluna(pai, "Tronco", 9 * s, 1.7 * s, cf * CFrame.new(0, 4 * s, 0), MADEIRA)
@@ -3663,7 +3665,10 @@ local function pinheiro(pai: Instance, cf: CFrame, s: number, cor: Color3, neve:
 		local d = (13.4 * (1 - t) ^ 0.9 + 0.9) * (if k % 2 == 0 then 1 else 0.86) * s
 		local saia = cf * CFrame.new(math.sin(k * 2) * 0.25 * s, (3.9 + k * 1.52) * s, math.cos(k * 2) * 0.25 * s) * CFrame.Angles(math.sin(k * 1.7) * 0.1, 0, math.cos(k * 1.7) * 0.1)
 		local branca = neve and k % 2 == 1
-		coluna(pai, if branca then "Neve" else "Folhas", 1.7 * s, d, saia, if branca then Color3.fromRGB(236, 242, 250) else cor:Lerp(PRETO, 0.2 - t * 0.2))
+		local tom = if branca then Color3.fromRGB(236, 242, 250) else cor:Lerp(PRETO, 0.24 - t * 0.24)
+		for q = 0, 1 do -- dois quadrados cruzados: pontas de galho em volta, como num pinheiro
+			parte(pai, if branca then "Neve" else "Folhas", Vector3.new(d * 0.8, (1.35 - q * 0.3) * s, d * 0.8), saia * CFrame.Angles(0, k * 1.1 + q * 0.79, 0), tom:Lerp(PRETO, q * 0.07), LISO)
+		end
 	end
 end
 local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
@@ -3693,6 +3698,15 @@ local enfeites: { [string]: (Instance, CFrame, number, Color3) -> () } = {
 			local r, a = math.sqrt(math.max(0, 1 - y * y)), k * 2.4
 			local d = (4.5 + math.sin(k * 5.1) * 1.2) * s
 			bola(pai, "Copa", d, cf * CFrame.new((math.cos(a) * r * 5.7 + math.sin(k * 7) * 0.4) * s, (12.3 + y * 4.7) * s, math.sin(a) * r * 5.7 * s), cor:Lerp(if y > 0.1 then rgbSol else PRETO, if y > 0.1 then y * 0.34 else 0.08 - y * 0.12))
+		end
+		-- folhas em volta: quebram a borda lisa das bolas (somem de longe: veja cliente/Detalhes)
+		for k = 0, 47 do
+			local y = 1 - (k + 0.5) / 48 * 1.55
+			local r, a = math.sqrt(math.max(0, 1 - y * y)), k * 2.4 + 0.7
+			local fora = 0.97 + math.sin(k * 3.3) * 0.08
+			local d = (1.9 + math.sin(k * 5.1) * 0.5) * s
+			local folha = cf * CFrame.new(math.cos(a) * r * 7.5 * fora * s, (12.3 + y * 6.5 * fora) * s, math.sin(a) * r * 7.5 * fora * s) * CFrame.Angles(0, -a, 0) * CFrame.Angles(math.sin(k * 3.7) * 0.7, 0, -math.acos(y) + 0.5 + math.cos(k * 2.9) * 0.5)
+			parte(pai, "Ramo", Vector3.new(d * 0.9, d * 0.16, d * 1.2), folha, cor:Lerp(if y > 0.1 then rgbSol else PRETO, if y > 0.1 then 0.05 + y * 0.32 else 0.05 - y * 0.12), LISO, if k % 3 == 0 then nil else Enum.PartType.Wedge).CastShadow = false
 		end
 	end,
 	arvore = function(pai, cf, s, cor)
@@ -3886,7 +3900,7 @@ local monumentos: { (Instance, CFrame, number) -> () } = {
 				local r = (66 - q * 3) * s
 				local p = parte(pai, "ArcoIris", Vector3.new(3, r * 0.225, 2), cf * CFrame.new(math.cos(a) * r, math.sin(a) * r, -22 * s) * CFrame.Angles(0, 0, a), cor, M.Neon)
 				p.Size = Vector3.new(3 * s, r * 0.225, 2 * s)
-				p.Transparency = 0.72
+				p.Transparency = 0.84
 				p.CastShadow = false
 			end
 		end
@@ -4690,6 +4704,8 @@ local TweenService = game:GetService("TweenService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Terreno = require(script.Parent:WaitForChild("Terreno"))
 local Vida = require(script.Parent:WaitForChild("Vida"))
+local Detalhes = require(script.Parent:WaitForChild("Detalhes"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Ambiente = {}
 Ambiente.zona = 1
 
@@ -4750,16 +4766,18 @@ local LUZ = {
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
 }
 
+local fundo: any, brilho: any = nil, nil
+local rate = 0
 local vigiar: () -> ()
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
-	efeito("BloomEffect", { Intensity = 0.22, Size = 30, Threshold = 2 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.02, Contrast = 0.14, Brightness = 0.02 })
-	sol = efeito("SunRaysEffect", { Intensity = 0.07, Spread = 0.9 })
+	brilho = efeito("BloomEffect", { Intensity = 0.3, Size = 34, Threshold = 1.7 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.07, Contrast = 0.16, Brightness = 0.02 })
+	sol = efeito("SunRaysEffect", { Intensity = 0.11, Spread = 0.85 })
 	-- o fundo fica levemente desfocado, como numa foto
-	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
+	fundo = efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
 	efeito("Sky", { StarCount = 5000, SunAngularSize = 9, MoonAngularSize = 16 })
 	-- nuvens de verdade no céu
 	local terreno = workspace:FindFirstChildOfClass("Terrain")
@@ -4768,8 +4786,16 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	-- reflexos e sombras mais bonitos
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.12
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.16
+	Lighting.ExposureCompensation = 0.12
 	Vida.iniciar()
+	Detalhes.iniciar()
+	Qualidade.aoMudar(function(q)
+		Lighting.GlobalShadows = q.sombra > 0
+		brilho.Enabled, sol.Enabled = q.efeitos >= 1, q.efeitos >= 1 and Ambiente.zona ~= 8
+		fundo.Enabled = q.efeitos >= 2
+		poeira.Rate = rate * q.particulas
+	end)
 	task.spawn(function()
 		vigiar()
 	end)
@@ -4802,6 +4828,7 @@ local function mostrarSo(zona: number)
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
+				Detalhes.mostrar(m)
 			end
 		end
 	end
@@ -4832,20 +4859,22 @@ function Ambiente.mudar(zona: number, vaga: number)
 	local a = AR[zona]
 	poeira.Color = ColorSequence.new(a[1], a[2])
 	poeira.Size = NumberSequence.new(a[3])
-	poeira.Rate = a[4]
+	rate = a[4]
+	poeira.Rate = rate * Qualidade.atual().particulas
 	poeira.Acceleration = Vector3.new(0.4, a[5] * 0.25, 0)
 	Lighting.ClockTime = b.hora
 	local l = LUZ[zona]
 	TweenService:Create(cores, TweenInfo.new(1), { TintColor = l[1] }):Play()
 	TweenService:Create(Lighting, TweenInfo.new(1), { ColorShift_Top = l[2]:Lerp(c(0, 0, 0), 0.72), Brightness = l[3] }):Play()
-	sol.Enabled = zona ~= 8
+	sol.Enabled = zona ~= 8 and Qualidade.atual().efeitos >= 1
+	Detalhes.claridade = if zona >= 7 or zona == 5 then 1.5 else 0.7
 	if nuvens then
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
 	local ambiente = Color3.fromRGB(112, 116, 126):Lerp(b.ceu, 0.22)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
-	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.9, Haze = 1.7, Glare = 0.3, Offset = 0.15 }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.95, Haze = 1.9, Glare = 0.45, Offset = 0.2 }):Play()
 end
 
 return Ambiente
@@ -4862,6 +4891,7 @@ local Elementos = require(game:GetService("ReplicatedStorage"):WaitForChild("Com
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
+local Passos = require(script.Parent:WaitForChild("Passos"))
 local Balanco = {}
 
 local LEVANTADA = 0.8 -- segundos
@@ -4901,6 +4931,14 @@ function Balanco.festejar(corpo: Model?, bola: number)
 	local c = corpo and corpos[corpo]
 	if c then
 		c.festa, c.festaBola = os.clock() + 6, bola
+	end
+end
+
+-- errou o buraco: abaixa a cabeça
+function Balanco.lamentar(corpo: Model?)
+	local c = corpo and corpos[corpo]
+	if c then
+		Passos.entristecer(c)
 	end
 end
 
@@ -5029,7 +5067,7 @@ local function golpear(corpo: Model, c: any, agora: number, mirando: boolean)
 	end
 end
 
-local function animar(corpo: Model, c: any)
+local function animar(corpo: Model, c: any, dt: number)
 	local agora = os.clock()
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
 	local pe = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -5097,6 +5135,9 @@ local function animar(corpo: Model, c: any)
 		return
 	end
 	golpear(corpo, c, agora, mirando)
+	if c.peso < 1 then
+		Passos.animar(corpo, c, agora, dt, 1 - c.peso)
+	end
 end
 
 function Balanco.iniciar()
@@ -5110,10 +5151,10 @@ function Balanco.iniciar()
 	for _, j in Players:GetPlayers() do
 		jogador(j)
 	end
-	RunService.PreSimulation:Connect(function()
+	RunService.PreSimulation:Connect(function(dt)
 		for corpo, c in corpos do
 			if corpo.Parent then
-				animar(corpo, c)
+				animar(corpo, c, dt)
 			else
 				if c.aura then
 					c.aura:Destroy()
@@ -5278,11 +5319,208 @@ return Desenhos
         </Item>
         <Item class="ModuleScript" referent="35">
           <Properties>
+            <string name="Name">Detalhes</string>
+            <string name="Source"><![CDATA[-- DETALHES: peças pequenas só existem perto da câmera, e só o que está perto faz sombra. É o que mais ajuda o FPS.
+-- As peças são juntadas em quadrados do campo; mostrar ou esconder um quadrado é uma mudança só.
+local RunService = game:GetService("RunService")
+local CollectionService = game:GetService("CollectionService")
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
+local Detalhes = {}
+local LADO = 40
+local FOLGA = 14 -- some um pouco mais longe do que aparece: não fica piscando na beirada
+
+type Grupo = { x: number, z: number, fator: number, dentro: Instance, visivel: boolean }
+type Sombra = { x: number, z: number, partes: { BasePart }, ligada: boolean }
+type Bioma = { grupos: { Grupo }, sombras: { Sombra }, lampadas: { Vector3 } }
+local feitos: { [Instance]: Bioma } = {}
+local atual: Bioma?, mapa: Instance? = nil, nil
+
+local function quadrado(p: BasePart): (number, number)
+	return math.floor(p.Position.X / LADO), math.floor(p.Position.Z / LADO)
+end
+-- quanto do alcance vale para a peça; nil = aparece sempre
+local function fatorDe(p: BasePart): number?
+	if p.CanCollide or p.Transparency >= 1 or #p:GetChildren() > 0 then
+		return nil
+	end
+	if p.Name == "Ramo" then
+		return 0.85 -- folhas de fora das copas: de longe o miolo da árvore basta
+	end
+	if p.Name == "Folhas" or p.Name == "Copa" or p.Name == "Folha" or p.Name == "Neve" then
+		return nil
+	end
+	local maior = math.max(p.Size.X, p.Size.Y, p.Size.Z)
+	return if maior < 3.2 then 0.6 elseif maior < 8 then 1 else nil
+end
+
+local function preparar(m: Instance): Bioma
+	local b: Bioma = { grupos = {}, sombras = {}, lampadas = {} }
+	local porChave: { [string]: Grupo }, sombraPor: { [string]: Sombra } = {}, {}
+	local mudancas: { { any } } = {}
+	local function olhar(pai: Instance)
+		for _, d in pai:GetChildren() do
+			if d:IsA("BasePart") then
+				local x, z = quadrado(d)
+				if d.Name == "Lampada" then
+					table.insert(b.lampadas, d.Position)
+				end
+				local fator = fatorDe(d)
+				if fator then
+					local chave = x .. "_" .. z .. "_" .. fator
+					local g = porChave[chave]
+					if not g then
+						local dentro = Instance.new("Folder")
+						dentro.Name = "Detalhes"
+						dentro.Parent = m
+						g = { x = (x + 0.5) * LADO, z = (z + 0.5) * LADO, fator = fator, dentro = dentro, visivel = true }
+						porChave[chave] = g
+						table.insert(b.grupos, g)
+					end
+					table.insert(mudancas, { d, g.dentro })
+				end
+				if d.CastShadow then
+					local chave = x .. "_" .. z
+					local s = sombraPor[chave]
+					if not s then
+						s = { x = (x + 0.5) * LADO, z = (z + 0.5) * LADO, partes = {}, ligada = true }
+						sombraPor[chave] = s
+						table.insert(b.sombras, s)
+					end
+					table.insert(s.partes, d)
+				end
+			elseif d.Name ~= "Marcas" and d.Name ~= "Detalhes" and not d:GetAttribute("Vida") and not CollectionService:HasTag(d, "Item") then
+				olhar(d)
+			end
+		end
+	end
+	olhar(m)
+	for k, q in mudancas do
+		q[1].Parent = q[2]
+		if k % 400 == 0 then
+			task.wait()
+		end
+	end
+	return b
+end
+
+-- mostra e esconde conforme a câmera; "tudo" faz de uma vez só
+function Detalhes.conferir(tudo: boolean?)
+	local b, camera = atual, workspace.CurrentCamera
+	if not b or not camera then
+		return
+	end
+	local q = Qualidade.atual()
+	local x, y, z = camera.CFrame.X, camera.CFrame.Y * 0.6, camera.CFrame.Z
+	local function longe(g: any): number
+		return math.sqrt((g.x - x) ^ 2 + y * y + (g.z - z) ^ 2) - LADO * 0.6
+	end
+	for _, g in b.grupos do
+		local r = q.alcance * g.fator + (if g.visivel then FOLGA else 0)
+		local perto = longe(g) < r
+		if perto ~= g.visivel then
+			g.visivel = perto
+			g.dentro.Parent = if perto then mapa else nil
+		end
+	end
+	local gasto = 0
+	for _, s in b.sombras do
+		local perto = longe(s) < q.sombra + (if s.ligada then FOLGA else 0)
+		if perto ~= s.ligada and (tudo or gasto < 150) then
+			s.ligada = perto
+			gasto += #s.partes
+			for _, p in s.partes do
+				p.CastShadow = perto
+			end
+		end
+	end
+end
+
+function Detalhes.mostrar(m: Instance)
+	if not feitos[m] then
+		feitos[m] = preparar(m)
+	end
+	atual, mapa = feitos[m], m
+	Detalhes.conferir(true)
+end
+
+-- lampiões mais perto da câmera iluminam o chão de verdade
+local luzes: { { ponto: Part, luz: PointLight } } = {}
+Detalhes.claridade = 0.7
+local function iluminar()
+	local b, camera = atual, workspace.CurrentCamera
+	if not b or not camera then
+		return
+	end
+	local n = Qualidade.atual().luzes
+	local foco = camera.CFrame.Position + camera.CFrame.LookVector * 25
+	local perto: { { any } } = {}
+	for _, p in if n > 0 then b.lampadas else {} do
+		local d = (p - foco).Magnitude
+		if d < 110 then
+			table.insert(perto, { d, p })
+		end
+	end
+	table.sort(perto, function(p, q)
+		return p[1] < q[1]
+	end)
+	local usados: { Vector3 } = {}
+	for _, p in perto do -- luzes espalhadas, e não todas no mesmo canto
+		local livre = #usados < n
+		for _, u in usados do
+			livre = livre and (u - p[2]).Magnitude > 11
+		end
+		if livre then
+			table.insert(usados, p[2])
+		end
+	end
+	for k = 1, math.max(#luzes, #usados) do
+		if not luzes[k] then
+			local ponto = Instance.new("Part")
+			ponto.Name = "Luz"
+			ponto.Anchored, ponto.CanCollide, ponto.CanTouch, ponto.CanQuery, ponto.CastShadow = true, false, false, false, false
+			ponto.Transparency, ponto.Size = 1, Vector3.one * 0.2
+			local luz = Instance.new("PointLight")
+			luz.Color, luz.Range, luz.Shadows = Color3.fromRGB(255, 205, 140), 20, false
+			luz.Parent = ponto
+			ponto.Parent = workspace
+			luzes[k] = { ponto = ponto, luz = luz }
+		end
+		local l = luzes[k]
+		l.luz.Enabled = usados[k] ~= nil
+		if usados[k] then
+			l.luz.Brightness = Detalhes.claridade
+			l.ponto.CFrame = CFrame.new(usados[k])
+		end
+	end
+end
+
+function Detalhes.iniciar()
+	local resto, vez = 0, 0
+	RunService.RenderStepped:Connect(function(dt)
+		resto += dt
+		if resto > 0.15 then
+			resto = 0
+			vez += 1
+			Detalhes.conferir()
+			if vez % 3 == 0 then
+				iluminar()
+			end
+		end
+	end)
+end
+
+return Detalhes
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="36">
+          <Properties>
             <string name="Name">Encanto</string>
             <string name="Source"><![CDATA[-- ENCANTO: dá vida aos itens. Anéis giram, cristais respiram, olhos piscam, veias de luz correm...
 -- Funciona na mão, na bola, na vitrine e dentro das telas. Cada peça diz como se mexe (veja "anima" em Modelos).
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Encanto = {}
 Encanto.PERTO = if game:GetService("UserInputService").TouchEnabled then 45 else 75 -- itens mais longe que isso ficam parados, para não pesar
 
@@ -5489,7 +5727,7 @@ function Encanto.iniciar()
 			escolher()
 		end
 		resto += dt
-		if resto >= 1 / 31 then
+		if resto >= 1 / (Qualidade.atual().ritmo + 1) then
 			resto = 0
 			quadro(os.clock())
 		end
@@ -5500,7 +5738,7 @@ return Encanto
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="36">
+        <Item class="ModuleScript" referent="37">
           <Properties>
             <string name="Name">Foto1</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5509,7 +5747,7 @@ return "&#4EH5B4M@Dc39Gi,#39JV02mrg<3ABg=39JWN2E;*`2^&Ha2mrgb2umfc2}eu%#39MGc2f'
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="37">
+        <Item class="ModuleScript" referent="38">
           <Properties>
             <string name="Name">Foto2</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5518,7 +5756,7 @@ return "7#5Ytt85jjr94Mi%:.t8o;,sK6<(I3,=(ix?A(ij7B(iX=E(yszH(ij6I)5UyJ'TYfK)-x3L
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="38">
+        <Item class="ModuleScript" referent="39">
           <Properties>
             <string name="Name">Foto3</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5527,7 +5765,7 @@ return "7#4E?_551c`:2TpVE0$jWG-7phH)6?*I+gb?J/8D0Q.ll@R.tdNT)wi?U'o:`V(R^#W*l%DX
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="39">
+        <Item class="ModuleScript" referent="40">
           <Properties>
             <string name="Name">Foto4</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5536,7 +5774,7 @@ return "%#1XcGc0m?f%#0m?gc0eGV%#0eGWc1Hs(%#1Hutc2-G5%#1a^Fc0}2v%#0}2vc0mBV%#0mBV
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="40">
+        <Item class="ModuleScript" referent="41">
           <Properties>
             <string name="Name">Foto5</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5545,7 +5783,7 @@ return "7#.SDf10$9g239+H3.[.`4##jV5&(},7$pMI9'M7N:%,U9</pIC=0KyuC.#fVH2$x'M5QNEQ
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="41">
+        <Item class="ModuleScript" referent="42">
           <Properties>
             <string name="Name">Foto6</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5554,7 +5792,7 @@ return ")#2the$2|fQ838VMF2[}FT17{)c17}s)#0[Gk50dBj617{)717{)80d?{c0SOZ(#0[Gk)17}
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="42">
+        <Item class="ModuleScript" referent="43">
           <Properties>
             <string name="Name">Foto7</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5563,7 +5801,7 @@ return ".#/mSM$/eXM0/!a=8.q@KA016~G/Ti.K0A*2L09,CU1==7!0q_cc1==7%#1=@'c1%Qu6#1-G
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="43">
+        <Item class="ModuleScript" referent="44">
           <Properties>
             <string name="Name">Foto8</string>
             <string name="Source"><![CDATA[--!nocheck
@@ -5572,7 +5810,7 @@ return "7#,8a/$,XFU%,q:D&-%0D'-5#U(-Drf)-Lmf*-Lmf+-Thf,-e^f-.)Ic..9?b/.I5`0.ys!=
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="44">
+        <Item class="ModuleScript" referent="45">
           <Properties>
             <string name="Name">Fotos</string>
             <string name="Source"><![CDATA[-- FOTOS: desenha a foto de cada bioma no menu.
@@ -5625,7 +5863,7 @@ return Fotos
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="45">
+        <Item class="ModuleScript" referent="46">
           <Properties>
             <string name="Name">Golfe</string>
             <string name="Source"><![CDATA[-- GOLFE: mira, barra de força, câmera e voo da bola.
@@ -6004,7 +6242,7 @@ return Golfe
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="46">
+        <Item class="ModuleScript" referent="47">
           <Properties>
             <string name="Name">Interface</string>
             <string name="Source"><![CDATA[-- INTERFACE: tudo que aparece na tela.
@@ -6025,6 +6263,7 @@ local Voo = require(script.Parent:WaitForChild("Voo"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Desenhos = require(script.Parent:WaitForChild("Desenhos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
@@ -6554,7 +6793,7 @@ local function montarOpcoes()
 		rotulo(f, o.icone, UDim2.fromOffset(10, 0), UDim2.new(0, 44, 1, 0), 25)
 		rotulo(f, o.nome, UDim2.fromOffset(62, 0), UDim2.new(0, 230, 1, 0), 18, nil, ESQ)
 		botoesOpcao[o.id] = {}
-		local largo = if #o.niveis == 4 then 78 else 92
+		local largo = if #o.niveis >= 4 then 78 else 92
 		for k, nome in o.niveis do
 			botoesOpcao[o.id][k] = botao(f, nome, UDim2.new(1, -14 - (#o.niveis - k + 1) * (largo + 10) + 10, 0.5, -19), UDim2.fromOffset(largo, 38), CINZA, 16, function()
 				escolhas[o.id] = k
@@ -6921,6 +7160,13 @@ function Interface.quadro(naAcademia: boolean)
 			ui.treinar.BackgroundColor3 = if naAcademia then LARANJA else ROXO
 		end
 		ui.naAcademia = naAcademia
+		local canto = Config.VERSAO
+		if Opcoes.valor(escolhas, "fps") == 2 then
+			canto = math.floor(Qualidade.fps + 0.5) .. " FPS · " .. Qualidade.atual().nome .. " · " .. canto
+		end
+		if ui.versao.Text ~= canto then
+			ui.versao.Text = canto
+		end
 	end
 	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
 		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
@@ -7030,8 +7276,9 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.ajustar = ajustar
 	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 	-- versão do arquivo, para saber se é o mais novo
-	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(120, 18), 13, nil, Enum.TextXAlignment.Right)
+	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(260, 18), 13, nil, Enum.TextXAlignment.Right)
 	versao.Name, versao.AnchorPoint, versao.TextTransparency = "Versao", Vector2.new(1, 1), 0.25
+	ui.versao = versao
 	ajustar()
 
 	-- raios girando atrás do letreiro
@@ -7300,7 +7547,7 @@ return Interface
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="47">
+        <Item class="ModuleScript" referent="48">
           <Properties>
             <string name="Name">Magia</string>
             <string name="Source"><![CDATA[-- MAGIA: as animações grandes. Cada elemento tem a sua explosão (furacão de fogo, coroa de água, raios, galáxia...),
@@ -8025,14 +8272,16 @@ return Magia
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="48">
+        <Item class="ModuleScript" referent="49">
           <Properties>
             <string name="Name">Mato</string>
             <string name="Source"><![CDATA[-- MATO: capim e pedrinhas no chão, em volta do jogador. Só existe perto da câmera, para o jogo ficar leve.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Mato = {}
-local N, PASSO, FOLHAS = 15, 7.9, 3
+local N, PASSO, FOLHAS = 17, 6.1, 3
 -- o que nasce no chão de cada bioma: moitas de capim (três folhas em leque) ou pedrinhas
 local CAPIM = { [1] = true, [2] = true }
 local QUANTO = { 1, 1, 0.35, 0.35, 0.3, 0.3, 0.5, 0.5 }
@@ -8048,7 +8297,9 @@ local function crescer(q: any, f: number)
 		local alto = q.alto * (1 - (k - 1) * 0.16) * f + 0.05
 		if q.capim then
 			p.Size = Vector3.new(0.1, alto, 0.34)
-			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.Angles(0.16 + k * 0.07, 0, 0) * CFrame.new(0, alto / 2 - 0.12, 0.1)
+			q.pe[k] = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.Angles(0.16 + k * 0.07, 0, 0)
+			q.meio[k] = CFrame.new(0, alto / 2 - 0.12, 0.1)
+			p.CFrame = q.pe[k] * q.meio[k]
 		else
 			p.Size = Vector3.one * alto * 0.7
 			p.CFrame = q.lugar * CFrame.Angles(0, q.giro + k * 2.1, 0) * CFrame.new(0, 0.05, (k - 1) * 0.75) * CFrame.Angles(k, k * 2, 0)
@@ -8056,6 +8307,7 @@ local function crescer(q: any, f: number)
 	end
 end
 
+local quanto = 1 -- quanto capim a qualidade escolhida permite
 local function posicionar(q: any, i: number)
 	local b = Config.biomas[i]
 	local x, z = q.x * PASSO, q.z * PASSO -- em relação ao centro do bioma
@@ -8082,7 +8334,8 @@ local function posicionar(q: any, i: number)
 	end
 	-- sorteio fixo por lugar: o mesmo canto tem sempre o mesmo mato
 	local a, c = math.noise(x * 0.37, z * 0.37, 1.7), math.noise(x * 0.41, z * 0.41, 8.3)
-	livre = livre and math.abs(a * 2.7) % 1 < QUANTO[i]
+	livre = livre and math.abs(a * 2.7) % 1 < QUANTO[i] and (quanto >= 1 or quanto > 0 and (q.a + q.c) % 2 == 0)
+	q.livre = livre
 	local capim = CAPIM[i] == true
 	if q.capim ~= capim then
 		q.capim = capim
@@ -8091,7 +8344,7 @@ local function posicionar(q: any, i: number)
 			p.Material = if capim then Enum.Material.SmoothPlastic else Enum.Material.Rock
 		end
 	end
-	q.alto, q.giro = 0.95 + math.abs(c) * 1.1, a * 9
+	q.alto, q.giro = 1.05 + math.abs(c) * 1.4, a * 9
 	q.lugar = CFrame.new(Config.centro(i) + Vector3.new(x + a * 6, if livre then 0 else -30, z + c * 6))
 	local cor = if capim then b.chao:Lerp(Color3.fromRGB(150, 196, 84), 0.3 + a * 0.4) else b.chao2:Lerp(Color3.fromRGB(120, 115, 112), 0.4)
 	for k, p in q.ps do
@@ -8121,10 +8374,53 @@ function Mato.iniciar(bioma: () -> number?)
 				p.Parent = pasta
 				ps[k] = p
 			end
-			table.insert(moitas, { ps = ps, a = a, c = c })
+			table.insert(moitas, { ps = ps, a = a, c = c, pe = {}, meio = {} })
 		end
 	end
-	RunService.RenderStepped:Connect(function()
+	local ventando, resto = true, 0
+	Qualidade.aoMudar(function(n)
+		ventando = n.vento
+		quanto = n.mato
+		ultimoBioma = 0 -- refaz tudo com a quantidade nova
+	end)
+	-- o vento passa em ondas pelo capim, e ele se abre quando o boneco pisa
+	local movidas: { BasePart }, lugares: { CFrame } = {}, {}
+	local function ventar(agora: number, olho: Vector3)
+		table.clear(movidas)
+		table.clear(lugares)
+		local eu = Players.LocalPlayer
+		local corpo = eu and eu.Character
+		local raiz = corpo and corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local pisada = if raiz and raiz.Position.Y < 8 then raiz.Position else Vector3.new(0, 1e5, 0)
+		for _, q in moitas do
+			if not q.livre or not q.capim or q.nasceu then
+				continue
+			end
+			local lugar = q.lugar.Position
+			local dx, dz = lugar.X - olho.X, lugar.Z - olho.Z
+			if dx * dx + dz * dz > 2300 then
+				continue
+			end
+			local onda = math.sin(agora * 1.7 - lugar.X * 0.11 + lugar.Z * 0.05)
+			local tomba = 0.05 + 0.09 * onda + 0.03 * math.sin(agora * 6.3 + q.giro * 5)
+			local gx, gz = tomba * 0.4, -tomba
+			local px, pz = lugar.X - pisada.X, lugar.Z - pisada.Z
+			local perto = px * px + pz * pz
+			if perto < 9 and pisada.Y < 1e4 then
+				local f = (1 - perto / 9) * 0.95 / math.max(0.4, math.sqrt(perto))
+				gx, gz = gx + pz * f, gz - px * f
+			end
+			local gira = CFrame.new(lugar) * CFrame.Angles(gx, 0, gz) * CFrame.new(-lugar)
+			for k, p in q.ps do
+				table.insert(movidas, p)
+				table.insert(lugares, gira * q.pe[k] * q.meio[k])
+			end
+		end
+		if #movidas > 0 then
+			workspace:BulkMoveTo(movidas, lugares, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
+	RunService.RenderStepped:Connect(function(dt)
 		local agora = os.clock()
 		for k = #nascendo, 1, -1 do
 			local q = nascendo[k]
@@ -8141,8 +8437,13 @@ function Mato.iniciar(bioma: () -> number?)
 			return
 		end
 		local cf = camera.CFrame
+		resto += dt
+		if ventando and resto > 1 / 31 then
+			resto = 0
+			ventar(agora, cf.Position)
+		end
 		local olhar = cf.LookVector
-		local foco = cf.Position + Vector3.new(olhar.X, 0, olhar.Z) * 48 - Config.centro(i)
+		local foco = cf.Position + Vector3.new(olhar.X, 0, olhar.Z) * 40 - Config.centro(i)
 		local x, z = math.floor(foco.X / PASSO), math.floor(foco.Z / PASSO)
 		if x == ultimoX and z == ultimoZ and i == ultimoBioma then
 			return
@@ -8165,7 +8466,240 @@ return Mato
 ]]></string>
           </Properties>
         </Item>
-        <Item class="LocalScript" referent="49">
+        <Item class="ModuleScript" referent="50">
+          <Properties>
+            <string name="Name">Passos</string>
+            <string name="Source"><![CDATA[-- PASSOS: dá vida ao corpo por cima da animação normal do avatar. Ele se inclina ao correr e nas curvas,
+-- olha para onde a câmera olha, dobra os joelhos ao cair, respira, leva o taco no ombro, comemora e lamenta.
+local Players = game:GetService("Players")
+local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
+local Passos = {}
+local A = CFrame.Angles
+
+local function suave(t: number): number
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+-- sobe, fica e desce, entre 0 e 1
+local function pulso(t: number, dura: number, ponta: number): number
+	return suave(t / ponta) * (1 - suave((t - dura + ponta) / ponta))
+end
+
+-- a animação do avatar escreve a junta a cada quadro; se ela não escreveu, parte do último valor dela (senão o giro se acumula)
+local function mexer(c: any, nome: string, cf: CFrame, alvo: CFrame?, peso: number?)
+	local j = c.juntas[nome]
+	if not j then
+		return
+	end
+	local s = c.somas[nome]
+	if not s then
+		local eixo = CFrame.new()
+		if j:IsA("Motor6D") then
+			eixo = j.C1.Rotation
+		elseif j.Attachment1 then
+			eixo = j.Attachment1.CFrame.Rotation
+		end
+		s = { eixo = eixo, volta = eixo:Inverse() }
+		c.somas[nome] = s
+	end
+	local agora = j.Transform
+	if s.fim and agora == s.fim then
+		agora = s.base
+	end
+	s.base = agora
+	if alvo then
+		agora = agora:Lerp(s.volta * alvo * s.eixo, peso or 1)
+	end
+	j.Transform = agora * s.volta * cf * s.eixo
+	s.fim = j.Transform
+end
+Passos.mexer = mexer
+
+local FUMACA = "rbxasset://textures/particles/smoke_main.dds"
+local function criarPoeira(raiz: BasePart, altura: number): ParticleEmitter
+	local ponto = Instance.new("Attachment")
+	ponto.Name = "Pes"
+	ponto.Position = Vector3.new(0, -altura, 0.3)
+	ponto.Parent = raiz
+	local e = Instance.new("ParticleEmitter")
+	e.Texture, e.Enabled, e.Rate = FUMACA, false, 0
+	e.Lifetime = NumberRange.new(0.35, 0.7)
+	e.Speed = NumberRange.new(0.8, 2.6)
+	e.SpreadAngle = Vector2.new(75, 75)
+	e.Size = NumberSequence.new(0.35, 1.5)
+	e.Transparency = NumberSequence.new(0.72, 1)
+	e.Drag, e.Acceleration = 3, Vector3.new(0, 1.2, 0)
+	e.RotSpeed = NumberRange.new(-60, 60)
+	e.Rotation = NumberRange.new(0, 360)
+	e.Parent = ponto
+	return e
+end
+
+local function novo(corpo: Model): any
+	local raiz = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local hum = corpo:FindFirstChildOfClass("Humanoid")
+	if not raiz or not hum then
+		return nil
+	end
+	return { raiz = raiz, hum = hum, frente = 0, lado = 0, vx = 0, vz = 0, rumo = nil, olhoX = 0, olhoY = 0, mola = 0, molaV = 0, queda = 0, noAr = false, andou = 0, parado = 0, pose = 0, gesto = 0, gestoEm = -9, proximo = os.clock() + 6 }
+end
+
+function Passos.entristecer(c: any)
+	c.triste = os.clock()
+end
+
+-- c: dados do corpo guardados em Balanco; livre: quanto do corpo está solto (0 = dando a tacada)
+function Passos.animar(corpo: Model, c: any, agora: number, dt: number, livre: number)
+	c.somas = c.somas or {}
+	local e = c.passos
+	if not e or not e.raiz.Parent then
+		e = novo(corpo)
+		c.passos = e
+		if not e then
+			return
+		end
+	end
+	local raiz, hum = e.raiz, e.hum
+	local meu = Players.LocalPlayer ~= nil and corpo == Players.LocalPlayer.Character
+	local camera = workspace.CurrentCamera
+	if not meu and camera and (raiz.Position - camera.CFrame.Position).Magnitude > Qualidade.atual().corpos then
+		return
+	end
+	local cf = raiz.CFrame
+	local vel = raiz.AssemblyLinearVelocity
+	local rel = cf:VectorToObjectSpace(vel)
+	local veloc = math.sqrt(rel.X * rel.X + rel.Z * rel.Z)
+	local corre = math.clamp(veloc / Config.VELOCIDADE, 0, 1.5)
+	local k = math.min(1, dt * 9)
+	-- inclina para a frente ao correr, mais ainda na arrancada, e para trás ao frear
+	local arranca = math.clamp((rel.Z - e.vz) / math.max(dt, 0.004) * 0.0022, -0.2, 0.2)
+	e.vx += (rel.X - e.vx) * k
+	e.vz += (rel.Z - e.vz) * k
+	e.frente += (math.clamp(rel.Z * 0.0065, -0.2, 0.1) + arranca - e.frente) * k
+	-- nas curvas o corpo deita para o lado de dentro
+	local rumo = math.atan2(-cf.LookVector.X, -cf.LookVector.Z)
+	local virou = if e.rumo then (rumo - e.rumo + math.pi) % (2 * math.pi) - math.pi else 0
+	e.rumo = rumo
+	e.lado += (math.clamp(virou / math.max(dt, 0.004) * 0.05 * corre, -0.24, 0.24) - math.clamp(rel.X * 0.006, -0.1, 0.1) - e.lado) * math.min(1, dt * 7)
+
+	-- queda: os joelhos dobram como uma mola
+	local ar = hum.FloorMaterial == Enum.Material.Air
+	if ar then
+		e.queda = math.min(e.queda, vel.Y)
+	elseif e.noAr then
+		local forca = math.clamp((-e.queda - 12) / 60, 0, 1)
+		e.molaV += forca * 9
+		e.queda = 0
+		if forca > 0.1 then
+			Passos.poeira(e, corpo, 4 + math.floor(forca * 8))
+		end
+	end
+	e.noAr = ar
+	e.molaV += (-e.mola * 170 - e.molaV * 17) * math.min(dt, 0.033)
+	e.mola = math.clamp(e.mola + e.molaV * math.min(dt, 0.033), -0.1, 0.75)
+
+	-- poeirinha a cada passada
+	if not ar and veloc > 9 then
+		e.andou += veloc * dt
+		if e.andou > 5.5 then
+			e.andou = 0
+			Passos.poeira(e, corpo, 1)
+		end
+	end
+
+	-- a cabeça (e um pouco do peito) olha para onde a câmera olha
+	local ox, oy = 0, 0
+	if meu and camera and livre > 0.5 then
+		local d = cf:VectorToObjectSpace(camera.CFrame.LookVector)
+		local yaw = math.atan2(-d.X, -d.Z)
+		if math.abs(yaw) < 2.1 then
+			ox, oy = math.clamp(yaw, -1.05, 1.05), math.clamp(math.asin(math.clamp(d.Y, -1, 1)), -0.35, 0.45)
+		end
+	end
+	e.olhoX += (ox - e.olhoX) * math.min(1, dt * 6)
+	e.olhoY += (oy - e.olhoY) * math.min(1, dt * 6)
+
+	-- parado: respira e, de vez em quando, olha em volta, troca o peso de perna ou alonga o ombro
+	local quieto = if veloc < 1 and not ar then 1 else 0
+	e.parado += (quieto - e.parado) * math.min(1, dt * 5)
+	if quieto == 0 then
+		e.proximo = agora + 6
+	elseif agora > e.proximo then
+		e.gesto = e.gesto % 3 + 1
+		e.gestoEm, e.proximo = agora, agora + 9
+	end
+	local g = pulso(agora - e.gestoEm, 2.6, 0.5) * e.parado
+	local ar1 = math.sin(agora * 1.9) * e.parado
+	local cabecaY, cabecaX, cintura, quadril, ombro = 0, 0, 0, 0, 0
+	if e.gesto == 1 then
+		cabecaY = math.sin((agora - e.gestoEm) * 2.4) * 0.7 * g
+		cintura = cabecaY * 0.3
+	elseif e.gesto == 2 then
+		quadril = 0.07 * g
+	else
+		ombro = math.sin((agora - e.gestoEm) * 4.8) * 0.3 * g
+		cabecaX = 0.12 * g
+	end
+
+	-- comemoração (acertou) e lamento (errou)
+	local festa = if veloc < 3 and not ar then pulso(agora - (c.festa - 6) - 0.2, 4.6, 0.35) * livre else 0
+	local triste = pulso(agora - (c.triste or -9), 1.9, 0.35) * livre * (1 - festa)
+	local bate = math.abs(math.sin(agora * 6.2))
+	local salto = festa * bate * 0.85
+	local dobra = math.max(0, e.mola) + festa * (1 - bate) ^ 2 * 0.42 + triste * 0.12
+
+	local R = livre
+	local r6 = c.juntas["Root"] == nil
+	local desce = if r6 then 0 else 2.3 * (1 - math.cos(dobra)) * R
+	local base = CFrame.new(0, (salto - desce), 0) * A((e.frente + dobra * 0.1) * R, math.sin(agora * 3.1) * 0.3 * festa, (e.lado + quadril) * R)
+	mexer(c, if r6 then "RootJoint" else "Root", base)
+	if not r6 then
+		for _, l in { "Left", "Right" } do
+			mexer(c, l .. "Hip", A(dobra * R, 0, -quadril * R))
+			mexer(c, l .. "Knee", A(-2 * dobra * R, 0, 0))
+			mexer(c, l .. "Ankle", A(dobra * R, 0, 0))
+		end
+	end
+	mexer(c, "Waist", A((ar1 * 0.02 + e.olhoY * 0.15 - triste * 0.2 - dobra * 0.25) * R, (e.olhoX * 0.25 + cintura - math.sin(agora * 3.1) * 0.15 * festa) * R, -e.lado * 0.4 * R))
+	mexer(c, "Neck", A((e.olhoY * 0.7 - ar1 * 0.015 + cabecaX - triste * 0.34 + festa * 0.25) * R, (e.olhoX * 0.6 + cabecaY + math.sin(agora * 8) * 0.4 * triste) * R, -e.lado * 0.5 * R))
+	-- braço direito leva o taco no ombro; o esquerdo continua balançando
+	e.pose += ((0.35 + 0.35 * math.min(1, corre)) * (1 - festa) - e.pose) * math.min(1, dt * 6)
+	local p = e.pose * R
+	mexer(c, "RightShoulder", A((ombro + festa * 2.5) * R, 0, (0.05 * ar1 * 0.4 + festa * 0.6) * R), A(0.22, 0, 0.1), p)
+	mexer(c, "RightElbow", A(festa * 0.25 * R, 0, 0), A(1.3, 0, 0), p)
+	mexer(c, "RightWrist", A(-1.75 * festa * R, 0, 0)) -- na comemoração o taco aponta para o céu
+	mexer(c, "LeftShoulder", A((festa * (2.35 + bate * 0.5) - triste * 0.1) * R, 0, (-0.02 * ar1 - festa * 0.55) * R))
+	mexer(c, "LeftElbow", A(festa * (0.9 - bate * 0.6) * R, 0, 0))
+	if meu and camera and camera.CameraType == Enum.CameraType.Custom and livre >= 1 then
+		-- a visão abre um pouco na corrida
+		local alvo = 70 + math.min(corre, 1.5) * 4
+		if math.abs(camera.FieldOfView - 70) < 8 then
+			camera.FieldOfView += (alvo - camera.FieldOfView) * math.min(1, dt * 4)
+		end
+	end
+end
+
+function Passos.poeira(e: any, corpo: Model, n: number)
+	local q = Qualidade.atual()
+	if q.particulas < 0.5 then
+		return
+	end
+	if not e.pe then
+		e.pe = criarPoeira(e.raiz, e.hum.HipHeight + e.raiz.Size.Y / 2)
+	end
+	local bioma = Config.biomas[math.floor(e.raiz.Position.X / 900 + 0.5) + 1]
+	if bioma then
+		e.pe.Color = ColorSequence.new(bioma.chao:Lerp(Color3.fromRGB(214, 200, 176), 0.6))
+	end
+	e.pe:Emit(n)
+end
+
+return Passos
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="51">
           <Properties>
             <string name="Name">Principal</string>
             <string name="Source"><![CDATA[-- PRINCIPAL DO CLIENTE: liga a tela, os controles e os efeitos.
@@ -8184,6 +8718,7 @@ local Som = require(script.Parent:WaitForChild("Som"))
 local Mato = require(script.Parent:WaitForChild("Mato"))
 local Balanco = require(script.Parent:WaitForChild("Balanco"))
 local Ambiente = require(script.Parent:WaitForChild("Ambiente"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Voo = require(script.Parent:WaitForChild("Voo"))
 local Tutorial = require(script.Parent:WaitForChild("Tutorial"))
 local Config = require(ReplicatedStorage:WaitForChild("Compartilhado"):WaitForChild("Config"))
@@ -8223,6 +8758,7 @@ local function enviar(nome: string, valor: any?)
 	end
 	Acao:FireServer(nome, valor)
 end
+Qualidade.iniciar()
 Magia.iniciar()
 Encanto.iniciar()
 Golfe.iniciar(enviar)
@@ -8234,6 +8770,8 @@ Interface.aoMudarOpcao = function(id, n)
 		Magia.treme = n == 2
 	elseif id == "animacoes" then
 		Encanto.PERTO = if n == 2 then longe else 14 -- leve: só o que está na sua mão e bem perto
+	elseif id == "graficos" then
+		Qualidade.escolher(n)
 	end
 end
 Balanco.aoLevantar = function(pos)
@@ -8262,6 +8800,7 @@ end)
 		if estado then
 			Interface.viagem(novo.bioma)
 		end
+		Qualidade.pausar(8)
 		Ambiente.mudar(novo.bioma, novo.vaga)
 		task.delay(0.6, function() -- chega no meio de uma coluna de luz
 			local raiz = meuCorpo()
@@ -8308,6 +8847,7 @@ Golfe.aoTerminar = function(d)
 		Interface.chuvaDeDinheiro(if d.buraco == 3 or d.perfeito then 16 else 9)
 	end
 	if d.buraco == 0 then
+		Balanco.lamentar(Players.LocalPlayer.Character)
 		Interface.letreiro(d.metros .. " m", "Errou o buraco   " .. premio, Color3.fromRGB(235, 235, 235))
 	elseif d.perfeito then
 		Interface.letreiro("PERFEITO! x2", premio, Color3.fromRGB(255, 120, 230))
@@ -8376,7 +8916,117 @@ Acao:FireServer("pronto")
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="50">
+        <Item class="ModuleScript" referent="52">
+          <Properties>
+            <string name="Name">Qualidade</string>
+            <string name="Source"><![CDATA[-- QUALIDADE: mede os quadros por segundo e escolhe quanto detalhe este aparelho aguenta.
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Qualidade = {}
+
+-- alcance: até onde aparecem os detalhes; sombra: até onde as peças fazem sombra; mato: quanto capim;
+-- ritmo: quadros por segundo das animações do cenário; luzes: lampiões que iluminam de verdade
+Qualidade.NIVEIS = {
+	{ nome = "Leve", alcance = 75, sombra = 0, mato = 0, vento = false, ritmo = 20, luzes = 0, efeitos = 0, particulas = 0.35, corpos = 60 },
+	{ nome = "Médio", alcance = 115, sombra = 90, mato = 0.5, vento = false, ritmo = 30, luzes = 3, efeitos = 1, particulas = 0.7, corpos = 90 },
+	{ nome = "Bonito", alcance = 175, sombra = 165, mato = 1, vento = true, ritmo = 30, luzes = 6, efeitos = 2, particulas = 1, corpos = 140 },
+	{ nome = "Ultra", alcance = 270, sombra = 280, mato = 1, vento = true, ritmo = 60, luzes = 8, efeitos = 2, particulas = 1.3, corpos = 220 },
+}
+local celular = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+Qualidade.nivel = if celular then 2 else 3
+Qualidade.fps = 60
+Qualidade.auto = true
+local MAXIMO = if celular then 3 else 4
+local teto = MAXIMO
+
+local ouvintes: { (any) -> () } = {}
+function Qualidade.atual(): any
+	return Qualidade.NIVEIS[Qualidade.nivel]
+end
+-- chama agora e toda vez que a qualidade mudar
+function Qualidade.aoMudar(f: (any) -> ())
+	table.insert(ouvintes, f)
+	f(Qualidade.atual())
+end
+local function mudar(n: number)
+	n = math.clamp(n, 1, #Qualidade.NIVEIS)
+	if n ~= Qualidade.nivel then
+		Qualidade.nivel = n
+		for _, f in ouvintes do
+			f(Qualidade.atual())
+		end
+	end
+end
+
+local ruins, bons, espera, desdeQueda = 0, 0, 10, 0
+local antesDeCair: number? = nil
+-- carregar um bioma engasga um pouco: não vale como medida
+function Qualidade.pausar(segundos: number)
+	espera = math.max(espera, segundos)
+	ruins, bons = 0, 0
+end
+-- escolha da tela Opções: 1 = automático, 2 em diante = nível fixo
+function Qualidade.escolher(n: number)
+	Qualidade.auto = n == 1
+	teto, antesDeCair = MAXIMO, nil
+	Qualidade.pausar(3)
+	if n > 1 then
+		mudar(n - 1)
+	end
+end
+
+-- recebe a medida de cada segundo
+function Qualidade.medir(fps: number)
+	Qualidade.fps = fps
+	if espera > 0 then
+		espera -= 1
+		return
+	end
+	if not Qualidade.auto then
+		return
+	end
+	desdeQueda += 1
+	ruins = if fps < 44 then ruins + 1 else 0
+	bons = if fps > 55 then bons + 1 else 0
+	if ruins >= 3 and Qualidade.nivel > 1 then
+		antesDeCair = antesDeCair or fps
+		desdeQueda = 0
+		teto = Qualidade.nivel - 1
+		mudar(teto)
+		Qualidade.pausar(2)
+	elseif ruins >= 3 and antesDeCair and math.abs(fps - antesDeCair) < 3 then
+		-- ficou leve e não mudou nada: o aparelho está travado em 30 (economia de bateria, por exemplo)
+		Qualidade.auto = false
+		mudar(2)
+	elseif bons >= 12 and Qualidade.nivel < teto then
+		mudar(Qualidade.nivel + 1)
+		Qualidade.pausar(2)
+	elseif desdeQueda > 120 and teto < MAXIMO then
+		teto += 1 -- de vez em quando tenta de novo
+		desdeQueda = 0
+	end
+end
+
+function Qualidade.iniciar()
+	local quadros, tempo, engasgo = 0, 0, false
+	RunService.RenderStepped:Connect(function(dt)
+		quadros += 1
+		tempo += dt
+		engasgo = engasgo or dt > 0.4 -- janela escondida ou carregando
+		if tempo >= 1 then
+			if not engasgo then
+				Qualidade.medir(quadros / tempo)
+			end
+			quadros, tempo, engasgo = 0, 0, false
+		end
+	end)
+end
+
+return Qualidade
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="53">
           <Properties>
             <string name="Name">Som</string>
             <string name="Source"><![CDATA[-- SOM: efeitos baixinhos e uma musiquinha calma, tocada nota por nota. Mude os volumes aqui!
@@ -8476,7 +9126,7 @@ return Som
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="51">
+        <Item class="ModuleScript" referent="54">
           <Properties>
             <string name="Name">Tacada</string>
             <string name="Source"><![CDATA[-- TACADA: a pose de golfe de verdade. As duas mãos seguram o taco, o corpo gira para trás,
@@ -8613,7 +9263,7 @@ return Tacada
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="52">
+        <Item class="ModuleScript" referent="55">
           <Properties>
             <string name="Name">Terreno</string>
             <string name="Source"><![CDATA[-- TERRENO: esculpe montanhas, dunas e mar de verdade em volta do bioma. Só neste aparelho, e aos poucos para não travar.
@@ -8732,7 +9382,7 @@ return Terreno
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="53">
+        <Item class="ModuleScript" referent="56">
           <Properties>
             <string name="Name">Tutorial</string>
             <string name="Source"><![CDATA[-- TUTORIAL: a abelhinha ensina a treinar, dar a tacada e evoluir. Cada passo só termina quando o jogador faz.
@@ -8949,7 +9599,7 @@ return Tutorial
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="54">
+        <Item class="ModuleScript" referent="57">
           <Properties>
             <string name="Name">Vida</string>
             <string name="Source"><![CDATA[-- VIDA: faz o mundo se mexer (balões, nuvens, moinho, planetas, borboletas, pássaros e a bola na saída).
@@ -8957,6 +9607,7 @@ return Tutorial
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Vida = {}
 Vida.vaga = 1
 
@@ -9142,7 +9793,7 @@ function Vida.iniciar()
 	RunService.RenderStepped:Connect(function(dt)
 		-- 30 vezes por segundo já fica suave e não pesa no celular
 		resto += dt
-		if resto >= 1 / 31 then
+		if resto >= 1 / (Qualidade.atual().ritmo + 1) then
 			resto = 0
 			quadro(os.clock())
 		end
@@ -9153,7 +9804,7 @@ return Vida
 ]]></string>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="55">
+        <Item class="ModuleScript" referent="58">
           <Properties>
             <string name="Name">Voo</string>
             <string name="Source"><![CDATA[-- VOO e PULO INFINITO do dono do jogo (veja compartilhado/Poderes.luau).
@@ -9257,13 +9908,13 @@ return Voo
       </Item>
     </Item>
   </Item>
-  <Item class="TextChatService" referent="56">
+  <Item class="TextChatService" referent="59">
     <Properties>
       <string name="Name">TextChatService</string>
       <token name="ChatVersion">1</token>
     </Properties>
   </Item>
-  <Item class="Workspace" referent="57">
+  <Item class="Workspace" referent="60">
     <Properties>
       <string name="Name">Workspace</string>
       <float name="FallenPartsDestroyHeight">-200</float>
@@ -9275,7 +9926,7 @@ return Voo
       <bool name="NeedsPivotMigration">false</bool>
       <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Terrain" referent="58">
+    <Item class="Terrain" referent="61">
       <Properties>
         <string name="Name">Terrain</string>
         <bool name="Decoration">true</bool>

@@ -268,8 +268,8 @@ if PARTE == "jogar" then
 			achar("☰ Menu").Activated:Fire() Sim.passar(0.3)
 			ok(ui.painelMenu.Visible and not ui.lateral.Visible and not ui.baixo.Visible, "o menu abre e a tela fica limpa")
 			achar("MenuOpções").Activated:Fire() Sim.passar(0.3) ok(ui.painelOpcoes.Visible and not ui.painelMenu.Visible, "o menu leva para as opções")
-			local function escolher(texto) for _, b in ui.painelOpcoes:GetDescendants() do if b:IsA("TextButton") and b.Text == texto then b.Activated:Fire() Sim.passar(0.2) return end end end
-			escolher("Sem") escolher("Pequeno") escolher("Leve")
+			local function escolher(texto, vez) for _, b in ui.painelOpcoes:GetDescendants() do if b:IsA("TextButton") and b.Text == texto then if (vez or 1) > 1 then vez -= 1 continue end b.Activated:Fire() Sim.passar(0.2) return end end end
+			escolher("Sem") escolher("Pequeno") escolher("Leve", 2) -- a primeira é a dos gráficos
 			ok(Sim.workspace.Sons.Musica.Volume == 0 and Sim.workspace.Sons.Efeitos.Volume > 0, "dá para desligar só a música")
 			ok(sa.dados.opcoes.musica == 1 and sa.dados.opcoes.tamanho == 1 and sa.dados.opcoes.animacoes == 1, "o servidor guarda as opções")
 			pedir(ana, "opcao", { id = "musica", n = 99 }) pedir(ana, "opcao", { id = "hack", n = 1 }) pedir(ana, "opcao", 5)
@@ -707,5 +707,38 @@ if PARTE == "animacao" then
 	pedir(ana, "academia") Sim.passar(1.2) pedir(ana, "treinar") Sim.passar(4)
 	pedir(ana, "viajar", 2) Sim.passar(5)
 	ok(sa.dados.bioma == 2 and #magias:GetChildren() == 0, "treinar e viajar animam e limpam tudo")
+end
+if PARTE == "qualidade" then
+	local Q, D = requerer("cliente/Qualidade"), requerer("cliente/Detalhes")
+	Sim.passar(45) -- o simulador roda sempre a 30 quadros
+	ok(Q.nivel == 2 and not Q.auto, "aparelho travado em 30 quadros volta para o Médio, em vez de ficar feio à toa")
+	local function medir(fps, vezes) for _ = 1, vezes do Q.medir(fps) end end
+	Q.nivel = 3 Q.escolher(1) medir(30, 3) ok(Q.nivel == 3, "carregar não conta como travada")
+	medir(30, 3) ok(Q.nivel == 2, "travou: a qualidade desce sozinha")
+	medir(60, 60) ok(Q.nivel == 2, "não fica subindo e descendo")
+	medir(60, 300) ok(Q.nivel == 4, "com folga, a qualidade sobe de novo")
+	Q.escolher(2) medir(60, 60) ok(Q.nivel == 1, "a escolha do jogador é respeitada")
+	-- peças desenhadas em cada qualidade, com a câmera na saída
+	local m = Sim.workspace.Biomas.Bioma1
+	local C, V = Sim.ambiente.CFrame, Sim.ambiente.Vector3.new
+	local tee = requerer("compartilhado/Config").tee(1, sa.vaga)
+	Sim.workspace.CurrentCamera.CFrame = C.new(tee + V(0, 9, 18))
+	local function contar() local n, s, v = 0, 0, 0 for _, p in m:GetDescendants() do if p:IsA("BasePart") then n += 1 if p.CastShadow ~= false then s += 1 end end end return n, s end
+	local peca, sombra = {}, {}
+	for n = 1, 4 do Q.escolher(n + 1) D.conferir(true) peca[n], sombra[n] = contar() end
+	print("  peças com a câmera na saída:", table.concat(peca, " "), "com sombra:", table.concat(sombra, " "))
+	ok(peca[1] < peca[2] and peca[2] < peca[3] and peca[3] <= peca[4] and sombra[1] < 40 and sombra[2] < sombra[3], "menos qualidade, menos peças e sombras")
+	ok(peca[3] < 2900 and sombra[3] < 600, "no Bonito some o que está longe demais para ver")
+	Sim.workspace.CurrentCamera.CFrame = C.new(tee + V(0, 9, -240)) D.conferir(true)
+	local perto = contar()
+	Sim.workspace.CurrentCamera.CFrame = C.new(tee + V(0, 9, 18)) D.conferir(true)
+	ok(perto ~= peca[4] and contar() >= peca[4] and contar() < peca[4] + 250, "o que some volta quando a câmera volta")
+	ok(m:FindFirstChild("Marcas") ~= nil, "alvos e setas nunca somem")
+	-- os giros do corpo não se acumulam quando a animação do avatar não mexe na junta
+	local P = requerer("cliente/Passos")
+	local j = { C1 = C.new(), Transform = C.new(), IsA = function(_, k) return k == "Motor6D" end }
+	local c = { juntas = { Neck = j }, somas = {} }
+	for _ = 1, 200 do P.mexer(c, "Neck", C.Angles(0.1, 0, 0)) end
+	ok(math.abs(j.Transform.r[8] - math.sin(0.1)) < 1e-3, "os movimentos do corpo não se acumulam")
 end
 print("PARTE " .. PARTE .. ": " .. total .. " testes passaram")

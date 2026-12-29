@@ -5,6 +5,7 @@ local Elementos = require(game:GetService("ReplicatedStorage"):WaitForChild("Com
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Tacada = require(script.Parent:WaitForChild("Tacada"))
+local Passos = require(script.Parent:WaitForChild("Passos"))
 local Balanco = {}
 
 local LEVANTADA = 0.8 -- segundos
@@ -44,6 +45,14 @@ function Balanco.festejar(corpo: Model?, bola: number)
 	local c = corpo and corpos[corpo]
 	if c then
 		c.festa, c.festaBola = os.clock() + 6, bola
+	end
+end
+
+-- errou o buraco: abaixa a cabeça
+function Balanco.lamentar(corpo: Model?)
+	local c = corpo and corpos[corpo]
+	if c then
+		Passos.entristecer(c)
 	end
 end
 
@@ -172,7 +181,7 @@ local function golpear(corpo: Model, c: any, agora: number, mirando: boolean)
 	end
 end
 
-local function animar(corpo: Model, c: any)
+local function animar(corpo: Model, c: any, dt: number)
 	local agora = os.clock()
 	local mirando = Golfe.fase ~= "livre" and Players.LocalPlayer.Character == corpo
 	local pe = corpo:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -240,6 +249,9 @@ local function animar(corpo: Model, c: any)
 		return
 	end
 	golpear(corpo, c, agora, mirando)
+	if c.peso < 1 then
+		Passos.animar(corpo, c, agora, dt, 1 - c.peso)
+	end
 end
 
 function Balanco.iniciar()
@@ -253,10 +265,10 @@ function Balanco.iniciar()
 	for _, j in Players:GetPlayers() do
 		jogador(j)
 	end
-	RunService.PreSimulation:Connect(function()
+	RunService.PreSimulation:Connect(function(dt)
 		for corpo, c in corpos do
 			if corpo.Parent then
-				animar(corpo, c)
+				animar(corpo, c, dt)
 			else
 				if c.aura then
 					c.aura:Destroy()

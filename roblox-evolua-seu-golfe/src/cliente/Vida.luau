@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Vida = {}
 Vida.vaga = 1
 
@@ -188,7 +189,7 @@ function Vida.iniciar()
 	RunService.RenderStepped:Connect(function(dt)
 		-- 30 vezes por segundo já fica suave e não pesa no celular
 		resto += dt
-		if resto >= 1 / 31 then
+		if resto >= 1 / (Qualidade.atual().ritmo + 1) then
 			resto = 0
 			quadro(os.clock())
 		end

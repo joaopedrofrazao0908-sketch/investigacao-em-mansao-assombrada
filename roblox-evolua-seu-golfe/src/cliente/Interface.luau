@@ -16,6 +16,7 @@ local Voo = require(script.Parent:WaitForChild("Voo"))
 local Modelos = require(Compartilhado:WaitForChild("Modelos"))
 local Desenhos = require(script.Parent:WaitForChild("Desenhos"))
 local Fotos = require(script.Parent:WaitForChild("Fotos"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Som = require(script.Parent:WaitForChild("Som"))
 local Golfe = require(script.Parent:WaitForChild("Golfe"))
 local Interface = {}
@@ -545,7 +546,7 @@ local function montarOpcoes()
 		rotulo(f, o.icone, UDim2.fromOffset(10, 0), UDim2.new(0, 44, 1, 0), 25)
 		rotulo(f, o.nome, UDim2.fromOffset(62, 0), UDim2.new(0, 230, 1, 0), 18, nil, ESQ)
 		botoesOpcao[o.id] = {}
-		local largo = if #o.niveis == 4 then 78 else 92
+		local largo = if #o.niveis >= 4 then 78 else 92
 		for k, nome in o.niveis do
 			botoesOpcao[o.id][k] = botao(f, nome, UDim2.new(1, -14 - (#o.niveis - k + 1) * (largo + 10) + 10, 0.5, -19), UDim2.fromOffset(largo, 38), CINZA, 16, function()
 				escolhas[o.id] = k
@@ -912,6 +913,13 @@ function Interface.quadro(naAcademia: boolean)
 			ui.treinar.BackgroundColor3 = if naAcademia then LARANJA else ROXO
 		end
 		ui.naAcademia = naAcademia
+		local canto = Config.VERSAO
+		if Opcoes.valor(escolhas, "fps") == 2 then
+			canto = math.floor(Qualidade.fps + 0.5) .. " FPS · " .. Qualidade.atual().nome .. " · " .. canto
+		end
+		if ui.versao.Text ~= canto then
+			ui.versao.Text = canto
+		end
 	end
 	for _, g in girando do -- a câmera dá a volta no item: bem mais leve do que girar todas as peças
 		local a = if g.mascote then math.sin(os.clock() * 1.6) * 0.35 elseif g.inteira then os.clock() * 0.8 else math.sin(os.clock() * 0.9) * 0.6
@@ -1021,8 +1029,9 @@ function Interface.iniciar(funcaoEnviar: (string, any?) -> ())
 	ui.ajustar = ajustar
 	tela:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
 	-- versão do arquivo, para saber se é o mais novo
-	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(120, 18), 13, nil, Enum.TextXAlignment.Right)
+	local versao = rotulo(ui.escala, Config.VERSAO, UDim2.new(1, -8, 1, -4), UDim2.fromOffset(260, 18), 13, nil, Enum.TextXAlignment.Right)
 	versao.Name, versao.AnchorPoint, versao.TextTransparency = "Versao", Vector2.new(1, 1), 0.25
+	ui.versao = versao
 	ajustar()
 
 	-- raios girando atrás do letreiro

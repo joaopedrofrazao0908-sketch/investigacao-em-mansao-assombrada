@@ -2,6 +2,7 @@
 -- Funciona na mão, na bola, na vitrine e dentro das telas. Cada peça diz como se mexe (veja "anima" em Modelos).
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Encanto = {}
 Encanto.PERTO = if game:GetService("UserInputService").TouchEnabled then 45 else 75 -- itens mais longe que isso ficam parados, para não pesar
 
@@ -208,7 +209,7 @@ function Encanto.iniciar()
 			escolher()
 		end
 		resto += dt
-		if resto >= 1 / 31 then
+		if resto >= 1 / (Qualidade.atual().ritmo + 1) then
 			resto = 0
 			quadro(os.clock())
 		end

@@ -5,6 +5,8 @@ local TweenService = game:GetService("TweenService")
 local Config = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartilhado"):WaitForChild("Config"))
 local Terreno = require(script.Parent:WaitForChild("Terreno"))
 local Vida = require(script.Parent:WaitForChild("Vida"))
+local Detalhes = require(script.Parent:WaitForChild("Detalhes"))
+local Qualidade = require(script.Parent:WaitForChild("Qualidade"))
 local Ambiente = {}
 Ambiente.zona = 1
 
@@ -65,16 +67,18 @@ local LUZ = {
 	{ c(244, 238, 255), c(170, 130, 255), 2.2, 0, c(255, 255, 255) },
 }
 
+local fundo: any, brilho: any = nil, nil
+local rate = 0
 local vigiar: () -> ()
 function Ambiente.iniciar()
 	iniciarAr()
 	atmosfera = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 	atmosfera.Parent = Lighting
-	efeito("BloomEffect", { Intensity = 0.22, Size = 30, Threshold = 2 })
-	cores = efeito("ColorCorrectionEffect", { Saturation = 0.02, Contrast = 0.14, Brightness = 0.02 })
-	sol = efeito("SunRaysEffect", { Intensity = 0.07, Spread = 0.9 })
+	brilho = efeito("BloomEffect", { Intensity = 0.3, Size = 34, Threshold = 1.7 })
+	cores = efeito("ColorCorrectionEffect", { Saturation = 0.07, Contrast = 0.16, Brightness = 0.02 })
+	sol = efeito("SunRaysEffect", { Intensity = 0.11, Spread = 0.85 })
 	-- o fundo fica levemente desfocado, como numa foto
-	efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
+	fundo = efeito("DepthOfFieldEffect", { FocusDistance = 60, InFocusRadius = 160, NearIntensity = 0, FarIntensity = 0.12 })
 	efeito("Sky", { StarCount = 5000, SunAngularSize = 9, MoonAngularSize = 16 })
 	-- nuvens de verdade no céu
 	local terreno = workspace:FindFirstChildOfClass("Terrain")
@@ -83,8 +87,16 @@ function Ambiente.iniciar()
 		nuvens.Parent = terreno
 	end
 	-- reflexos e sombras mais bonitos
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.12
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale, Lighting.ShadowSoftness = 1, 1, 0.16
+	Lighting.ExposureCompensation = 0.12
 	Vida.iniciar()
+	Detalhes.iniciar()
+	Qualidade.aoMudar(function(q)
+		Lighting.GlobalShadows = q.sombra > 0
+		brilho.Enabled, sol.Enabled = q.efeitos >= 1, q.efeitos >= 1 and Ambiente.zona ~= 8
+		fundo.Enabled = q.efeitos >= 2
+		poeira.Rate = rate * q.particulas
+	end)
 	task.spawn(function()
 		vigiar()
 	end)
@@ -117,6 +129,7 @@ local function mostrarSo(zona: number)
 			m.Parent = if i == zona then pasta else guardados
 			if i == zona then
 				Vida.mostrar(m, zona)
+				Detalhes.mostrar(m)
 			end
 		end
 	end
@@ -147,20 +160,22 @@ function Ambiente.mudar(zona: number, vaga: number)
 	local a = AR[zona]
 	poeira.Color = ColorSequence.new(a[1], a[2])
 	poeira.Size = NumberSequence.new(a[3])
-	poeira.Rate = a[4]
+	rate = a[4]
+	poeira.Rate = rate * Qualidade.atual().particulas
 	poeira.Acceleration = Vector3.new(0.4, a[5] * 0.25, 0)
 	Lighting.ClockTime = b.hora
 	local l = LUZ[zona]
 	TweenService:Create(cores, TweenInfo.new(1), { TintColor = l[1] }):Play()
 	TweenService:Create(Lighting, TweenInfo.new(1), { ColorShift_Top = l[2]:Lerp(c(0, 0, 0), 0.72), Brightness = l[3] }):Play()
-	sol.Enabled = zona ~= 8
+	sol.Enabled = zona ~= 8 and Qualidade.atual().efeitos >= 1
+	Detalhes.claridade = if zona >= 7 or zona == 5 then 1.5 else 0.7
 	if nuvens then
 		nuvens.Enabled = l[4] > 0
 		nuvens.Cover, nuvens.Density, nuvens.Color = l[4], 0.5, l[5]
 	end
 	local ambiente = Color3.fromRGB(112, 116, 126):Lerp(b.ceu, 0.22)
 	TweenService:Create(Lighting, TweenInfo.new(1), { Ambient = ambiente, OutdoorAmbient = ambiente:Lerp(Color3.new(1, 1, 1), 0.15) }):Play()
-	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.9, Haze = 1.7, Glare = 0.3, Offset = 0.15 }):Play()
+	TweenService:Create(atmosfera, TweenInfo.new(1), { Color = b.ceu, Decay = b.ceu:Lerp(Color3.new(0, 0, 0), 0.3), Density = b.neblina * 0.95, Haze = 1.9, Glare = 0.45, Offset = 0.2 }):Play()
 end
 
 return Ambiente
