@@ -1,0 +1,43 @@
+EVOLUA SEU GOLFE - INFORMAÇÕES PARA PUBLICAR
+
+NOME DO JOGO
+Evolua Seu Golfe
+
+TEXTO PROMOCIONAL (Promotional Text, opcional)
+Treine, acerte o buraco e evolua!
+
+GÊNERO (Genre)
+Simulation
+
+SUBGÊNERO (Subgenre)
+Incremental Simulator
+
+MÁXIMO DE JOGADORES POR SERVIDOR
+6 (cada jogador tem a sua pista)
+
+DESCRIÇÃO (Description)
+⛳ Treine com halteres, fique forte e acerte tacadas cada vez mais longe neste simulador de golfe!
+
+🏋️ Levante halteres para ganhar força
+🎯 Mire, escolha a força e acerte um dos 3 buracos da sua pista
+💰 Ganhe dinheiro para evoluir seu taco, sua bola e seu halter
+🌍 Viaje por 10 biomas: campo, floresta, praia, deserto, neve, doces, vulcão, espaço, fundo do mar e cidade neon
+
+✨ O que tem no jogo:
+• 70 tacos, 70 bolas e 70 halteres, com temas de fogo, gelo, galáxia e muito mais
+• Eventos a cada 5 minutos: Chuva de Estrelas, Hora Dourada, Treino Turbo, Buraco Gigante, Caça aos Meteoros e Noite de Festa
+• Uma pista só sua, ao lado de até 5 outros jogadores
+• Coleção com todos os itens, placar e renascimento
+
+📱 Funciona no celular, no tablet e no computador.
+💾 Seu progresso é salvo sozinho.
+
+👍 Gostou? Deixe seu like e favorite para acompanhar as novidades!
+
+PASSES DA LOJA (opcional, em Monetization > Passes)
+Força x2 - 149 Robux - Cada levantada de halter dá o dobro de força, para sempre.
+Taco Forte x2 - 99 Robux - O dobro de poder em qualquer taco: a bola vai uns 9% mais longe.
+Imperador Dragão - 199 Robux - Skin de taco. Muda só o visual.
+Diamante Rosa - 149 Robux - Skin de taco. Muda só o visual.
+Samurai - 149 Robux - Skin de taco. Muda só o visual.
+Cyber Neon - 99 Robux - Skin de taco. Muda só o visual.
