@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cinco estatuetas de anime</title>
+<meta name="claude:search" content="Galeria 3D interativa em português com cinco personagens originais em estilo anime: um astrônomo, um espadachim, uma caçadora, um vampiro e uma rainha do gelo. Gire, aproxime e troque de personagem. Visual de estúdio claro com pedestais, como vitrine de estatuetas colecionáveis.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<style>
+@font-face{font-family:Titulo;src:url(lib/titulo.woff2);font-display:swap}
+@font-face{font-family:Texto;src:url(lib/texto.woff2);font-weight:500;font-display:swap}
+:root{color-scheme:light;--ink:#1c1f29;--cor:#0f5a5c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color:var(--ink);font:500 16px/1.5 Texto,system-ui,sans-serif;background:radial-gradient(120% 80% at 50% 30%,#dfe2e8,#a9aebb);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#texto{position:absolute;left:max(24px,6vw);top:50%;transform:translateY(-56%);width:min(330px,30vw);pointer-events:none}
+h1{font:400 clamp(44px,6.4vw,92px)/1 Titulo,Georgia,serif;margin:0;color:var(--cor)}
+#papel{font-size:19px;margin:8px 0 14px}#hist{margin:0;max-width:36ch}
+button{font:inherit;color:var(--ink);background:#ffffffd9;border:0;border-radius:8px;min-height:44px;padding:8px 15px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}button[aria-pressed=true]{background:var(--cor);color:#fff}
+#acoes{position:absolute;right:max(16px,3vw);top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#quem{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px;padding:0 12px}
+#quem button{font:400 19px/1.1 Titulo,Georgia,serif}
+#carga{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#ffffffe6;border-radius:8px;padding:12px 18px;text-align:center}[hidden]{display:none!important}
+#carga i{display:block;height:5px;width:180px;background:#1c1f2922;border-radius:3px;margin-top:8px;overflow:hidden}#carga b{display:block;height:100%;width:0;background:var(--cor)}
+@media(max-width:760px){#texto{left:16px;right:16px;top:auto;bottom:74px;transform:none;width:auto;background:#ffffffd9;border-radius:12px;padding:12px 14px}h1{font-size:34px}#papel{margin:2px 0 4px;font-size:16px}#hist{max-width:none;font-size:15px;line-height:1.4}#quem{gap:5px}#quem button{flex:1;padding:8px 2px;font-size:clamp(14px,4vw,18px)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Modelo 3D: arraste para girar, use a roda ou dois dedos para aproximar"></canvas>
+<div id="texto"><h1 id="nome"></h1><div id="papel"></div><p id="hist"></p></div>
+<div id="acoes"><button id="corpo" aria-pressed="true">Corpo inteiro</button><button id="rosto" aria-pressed="false">Rosto</button><button id="girar" aria-pressed="true">Girar sozinho</button></div>
+<nav id="quem" aria-label="Personagens"></nav>
+<div id="carga" role="status"><span id="cargaT">Carregando</span><i><b id="cargaB"></b></i></div>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {RoomEnvironment} from './lib/RoomEnvironment.js';
+const P=[
+ {id:'orven',nome:'Orven',papel:'O astrônomo',cor:'#0f5a5c',h:'Carrega um céu de bolso na palma da mão. Cada conta dourada do halo marca um planeta que ele já visitou.'},
+ {id:'dravan',nome:'Dravan',papel:'O espadachim do corvo',cor:'#4b3658',h:'Cada pena no ombro é uma promessa cumprida. A lâmina só acende quando ele está dizendo a verdade.'},
+ {id:'kaena',nome:'Kaena',papel:'A caçadora do cânion',cor:'#9c3b21',h:'Conhece cada pedra do cânion pelo som do vento. Nunca errou uma flecha, só mudou de ideia sobre o alvo.'},
+ {id:'lazaro',nome:'Lázaro',papel:'O conde de açafrão',cor:'#56204f',h:'Trocou a cripta escura por um jardim de flores amarelas. Sai de casa só depois que o sol termina de jantar.'},
+ {id:'sivela',nome:'Sivela',papel:'A soberana da geleira',cor:'#1c3a78',h:'Governa um reino onde a neve cai para cima. Quebrou a própria coroa duas vezes para aquecer a cidade.'}];
+const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const r=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.76;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const s=new T.Scene(),cam=new T.PerspectiveCamera(28,1,.05,40),o=new OrbitControls(cam,$('c'));s.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+const luz=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);s.add(l);return l};const k=luz('#fff0df',1.5,-2,3.2,3);k.castShadow=true;k.shadow.mapSize.set(2048,2048);Object.assign(k.shadow.camera,{left:-1.3,right:1.3,top:2.2,bottom:-1.3,near:.5,far:9});k.shadow.bias=-.0006;k.shadow.normalBias=.01;luz('#a8c6ff',1.3,2.2,2.6,-2.4);luz('#a8c6ff',.6,-2.4,1.8,-2);
+const chao=new T.Mesh(new T.CircleGeometry(3,48),new T.ShadowMaterial({opacity:.22}));chao.rotation.x=-Math.PI/2;chao.position.y=-.071;chao.receiveShadow=true;s.add(chao);
+Object.assign(o,{enableDamping:true,enablePan:false,minDistance:.7,maxDistance:8,autoRotate:!calmo,autoRotateSpeed:1.4,maxPolarAngle:1.68});
+const prontos={};let atual=null,vista='corpo';
+function enquadrar(){const l=innerWidth/innerHeight,pe=innerWidth<=760;const[y,d]=vista==='corpo'?[pe?.78:.86,(pe?2.55/Math.min(1,l*1.35):5.1)]:[1.60,pe?2.0:1.55];o.target.set(0,y,0);const a=vista==='corpo'?-.2:-.28;if(vista==='corpo'&&pe)o.target.y=.62;cam.position.set(Math.sin(a)*d*(pe&&vista==='corpo'?1.9:1),y+.2,Math.cos(a)*d*(pe&&vista==='corpo'?1.9:1));o.update()}
+function medir(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',medir);
+const ld=new GLTFLoader();
+async function ver(i){const p=P[i];atual=p.id;document.documentElement.style.setProperty('--cor',p.cor);$('nome').textContent=p.nome;$('papel').textContent=p.papel;$('hist').textContent=p.h;[...$('quem').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  for(const q in prontos)prontos[q].visible=q===p.id;if(prontos[p.id])return;
+  $('carga').hidden=false;$('cargaT').textContent='Carregando '+p.nome;$('cargaB').style.width=0;
+  try{const g=await new Promise((ok,ruim)=>ld.load('modelos/'+p.id+'.glb',ok,e=>{if(atual===p.id)$('cargaB').style.width=Math.min(100,e.loaded/3.8e6*100)+'%'},ruim));
+    g.scene.traverse(m=>{if(m.isMesh){m.receiveShadow=true;const q=m.material;if(q.sheen)q.sheen=0;if(q.transmission){q.transmission=0;q.transparent=true;q.opacity=.82;q.color.multiplyScalar(.72);q.envMapIntensity=.7;q.userData.gelo=1}m.castShadow=!q.userData.gelo;q.emissiveIntensity=Math.min(q.emissiveIntensity,1.2);if(m.material.map)m.material.map.anisotropy=8}});prontos[p.id]=g.scene;s.add(g.scene);g.scene.visible=atual===p.id;if(atual===p.id)$('carga').hidden=true}
+  catch(e){if(atual===p.id)$('cargaT').textContent='Não consegui carregar '+p.nome+'. Toque no nome para tentar de novo.'}}
+P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p.nome;b.onclick=()=>ver(i);$('quem').append(b)});
+const mudar=v=>{vista=v;$('hist').hidden=v==='rosto'&&innerWidth>760;$('corpo').setAttribute('aria-pressed',v==='corpo');$('rosto').setAttribute('aria-pressed',v==='rosto');enquadrar()};$('corpo').onclick=()=>mudar('corpo');$('rosto').onclick=()=>mudar('rosto');
+const gira=()=>$('girar').setAttribute('aria-pressed',o.autoRotate);$('girar').onclick=()=>{o.autoRotate=!o.autoRotate;gira()};gira();
+medir();enquadrar();ver(0);r.setAnimationLoop(()=>{o.update();r.render(s,cam)});window.galeria={prontos,ver,o};
+</script>
+</body>
+</html>
