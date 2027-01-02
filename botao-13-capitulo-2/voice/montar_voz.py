@@ -24,7 +24,7 @@ for id,who,text,gap in json.load(open(H+'/lines.json')):
         for d,c in zip(disp,n): W.append([d,ws[k][1],ws[k+c-1][2]]); k+=c
     else:
         x=sf.read(f'{H}/kokoro/{id}.wav')[0]; p=1; s0=K[id]['t0']; W=K[id]['words']
-    lo=np.abs(x)>.012; i0=max(0,int(np.argmax(lo))-960); i1=min(len(x),len(x)-int(np.argmax(lo[::-1]))+2400); x=x[i0:i1]; s0+=i0/48000
+    lo=np.abs(x)>.006; i0=max(0,int(np.argmax(lo))-960); i1=min(len(x),len(x)-int(np.argmax(lo[::-1]))+2400); x=x[i0:i1]; s0+=i0/48000
     if p!=1: x=librosa.resample(x,orig_sr=int(48000*p),target_sr=48000)
     f=np.linspace(0,1,480); x[:480]*=f; x[-480:]*=f[::-1]
     x*=.17/np.sqrt(np.mean(x[np.abs(x)>.02]**2)); pk=np.abs(x).max(); x=x if pk<.95 else np.tanh(x/.95)*.95
